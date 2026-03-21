@@ -22,6 +22,8 @@ IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY:
     details:
       - 'Symlink to directory: realpath yields directory path; directory? true'
       - 'REQ-MODULE_VALIDATION: Directory guard validated in unit tests and composition file-as-root pipeline test.'
+      - 'S12 [REQ-MODULE_VALIDATION]: Directory guard exercised in unit + test_pipeline_file_as_explicit_root_aborts_before_traverse; suite green Phase I [PROC-AGENT_REQ_CHECKLIST].'
+      - 'S13 [PROC-AGENT_REQ_CHECKLIST]: Non-directory after realpath raises InvalidSearchRootError Search root must be a directory: <user_root_path> per resolve_explicit_search_root in lib/treegrep/search_root.rb.'
   essence_pseudocode: |
     # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
     # Summary: After explicit root path exists and realpath succeeds, require the canonical path to be a directory; otherwise fail with a message that a directory is required.
@@ -89,6 +91,6 @@ IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY:
   detail_file: implementation-decisions/IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml
   metadata:
     last_updated:
-      date: "2026-03-21T12:00:00.000Z"
+      date: "2026-03-21T20:00:00.000Z"
       author: AI Agent
-      reason: S12 final validation — module validation note [PROC-AGENT_REQ_CHECKLIST]
+      reason: S13 Sync TIED to code/tests — SUB-YAML yq [PROC-AGENT_REQ_CHECKLIST]

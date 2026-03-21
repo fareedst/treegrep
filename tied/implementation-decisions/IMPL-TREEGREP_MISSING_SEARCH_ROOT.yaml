@@ -24,6 +24,8 @@ IMPL-TREEGREP_MISSING_SEARCH_ROOT:
       - Whitespace-only roots never enter this path (strip-empty guard)
       - Permission and other errno values propagate unchanged until a future REQ
       - 'REQ-MODULE_VALIDATION: Missing-path mapping validated in unit tests and composition abort-before-traverse test.'
+      - 'S12 [REQ-MODULE_VALIDATION]: ENOENT mapping exercised in unit + test_pipeline_missing_explicit_root_aborts_before_traverse; suite green Phase I [PROC-AGENT_REQ_CHECKLIST].'
+      - 'S13 [PROC-AGENT_REQ_CHECKLIST]: resolve_explicit_search_root rescue Errno::ENOENT → InvalidSearchRootError message Search root does not exist: <user_root_path> matches IMPL essence_pseudocode.'
   essence_pseudocode: |
     # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
     # Summary: When explicit root canonicalization fails because the path does not exist, fail with a typed error that names the user-supplied root; do not traverse or report matches.
@@ -85,6 +87,6 @@ IMPL-TREEGREP_MISSING_SEARCH_ROOT:
   detail_file: implementation-decisions/IMPL-TREEGREP_MISSING_SEARCH_ROOT.yaml
   metadata:
     last_updated:
-      date: "2026-03-21T12:00:00.000Z"
+      date: "2026-03-21T20:00:00.000Z"
       author: AI Agent
-      reason: S12 final validation — module validation note [PROC-AGENT_REQ_CHECKLIST]
+      reason: S13 Sync TIED to code/tests — SUB-YAML yq [PROC-AGENT_REQ_CHECKLIST]

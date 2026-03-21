@@ -2,7 +2,7 @@ REQ-TREEGREP_FILENAME_TEXT_MATCH:
   name: File-name literal text match
   category: Functional
   priority: P1
-  status: Planned
+  status: Implemented
   description: A search can filter files by literal text against the base file name only. Text mode uses substring matching on File.basename. An empty file-name query does not filter. Matching full path is out of scope.
   rationale:
     why: Users need to find files by name without regex or content search.
@@ -16,7 +16,7 @@ REQ-TREEGREP_FILENAME_TEXT_MATCH:
   out_of_scope:
     - Matching against the full relative or absolute path
     - Regex file-name mode
-    - Case-sensitive, case-insensitive, and smart-case modes
+    - Smart-case filename mode
     - Content search
   satisfaction_criteria:
     - criterion: In text mode the file-name query is treated as literal text (substring)
@@ -37,21 +37,33 @@ REQ-TREEGREP_FILENAME_TEXT_MATCH:
   traceability:
     architecture:
       - ARCH-TREEGREP_FILENAME_TEXT_MATCH
-    implementation: []
-    tests: []
+    implementation:
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    tests:
+      - test_query_report_matches_report_txt_not_notes_md_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_query_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_query_does_not_match_directory_segment_in_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_empty_string_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_whitespace_only_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_traverse_with_report_query_returns_report_not_notes_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_traverse_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_traverse_empty_filename_query_collects_all_files_REQ_TREEGREP_FILENAME_TEXT_MATCH
     code_annotations:
       - REQ-TREEGREP_FILENAME_TEXT_MATCH
       - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
   related_requirements:
     depends_on:
       - REQ-TIED_SETUP
     related_to:
       - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
       - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
     supersedes: []
   detail_file: requirements/REQ-TREEGREP_FILENAME_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-21T00:00:00.000Z"
+      date: "2026-03-21T23:45:00.000Z"
       author: AI Agent
-      reason: S05 ARCH cross-link
+      reason: S04 REQ detail verified; index traceability synced [PROC-AGENT_REQ_CHECKLIST]

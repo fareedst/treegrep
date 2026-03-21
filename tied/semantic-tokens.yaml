@@ -299,8 +299,8 @@ IMPL-TREEGREP_DEFAULT_SEARCH_ROOT:
   detail_file: implementation-decisions/IMPL-TREEGREP_DEFAULT_SEARCH_ROOT.yaml
   metadata:
     last_updated:
-      date: "2026-03-21T18:00:00.000Z"
-      reason: S13 sync to lib/treegrep/search_root.rb [PROC-AGENT_REQ_CHECKLIST]
+      date: "2026-03-23T12:00:00.000Z"
+      reason: S06.6 persist IMPL registry [PROC-AGENT_REQ_CHECKLIST]
 REQ-TREEGREP_EXPLICIT_SEARCH_ROOT:
   type: REQ
   name: Explicit search root
@@ -345,7 +345,7 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
   detail_file: implementation-decisions/IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
   metadata:
     last_updated:
-      date: "2026-03-21T00:00:00.000Z"
+      date: "2026-03-23T12:00:00.000Z"
       reason: S06.6 persist IMPL registry [PROC-AGENT_REQ_CHECKLIST]
 REQ-TREEGREP_MISSING_SEARCH_ROOT:
   type: REQ
@@ -387,7 +387,7 @@ IMPL-TREEGREP_MISSING_SEARCH_ROOT:
   detail_file: implementation-decisions/IMPL-TREEGREP_MISSING_SEARCH_ROOT.yaml
   metadata:
     last_updated:
-      date: "2026-03-21T00:00:00.000Z"
+      date: "2026-03-23T12:00:00.000Z"
       reason: S06.6 persist IMPL registry [PROC-AGENT_REQ_CHECKLIST]
 REQ-TREEGREP_SEARCH_ROOT_DIRECTORY:
   type: REQ
@@ -429,21 +429,27 @@ IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY:
   detail_file: implementation-decisions/IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml
   metadata:
     last_updated:
-      date: "2026-03-21T00:00:00.000Z"
+      date: "2026-03-23T12:00:00.000Z"
       reason: S06.6 persist IMPL registry [PROC-AGENT_REQ_CHECKLIST]
 REQ-TREEGREP_FILENAME_TEXT_MATCH:
   type: REQ
   name: File-name literal text match
   category: Functional
-  status: Planned
-  description: Literal substring on File.basename; empty query no filter; ARCH-TREEGREP_FILENAME_TEXT_MATCH fulfills.
+  status: Implemented
+  description: Literal substring on File.basename; empty/strip-empty query no filter; case modes in REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH and REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH.
   cross_references:
     - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
   source_index: requirements.yaml
   detail_file: requirements/REQ-TREEGREP_FILENAME_TEXT_MATCH.yaml
   metadata:
-    registered: "2026-03-21T00:00:00.000Z"
-    last_updated: "2026-03-21T00:00:00.000Z"
+    last_updated:
+      date: "2026-03-21T23:45:00.000Z"
+      reason: S04 REQ index traceability [PROC-AGENT_REQ_CHECKLIST]
 ARCH-TREEGREP_FILENAME_TEXT_MATCH:
   type: ARCH
   name: File-name literal text match on base name
@@ -451,7 +457,102 @@ ARCH-TREEGREP_FILENAME_TEXT_MATCH:
   description: Basename literal substring; empty query no-op; composes after traversal.
   cross_references:
     - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
   source_index: architecture-decisions.yaml
   detail_file: architecture-decisions/ARCH-TREEGREP_FILENAME_TEXT_MATCH.yaml
   metadata:
-    registered: "2026-03-21T00:00:00.000Z"
+    last_updated:
+      date: "2026-03-22T00:30:00.000Z"
+      reason: S05 ARCH registry [PROC-AGENT_REQ_CHECKLIST]
+IMPL-TREEGREP_FILENAME_TEXT_MATCH:
+  type: IMPL
+  name: Literal substring match on file base name
+  status: Active
+  description: FilenameTextMatch.keep_path? — strip-empty no-op; basename substring; case_sensitive true/false (include? vs downcase); composes with traverse_for_search.
+  cross_references:
+    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+    - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
+    - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_FILENAME_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-23T12:00:00.000Z"
+      reason: S06.6 persist IMPL registry [PROC-AGENT_REQ_CHECKLIST]
+REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH:
+  type: REQ
+  name: File-name case-sensitive text match
+  category: Functional
+  status: Implemented
+  description: Exact letter case on basename substring when case_sensitive; non-letters literal; locale folding out of scope.
+  cross_references:
+    - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T23:45:00.000Z"
+      reason: S04 REQ index fields [PROC-AGENT_REQ_CHECKLIST]
+ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH:
+  type: ARCH
+  name: Case-sensitive basename literal substring
+  status: Active
+  description: keep_path? with case_sensitive true uses String#include? on basename; insensitive branch in ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH.
+  cross_references:
+    - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T00:30:00.000Z"
+      reason: S05 parent REQ + peer ARCH [PROC-AGENT_REQ_CHECKLIST]
+REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH:
+  type: REQ
+  name: File-name case-insensitive text match
+  category: Functional
+  status: Implemented
+  description: Basename substring ignores letter case when case_sensitive false; traversed paths keep on-disk spelling; ranking out of scope.
+  cross_references:
+    - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T23:45:00.000Z"
+      reason: S04 REQ index fields [PROC-AGENT_REQ_CHECKLIST]
+ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH:
+  type: ARCH
+  name: Case-insensitive basename substring
+  status: Active
+  description: keep_path? case_sensitive false uses downcase on basename and query; paths from traversal unchanged.
+  cross_references:
+    - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T00:30:00.000Z"
+      reason: S05 parent REQ + peer ARCH [PROC-AGENT_REQ_CHECKLIST]

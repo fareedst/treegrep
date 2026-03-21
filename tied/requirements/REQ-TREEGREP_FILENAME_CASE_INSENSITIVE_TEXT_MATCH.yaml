@@ -1,0 +1,57 @@
+REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH:
+  name: File-name case-insensitive text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: A file-name text search can ignore letter case when case_sensitive is false. Results use the file's actual path and basename as reported by traversal (on-disk spelling). Ranking closer case matches is out of scope.
+  rationale:
+    why: Users often do not remember exact capitalization of file names.
+    problems_solved:
+      - Missed matches when only case differs
+    benefits:
+      - Familiar case-insensitive name search on basename substring
+  boundary_conditions:
+    - The matched path reflects the file's actual name from the filesystem / traversal, not a normalized spelling
+  out_of_scope:
+    - Ranking matches by how closely letter case matches the query
+    - Locale-specific case folding beyond Ruby String#downcase semantics
+    - Smart-case filename modes
+    - Full path matching
+  satisfaction_criteria:
+    - criterion: When insensitive mode is selected, letter case is ignored for substring matching on the basename
+    - criterion: Emitted file paths preserve the traversed path strings (actual on-disk casing)
+  example_acceptance:
+    given: Report.txt exists under the search root
+    when: A file-name search for report in text mode with insensitive case is run
+    then: Report.txt is returned (path shows actual casing)
+  validation_criteria:
+    - method: Automated test
+      coverage: Report.txt; query report with insensitive → match; basename of result is Report.txt
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    tests:
+      - test_report_query_matches_Report_txt_when_insensitive_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - test_insensitive_still_reports_actual_basename_string_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - test_traverse_Report_txt_insensitive_query_report_returns_actual_path_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T23:45:00.000Z"
+      author: AI Agent
+      reason: S04 REQ detail verified; index fields completed [PROC-AGENT_REQ_CHECKLIST]

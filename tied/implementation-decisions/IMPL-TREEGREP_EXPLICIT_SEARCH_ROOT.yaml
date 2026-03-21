@@ -30,6 +30,8 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
       - Directory requirement in IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY ([REQ-TREEGREP_SEARCH_ROOT_DIRECTORY])
       - 'S13: Block comments and behavior synced to lib/treegrep/search_root.rb [PROC-AGENT_REQ_CHECKLIST]'
       - 'REQ-MODULE_VALIDATION: RESOLVE_EXPLICIT_SEARCH_ROOT and TRAVERSE_FOR_SEARCH validated via unit tests (effective_search_root) and composition pipelines before integration with callers.'
+      - 'S12 [REQ-MODULE_VALIDATION]: Resolver + traversal slices validated with sibling REQs in search_root_test.rb and composition in search_root_composition_test.rb; suite green Phase I [PROC-AGENT_REQ_CHECKLIST].'
+      - 'S13 [PROC-AGENT_REQ_CHECKLIST]: traverse_for_search — Find.find(effective_root) with File.file?(path) gate and match_callback.call(path); aligns with PROCEDURE TRAVERSE_FOR_SEARCH.'
   essence_pseudocode: |
     # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
     # Summary: Canonicalize a non-empty user root and traverse only under that directory via a typed callback.
@@ -67,7 +69,7 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
     CONTRACT RESOLVE_EXPLICIT_SEARCH_ROOT:
       # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
       # How: Contract for explicit root resolution; error mapping for missing path and non-directory delegated to sibling IMPLs (same Ruby function).
-      INPUT: user_root_path: non-empty string; process_cwd: absolute_directory_path
+      INPUT: user_root_path: non-empty string; process_cwd: absolute_directory_path (nil rejected at FUNCTION EFFECTIVE_SEARCH_ROOT entry before delegation [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] S09.GREEN)
       OUTPUT: (absolute_directory_path | error)
       ON error: not_found → [IMPL-TREEGREP_MISSING_SEARCH_ROOT] InvalidSearchRootError naming user_root_path; not_directory → [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] InvalidSearchRootError stating directory required; other errno propagate until refined by future REQs
 
@@ -153,6 +155,6 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
   detail_file: implementation-decisions/IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
   metadata:
     last_updated:
-      date: "2026-03-21T18:00:00.000Z"
+      date: "2026-03-21T20:00:00.000Z"
       author: AI Agent
-      reason: S13 sync IMPL detail to code comments [PROC-AGENT_REQ_CHECKLIST]
+      reason: S13 Sync TIED to code/tests — SUB-YAML yq [PROC-AGENT_REQ_CHECKLIST]

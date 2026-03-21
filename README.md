@@ -9,7 +9,8 @@ Ruby library for resolving a search root (current working directory by default o
 ## Project layout
 
 - `lib/treegrep/search_root.rb` — `Treegrep::SearchRoot`
-- `test/treegrep/` — Minitest unit and composition tests
+- `lib/treegrep/filename_text_match.rb` — `Treegrep::FilenameTextMatch` (basename substring filter for traversal callbacks)
+- `test/treegrep/` — Minitest unit and composition tests (including pipeline and filename-filter scenarios)
 
 ## Usage
 
@@ -38,6 +39,10 @@ When `user_root_path` is non-empty (after stripping leading/trailing whitespace)
 
 Whitespace-only `user_root_path` is treated like empty (default root), not as an explicit relative path.
 
+### `process_cwd` precondition
+
+`process_cwd` must not be `nil`. If it is, `effective_search_root` raises `InvalidSearchRootError` with a message that mentions `process_cwd` (instead of a low-level `TypeError` from the stdlib).
+
 ### Run summary key
 
 `attach_summary_search_root` stores the display string under `run_summary["effective_search_root"]` (a `Hash`-like object is expected).
@@ -55,6 +60,10 @@ Or individual files:
 ```bash
 ruby -Itest test/treegrep/search_root_test.rb
 ruby -Itest test/treegrep/search_root_composition_test.rb
+ruby -Itest test/treegrep/filename_text_match_test.rb
+ruby -Itest test/treegrep/filename_text_match_case_sensitive_test.rb
+ruby -Itest test/treegrep/filename_text_match_case_insensitive_test.rb
+ruby -Itest test/treegrep/filename_text_match_composition_test.rb
 ```
 
 ## Methodology

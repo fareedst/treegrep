@@ -31,6 +31,20 @@ class SearchRootEffectiveSearchRootDefaultBranchTest < Minitest::Test
   end
 end
 
+# test group: CONTRACT EFFECTIVE_SEARCH_ROOT — INPUT precondition for process_cwd
+# REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+class SearchRootEffectiveSearchRootProcessCwdPreconditionTest < Minitest::Test
+  # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+  # How: CONTRACT EFFECTIVE_SEARCH_ROOT INPUT + PROCEDURE validate_process_cwd! — Ruby calls validate_process_cwd! at FUNCTION EFFECTIVE_SEARCH_ROOT entry (private_class_method).
+  # OUTPUT/effect: nil process_cwd → InvalidSearchRootError (message mentions process_cwd), not raw TypeError from File.realpath.
+  def test_effective_search_root_nil_process_cwd_raises_invalid_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+    err = assert_raises(Treegrep::SearchRoot::InvalidSearchRootError) do
+      Treegrep::SearchRoot.effective_search_root("", nil)
+    end
+    assert_match(/process_cwd/i, err.message)
+  end
+end
+
 # test group: FUNCTION EFFECTIVE_SEARCH_ROOT — CANONICAL_DIRECTORY_PATH(process_cwd) error path
 # REQ-TREEGREP_DEFAULT_SEARCH_ROOT
 class SearchRootEffectiveSearchRootDefaultBranchCanonicalCwdErrorTest < Minitest::Test

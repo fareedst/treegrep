@@ -1,0 +1,60 @@
+REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH:
+  name: File-name case-sensitive text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: A file-name text search can require exact letter case when case_sensitive mode is selected. Non-letter characters match literally. Locale-specific case folding is out of scope.
+  rationale:
+    why: Users need to distinguish names that differ only by case.
+    problems_solved:
+      - Ambiguous matches when case should matter
+    benefits:
+      - Predictable exact-case behavior on basename substring
+  boundary_conditions:
+    - Non-letter characters are matched literally
+  out_of_scope:
+    - Locale-specific case folding (Unicode tailoring)
+    - Smart-case filename mode
+    - Full path matching
+  satisfaction_criteria:
+    - criterion: In case_sensitive mode, letter case in the query must match the basename exactly for a substring hit
+    - criterion: Non-letter characters in query and basename are compared literally
+  example_acceptance:
+    given: Report.txt exists under the search root
+    when: A file-name search for report in text mode with sensitive case is run
+    then: No match is returned
+  validation_criteria:
+    - method: Automated test
+      coverage: Report.txt; query report → no match; query Report → match
+    - method: Automated test
+      coverage: Non-letter literal substring in basename
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    tests:
+      - test_report_lowercase_query_does_not_match_Report_txt_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - test_Report_query_matches_Report_txt_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - test_non_letter_query_matched_literally_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - test_default_case_sensitive_true_matches_explicit_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - test_traverse_Report_txt_case_sensitive_report_vs_Report_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T23:45:00.000Z"
+      author: AI Agent
+      reason: S04 REQ detail verified; index fields completed [PROC-AGENT_REQ_CHECKLIST]

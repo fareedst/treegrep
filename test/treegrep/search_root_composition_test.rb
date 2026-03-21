@@ -38,6 +38,21 @@ class SearchRootCompositionPipelineTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+  # How: Binding — COMPOSITION ON failure when process_cwd is nil; validate_process_cwd! at EFFECTIVE_SEARCH_ROOT entry; ORDER stops before ATTACH / TRAVERSE (Phase G; no UI).
+  def test_pipeline_nil_process_cwd_aborts_before_attach_and_traverse_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+    run_summary = {}
+    collected = []
+    err = assert_raises(Treegrep::SearchRoot::InvalidSearchRootError) do
+      effective = Treegrep::SearchRoot.effective_search_root("", nil)
+      Treegrep::SearchRoot.attach_summary_search_root(run_summary, effective)
+      Treegrep::SearchRoot.traverse_for_search(effective) { |p| collected << p }
+    end
+    assert_match(/process_cwd/i, err.message)
+    assert_empty collected
+    refute run_summary.key?("effective_search_root")
+  end
+
+  # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
   # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
   # How: COMPOSITION ORDER through TRAVERSE_FOR_SEARCH — same effective_root for summary and traversal; callback sees file under root only.
   def test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT

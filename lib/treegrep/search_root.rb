@@ -12,8 +12,9 @@ module Treegrep
     # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
     # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
     # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
-    # How: FUNCTION EFFECTIVE_SEARCH_ROOT — empty user_root_path → default_branch_effective_root(process_cwd); else RESOLVE_EXPLICIT_SEARCH_ROOT.
+    # How: FUNCTION EFFECTIVE_SEARCH_ROOT — validate_process_cwd! (CONTRACT INPUT); then empty user_root_path → default_branch_effective_root(process_cwd); else RESOLVE_EXPLICIT_SEARCH_ROOT.
     def effective_search_root(user_root_path, process_cwd)
+      validate_process_cwd!(process_cwd)
       if empty_user_root?(user_root_path)
         default_branch_effective_root(process_cwd)
       else
@@ -54,6 +55,12 @@ module Treegrep
     end
 
     # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+    # How: PROCEDURE validate_process_cwd! in essence_pseudocode — CONTRACT EFFECTIVE_SEARCH_ROOT ON invalid nil process_cwd; Ruby private_class_method (S09.REFACTOR).
+    def validate_process_cwd!(process_cwd)
+      raise InvalidSearchRootError, "process_cwd must be an absolute directory path (was nil)" if process_cwd.nil?
+    end
+
+    # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
     # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
     # How: FUNCTION EFFECTIVE_SEARCH_ROOT THEN-branch — CANONICAL_DIRECTORY_PATH(process_cwd); Errno::ENOENT → InvalidSearchRootError (message pattern shared with missing explicit root slice).
     def default_branch_effective_root(process_cwd)
@@ -79,6 +86,6 @@ module Treegrep
     end
 
     private_class_method :canonical_directory_path, :default_branch_effective_root, :display_path,
-                         :empty_user_root?, :resolve_explicit_search_root
+                         :empty_user_root?, :resolve_explicit_search_root, :validate_process_cwd!
   end
 end
