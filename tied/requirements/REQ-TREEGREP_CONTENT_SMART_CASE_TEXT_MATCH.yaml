@@ -1,0 +1,61 @@
+REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH:
+  name: Content smart-case text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'A content text search can use smart case: queries with no uppercase letters match case-insensitively; queries containing any uppercase letter match case-sensitively. Digits and punctuation do not affect the rule except via the uppercase-letter test. User-defined smart-case rules are out of scope.'
+  rationale:
+    why: Users often type lowercase when case is unknown but want exact match when they intentionally use capitals.
+    problems_solved:
+      - Too strict default vs too loose insensitive
+    benefits:
+      - Familiar smart-case behavior aligned with common search tools
+  boundary_conditions:
+    - Digits and symbols in the query follow the same uppercase-letter rule only — they do not force sensitive mode
+  out_of_scope:
+    - User-defined smart-case rules
+    - Locale-specific case folding beyond Ruby String#downcase / Regexp [[:upper:]] semantics
+  satisfaction_criteria:
+    - criterion: When smart_case mode is selected, absence of uppercase letters in the query implies case-insensitive literal substring match on each line
+    - criterion: When smart_case mode is selected, presence of any uppercase letter in the query implies case-sensitive literal substring match on each line
+    - criterion: Each hit line field shows the file line as read, not a normalized-case copy
+  example_acceptance:
+    given: A file contains the line Token
+    when: A content search for token in text mode with smart case is run
+    then: The file is returned and the hit line shows Token
+  validation_criteria:
+    - method: Automated test
+      coverage: Unit matches_in_file smart_case; composition traverse token vs TOken; digit boundary tok3n
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    tests:
+      - test_token_smart_matches_Token_line_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_TOken_smart_does_not_match_Token_line_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_tok3n_smart_matches_Tok3n_line_when_no_upper_in_query_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_Tok3n_smart_requires_matching_case_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_smart_case_true_ignores_case_sensitive_true_for_lowercase_query_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_smart_case_true_ignores_case_sensitive_false_when_query_has_upper_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_traverse_Token_line_smart_token_vs_TOken_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T23:59:00.000Z"
+      author: AI Agent
+      reason: REQ content smart-case [PROC-AGENT_REQ_CHECKLIST]

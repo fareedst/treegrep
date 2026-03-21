@@ -1,0 +1,390 @@
+# CITDP record — content text scan max file size (stat gate before line reads)
+# [PROC-CITDP] steps 4–5; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S07–S08
+# Complements CITDP-TREEGREP_SEARCH_ROOT.yaml (search-root + filename slice).
+record:
+  change_request_id: TREEGREP_CONTENT_MAX_FILE_SIZE
+  title: Cap content text scanning by on-disk file size (skip at/above limit; nil omits gate)
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+    primary_implementation:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Optional byte cap on content literal scans: when max_content_file_bytes is a positive Integer, stat the same path string before line reads; if File.size >= limit return an empty hit list without iterating lines; nil or a non-Integer omits the gate (behavior matches REQ-TREEGREP_CONTENT_TEXT_MATCH for sizing).
+    current_behavior_at_session_start: |
+      Treegrep::ContentTextMatch.matches_in_file always iterated UTF-8 lines for every invoked path; callers could not bound per-file read work via ContentTextMatch except by not calling the scanner.
+    desired_behavior: |
+      matches_in_file gains max_content_file_bytes keyword; positive Integer triggers skip_content_line_reads_for_byte_cap? (File.size >= max → [] before foreach). Composition tests pass the keyword from traverse callbacks. REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH Implemented; ARCH/IMPL/TIED + README/CHANGELOG aligned.
+    unchanged_behavior: |
+      SearchRoot.traverse_for_search body unchanged; FilenameTextMatch unchanged; content case modes and hit shape when a scan runs.
+    non_goals: |
+      Skip large files inside traversal; user-visible skipped-path reporting; partial/streaming reads above limit; new IMPL token (same IMPL-TREEGREP_CONTENT_TEXT_MATCH detail).
+    success_criteria: |
+      Full Ruby suite green; tied_validate_consistency ok; verification-gated REQ/IMPL statuses updated via tied_verify where used; three-way alignment pseudo-code ↔ tests ↔ lib/treegrep/content_text_match.rb; no e2e_only blocks for this slice.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::ContentTextMatch
+        path: lib/treegrep/content_text_match.rb
+        tied_tokens:
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        exported_operations:
+          - content_filter_active? — unchanged
+          - matches_in_file — new optional keyword max_content_file_bytes
+        private_operations:
+          - skip_content_line_reads_for_byte_cap? — positive Integer + File.size gate (maps to essence_pseudocode SKIP_CONTENT_LINE_READS_FOR_BYTE_CAP)
+      - module: Treegrep::SearchRoot
+        path: lib/treegrep/search_root.rb
+        tied_tokens:
+          - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+          - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+        change_note: |
+          No production code edits in this change request; composition tests document callback wiring (traverse → matches_in_file with max keyword).
+    coupling_assessment: |
+      Gate lives in ContentTextMatch per ARCH (avoid duplicating content policy in SearchRoot). Callback passes options; low coupling.
+    module_boundaries:
+      this_change: Stdlib-only File.size / File.foreach; tmpdir-based unit and composition tests.
+      does_not_touch: tied/methodology/**; traverse implementation; filename filter modules.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-21"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+    risks:
+      - id: RISK-STAT-READ-TOCTOU
+        summary: |
+          File.size(path) and subsequent line iteration are not atomic; size or content can change between stat and read,
+          so a file could be scanned despite having grown past the limit after stat, or skipped incorrectly in edge races.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+          - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        mitigation: |
+          Treat gate as a best-effort pre-check per REQ boundary (platform stat semantics); same path string for stat and foreach
+          per IMPL; document that the cap bounds typical work, not a security fence; future REQ if atomic or streaming policy is needed.
+      - id: RISK-PATH-MISMATCH-STAT-VS-FOREACH
+        summary: Implementation accidentally uses different path strings for File.size and File.foreach, skipping or scanning the wrong file.
+        severity: high
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+          - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+        mitigation: |
+          Single parameter flows into both operations; unit test with controlled tmp file; code review; align with essence_pseudocode FILE_BYTE_SIZE + FOR loop.
+      - id: RISK-TRAVERSAL-COST-VS-READ-SKIP
+        summary: |
+          Walkers still enumerate oversize paths; only content line reads are skipped. Users may expect traversal itself to skip large files
+          (out of scope per REQ).
+        severity: low
+        likelihood: medium
+        tied_token_references:
+          - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+          - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+          - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+        mitigation: |
+          REQ out_of_scope explicitly excludes reporting skipped paths and implies scan-boundary is content module; README/API notes if needed;
+          future REQ for traversal-level filters if product requires it.
+      - id: RISK-SYSCALL-ERRNO-STAT
+        summary: File.size raises (e.g. EACCES, ENOENT) after traverse yielded path; behavior is propagate per IMPL but not exhaustively specified in REQ.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+          - REQ-TREEGREP_CONTENT_TEXT_MATCH
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        mitigation: |
+          IMPL essence_pseudocode documents PROPAGATE; REQ out_of_scope defers detailed permission policy; composition tests use permissive tmp trees;
+          add a focused REQ if user-visible error taxonomy is required.
+      - id: RISK-LIMIT-ARGUMENT-TYPE
+        summary: Callers pass non-Integer (e.g. Float, string) or negative/zero semantics misunderstood; gate may not apply as intended.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        mitigation: |
+          IMPL pseudo-code gates only when max_content_file_bytes is a positive integer; document keyword in implementation_approach;
+          unit tests cover boundary (nil, zero, positive); consider explicit TypeError/ArgumentError policy in code if needed (LEAP back to REQ if scope changes).
+      - id: RISK-INACTIVE-QUERY-WITH-LIMIT
+        summary: Caller passes max_content_file_bytes with whitespace-only or empty content query; matches_in_file must still reject inactive query before stat.
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_CONTENT_TEXT_MATCH
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        mitigation: |
+          IMPL order — CONTENT_FILTER_ACTIVE check before FILE_BYTE_SIZE; existing ArgumentError tests for inactive query; extend tests if new branch added.
+      - id: RISK-COMPOSITION-CALLBACK-ORDER
+        summary: Filename filter and content scan order in traverse callback could regress so content runs before basename gate or wrong path passed.
+        severity: high
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+          - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+          - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+        mitigation: |
+          IMPL COMPOSITION ORDER + IMPL-TREEGREP_FILENAME_TEXT_MATCH cross-IMPL note; composition tests for pipeline; code review of match_callback wiring.
+      - id: RISK-TIED-MCP-SHALLOW-MERGE
+        summary: yaml_index_update replaces whole implementation index records if merge is shallow, dropping rationale/traceability fields.
+        severity: medium
+        likelihood: medium
+        tied_token_references:
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+          - PROC-YAML_DB_OPERATIONS
+        mitigation: |
+          Prefer yaml_detail_* for large records; merge full index payloads or edit file + yq; run yaml_index_validate and tied_validate_consistency after every TIED write.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_for_agent_checklist: S08
+    refreshed_at: "2026-03-21"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-TIED_DEV_CYCLE
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      Extends Treegrep::ContentTextMatch (IMPL-TREEGREP_CONTENT_TEXT_MATCH) with max_content_file_bytes on matches_in_file.
+      No new IMPL token — same module and detail file as existing content literal/case-mode behavior.
+      Thin entry points / no bin/: all behavior remains unit- or integration-testable per ai-principles.md § Thin Entry Points and [PROC-TEST_STRATEGY].
+    impl_block_testability:
+      - impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        blocks:
+          - block_ref: FUNCTION CONTENT_FILTER_ACTIVE
+            classification: unit
+            notes: Predicate only; exercised by content_filter_active? and matches_in_file precondition tests (inactive query → ArgumentError before stat).
+          - block_ref: DATA FILE_BYTE_SIZE
+            classification: unit
+            notes: Maps to File.size(path); covered via FUNCTION MATCHES_IN_FILE when positive max_content_file_bytes; syscall errors propagate (not e2e_only).
+          - block_ref: FUNCTION MATCHES_IN_FILE — max_content_file_bytes gate (IF positive THEN FILE_BYTE_SIZE; IF sz >= max RETURN [])
+            classification: unit
+            notes: Tmp files with known byte size; assert no line reads on skip (e.g. empty hits when needle exists in file but size >= limit proves foreach path not taken for matches).
+          - block_ref: FUNCTION MATCHES_IN_FILE — UTF-8 FOR line loop (case_sensitive / smart_case branches)
+            classification: unit
+            notes: Existing content_text_match_*_test.rb; unchanged semantics when gate absent or file below limit.
+          - block_ref: COMPOSITION (IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT via traverse_for_search)
+            classification: integration
+            notes: Callback invokes matches_in_file with max keyword; oversize file under tmp root yields no content hits when filter active — content_text_match_composition_test.rb.
+          - block_ref: COMPOSITION (IMPL-TREEGREP_DEFAULT_SEARCH_ROOT + IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT)
+            classification: integration
+            notes: Same callback contract after EFFECTIVE_SEARCH_ROOT → ATTACH → TRAVERSE; validated by shared composition test pattern as explicit-only (single effective_root).
+    e2e_only_blocks: []
+    e2e_only_note: |
+      No e2e_only classification. Repository has no bin/ CLI or UI harness for this slice — IMPL testability remains integration (unit + composition), consistent with
+      IMPL test_coverage_note and S11 pseudocode E2E boundary. IF e2e_only were ever required, set testability e2e_only on the IMPL detail and document e2e_only_reason
+      naming the platform constraint ([PROC-TEST_STRATEGY]).
+    module_boundaries:
+      REQ-MODULE_VALIDATION:
+        summary: |
+          Content scan is a separate cohesive module from SearchRoot: Treegrep::ContentTextMatch owns CONTENT_FILTER_ACTIVE, FILE_BYTE_SIZE, MATCHES_IN_FILE, and documents
+          composition with traversal in essence_pseudocode. Validate ContentTextMatch with unit tests (no traversal) first; then composition tests that wire traverse_for_search
+          callback to matches_in_file with max_content_file_bytes without CLI.
+        modules:
+          - name: Treegrep::ContentTextMatch
+            path: lib/treegrep/content_text_match.rb
+            impl_tokens:
+              - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+            criteria:
+              - Unit isolation — tmpdir files; assert stat gate and line matching; inactive query raises ArgumentError before File.size; nil/zero/non-positive max omits gate per pseudocode.
+              - Edge cases — size == limit skips (REQ example_acceptance); below limit unchanged behavior vs REQ-TREEGREP_CONTENT_TEXT_MATCH.
+              - Composition — SearchRoot.traverse_for_search + callback passes path and options; oversize file omitted from content hits when content filter active.
+          - name: Treegrep::SearchRoot (consumer only for this change)
+            path: lib/treegrep/search_root.rb
+            impl_tokens:
+              - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+              - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+            criteria:
+              - No change required inside traverse_for_search for max-bytes feature; composition tests prove callback still receives each file path and that pipeline order is unchanged.
+    tdd_sequence_planned:
+      description: |
+        Mandatory order per tied/docs/implementation-order.md, [PROC-TIED_DEV_CYCLE], and [PROC-AGENT_REQ_CHECKLIST] S08: (1) unit tests first, (2) unit code via TDD,
+        (3) composition tests first, (4) composition code via TDD, (5) E2E only when justified, (6) validate and sync. This slice is library-only — step (5) is “no product E2E”;
+        guard with existing S11 Phase H / test_coverage_note pattern on IMPL YAML.
+      steps:
+        - order: 1
+          name: (1) Unit tests first
+          maps_to_checklist: S09.RED
+          content: |
+            Add failing tests in test/treegrep/content_text_match_test.rb for FILE_BYTE_SIZE gate and MATCHES_IN_FILE branches (nil/omit max, positive max below/at limit);
+            test names REQ-suffixed per traceability.tests; comment headers with [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-*] [REQ-*] aligned to essence_pseudocode blocks.
+        - order: 2
+          name: (2) Unit code via TDD
+          maps_to_checklist: S09.GREEN / S09.SYNC
+          content: |
+            Implement max_content_file_bytes in ContentTextMatch.matches_in_file; File.size before foreach; green suite; DEBUG/trace comments per AGENTS.md; LEAP if IMPL drifts.
+        - order: 3
+          name: (3) Composition tests first
+          maps_to_checklist: S10
+          content: |
+            Failing test in content_text_match_composition_test.rb — tmp tree with small file (hit) and oversize file (no hit) under same root; active content query + limit wired through callback.
+        - order: 4
+          name: (4) Composition code via TDD
+          maps_to_checklist: S10
+          content: |
+            Wire max_content_file_bytes from caller options into matches_in_file in the traverse pipeline (minimal glue); satisfy composition tests only — no fat logic in SearchRoot.
+        - order: 5
+          name: (5) E2E
+          maps_to_checklist: S11
+          content: Not applicable — no UI/process harness; keep IMPL integration testability and pseudocode S11 E2E boundary comment.
+        - order: 6
+          name: (6) Validate and sync
+          maps_to_checklist: S12–S16
+          content: |
+            Full ruby test suite; tied_validate_consistency; tied_verify if verification-gated; update REQ/IMPL status from tests; MCP + yq -i -P for changed TIED YAML.
+    test_matrix:
+      - test_name: test_matches_in_file_respects_max_file_bytes_REQ_TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_test.rb
+        impl_block_ref: FUNCTION MATCHES_IN_FILE — FILE_BYTE_SIZE gate (positive max_content_file_bytes; sz >= max → empty list)
+        impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] — unit; S09.RED new'
+        testability: unit
+      - test_name: test_traverse_skips_oversize_file_for_content_REQ_TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_composition_test.rb
+        impl_block_ref: COMPOSITION (traverse_for_search callback → MATCHES_IN_FILE with max_content_file_bytes)
+        impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] — integration; S10 new'
+        testability: integration
+      - test_name: test_content_filter_inactive_for_empty_and_whitespace_REQ_TREEGREP_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_test.rb
+        impl_block_ref: FUNCTION CONTENT_FILTER_ACTIVE
+        impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] — regression / guard for inactive query path'
+        testability: unit
+      - test_name: test_matches_in_file_empty_query_raises_REQ_TREEGREP_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_test.rb
+        impl_block_ref: FUNCTION MATCHES_IN_FILE — precondition CONTENT_FILTER_ACTIVE (ArgumentError)
+        impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_TEXT_MATCH
+        token_comments: Inactive query must run before FILE_BYTE_SIZE when max_content_file_bytes passed ([PROC-CITDP] RISK-INACTIVE-QUERY-WITH-LIMIT).
+        testability: unit
+      - test_name: test_user_id_query_matches_line_REQ_TREEGREP_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_test.rb
+        impl_block_ref: FUNCTION MATCHES_IN_FILE — line iteration hit append
+        impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_TEXT_MATCH
+        token_comments: Representative existing unit test for success path without max gate.
+        testability: unit
+      - test_name: test_traverse_user_id_query_returns_hit_with_path_line_REQ_TREEGREP_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_composition_test.rb
+        impl_block_ref: COMPOSITION explicit — TRAVERSE_FOR_SEARCH + content callback
+        impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_TEXT_MATCH
+        token_comments: Representative existing integration test; must remain green when max keyword defaults nil.
+        testability: integration
+  tdd_sequence_executed:
+    checklist_steps: S09–S11
+    proc_tokens:
+      - PROC-TIED_DEV_CYCLE
+      - PROC-AGENT_REQ_CHECKLIST
+    s09_unit: |
+      RED/GREEN: test_matches_in_file_respects_max_file_bytes_REQ_TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH; implementation uses private
+      skip_content_line_reads_for_byte_cap? (positive Integer + File.size >= max) before File.foreach — LEAP aligned IMPL essence_pseudocode with Ruby structure.
+    s10_composition: |
+      test_traverse_skips_oversize_file_for_content_REQ_TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH — traverse_for_search callback passes max_content_file_bytes into matches_in_file; thin glue only (no SearchRoot logic change).
+    s11_e2e: |
+      Not applicable (no bin/ CLI or UI). s11_phase_h_test.rb carries REQ cross-ref maintenance; integration testability only — no e2e_only IMPL blocks.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: true
+    test_run:
+      command: |
+        ruby -Ilib:test -e 'Dir["test/**/*_test.rb"].each { |f| load f }'
+      last_recorded_counts: 74 runs, 225 assertions, 0 failures, 0 errors, 0 skips (2026-03-22 S12/S15)
+    lint: |
+      No RuboCop/Standard in repo; ruby -c on touched lib and tests as needed.
+    token_validation:
+      tools:
+        - tied_validate_consistency (MCP tied-yaml)
+      result: ok true (2026-03-22)
+    external_documentation: README.md and CHANGELOG.md updated (S14) for ContentTextMatch and max_content_file_bytes.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-22"
+    readme: |
+      Project layout + “Content text matching” usage; max_content_file_bytes semantics (>= limit, positive Integer only); test commands use -Ilib:test.
+    changelog: |
+      "[Unreleased] Added" — Treegrep::ContentTextMatch summary including max_content_file_bytes; content test file list extended.
+  s12_final_validation:
+    checklist_step: S12
+    completed_at: "2026-03-22"
+    three_way_alignment_summary: |
+      IMPL essence_pseudocode documents SKIP_CONTENT_LINE_READS_FOR_BYTE_CAP and MATCHES_IN_FILE delegation; tests and lib/treegrep/content_text_match.rb share
+      REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH, ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH, IMPL-TREEGREP_CONTENT_TEXT_MATCH on gate and composition rows.
+      No e2e_only blocks for this slice.
+    module_validation: |
+      [REQ-MODULE_VALIDATION] ContentTextMatch validated in isolation (content_text_match_test.rb) then with traverse (content_text_match_composition_test.rb) before declaring complete.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-22"
+    summary: |
+      LEAP: pseudocode updated for skip_content_line_reads_for_byte_cap?; semantic-tokens REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH status Implemented;
+      implementation index fields synced via MCP yaml_index_update (split payloads after JSON error); REQ/ARCH detail metadata bumped; SUB-YAML yq per file.
+      Canonical TIED path: workspace treegrep/tied (not checklist template stdd/tied).
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        Early test_strategy / pseudocode drafts inlined FILE_BYTE_SIZE inside MATCHES_IN_FILE; production extracts skip_content_line_reads_for_byte_cap? — LEAP updated IMPL detail essence_pseudocode (SKIP_CONTENT_LINE_READS_FOR_BYTE_CAP) and code_locations.
+      - |
+        REQ detail status lagged requirements index after tied_verify (Planned vs Implemented) — fixed via yaml_detail_update in S12.
+      - |
+        MCP yaml_index_update for IMPL with large nested JSON failed once (brace/parse error) — recovered by splitting into multiple yaml_index_update calls.
+      - |
+        S13: shallow merge risk on implementation index noted in RISK-TIED-MCP-SHALLOW-MERGE; mitigated by smaller MCP updates + detail file as authority.
+    tied_stack_updates_required:
+      - None for this change request; follow-on work (e.g. traversal-level skip, CLI) would be new REQ/CITDP items.
+    record_status: |
+      Shipped max-bytes content gate: 74 tests / 225 assertions; TIED + README + CHANGELOG aligned; REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH Implemented;
+      IMPL-TREEGREP_CONTENT_TEXT_MATCH Active. CITDP persisted at project docs/citdp and mirrored to stdd docs/citdp per checklist path when available.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-22"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_CONTENT_MAX_FILE_SIZE.yaml
+    storage_path_checklist_mirror: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_CONTENT_MAX_FILE_SIZE.yaml
+    policy_note: |
+      CITDP YAML lives outside tied/; not tied-yaml MCP index. Validate with yq -i -P only. citdp-policy.md not present under this repo’s tied/docs; project convention is docs/citdp/.
+    sub_yaml: |
+      yq -i -P once per absolute path (do not pass multiple CITDP files in one yq invocation — multi-arg yq can corrupt streams).
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-22"
+      step_completed: S15
+      note: |
+        S15 [PROC-AGENT_REQ_CHECKLIST]: CITDP record completed — change_definition, impact_analysis, risk/test_strategy (prior), tdd_sequence_executed,
+        completion_criteria, s12–s14 summaries, leap_feedback, s15_persistence paths; record.status complete; SUB-YAML on primary + mirror.

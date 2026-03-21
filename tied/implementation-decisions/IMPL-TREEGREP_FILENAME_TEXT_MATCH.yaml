@@ -122,7 +122,7 @@ IMPL-TREEGREP_FILENAME_TEXT_MATCH:
     # How: Full run — resolve root, record summary, traverse, filter by basename; invalid file-name regex fails before match collection when compile runs at traverse start; on-disk path spelling preserved in emitted paths.
     COMPOSITION (composed_with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT, IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT via SearchRoot.traverse_for_search):
       # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
-      # How: ATTACH_SUMMARY_SEARCH_ROOT is defined in IMPL-TREEGREP_DEFAULT_SEARCH_ROOT; must run after successful EFFECTIVE_SEARCH_ROOT and before TRAVERSE_FOR_SEARCH; TRAVERSE_FOR_SEARCH is owned by IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT. Filename matcher does not replace either IMPL — callback composition only. EFFECTIVE_SEARCH_ROOT delegates explicit user_root_path to RESOLVE_EXPLICIT_SEARCH_ROOT, which applies [IMPL-TREEGREP_MISSING_SEARCH_ROOT] and [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] in the same resolver code path ([IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]) — this IMPL depends on that ordering but does not redefine those errors.
+      # How: ATTACH_SUMMARY_SEARCH_ROOT is defined in IMPL-TREEGREP_DEFAULT_SEARCH_ROOT; must run after successful EFFECTIVE_SEARCH_ROOT and before TRAVERSE_FOR_SEARCH; TRAVERSE_FOR_SEARCH is owned by IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT. Filename matcher does not replace either IMPL — callback composition only. EFFECTIVE_SEARCH_ROOT delegates explicit user_root_path to RESOLVE_EXPLICIT_SEARCH_ROOT, which applies [IMPL-TREEGREP_MISSING_SEARCH_ROOT] and [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] in the same resolver code path ([IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]) — this IMPL depends on that ordering but does not redefine those errors. Cross-IMPL — combined filename + content pipelines call FILE_NAME_TEXT_KEEP (this IMPL) before CALL MATCHES_IN_FILE from [IMPL-TREEGREP_CONTENT_TEXT_MATCH] on the same file_path ([ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]).
       ORDER: EFFECTIVE_SEARCH_ROOT → (on success) ATTACH_SUMMARY_SEARCH_ROOT → TRAVERSE_FOR_SEARCH with match_callback that applies FILE_NAME_TEXT_KEEP → emit path if true
       SHARED_DATA: effective_root from EFFECTIVE_SEARCH_ROOT; run_summary.effective_search_root from ATTACH_SUMMARY_SEARCH_ROOT; file paths from TRAVERSE_FOR_SEARCH (same module lib/treegrep/search_root.rb for root pipeline; lib/treegrep/filename_text_match.rb for keep predicate).
       PRE: path is a regular file from traversal under effective root
@@ -209,6 +209,6 @@ IMPL-TREEGREP_FILENAME_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_FILENAME_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T14:00:00.000Z"
+      date: "2026-03-21T12:00:00.000Z"
       author: AI Agent
-      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] cross-IMPL resolver deps in COMPOSITION
+      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] COMPOSITION cross-IMPL note with IMPL-TREEGREP_CONTENT_TEXT_MATCH

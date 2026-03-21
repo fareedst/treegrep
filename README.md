@@ -1,6 +1,6 @@
 # treegrep
 
-Ruby library for resolving a search root (current working directory by default or an explicit path), attaching it to a run summary, and traversing regular files under that root. Behavior is driven by the project’s TIED requirements (`REQ-TREEGREP_*`).
+Ruby library for resolving a search root (current working directory by default or an explicit path), attaching it to a run summary, traversing regular files under that root, and scanning file contents for literal substring queries (with optional case modes and a configurable maximum file size for content reads). Behavior is driven by the project’s TIED requirements (`REQ-TREEGREP_*`).
 
 ## Requirements
 
@@ -10,7 +10,8 @@ Ruby library for resolving a search root (current working directory by default o
 
 - `lib/treegrep/search_root.rb` — `Treegrep::SearchRoot`
 - `lib/treegrep/filename_text_match.rb` — `Treegrep::FilenameTextMatch` (basename filter: `case_sensitive`, `smart_case`, `regex`, optional `regexp:`; `filename_regexp!` to compile once; `InvalidFilenameRegexError` when the pattern is invalid)
-- `test/treegrep/` — Minitest unit and composition tests (including pipeline and filename-filter scenarios)
+- `lib/treegrep/content_text_match.rb` — `Treegrep::ContentTextMatch` (`content_filter_active?`, `matches_in_file` with `case_sensitive`, `smart_case`, optional `max_content_file_bytes`: positive `Integer` skips line reads when `File.size(path) >= max`, returning no hits; `nil` omits the gate)
+- `test/treegrep/` — Minitest unit and composition tests (search root, filename filter, content scan, pipelines)
 
 ## Usage
 
@@ -28,6 +29,26 @@ Treegrep::SearchRoot.attach_summary_search_root(summary, root)
 paths = []
 Treegrep::SearchRoot.traverse_for_search(root) { |p| paths << p if p.end_with?(".rb") }
 ```
+
+### Content text matching
+
+```ruby
+require "treegrep/content_text_match"
+
+query = "needle"
+next unless Treegrep::ContentTextMatch.content_filter_active?(query)
+
+# Per-file hits: array of { line_number:, line: } (1-based lines, UTF-8, newline stripped from `:line`).
+hits = Treegrep::ContentTextMatch.matches_in_file(
+  "/path/to/file.txt",
+  query,
+  case_sensitive: true,
+  smart_case: false,
+  max_content_file_bytes: 1_048_576 # optional; omit or nil to scan any size
+)
+```
+
+With a positive `Integer` `max_content_file_bytes`, files whose on-disk byte size is **greater than or equal** to that value are not read for content and produce an empty hit list (same as “no match”), which is useful when composing with `traverse_for_search`: pass the same keyword from your callback into `matches_in_file`. Non-integer values do not enable the gate (only a positive `Integer` does). An empty or whitespace-only query is not a content filter; `matches_in_file` raises `ArgumentError` if the query is inactive—use `content_filter_active?` first.
 
 ### Explicit user root
 
@@ -54,22 +75,27 @@ If `process_cwd` names an **existing path that is not a directory** (for example
 From the repository root:
 
 ```bash
-ruby -Itest -e "Dir.glob('test/**/*_test.rb').each { |f| load f }"
+ruby -Ilib:test -e 'Dir["test/**/*_test.rb"].each { |f| load f }'
 ```
 
-Or individual files:
+Or individual files (add `-Ilib` so `lib/` is on the load path):
 
 ```bash
-ruby -Itest test/treegrep/search_root_test.rb
-ruby -Itest test/treegrep/search_root_composition_test.rb
-ruby -Itest test/treegrep/filename_text_match_test.rb
-ruby -Itest test/treegrep/filename_text_match_case_sensitive_test.rb
-ruby -Itest test/treegrep/filename_text_match_case_insensitive_test.rb
-ruby -Itest test/treegrep/filename_text_match_smart_case_test.rb
-ruby -Itest test/treegrep/filename_text_match_regex_test.rb
-ruby -Itest test/treegrep/filename_text_match_invalid_regex_test.rb
-ruby -Itest test/treegrep/filename_text_match_composition_test.rb
-ruby -Itest test/treegrep/s11_phase_h_test.rb
+ruby -Ilib:test test/treegrep/search_root_test.rb
+ruby -Ilib:test test/treegrep/search_root_composition_test.rb
+ruby -Ilib:test test/treegrep/filename_text_match_test.rb
+ruby -Ilib:test test/treegrep/filename_text_match_case_sensitive_test.rb
+ruby -Ilib:test test/treegrep/filename_text_match_case_insensitive_test.rb
+ruby -Ilib:test test/treegrep/filename_text_match_smart_case_test.rb
+ruby -Ilib:test test/treegrep/filename_text_match_regex_test.rb
+ruby -Ilib:test test/treegrep/filename_text_match_invalid_regex_test.rb
+ruby -Ilib:test test/treegrep/filename_text_match_composition_test.rb
+ruby -Ilib:test test/treegrep/content_text_match_test.rb
+ruby -Ilib:test test/treegrep/content_text_match_case_sensitive_test.rb
+ruby -Ilib:test test/treegrep/content_text_match_case_insensitive_test.rb
+ruby -Ilib:test test/treegrep/content_text_match_smart_case_test.rb
+ruby -Ilib:test test/treegrep/content_text_match_composition_test.rb
+ruby -Ilib:test test/treegrep/s11_phase_h_test.rb
 ```
 
 ## Methodology

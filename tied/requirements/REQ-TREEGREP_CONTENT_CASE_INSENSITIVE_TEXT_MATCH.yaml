@@ -1,0 +1,57 @@
+REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH:
+  name: Content case-insensitive text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: A content text search can ignore letter case when case_sensitive is false. Hit records use the original line text from the file. Locale-specific folding follows Ruby String#downcase. Highlighting the matched substring is out of scope.
+  rationale:
+    why: Users often do not remember exact capitalization inside files.
+    problems_solved:
+      - Missed matches when only case differs
+    benefits:
+      - Familiar case-insensitive literal search on lines
+  boundary_conditions:
+    - Reported line content preserves original letter case from the file
+  out_of_scope:
+    - Highlighting the matched substring
+    - Locale-specific case rules beyond Ruby String#downcase
+  satisfaction_criteria:
+    - criterion: When insensitive mode is selected, letter case is ignored for literal substring matching on each line
+    - criterion: Each hit line field shows the file line as read, not a normalized-case copy
+  example_acceptance:
+    given: A file contains Token
+    when: A content search for token in text mode with insensitive case is run
+    then: The file is returned and the hit line shows Token
+  validation_criteria:
+    - method: Automated test
+      coverage: Unit matches_in_file case_sensitive false; composition traverse
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    tests:
+      - test_token_query_matches_Token_line_when_insensitive_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - test_insensitive_hit_line_preserves_original_case_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - test_traverse_Token_line_insensitive_token_query_finds_original_line_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T23:00:00.000Z"
+      author: AI Agent
+      reason: REQ detail schema parity after MCP create

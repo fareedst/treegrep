@@ -1,0 +1,59 @@
+REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH:
+  name: Content case-sensitive text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: A content text search can require exact letter case when case_sensitive mode is selected. Non-letter characters match literally. Reported hit lines use original file line text. Locale-specific case folding is out of scope.
+  rationale:
+    why: Users need to distinguish matches that differ only by letter case in file bodies.
+    problems_solved:
+      - Ambiguous hits when case should matter
+    benefits:
+      - Predictable exact-case substring search on lines
+  boundary_conditions:
+    - Matching line text in results is the original line from the file (not normalized case)
+  out_of_scope:
+    - Locale-specific case rules (Unicode tailoring)
+  satisfaction_criteria:
+    - criterion: In case_sensitive mode, letter case in the query must match the file line exactly for a substring hit
+    - criterion: Non-letter characters in query and line are compared literally
+  example_acceptance:
+    given: A file contains Token
+    when: A content search for token in text mode with sensitive case is run
+    then: No match is returned
+  validation_criteria:
+    - method: Automated test
+      coverage: Line Token; queries token vs Token; composition traverse
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    tests:
+      - test_token_query_does_not_match_Token_line_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - test_Token_query_matches_Token_line_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - test_matching_line_is_original_file_content_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - test_default_case_sensitive_true_same_as_explicit_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - test_non_letter_query_matched_literally_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - test_traverse_Token_line_token_query_no_hit_Token_query_hit_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T22:00:00.000Z"
+      author: AI Agent
+      reason: REQ detail tests list and schema parity

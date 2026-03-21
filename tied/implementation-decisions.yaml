@@ -615,3 +615,107 @@ IMPL-TREEGREP_FILENAME_TEXT_MATCH:
       date: "2026-03-22T16:00:00.000Z"
       author: AI Agent
       reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] persist IMPL index; detail authoritative in IMPL-TREEGREP_FILENAME_TEXT_MATCH.yaml
+IMPL-TREEGREP_CONTENT_TEXT_MATCH:
+  name: Content literal text scan per file
+  status: Active
+  cross_references:
+    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+  detail_file: implementation-decisions/IMPL-TREEGREP_CONTENT_TEXT_MATCH.yaml
+  testability: integration
+  test_coverage_note: Unit tests for content_filter_active?, matches_in_file, and the max_content_file_bytes gate (Ruby skip_content_line_reads_for_byte_cap?); composition binds SearchRoot.traverse_for_search with content scan.
+  rationale:
+    why: Delivers REQ-TREEGREP_CONTENT_TEXT_MATCH, REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH, REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH, REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH, and REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH as a filesystem-reading helper composed after traversal.
+    problems_solved:
+      - Untestable ad-hoc file reads in callbacks
+    benefits:
+      - Explicit active-query gate and line hit records
+  implementation_approach:
+    summary: Treegrep::ContentTextMatch.content_filter_active?(content_query) and matches_in_file(path, content_query, case_sensitive:, smart_case:, max_content_file_bytes:) — inactive query raises ArgumentError; optional positive Integer max_content_file_bytes delegates to private skip_content_line_reads_for_byte_cap? (File.size on same path string; size >= max returns empty before foreach); nil or non-Integer omits gate; smart_case and line rules unchanged when scan runs; hit :line is always original line from file.
+    details:
+      - lib/treegrep/content_text_match.rb
+      - Whitespace-only query is inactive (no content filter)
+      - Stat and line iteration use the same path string; syscall errors propagate (see essence_pseudocode in detail file)
+  code_locations:
+    files:
+      - path: lib/treegrep/content_text_match.rb
+        description: ContentTextMatch.content_filter_active?, matches_in_file, skip_content_line_reads_for_byte_cap?
+    functions:
+      - name: content_filter_active?
+        file: lib/treegrep/content_text_match.rb
+        description: True when stripped content query is non-empty
+      - name: matches_in_file
+        file: lib/treegrep/content_text_match.rb
+        description: Literal line substring scan; case_sensitive, optional smart_case, optional max_content_file_bytes; ArgumentError when query inactive
+      - name: skip_content_line_reads_for_byte_cap?
+        file: lib/treegrep/content_text_match.rb
+        description: Private — true when max is positive Integer and File.size(path) >= max (no line reads for content hits)
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    requirements:
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    tests:
+      - test_user_id_query_matches_line_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_traverse_user_id_query_returns_hit_with_path_line_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_traverse_empty_content_query_collects_all_paths_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_token_query_does_not_match_Token_line_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - test_Token_query_matches_Token_line_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - test_matching_line_is_original_file_content_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - test_default_case_sensitive_true_same_as_explicit_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - test_non_letter_query_matched_literally_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - test_traverse_Token_line_token_query_no_hit_Token_query_hit_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - test_token_query_matches_Token_line_when_insensitive_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - test_insensitive_hit_line_preserves_original_case_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - test_traverse_Token_line_insensitive_token_query_finds_original_line_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - test_token_smart_matches_Token_line_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_TOken_smart_does_not_match_Token_line_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_tok3n_smart_matches_Tok3n_line_when_no_upper_in_query_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_Tok3n_smart_requires_matching_case_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_smart_case_true_ignores_case_sensitive_true_for_lowercase_query_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_smart_case_true_ignores_case_sensitive_false_when_query_has_upper_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_traverse_Token_line_smart_token_vs_TOken_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_matches_in_file_respects_max_file_bytes_REQ_TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - test_traverse_skips_oversize_file_for_content_REQ_TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    code_annotations:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+  related_decisions:
+    depends_on: []
+    composed_with:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    see_also:
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-21T18:30:00.000Z"
+      author: AI Agent
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] IMPL index full record persisted (restored after merge); detail authoritative in IMPL-TREEGREP_CONTENT_TEXT_MATCH.yaml

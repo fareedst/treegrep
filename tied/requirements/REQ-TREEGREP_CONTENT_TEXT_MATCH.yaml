@@ -1,0 +1,73 @@
+REQ-TREEGREP_CONTENT_TEXT_MATCH:
+  name: Content literal text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: A search can return files whose contents contain a text query. In text mode the content query is a literal substring. Each content match yields file path, 1-based line number, and the matching line text. Files with no matching line are omitted when the content filter is active. An empty or whitespace-only content query does not filter by content. Context lines before or after a match are out of scope.
+  rationale:
+    why: Users need to locate files by substring inside file bodies, not only by file name.
+    problems_solved:
+      - Cannot find files by interior text
+    benefits:
+      - Predictable literal matching
+      - Line-accurate hits
+  boundary_conditions:
+    - Empty or whitespace-only content query does not apply a content filter
+  out_of_scope:
+    - Showing lines before or after the match
+    - Content regex mode
+  satisfaction_criteria:
+    - criterion: In text mode the content query is treated as literal text (substring)
+    - criterion: Each hit includes file path, line number, and the full matching line text
+    - criterion: When the content filter is active, files without a matching line are not returned
+    - criterion: An empty or whitespace-only content query does not filter results by content
+  example_acceptance:
+    given: A file contains the line user_id=42
+    when: A content search for user_id in text mode is run
+    then: The file is returned with the matching line number and line text
+  validation_criteria:
+    - method: Automated test
+      coverage: Unit matches_in_file and composition traverse with active vs inactive content query
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    tests:
+      - test_user_id_query_matches_line_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_no_match_returns_empty_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_dot_in_query_is_literal_not_regex_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_multiple_matching_lines_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_content_filter_inactive_for_empty_and_whitespace_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_matches_in_file_empty_query_raises_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_traverse_user_id_query_returns_hit_with_path_line_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_traverse_empty_content_query_collects_all_paths_REQ_TREEGREP_CONTENT_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+    related_to:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_CONTENT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T23:30:00.000Z"
+      author: AI Agent
+      reason: Repaired file after accidental multi-doc yq merge; single REQ document only

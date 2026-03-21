@@ -1,0 +1,60 @@
+REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH:
+  name: Content max file size for text scan
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: A content text scan can skip files whose on-disk size is at or above a configured byte limit. When the limit applies, those files produce no content matches and are omitted when the content filter is active. When no limit is configured (nil or omitted), all eligible files are scanned as in REQ-TREEGREP_CONTENT_TEXT_MATCH.
+  rationale:
+    why: Scanning very large files for substring search can be slow and memory-heavy; callers need a predictable cap.
+    problems_solved:
+      - Unbounded reads on huge files
+    benefits:
+      - Bounded work per file
+      - Composable with existing content modes
+  boundary_conditions:
+    - Size is the byte length of the regular file at the traversed path (platform stat semantics)
+    - Limit comparison uses at-or-above for skip (size >= limit → no content scan)
+  out_of_scope:
+    - Partial or streaming scan of files above the limit
+    - Listing or reporting skipped paths in the run output
+    - Per-extension or MIME-based limits
+    - Disk quota and permission errors beyond current generic behavior
+  satisfaction_criteria:
+    - criterion: When a positive byte limit is configured, files with size greater than or equal to that limit are not scanned for content and yield no content hits
+    - criterion: When no limit is configured, content matching behavior is unchanged from REQ-TREEGREP_CONTENT_TEXT_MATCH for file size
+    - criterion: Files below the limit are scanned with the same literal line and case-mode rules as today
+  example_acceptance:
+    given: A file is 10 bytes and contains needle; the configured limit is 10 bytes
+    when: A content search for needle is run with the limit active
+    then: The file is not returned as a content match
+  validation_criteria:
+    - method: Automated test
+      coverage: Unit matches_in_file with max bytes; composition traverse with oversize file
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    tests:
+      - test_matches_in_file_respects_max_file_bytes_REQ_TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - test_traverse_skips_oversize_file_for_content_REQ_TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-22T12:00:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced to code/tests; semantic-tokens + IMPL pseudo-code aligned
