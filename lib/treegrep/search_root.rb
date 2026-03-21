@@ -4,16 +4,20 @@ require "find"
 
 module Treegrep
   module SearchRoot
+    class InvalidSearchRootError < StandardError; end
+
     module_function
 
     # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
-    # How: FUNCTION EFFECTIVE_SEARCH_ROOT — empty user_root_path uses CANONICAL_DIRECTORY_PATH(process_cwd); else explicit branch (TBD).
+    # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+    # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
+    # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
+    # How: FUNCTION EFFECTIVE_SEARCH_ROOT — empty user_root_path → default_branch_effective_root(process_cwd); else RESOLVE_EXPLICIT_SEARCH_ROOT.
     def effective_search_root(user_root_path, process_cwd)
       if empty_user_root?(user_root_path)
-        canonical_directory_path(process_cwd)
+        default_branch_effective_root(process_cwd)
       else
-        raise NotImplementedError,
-              "EFFECTIVE_SEARCH_ROOT delegation to RESOLVE_EXPLICIT_SEARCH_ROOT — [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] next RED"
+        resolve_explicit_search_root(user_root_path, process_cwd)
       end
     end
 
@@ -44,11 +48,37 @@ module Treegrep
     end
 
     # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
-    # How: Guard for pseudo-code IF user_root_path IS absent OR == "".
+    # How: TRIM_TO_EMPTY / empty_user_root? — absent, empty, or whitespace-only uses default-root branch (not explicit path).
     def empty_user_root?(user_root_path)
-      user_root_path.nil? || user_root_path.to_s.empty?
+      user_root_path.nil? || user_root_path.to_s.strip.empty?
     end
 
-    private_class_method :canonical_directory_path, :display_path, :empty_user_root?
+    # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+    # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
+    # How: FUNCTION EFFECTIVE_SEARCH_ROOT THEN-branch — CANONICAL_DIRECTORY_PATH(process_cwd); Errno::ENOENT → InvalidSearchRootError (message pattern shared with missing explicit root slice).
+    def default_branch_effective_root(process_cwd)
+      canonical_directory_path(process_cwd)
+    rescue Errno::ENOENT
+      raise InvalidSearchRootError, "Search root does not exist: #{process_cwd}"
+    end
+
+    # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+    # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
+    # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
+    # How: FUNCTION RESOLVE_EXPLICIT_SEARCH_ROOT — expand_path then CANONICAL_DIRECTORY_PATH; ENOENT → missing-path error;
+    # resolved non-directory (e.g. file; symlinks followed per platform) → directory-required error.
+    def resolve_explicit_search_root(user_root_path, process_cwd)
+      joined = File.expand_path(user_root_path.to_s, process_cwd.to_s)
+      canonical = canonical_directory_path(joined)
+      unless File.directory?(canonical)
+        raise InvalidSearchRootError, "Search root must be a directory: #{user_root_path}"
+      end
+      canonical
+    rescue Errno::ENOENT
+      raise InvalidSearchRootError, "Search root does not exist: #{user_root_path}"
+    end
+
+    private_class_method :canonical_directory_path, :default_branch_effective_root, :display_path,
+                         :empty_user_root?, :resolve_explicit_search_root
   end
 end

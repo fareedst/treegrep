@@ -1,0 +1,56 @@
+REQ-TREEGREP_SEARCH_ROOT_DIRECTORY:
+  name: Search root must be a directory
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When a non-empty explicit search root resolves to an existing path that is not a directory (e.g. a regular file), the run fails with an error that states a directory is required, no matches are returned, and traversal does not run. A symbolic link to a directory is treated as a directory after resolution (symlink policy). Auto-converting a file path to its parent directory is out of scope.
+  rationale:
+    why: Using a file as a search root is ambiguous and differs from subtree search expectations.
+    problems_solved:
+      - Silent or confusing behavior when the root is a file
+    benefits:
+      - Explicit failure mode
+      - Clear requirement for operators
+  boundary_conditions:
+    - A symbolic link to a directory follows resolution semantics (e.g. realpath) and is accepted as a directory root
+  out_of_scope:
+    - Auto-converting a file path into its parent directory
+  satisfaction_criteria:
+    - criterion: A file path cannot be used as the explicit search root
+    - criterion: No file matches are returned when the root is not a directory
+    - criterion: The error states that a directory is required
+  example_acceptance:
+    given: README.md exists as a file
+    when: A search is run with root path README.md
+    then: The run fails with an error stating that the root must be a directory
+  validation_criteria:
+    - method: Automated test
+      coverage: README.md file in cwd used as root; assert failure message requires directory
+    - method: Automated test
+      coverage: Symlink to directory as root resolves successfully to the directory
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+    implementation:
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+    tests:
+      - test_effective_search_root_file_path_requires_directory_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_effective_search_root_symlink_to_directory_resolves_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+    code_annotations:
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+    related_to:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T18:00:00.000Z"
+      author: AI Agent
+      reason: S13 tied_verify after passing tests [PROC-AGENT_REQ_CHECKLIST]

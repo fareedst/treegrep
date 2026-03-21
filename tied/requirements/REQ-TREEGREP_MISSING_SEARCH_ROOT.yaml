@@ -1,0 +1,58 @@
+REQ-TREEGREP_MISSING_SEARCH_ROOT:
+  name: Missing search root path fails clearly
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When the user supplies a non-empty search root path that does not exist on the filesystem, the run fails with an error that names that path, no matches are produced, and traversal does not run. Suggesting alternative paths is out of scope.
+  rationale:
+    why: Silent failure or ambiguous errors make directory searches unsafe to script and hard to debug.
+    problems_solved:
+      - Searching a typo path appears to succeed with zero hits
+      - Users cannot tell which path failed
+    benefits:
+      - Deterministic failure
+      - Actionable error message
+  boundary_conditions:
+    - A blank or whitespace-only string is not an explicit path; it follows default-root behavior (REQ-TREEGREP_DEFAULT_SEARCH_ROOT)
+  out_of_scope:
+    - Suggesting alternative paths
+  satisfaction_criteria:
+    - criterion: A non-existent explicit root path causes the run to fail
+    - criterion: No file matches are returned when the root path does not exist
+    - criterion: The error identifies the invalid root path (the user-supplied path string)
+  example_acceptance:
+    given: No directory exists at /tmp/nope
+    when: A search is run with root path /tmp/nope
+    then: The run fails with an error that names /tmp/nope and returns no matches
+  validation_criteria:
+    - method: Automated test
+      coverage: Absolute path under /tmp that does not exist; assert typed error message contains that path; assert traversal callback never invoked
+    - method: Automated test
+      coverage: Relative missing path from cwd; error message includes the user-supplied relative segment
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+    implementation:
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+    tests:
+      - test_effective_search_root_missing_absolute_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_effective_search_root_missing_relative_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_pipeline_missing_explicit_root_aborts_before_traverse_REQ_TREEGREP_MISSING_SEARCH_ROOT
+    code_annotations:
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+    related_to:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_MISSING_SEARCH_ROOT.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T18:00:00.000Z"
+      author: AI Agent
+      reason: S13 tied_verify after passing tests [PROC-AGENT_REQ_CHECKLIST]

@@ -1,0 +1,94 @@
+IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY:
+  name: Reject non-directory after canonical explicit root
+  status: Active
+  testability: integration
+  test_coverage_note: |
+    S11 [PROC-AGENT_REQ_CHECKLIST]: No E2E-only behavior — directory guard is library-only; testability is integration
+    (unit + composition), not e2e_only. Future UI-only entry points would require e2e_only, e2e_only_reason,
+    pseudocode E2E boundary, and E2E tests.
+  cross_references:
+    - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+    - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+  rationale:
+    why: Explicit resolution already canonicalizes paths; a post-check distinguishes files from directories without conflating ENOENT.
+    problems_solved:
+      - File paths slipping through to Find.find
+    benefits:
+      - Clear error distinct from missing path
+  implementation_approach:
+    summary: 'In resolve_explicit_search_root after File.realpath succeeds, unless File.directory?(canonical) raise InvalidSearchRootError with message Search root must be a directory: <user_root_path>. ENOENT remains mapped to missing-path message in the same rescue.'
+    details:
+      - 'Symlink to directory: realpath yields directory path; directory? true'
+      - 'REQ-MODULE_VALIDATION: Directory guard validated in unit tests and composition file-as-root pipeline test.'
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
+    # Summary: After explicit root path exists and realpath succeeds, require the canonical path to be a directory; otherwise fail with a message that a directory is required.
+
+    # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
+    # S11 E2E boundary: none in repository (no bin/, no UI); not e2e_only — coverage is unit and composition only.
+
+    # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+    # How: Runs inside RESOLVE_EXPLICIT_SEARCH_ROOT after CANONICAL_DIRECTORY_PATH succeeds; distinct from ENOENT ([IMPL-TREEGREP_MISSING_SEARCH_ROOT]).
+    CONTRACT REQUIRE_DIRECTORY_ROOT:
+      # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
+      # How: Contract for post-realpath directory requirement; implemented inline in Ruby resolve_explicit_search_root after rescue scope for missing path.
+      INPUT: user_root_path: non-empty string; canonical: absolute path from CANONICAL_DIRECTORY_PATH(joined)
+      OUTPUT: same canonical when File.directory?(canonical)
+      ON failure: RAISE InvalidSearchRootError WITH message stating directory required AND identifying user_root_path
+
+    # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
+    # How: Symlink to directory — CANONICAL_DIRECTORY_PATH follows links; directory? uses resolved path per platform symlink policy.
+    PROCEDURE ASSERT_CANONICAL_IS_DIRECTORY(user_root_path, canonical):
+      # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
+      # How: Logical slice matching Ruby directory guard; same procedure name optional in code (inlined in RESOLVE_EXPLICIT_SEARCH_ROOT).
+      IF NOT File.directory?(canonical) THEN
+        # How: Emit directory-required message naming user-supplied root (not canonical) for UX parity with missing-path IMPL.
+        RAISE InvalidSearchRootError WITH "Search root must be a directory: " + user_root_path
+      END IF
+    END PROCEDURE
+
+    # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+    # How: Ordering relative to sibling IMPLs — directory check runs only after successful realpath (missing path fails first); then RETURN canonical to caller for ATTACH and TRAVERSE pipeline.
+    COMPOSITION (composed_with IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT, IMPL-TREEGREP_MISSING_SEARCH_ROOT, IMPL-TREEGREP_DEFAULT_SEARCH_ROOT):
+      # How: Cross-IMPL — ASSERT_CANONICAL_IS_DIRECTORY semantics are folded into FUNCTION RESOLVE_EXPLICIT_SEARCH_ROOT after IMPL-TREEGREP_MISSING_SEARCH_ROOT ENOENT handling.
+      ORDER: EXPAND_PATH → CANONICAL_DIRECTORY_PATH → (on ENOENT → missing IMPL error) → ASSERT_CANONICAL_IS_DIRECTORY → RETURN canonical → (caller) ATTACH_SUMMARY_SEARCH_ROOT → TRAVERSE_FOR_SEARCH
+      SHARED_DATA: lib/treegrep/search_root.rb; InvalidSearchRootError shared with IMPL-TREEGREP_MISSING_SEARCH_ROOT; effective_root from IMPL-TREEGREP_DEFAULT_SEARCH_ROOT EFFECTIVE_SEARCH_ROOT.
+      PRE: canonical path exists (realpath succeeded).
+      POST: canonical is a directory or resolver raised before attach/traverse.
+  code_locations:
+    files:
+      - path: lib/treegrep/search_root.rb
+        description: resolve_explicit_search_root directory guard after canonical_directory_path
+    functions:
+      - name: resolve_explicit_search_root
+        file: lib/treegrep/search_root.rb
+        description: Directory check post-realpath [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+    requirements:
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    tests:
+      - test_effective_search_root_file_path_requires_directory_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_effective_search_root_symlink_to_directory_resolves_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+    code_annotations:
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+  related_decisions:
+    depends_on: []
+    composed_with:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    see_also:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  detail_file: implementation-decisions/IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T12:00:00.000Z"
+      author: AI Agent
+      reason: S12 final validation — module validation note [PROC-AGENT_REQ_CHECKLIST]

@@ -262,7 +262,7 @@ REQ-TREEGREP_DEFAULT_SEARCH_ROOT:
   type: REQ
   name: Default search root
   category: Functional
-  status: Active
+  status: Implemented
   description: When no root path is given (or empty), search from process cwd; summary shows effective search root. (See REQ detail for full description.)
   cross_references:
     - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
@@ -270,7 +270,9 @@ REQ-TREEGREP_DEFAULT_SEARCH_ROOT:
   source_index: requirements.yaml
   detail_file: requirements/REQ-TREEGREP_DEFAULT_SEARCH_ROOT.yaml
   metadata:
-    last_updated: "2026-03-23T00:00:00.000Z"
+    last_updated:
+      date: "2026-03-21T18:00:00.000Z"
+      reason: S13 tied_verify [PROC-AGENT_REQ_CHECKLIST]
 ARCH-TREEGREP_DEFAULT_SEARCH_ROOT:
   type: ARCH
   name: Default search root uses process cwd
@@ -287,8 +289,8 @@ ARCH-TREEGREP_DEFAULT_SEARCH_ROOT:
 IMPL-TREEGREP_DEFAULT_SEARCH_ROOT:
   type: IMPL
   name: Resolve default search root from cwd
-  status: Planned
-  description: EFFECTIVE_SEARCH_ROOT dispatch, ATTACH_SUMMARY_SEARCH_ROOT; composed_with IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT; see detail essence_pseudocode.
+  status: Active
+  description: 'EFFECTIVE_SEARCH_ROOT (empty_user_root? → default_branch_effective_root: realpath + ENOENT→InvalidSearchRootError; else RESOLVE_EXPLICIT_SEARCH_ROOT), ATTACH_SUMMARY_SEARCH_ROOT; essence_pseudocode authoritative; composed_with IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT.'
   cross_references:
     - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
     - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
@@ -296,13 +298,14 @@ IMPL-TREEGREP_DEFAULT_SEARCH_ROOT:
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_DEFAULT_SEARCH_ROOT.yaml
   metadata:
-    registered: "2026-03-21T00:00:00.000Z"
-    last_updated: "2026-03-21T00:00:00.000Z"
+    last_updated:
+      date: "2026-03-21T18:00:00.000Z"
+      reason: S13 sync to lib/treegrep/search_root.rb [PROC-AGENT_REQ_CHECKLIST]
 REQ-TREEGREP_EXPLICIT_SEARCH_ROOT:
   type: REQ
   name: Explicit search root
   category: Functional
-  status: Active
+  status: Implemented
   description: Non-empty root path limits search to that subtree; summary shows canonical root; relative vs absolute same dir same matches. (See REQ detail for full description.)
   cross_references:
     - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
@@ -310,7 +313,9 @@ REQ-TREEGREP_EXPLICIT_SEARCH_ROOT:
   source_index: requirements.yaml
   detail_file: requirements/REQ-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
   metadata:
-    last_updated: "2026-03-23T00:00:00.000Z"
+    last_updated:
+      date: "2026-03-21T18:00:00.000Z"
+      reason: S13 tied_verify [PROC-AGENT_REQ_CHECKLIST]
 ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT:
   type: ARCH
   name: Explicit search root limits traversal
@@ -327,13 +332,126 @@ ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT:
 IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
   type: IMPL
   name: Resolve explicit search root and subtree scope
-  status: Planned
-  description: TRAVERSE_FOR_SEARCH implemented (Find.find, files only); RESOLVE_EXPLICIT_SEARCH_ROOT specified in essence_pseudocode, not yet a public Ruby method; composed_with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT; see IMPL detail.
+  status: Active
+  description: RESOLVE_EXPLICIT_SEARCH_ROOT (expand_path, realpath, ENOENT → missing IMPL, directory guard) + TRAVERSE_FOR_SEARCH; essence_pseudocode authoritative in detail; composed_with default, missing, directory IMPLs.
   cross_references:
     - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
     - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+    - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+    - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
   metadata:
-    registered: "2026-03-22T00:00:00.000Z"
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      reason: S06.6 persist IMPL registry [PROC-AGENT_REQ_CHECKLIST]
+REQ-TREEGREP_MISSING_SEARCH_ROOT:
+  type: REQ
+  name: Missing search root path fails clearly
+  category: Functional
+  status: Implemented
+  description: Non-existent explicit root fails with error naming path; no matches; no traversal.
+  cross_references:
+    - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+    - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_MISSING_SEARCH_ROOT.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T18:00:00.000Z"
+      reason: S13 tied_verify [PROC-AGENT_REQ_CHECKLIST]
+ARCH-TREEGREP_MISSING_SEARCH_ROOT:
+  type: ARCH
+  name: Missing explicit search root is a hard failure
+  status: Active
+  description: Failed canonicalization surfaces typed error; pipeline skips summary and traversal.
+  cross_references:
+    - REQ-TREEGREP_MISSING_SEARCH_ROOT
+    - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_MISSING_SEARCH_ROOT.yaml
+  metadata:
+    registered: "2026-03-21T00:00:00.000Z"
+IMPL-TREEGREP_MISSING_SEARCH_ROOT:
+  type: IMPL
+  name: Map missing explicit root to InvalidSearchRootError
+  status: Active
+  description: 'Slice: ENOENT after expand+realpath → InvalidSearchRootError; documented in essence_pseudocode; implemented inside resolve_explicit_search_root with IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT.'
+  cross_references:
+    - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+    - REQ-TREEGREP_MISSING_SEARCH_ROOT
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_MISSING_SEARCH_ROOT.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      reason: S06.6 persist IMPL registry [PROC-AGENT_REQ_CHECKLIST]
+REQ-TREEGREP_SEARCH_ROOT_DIRECTORY:
+  type: REQ
+  name: Search root must be a directory
+  category: Functional
+  status: Implemented
+  description: Explicit root that resolves to a non-directory fails; message requires directory; symlink-to-dir OK.
+  cross_references:
+    - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+    - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T18:00:00.000Z"
+      reason: S13 tied_verify [PROC-AGENT_REQ_CHECKLIST]
+ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY:
+  type: ARCH
+  name: Explicit search root must resolve to a directory
+  status: Active
+  description: Post-canonicalization directory check; symlink follows realpath.
+  cross_references:
+    - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml
+  metadata:
+    registered: "2026-03-21T00:00:00.000Z"
+IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY:
+  type: IMPL
+  name: Reject non-directory after canonical explicit root
+  status: Active
+  description: 'Slice: post-realpath directory check → InvalidSearchRootError; COMPOSITION in essence_pseudocode; implemented inside resolve_explicit_search_root.'
+  cross_references:
+    - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+    - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      reason: S06.6 persist IMPL registry [PROC-AGENT_REQ_CHECKLIST]
+REQ-TREEGREP_FILENAME_TEXT_MATCH:
+  type: REQ
+  name: File-name literal text match
+  category: Functional
+  status: Planned
+  description: Literal substring on File.basename; empty query no filter; ARCH-TREEGREP_FILENAME_TEXT_MATCH fulfills.
+  cross_references:
+    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_FILENAME_TEXT_MATCH.yaml
+  metadata:
+    registered: "2026-03-21T00:00:00.000Z"
     last_updated: "2026-03-21T00:00:00.000Z"
+ARCH-TREEGREP_FILENAME_TEXT_MATCH:
+  type: ARCH
+  name: File-name literal text match on base name
+  status: Active
+  description: Basename literal substring; empty query no-op; composes after traversal.
+  cross_references:
+    - REQ-TREEGREP_FILENAME_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_FILENAME_TEXT_MATCH.yaml
+  metadata:
+    registered: "2026-03-21T00:00:00.000Z"

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "securerandom"
 require "minitest/autorun"
 require_relative "../../lib/treegrep/search_root"
 
@@ -19,6 +20,24 @@ class SearchRootCompositionPipelineTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+  # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
+  # How: Binding — COMPOSITION ON failure when default branch cannot canonicalize process_cwd; ORDER must stop before ATTACH / TRAVERSE (no UI).
+  def test_pipeline_unresolvable_process_cwd_aborts_before_attach_and_traverse_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+    bogus_cwd = "/tmp/treegrep_bogus_pipeline_cwd_#{Process.pid}_#{SecureRandom.hex(6)}"
+    refute File.exist?(bogus_cwd), "precondition: process_cwd must not exist"
+    run_summary = {}
+    collected = []
+    err = assert_raises(Treegrep::SearchRoot::InvalidSearchRootError) do
+      effective = Treegrep::SearchRoot.effective_search_root("", bogus_cwd)
+      Treegrep::SearchRoot.attach_summary_search_root(run_summary, effective)
+      Treegrep::SearchRoot.traverse_for_search(effective) { |p| collected << p }
+    end
+    assert_includes err.message, bogus_cwd
+    assert_empty collected
+    refute run_summary.key?("effective_search_root")
+  end
+
+  # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
   # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
   # How: COMPOSITION ORDER through TRAVERSE_FOR_SEARCH — same effective_root for summary and traversal; callback sees file under root only.
   def test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
@@ -35,6 +54,46 @@ class SearchRootCompositionPipelineTest < Minitest::Test
       collected.each do |p|
         assert p.start_with?(effective), "path must stay under root: #{p}"
       end
+    end
+  end
+
+  # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
+  # How: EFFECTIVE_SEARCH_ROOT fails before ATTACH / TRAVERSE — no summary mutation, no callbacks, no matches.
+  def test_pipeline_missing_explicit_root_aborts_before_traverse_REQ_TREEGREP_MISSING_SEARCH_ROOT
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "present.txt"), "x")
+      missing = File.join(tmpdir, "absent_#{SecureRandom.hex(4)}")
+      refute File.exist?(missing), "precondition"
+      run_summary = {}
+      collected = []
+      err = assert_raises(Treegrep::SearchRoot::InvalidSearchRootError) do
+        effective = Treegrep::SearchRoot.effective_search_root(missing, process_cwd)
+        Treegrep::SearchRoot.attach_summary_search_root(run_summary, effective)
+        Treegrep::SearchRoot.traverse_for_search(effective) { |p| collected << p }
+      end
+      assert_includes err.message, missing
+      assert_empty collected
+      refute run_summary.key?("effective_search_root")
+    end
+  end
+
+  # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
+  # How: File as root fails before ATTACH / TRAVERSE — no matches, no summary.
+  def test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "README.md"), "# doc")
+      run_summary = {}
+      collected = []
+      err = assert_raises(Treegrep::SearchRoot::InvalidSearchRootError) do
+        effective = Treegrep::SearchRoot.effective_search_root("README.md", process_cwd)
+        Treegrep::SearchRoot.attach_summary_search_root(run_summary, effective)
+        Treegrep::SearchRoot.traverse_for_search(effective) { |p| collected << p }
+      end
+      assert_includes err.message.downcase, "directory"
+      assert_empty collected
+      refute run_summary.key?("effective_search_root")
     end
   end
 end

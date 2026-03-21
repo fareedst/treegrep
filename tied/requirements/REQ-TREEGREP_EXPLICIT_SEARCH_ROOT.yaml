@@ -2,7 +2,7 @@ REQ-TREEGREP_EXPLICIT_SEARCH_ROOT:
   name: Explicit search root
   category: Functional
   priority: P1
-  status: Planned
+  status: Implemented
   description: When a non-empty root path is supplied, traversal and matches are limited to files under that directory after canonical path resolution (relative paths resolved against process cwd). The run summary shows the same canonical root. Relative and absolute spellings of the same directory yield identical match sets. Multiple roots per run are out of scope.
   rationale:
     why: Users must be able to search a subtree without changing the process cwd.
@@ -44,13 +44,13 @@ REQ-TREEGREP_EXPLICIT_SEARCH_ROOT:
       - REQ-TIED_SETUP
     related_to:
       - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
     supersedes: []
   detail_file: requirements/REQ-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
   metadata:
-    created:
-      date: "2026-03-22T00:00:00.000Z"
-      author: AI Agent
     last_updated:
-      date: "2026-03-23T12:00:00.000Z"
+      date: "2026-03-21T18:00:00.000Z"
       author: AI Agent
-      reason: S13 sync traceability.tests; full REQ matrix pending resolver GREEN [PROC-AGENT_REQ_CHECKLIST]
+      reason: S13 tied_verify after passing tests [PROC-AGENT_REQ_CHECKLIST]

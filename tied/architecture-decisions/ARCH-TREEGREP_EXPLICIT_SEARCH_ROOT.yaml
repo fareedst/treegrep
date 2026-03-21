@@ -40,13 +40,13 @@ ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT:
       - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
     see_also:
       - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
+      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
   detail_file: architecture-decisions/ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
   metadata:
-    created:
-      date: "2026-03-22T00:00:00.000Z"
-      author: AI Agent
     last_updated:
-      date: "2026-03-23T12:00:00.000Z"
+      date: "2026-03-21T00:00:00.000Z"
       author: AI Agent
-      reason: S13 sync traceability.tests [PROC-AGENT_REQ_CHECKLIST]
+      reason: S05 see_also ARCH-TREEGREP_FILENAME_TEXT_MATCH
   decision: Resolve a user-supplied non-empty path to a canonical absolute directory (relative paths joined with process cwd, then realpath); bind the file walker to that directory only; use the same canonical path in the run summary.

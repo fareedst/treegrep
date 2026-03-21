@@ -183,7 +183,7 @@ REQ-TREEGREP_DEFAULT_SEARCH_ROOT:
   name: Default search root
   category: Functional
   priority: P1
-  status: Planned
+  status: Implemented
   description: When no search root path is supplied or the path is empty, the effective search root is the process current working directory (absolute). The run summary must report that effective root. Shell alias and bare environment-variable expansion in paths are out of scope.
   rationale:
     why: Directory searches must have a predictable anchor and the user must see which tree was searched.
@@ -210,7 +210,10 @@ REQ-TREEGREP_DEFAULT_SEARCH_ROOT:
       - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
     tests:
       - test_effective_search_root_empty_string_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_effective_search_root_whitespace_only_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_effective_search_root_unresolvable_process_cwd_raises_invalid_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
       - test_pipeline_effective_search_root_then_attach_summary_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_pipeline_unresolvable_process_cwd_aborts_before_attach_and_traverse_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
       - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
     code_annotations:
       - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
@@ -221,21 +224,21 @@ REQ-TREEGREP_DEFAULT_SEARCH_ROOT:
       - REQ-TIED_SETUP
     related_to:
       - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
     supersedes: []
   detail_file: requirements/REQ-TREEGREP_DEFAULT_SEARCH_ROOT.yaml
   metadata:
-    created:
-      date: "2026-03-21T00:00:00.000Z"
-      author: AI Agent
     last_updated:
-      date: "2026-03-23T12:00:00.000Z"
+      date: "2026-03-21T18:00:00.000Z"
       author: AI Agent
-      reason: S13 index sync [PROC-AGENT_REQ_CHECKLIST]
+      reason: S13 sync index traceability.tests [PROC-AGENT_REQ_CHECKLIST]
 REQ-TREEGREP_EXPLICIT_SEARCH_ROOT:
   name: Explicit search root
   category: Functional
   priority: P1
-  status: Planned
+  status: Implemented
   description: When a non-empty root path is supplied, traversal and matches are limited to files under that directory after canonical path resolution (relative paths resolved against process cwd). The run summary shows the same canonical root. Relative and absolute spellings of the same directory yield identical match sets. Multiple roots per run are out of scope.
   rationale:
     why: Users must be able to search a subtree without changing the process cwd.
@@ -269,13 +272,160 @@ REQ-TREEGREP_EXPLICIT_SEARCH_ROOT:
       - REQ-TIED_SETUP
     related_to:
       - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
     supersedes: []
   detail_file: requirements/REQ-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
   metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+      reason: S04 related_to REQ-TREEGREP_FILENAME_TEXT_MATCH
+REQ-TREEGREP_MISSING_SEARCH_ROOT:
+  name: Missing search root path fails clearly
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When the user supplies a non-empty search root path that does not exist on the filesystem, the run fails with an error that names that path, no matches are produced, and traversal does not run. Suggesting alternative paths is out of scope.
+  rationale:
+    why: Silent failure or ambiguous errors make directory searches unsafe to script and hard to debug.
+    problems_solved:
+      - Searching a typo path appears to succeed with zero hits
+      - Users cannot tell which path failed
+    benefits:
+      - Deterministic failure
+      - Actionable error message
+  satisfaction_criteria:
+    - criterion: A non-existent explicit root path causes the run to fail
+    - criterion: No file matches are returned when the root path does not exist
+    - criterion: The error identifies the invalid root path (the user-supplied path string)
+  validation_criteria:
+    - method: Automated test
+      coverage: Absolute path under /tmp that does not exist; assert typed error message contains that path; assert traversal callback never invoked
+    - method: Automated test
+      coverage: Relative missing path from cwd; error message includes the user-supplied relative segment
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+    implementation:
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+    tests:
+      - test_effective_search_root_missing_absolute_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_effective_search_root_missing_relative_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_pipeline_missing_explicit_root_aborts_before_traverse_REQ_TREEGREP_MISSING_SEARCH_ROOT
+    code_annotations:
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+    related_to:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_MISSING_SEARCH_ROOT.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+      reason: related_to REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+REQ-TREEGREP_SEARCH_ROOT_DIRECTORY:
+  name: Search root must be a directory
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When a non-empty explicit search root resolves to an existing path that is not a directory (e.g. a regular file), the run fails with an error that states a directory is required, no matches are returned, and traversal does not run. A symbolic link to a directory is treated as a directory after resolution (symlink policy). Auto-converting a file path to its parent directory is out of scope.
+  rationale:
+    why: Using a file as a search root is ambiguous and differs from subtree search expectations.
+    problems_solved:
+      - Silent or confusing behavior when the root is a file
+    benefits:
+      - Explicit failure mode
+      - Clear requirement for operators
+  satisfaction_criteria:
+    - criterion: A file path cannot be used as the explicit search root
+    - criterion: No file matches are returned when the root is not a directory
+    - criterion: The error states that a directory is required
+  validation_criteria:
+    - method: Automated test
+      coverage: README.md file in cwd used as root; assert failure message requires directory
+    - method: Automated test
+      coverage: Symlink to directory as root resolves successfully to the directory
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+    implementation:
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+    tests:
+      - test_effective_search_root_file_path_requires_directory_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_effective_search_root_symlink_to_directory_resolves_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+    code_annotations:
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+    related_to:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml
+  metadata:
     created:
-      date: "2026-03-22T00:00:00.000Z"
+      date: "2026-03-21T00:00:00.000Z"
       author: AI Agent
     last_updated:
-      date: "2026-03-23T12:00:00.000Z"
+      date: "2026-03-21T00:00:00.000Z"
       author: AI Agent
-      reason: S13 index sync [PROC-AGENT_REQ_CHECKLIST]
+      reason: Implemented with tests
+REQ-TREEGREP_FILENAME_TEXT_MATCH:
+  name: File-name literal text match
+  category: Functional
+  priority: P1
+  status: Planned
+  description: A search can filter files by literal text against the base file name only. Text mode uses substring matching on File.basename. An empty file-name query does not filter. Matching full path is out of scope.
+  rationale:
+    why: Users need to find files by name without regex or content search.
+    problems_solved:
+      - Cannot narrow traversal to name substring
+    benefits:
+      - Predictable literal matching
+      - Simple mental model
+  satisfaction_criteria:
+    - criterion: In text mode the file-name query is treated as literal text (substring)
+    - criterion: Matching is applied to the base file name only
+    - criterion: A matching file is represented by its file path in results
+    - criterion: An empty file-name query does not filter traversed files
+  validation_criteria:
+    - method: Automated test
+      coverage: report.txt vs notes.md; query report → only report.txt
+    - method: Automated test
+      coverage: my.report.txt; query .report. → match
+    - method: Automated test
+      coverage: Empty name query → no name-based exclusion
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    implementation: []
+    tests: []
+    code_annotations:
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+    related_to:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_FILENAME_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+      reason: S05 ARCH traceability

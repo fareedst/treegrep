@@ -1,6 +1,6 @@
 # treegrep
 
-Ruby library for resolving a search root (current working directory by default), attaching it to a run summary, and traversing files under that root. Behavior is driven by the project’s TIED requirements (`REQ-TREEGREP_*`).
+Ruby library for resolving a search root (current working directory by default or an explicit path), attaching it to a run summary, and traversing regular files under that root. Behavior is driven by the project’s TIED requirements (`REQ-TREEGREP_*`).
 
 ## Requirements
 
@@ -16,31 +16,45 @@ Ruby library for resolving a search root (current working directory by default),
 ```ruby
 require "treegrep/search_root"
 
-include Treegrep::SearchRoot
-
-# When the user does not pass a root (nil or ""), the effective root is the
-# canonical absolute path of the process working directory you supply.
-root = effective_search_root("", Dir.pwd)
+# Default root: nil, "", or whitespace-only `user_root_path` uses the canonical
+# absolute path of `process_cwd` (typically `File.realpath(Dir.pwd)`).
+root = Treegrep::SearchRoot.effective_search_root("", Dir.pwd)
 
 summary = {}
-attach_summary_search_root(summary, root)
+Treegrep::SearchRoot.attach_summary_search_root(summary, root)
 # summary["effective_search_root"] => absolute path string
 
 paths = []
-traverse_for_search(root) { |p| paths << p }
+Treegrep::SearchRoot.traverse_for_search(root) { |p| paths << p if p.end_with?(".rb") }
 ```
 
 ### Explicit user root
 
-If `user_root_path` is non-empty, `effective_search_root` currently raises `NotImplementedError` until explicit path resolution is implemented (`IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT`). Use the empty-or-nil branch for now.
+When `user_root_path` is non-empty (after stripping leading/trailing whitespace), the effective root is `File.expand_path(user_root_path, process_cwd)` then `File.realpath`. Failures raise `Treegrep::SearchRoot::InvalidSearchRootError`:
+
+- Path does not exist — message includes the user-supplied path (missing explicit root).
+- Path exists but is not a directory — directory required message, naming the user path.
+- Default branch only: if `process_cwd` itself cannot be resolved (e.g. missing directory), the error message identifies `process_cwd`.
+
+Whitespace-only `user_root_path` is treated like empty (default root), not as an explicit relative path.
+
+### Run summary key
+
+`attach_summary_search_root` stores the display string under `run_summary["effective_search_root"]` (a `Hash`-like object is expected).
 
 ## Running tests
 
 From the repository root:
 
 ```bash
-ruby -Ilib:test test/treegrep/search_root_test.rb
-ruby -Ilib:test test/treegrep/search_root_composition_test.rb
+ruby -Itest -e "Dir.glob('test/**/*_test.rb').each { |f| load f }"
+```
+
+Or individual files:
+
+```bash
+ruby -Itest test/treegrep/search_root_test.rb
+ruby -Itest test/treegrep/search_root_composition_test.rb
 ```
 
 ## Methodology

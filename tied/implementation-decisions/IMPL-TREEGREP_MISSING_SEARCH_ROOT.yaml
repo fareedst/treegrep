@@ -1,0 +1,90 @@
+IMPL-TREEGREP_MISSING_SEARCH_ROOT:
+  name: Map missing explicit root to InvalidSearchRootError
+  status: Active
+  testability: integration
+  test_coverage_note: |
+    S11 [PROC-AGENT_REQ_CHECKLIST]: No E2E-only behavior — resolver slice is library-only; testability is integration
+    (unit + composition), not e2e_only. Composition test proves no traverse or summary on failure.
+    Future UI-only surfaces would require e2e_only, e2e_only_reason, pseudocode E2E boundary, and E2E tests.
+  cross_references:
+    - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+    - REQ-TREEGREP_MISSING_SEARCH_ROOT
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  rationale:
+    why: Explicit root resolution shares canonicalization with the default-root path primitive; missing final path components must abort before traversal.
+    problems_solved:
+      - Find.find on non-existent root
+      - Opaque Errno messages
+    benefits:
+      - Single exception type for callers
+      - Message carries user-supplied path
+  implementation_approach:
+    summary: 'Ruby: File.expand_path(user_root, process_cwd) then File.realpath (CANONICAL_DIRECTORY_PATH). Rescue Errno::ENOENT only; raise Treegrep::SearchRoot::InvalidSearchRootError with message Search root does not exist: <user_root_path>. EFFECTIVE_SEARCH_ROOT calls this from the non-empty branch.'
+    details:
+      - Whitespace-only roots never enter this path (strip-empty guard)
+      - Permission and other errno values propagate unchanged until a future REQ
+      - 'REQ-MODULE_VALIDATION: Missing-path mapping validated in unit tests and composition abort-before-traverse test.'
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
+    # Summary: When explicit root canonicalization fails because the path does not exist, fail with a typed error that names the user-supplied root; do not traverse or report matches.
+
+    # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
+    # S11 E2E boundary: none in repository (no bin/, no UI); not e2e_only — coverage is unit and composition only.
+
+    # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+    # How: Preconditions — only when user_root_path is non-empty after strip (same as non-empty branch of EFFECTIVE_SEARCH_ROOT). Implementation is a slice inside FUNCTION RESOLVE_EXPLICIT_SEARCH_ROOT in IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT (single resolve_explicit_search_root in Ruby); no second entry point.
+    CONTRACT MAP_MISSING_EXPLICIT_ROOT:
+      # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
+      # How: Documents the missing-path error mapping only; success path continues in shared resolver.
+      INPUT: user_root_path: non-empty string; process_cwd: absolute directory path
+      OUTPUT: none (success path continues in shared resolver) OR RAISE typed error
+      CONTROL: Out of scope — suggesting alternative paths ([REQ-TREEGREP_MISSING_SEARCH_ROOT])
+
+    # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+    # How: After EXPAND_PATH(user_root_path, process_cwd), CANONICAL_DIRECTORY_PATH(joined) on ENOENT / missing final component → ON not_found RAISE InvalidSearchRootError WITH message identifying user_root_path (see FUNCTION RESOLVE_EXPLICIT_SEARCH_ROOT in IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT). EXPAND_PATH name matches explicit IMPL; do not use a duplicate procedure name in code.
+
+    # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+    # How: Composed pipeline — on RAISE, caller must not ATTACH_SUMMARY_SEARCH_ROOT and must not TRAVERSE_FOR_SEARCH; match list remains empty.
+    COMPOSITION:
+      # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+      # How: Shared pipeline with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT / IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT; this IMPL only constrains behavior after ENOENT from resolver.
+      ORDER: EFFECTIVE_SEARCH_ROOT → (on success) ATTACH_SUMMARY_SEARCH_ROOT → TRAVERSE_FOR_SEARCH
+      # How: On missing-path error from RESOLVE_EXPLICIT_SEARCH_ROOT, abort before ATTACH and TRAVERSE (collision — no partial summary).
+      ON InvalidSearchRootError: EXIT failure; no summary mutation; no callbacks
+  code_locations:
+    files:
+      - path: lib/treegrep/search_root.rb
+        description: InvalidSearchRootError, resolve_explicit_search_root rescue, empty_user_root? strip guard
+    functions:
+      - name: resolve_explicit_search_root
+        file: lib/treegrep/search_root.rb
+        description: Expand + realpath; ENOENT → InvalidSearchRootError [REQ-TREEGREP_MISSING_SEARCH_ROOT]
+      - name: effective_search_root
+        file: lib/treegrep/search_root.rb
+        description: Dispatches non-empty path to resolver [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+    requirements:
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+    tests:
+      - test_effective_search_root_missing_absolute_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_effective_search_root_missing_relative_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_pipeline_missing_explicit_root_aborts_before_traverse_REQ_TREEGREP_MISSING_SEARCH_ROOT
+    code_annotations:
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+  related_decisions:
+    depends_on: []
+    composed_with:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    see_also:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  detail_file: implementation-decisions/IMPL-TREEGREP_MISSING_SEARCH_ROOT.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T12:00:00.000Z"
+      author: AI Agent
+      reason: S12 final validation — module validation note [PROC-AGENT_REQ_CHECKLIST]

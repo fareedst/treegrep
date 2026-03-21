@@ -204,7 +204,7 @@ IMPL-MCP_FEEDBACK_TOOLS:
       result: pass
 IMPL-TREEGREP_DEFAULT_SEARCH_ROOT:
   name: Resolve default search root from cwd
-  status: Planned
+  status: Active
   cross_references:
     - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
     - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
@@ -217,11 +217,13 @@ IMPL-TREEGREP_DEFAULT_SEARCH_ROOT:
       - Single function for default-root semantics
       - Summary can reuse the same resolved path
   implementation_approach:
-    summary: 'Pure helper EFFECTIVE_SEARCH_ROOT: cwd when user_root is nil or empty string; otherwise delegates to IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT RESOLVE_EXPLICIT_SEARCH_ROOT.'
+    summary: 'Pure Ruby module Treegrep::SearchRoot: EFFECTIVE_SEARCH_ROOT uses empty_user_root? (TRIM_TO_EMPTY); default branch calls default_branch_effective_root(process_cwd) wrapping File.realpath (CANONICAL_DIRECTORY_PATH) and mapping Errno::ENOENT to InvalidSearchRootError; non-empty stripped path delegates to resolve_explicit_search_root (RESOLVE_EXPLICIT_SEARCH_ROOT). ATTACH_SUMMARY_SEARCH_ROOT sets run_summary effective_search_root via DISPLAY_PATH.'
     details:
-      - Unit-test default branch with stubbed Dir.pwd
-      - 'Integration: CLI passes parsed root into EFFECTIVE_SEARCH_ROOT before summary and walker'
+      - 'Unit: test/treegrep/search_root_test.rb with stubbed process_cwd'
+      - 'Composition: test/treegrep/search_root_composition_test.rb wires EFFECTIVE_SEARCH_ROOT then ATTACH and optional TRAVERSE'
       - Explicit canonicalization and subtree rules live in IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - 'REQ-MODULE_VALIDATION: Treegrep::SearchRoot validated as one module — unit tests isolate EFFECTIVE_SEARCH_ROOT branches (tmpdir); composition tests verify pipeline order without CLI/UI.'
+      - 'S13: Code matches essence_pseudocode; Ruby default_branch_effective_root is the THEN-branch body for CANONICAL_DIRECTORY_PATH(process_cwd) + ENOENT handling.'
   code_locations:
     files:
       - path: lib/treegrep/search_root.rb
@@ -229,10 +231,22 @@ IMPL-TREEGREP_DEFAULT_SEARCH_ROOT:
     functions:
       - name: effective_search_root
         file: lib/treegrep/search_root.rb
-        description: Returns absolute path for search root
+        description: FUNCTION EFFECTIVE_SEARCH_ROOT — dispatch empty vs explicit branch [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
       - name: attach_summary_search_root
         file: lib/treegrep/search_root.rb
-        description: Sets run_summary effective_search_root from DISPLAY_PATH [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+        description: PROCEDURE ATTACH_SUMMARY_SEARCH_ROOT [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+      - name: canonical_directory_path
+        file: lib/treegrep/search_root.rb
+        description: DATA CANONICAL_DIRECTORY_PATH — File.realpath [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+      - name: default_branch_effective_root
+        file: lib/treegrep/search_root.rb
+        description: Default-root branch; ENOENT → InvalidSearchRootError [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
+      - name: display_path
+        file: lib/treegrep/search_root.rb
+        description: DATA DISPLAY_PATH for run summary string [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+      - name: empty_user_root?
+        file: lib/treegrep/search_root.rb
+        description: TRIM_TO_EMPTY / strip-empty guard [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
   traceability:
     architecture:
       - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
@@ -240,7 +254,10 @@ IMPL-TREEGREP_DEFAULT_SEARCH_ROOT:
       - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
     tests:
       - test_effective_search_root_empty_string_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_effective_search_root_whitespace_only_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_effective_search_root_unresolvable_process_cwd_raises_invalid_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
       - test_pipeline_effective_search_root_then_attach_summary_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_pipeline_unresolvable_process_cwd_aborts_before_attach_and_traverse_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
       - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
     code_annotations:
       - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
@@ -258,20 +275,23 @@ IMPL-TREEGREP_DEFAULT_SEARCH_ROOT:
       - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
       - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
   metadata:
-    created:
-      date: "2026-03-21T00:00:00.000Z"
-      author: AI Agent
     last_updated:
-      date: "2026-03-23T12:00:00.000Z"
+      date: "2026-03-21T18:00:00.000Z"
       author: AI Agent
-      reason: S13 index sync [PROC-AGENT_REQ_CHECKLIST]
+      reason: S13 sync IMPL index to code [PROC-AGENT_REQ_CHECKLIST]
   detail_file: implementation-decisions/IMPL-TREEGREP_DEFAULT_SEARCH_ROOT.yaml
+  test_coverage_note: 'S11 [PROC-AGENT_REQ_CHECKLIST]: No E2E-only behavior in this repository — no bin/, no UI/CLI, no native OS menus or visual surfaces for this slice. testability is integration (unit S09 + composition S10), not e2e_only. EFFECTIVE_SEARCH_ROOT and ATTACH_SUMMARY_SEARCH_ROOT are fully exercised without UI invocation ([PROC-TEST_STRATEGY]). If a future entry point cannot be fired programmatically below a full process/UI harness, add testability e2e_only, e2e_only_reason naming the platform constraint, an E2E boundary comment in essence_pseudocode, and E2E tests.'
+  testability: integration
 IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
   name: Resolve explicit search root and subtree scope
-  status: Planned
+  status: Active
   cross_references:
     - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
     - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+    - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+    - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
   rationale:
     why: Implements ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT and REQ-TREEGREP_EXPLICIT_SEARCH_ROOT by canonicalizing the user root and binding the walker.
     problems_solved:
@@ -281,15 +301,21 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
       - One canonical path for walker and summary
       - Testable resolution helper
   implementation_approach:
-    summary: RESOLVE_EXPLICIT_SEARCH_ROOT(user_path, cwd) returns realpath-absolute directory; FILE_WALKER traverses only descendants of that path. Unit tests cover relative vs absolute equivalence and dir_a/dir_b fixture.
+    summary: Ruby resolve_explicit_search_root uses File.expand_path then File.realpath (CANONICAL_DIRECTORY_PATH). ENOENT is mapped per IMPL-TREEGREP_MISSING_SEARCH_ROOT. Non-directory canonical path per IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY. Find.find implements TRAVERSE_FOR_SEARCH.
     details:
       - Pair with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT EFFECTIVE_SEARCH_ROOT dispatch
-      - Invalid root (missing, not a directory) handled by separate missing-root REQ/IMPL
+      - Missing path mapping in IMPL-TREEGREP_MISSING_SEARCH_ROOT ([REQ-TREEGREP_MISSING_SEARCH_ROOT])
+      - Directory requirement in IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY ([REQ-TREEGREP_SEARCH_ROOT_DIRECTORY])
+      - 'S13: Block comments synced to lib/treegrep/search_root.rb [PROC-AGENT_REQ_CHECKLIST]'
+      - 'REQ-MODULE_VALIDATION: RESOLVE_EXPLICIT_SEARCH_ROOT and TRAVERSE_FOR_SEARCH validated via unit tests (effective_search_root) and composition pipelines before integration with callers.'
   code_locations:
     files:
       - path: lib/treegrep/search_root.rb
-        description: TRAVERSE_FOR_SEARCH; RESOLVE_EXPLICIT pending as named method — see IMPL detail [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+        description: resolve_explicit_search_root, traverse_for_search, effective_search_root ([REQ-TREEGREP_EXPLICIT_SEARCH_ROOT], [IMPL-TREEGREP_MISSING_SEARCH_ROOT], [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY]).
     functions:
+      - name: resolve_explicit_search_root
+        file: lib/treegrep/search_root.rb
+        description: RESOLVE_EXPLICIT_SEARCH_ROOT [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
       - name: traverse_for_search
         file: lib/treegrep/search_root.rb
         description: File enumeration under effective_root (TRAVERSE_FOR_SEARCH) [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
@@ -298,8 +324,16 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
       - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
     requirements:
       - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
     tests:
+      - test_effective_search_root_missing_absolute_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_effective_search_root_missing_relative_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_effective_search_root_file_path_requires_directory_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_effective_search_root_symlink_to_directory_resolves_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
       - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
+      - test_pipeline_missing_explicit_root_aborts_before_traverse_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
     code_annotations:
       - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
       - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
@@ -309,16 +343,136 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
     supersedes: []
     composed_with:
       - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
     see_also:
       - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
       - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
       - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
   metadata:
-    created:
-      date: "2026-03-22T00:00:00.000Z"
-      author: AI Agent
     last_updated:
-      date: "2026-03-23T12:00:00.000Z"
+      date: "2026-03-21T18:00:00.000Z"
       author: AI Agent
-      reason: S13 index sync [PROC-AGENT_REQ_CHECKLIST]
+      reason: S13 restore IMPL summary after detail merge [PROC-AGENT_REQ_CHECKLIST]
   detail_file: implementation-decisions/IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
+  description: 'RESOLVE_EXPLICIT_SEARCH_ROOT: expand_path, realpath, directory check, ENOENT; TRAVERSE_FOR_SEARCH via Find.find; composed_with missing-root and directory REQs.'
+  testability: integration
+  test_coverage_note: 'S11 [PROC-AGENT_REQ_CHECKLIST]: No E2E-only behavior in this repository — no bin/, no UI/CLI for this slice. testability is integration (unit S09 + composition S10), not e2e_only. RESOLVE_EXPLICIT_SEARCH_ROOT and TRAVERSE_FOR_SEARCH are covered under test/treegrep/ without UI. Future UI-only glue requires e2e_only, e2e_only_reason, pseudocode E2E boundary, and E2E tests per Phase H.'
+IMPL-TREEGREP_MISSING_SEARCH_ROOT:
+  name: Map missing explicit root to InvalidSearchRootError
+  status: Active
+  cross_references:
+    - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+    - REQ-TREEGREP_MISSING_SEARCH_ROOT
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  rationale:
+    why: Explicit root resolution shares canonicalization with the default-root path primitive; missing final path components must abort before traversal.
+    problems_solved:
+      - Find.find on non-existent root
+      - Opaque Errno messages
+    benefits:
+      - Single exception type for callers
+      - Message carries user-supplied path
+  implementation_approach:
+    summary: 'Ruby: File.expand_path(user_root, process_cwd) then File.realpath (CANONICAL_DIRECTORY_PATH). Rescue Errno::ENOENT only; raise Treegrep::SearchRoot::InvalidSearchRootError with message Search root does not exist: <user_root_path>. EFFECTIVE_SEARCH_ROOT calls this from the non-empty branch.'
+    details:
+      - Whitespace-only roots never enter this path (strip-empty guard)
+      - Permission and other errno values propagate unchanged until a future REQ
+      - 'REQ-MODULE_VALIDATION: Missing-path mapping validated in unit tests and composition abort-before-traverse test.'
+  code_locations:
+    files:
+      - path: lib/treegrep/search_root.rb
+        description: InvalidSearchRootError, resolve_explicit_search_root rescue, empty_user_root? strip guard
+    functions:
+      - name: resolve_explicit_search_root
+        file: lib/treegrep/search_root.rb
+        description: Expand + realpath; ENOENT → InvalidSearchRootError [REQ-TREEGREP_MISSING_SEARCH_ROOT]
+      - name: effective_search_root
+        file: lib/treegrep/search_root.rb
+        description: Dispatches non-empty path to resolver [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+    requirements:
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+    tests:
+      - test_effective_search_root_missing_absolute_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_effective_search_root_missing_relative_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_pipeline_missing_explicit_root_aborts_before_traverse_REQ_TREEGREP_MISSING_SEARCH_ROOT
+    code_annotations:
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+  related_decisions:
+    depends_on: []
+    composed_with:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    see_also:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  test_coverage_note: 'S11 [PROC-AGENT_REQ_CHECKLIST]: No E2E-only behavior — resolver slice is library-only; testability is integration (unit + composition), not e2e_only. Composition test proves no traverse or summary on failure. Future UI-only surfaces would require e2e_only, e2e_only_reason, pseudocode E2E boundary, and E2E tests.'
+  metadata:
+    last_updated:
+      date: "2026-03-21T12:00:00.000Z"
+      author: AI Agent
+      reason: S12 final validation — module validation note [PROC-AGENT_REQ_CHECKLIST]
+  detail_file: implementation-decisions/IMPL-TREEGREP_MISSING_SEARCH_ROOT.yaml
+  testability: integration
+IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY:
+  name: Reject non-directory after canonical explicit root
+  status: Active
+  cross_references:
+    - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+    - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+  rationale:
+    why: Explicit resolution already canonicalizes paths; a post-check distinguishes files from directories without conflating ENOENT.
+    problems_solved:
+      - File paths slipping through to Find.find
+    benefits:
+      - Clear error distinct from missing path
+  implementation_approach:
+    summary: 'In resolve_explicit_search_root after File.realpath succeeds, unless File.directory?(canonical) raise InvalidSearchRootError with message Search root must be a directory: <user_root_path>. ENOENT remains mapped to missing-path message in the same rescue.'
+    details:
+      - 'Symlink to directory: realpath yields directory path; directory? true'
+      - 'REQ-MODULE_VALIDATION: Directory guard validated in unit tests and composition file-as-root pipeline test.'
+  code_locations:
+    files:
+      - path: lib/treegrep/search_root.rb
+        description: resolve_explicit_search_root directory guard after canonical_directory_path
+    functions:
+      - name: resolve_explicit_search_root
+        file: lib/treegrep/search_root.rb
+        description: Directory check post-realpath [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+    requirements:
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    tests:
+      - test_effective_search_root_file_path_requires_directory_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_effective_search_root_symlink_to_directory_resolves_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+    code_annotations:
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+  related_decisions:
+    depends_on: []
+    composed_with:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    see_also:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  metadata:
+    last_updated:
+      date: "2026-03-21T12:00:00.000Z"
+      author: AI Agent
+      reason: S12 final validation — module validation note [PROC-AGENT_REQ_CHECKLIST]
+  detail_file: implementation-decisions/IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml
+  testability: integration
+  test_coverage_note: 'S11 [PROC-AGENT_REQ_CHECKLIST]: No E2E-only behavior — directory guard is library-only; testability is integration (unit + composition), not e2e_only. Future UI-only entry points would require e2e_only, e2e_only_reason, pseudocode E2E boundary, and E2E tests.'

@@ -305,13 +305,165 @@ ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT:
       - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
     see_also:
       - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
+      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
   metadata:
-    created:
-      date: "2026-03-22T00:00:00.000Z"
-      author: AI Agent
     last_updated:
-      date: "2026-03-23T12:00:00.000Z"
+      date: "2026-03-21T00:00:00.000Z"
       author: AI Agent
-      reason: S13 index sync [PROC-AGENT_REQ_CHECKLIST]
+      reason: S05 see_also filename ARCH
   detail_file: architecture-decisions/ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
   decision: Resolve a user-supplied non-empty path to a canonical absolute directory (relative paths joined with process cwd, then realpath); bind the file walker to that directory only; use the same canonical path in the run summary.
+ARCH-TREEGREP_MISSING_SEARCH_ROOT:
+  name: Missing explicit search root is a hard failure
+  status: Active
+  cross_references:
+    - REQ-TREEGREP_MISSING_SEARCH_ROOT
+    - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+  rationale:
+    why: Resolution must distinguish missing paths from successful empty match sets.
+    problems_solved:
+      - Indistinguishable zero-hit success vs bad path
+    benefits:
+      - Clear operator signal
+      - No traversal under an invalid root
+  alternatives_considered:
+    - name: Return zero matches with a warning
+      pros:
+        - Non-throwing scripts
+      cons:
+        - Violates fail-fast expectation
+        - Hides typos
+      rejected_reason: REQ requires run failure
+  implementation_approach:
+    summary: After expanding the user root against process cwd, canonical directory resolution that requires an existing directory must surface failure as a typed error whose message includes the user-supplied root string. The search pipeline must not attach an effective root to the summary or invoke file callbacks when resolution fails.
+    details:
+      - ENOENT from realpath-style resolution maps to this failure
+      - Relative and absolute user spellings both go through expand + canonicalize
+  traceability:
+    requirements:
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+    implementation:
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+    tests:
+      - test_effective_search_root_missing_absolute_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_effective_search_root_missing_relative_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_pipeline_missing_explicit_root_aborts_before_traverse_REQ_TREEGREP_MISSING_SEARCH_ROOT
+    code_annotations:
+      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+  related_decisions:
+    depends_on:
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+    informs:
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+    see_also:
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
+  metadata:
+    created:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+  detail_file: architecture-decisions/ARCH-TREEGREP_MISSING_SEARCH_ROOT.yaml
+ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY:
+  name: Explicit search root must resolve to a directory
+  status: Active
+  cross_references:
+    - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+  rationale:
+    why: Traversal is defined only from a directory root; files are not valid roots.
+    problems_solved:
+      - Undefined traversal from a file node
+    benefits:
+      - Single clear precondition for the walker
+  alternatives_considered:
+    - name: Implicitly use the file's parent directory
+      pros:
+        - Fewer errors
+      cons:
+        - Out of scope; surprising scope expansion
+      rejected_reason: REQ excludes auto-conversion to parent
+  implementation_approach:
+    summary: After successful path canonicalization of the user root, require the resolved path to be a directory (platform directory test on the canonical path). If not, fail with a typed error whose message states that a directory is required. Symlinks are followed during canonicalization; a symlink to a directory passes the directory check.
+    details:
+      - Do not substitute parent of a file for the user path
+  traceability:
+    requirements:
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    implementation:
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+    tests:
+      - test_effective_search_root_file_path_requires_directory_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_effective_search_root_symlink_to_directory_resolves_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+    code_annotations:
+      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+  related_decisions:
+    depends_on:
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    informs:
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+    see_also:
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+  metadata:
+    created:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+  detail_file: architecture-decisions/ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml
+ARCH-TREEGREP_FILENAME_TEXT_MATCH:
+  name: File-name literal text match on base name
+  status: Active
+  cross_references:
+    - REQ-TREEGREP_FILENAME_TEXT_MATCH
+  rationale:
+    why: Name filtering must be a separate concern from directory traversal so matching rules stay testable and composable.
+    problems_solved:
+      - Mixing traversal and match logic in one unit
+    benefits:
+      - 'Clear contract: walker yields paths; matcher filters by basename'
+      - Literal substring semantics without regex engine
+  alternatives_considered:
+    - name: Match on full path strings
+      pros:
+        - Simpler for some glob-like queries
+      cons:
+        - Violates REQ boundary; path separators and roots complicate literals
+      rejected_reason: REQ-TREEGREP_FILENAME_TEXT_MATCH out of scope for full path
+    - name: Embed name filter inside Find.find callback only
+      pros:
+        - Fewer types
+      cons:
+        - Harder to unit-test match rules without filesystem
+      rejected_reason: Prefer pure basename+query function for module validation
+  implementation_approach:
+    summary: 'After effective search root is resolved, traversal enumerates file paths as today. A dedicated component applies the file-name text query: if the query is non-empty, keep only paths where File.basename(path) includes the query as a literal substring; if the query is empty, pass all file paths through. Results expose paths of matching files. Composition with ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT: traversal subtree and ordering remain defined by explicit-root decision; name filter does not widen scope beyond traversed files.'
+    details:
+      - Text mode only in this ARCH; no case modes or regex
+      - Integration may wrap traverse_for_search callback or post-process yielded paths
+  traceability:
+    requirements:
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    implementation: []
+    tests: []
+    code_annotations:
+      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+  related_decisions:
+    depends_on:
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    informs: []
+    see_also:
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
+  metadata:
+    created:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+  decision: Apply literal substring matching on File.basename only; empty query is a no-op filter; compose after subtree traversal from the search root.
+  detail_file: architecture-decisions/ARCH-TREEGREP_FILENAME_TEXT_MATCH.yaml

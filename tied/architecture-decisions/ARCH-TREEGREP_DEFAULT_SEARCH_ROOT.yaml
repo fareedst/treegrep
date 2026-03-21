@@ -4,7 +4,7 @@ ARCH-TREEGREP_DEFAULT_SEARCH_ROOT:
   cross_references:
     - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
   rationale:
-    why: Search traversal needs one resolved directory root; when the user omits or empties the root option, that root is the process cwd.
+    why: Search traversal needs one resolved directory root; when the user omits the root option or supplies a path that is empty or whitespace-only after strip, that root is the process cwd (REQ-TREEGREP_DEFAULT_SEARCH_ROOT boundary_conditions).
     problems_solved:
       - Undefined behavior for missing root
     benefits:
@@ -18,10 +18,11 @@ ARCH-TREEGREP_DEFAULT_SEARCH_ROOT:
         - Surprising vs shell tools
       rejected_reason: Cwd is the conventional anchor for interactive directory tools
   implementation_approach:
-    summary: After parsing CLI/API options, if root is absent or empty string, set effective_root to the absolute path of Dir.pwd (language equivalent). Pass effective_root to the file walker and include it in the run summary.
+    summary: After parsing CLI/API options, if root is absent, empty string, or whitespace-only after strip, set effective_root to the absolute path of Dir.pwd (language equivalent). Pass effective_root to the file walker and include it in the run summary.
     details:
       - Do not resolve shell aliases or environment-variable syntax in paths for this decision; literal user path handling is separate
       - Normalize to absolute path in summary for clarity
+      - Whitespace-only root matches REQ-TREEGREP_DEFAULT_SEARCH_ROOT boundary (same as no root)
   traceability:
     requirements:
       - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
@@ -29,6 +30,7 @@ ARCH-TREEGREP_DEFAULT_SEARCH_ROOT:
       - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
     tests:
       - test_effective_search_root_empty_string_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_effective_search_root_whitespace_only_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
       - test_pipeline_effective_search_root_then_attach_summary_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
       - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
     code_annotations:
@@ -50,5 +52,5 @@ ARCH-TREEGREP_DEFAULT_SEARCH_ROOT:
     last_updated:
       date: "2026-03-23T12:00:00.000Z"
       author: AI Agent
-      reason: S13 sync traceability.tests [PROC-AGENT_REQ_CHECKLIST]
-  decision: Use the process current working directory as the sole search root when the user omits the root option or supplies an empty string; normalize to an absolute path and surface that path in the run summary.
+      reason: S06.4 align ARCH with REQ whitespace-only root; traceability.tests [PROC-AGENT_REQ_CHECKLIST]
+  decision: Use the process current working directory as the sole search root when the user omits the root option or supplies an empty or whitespace-only path (after strip); normalize to an absolute path and surface that path in the run summary.

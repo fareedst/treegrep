@@ -1,0 +1,57 @@
+REQ-TREEGREP_FILENAME_TEXT_MATCH:
+  name: File-name literal text match
+  category: Functional
+  priority: P1
+  status: Planned
+  description: A search can filter files by literal text against the base file name only. Text mode uses substring matching on File.basename. An empty file-name query does not filter. Matching full path is out of scope.
+  rationale:
+    why: Users need to find files by name without regex or content search.
+    problems_solved:
+      - Cannot narrow traversal to name substring
+    benefits:
+      - Predictable literal matching
+      - Simple mental model
+  boundary_conditions:
+    - Empty file-name query does not filter results
+  out_of_scope:
+    - Matching against the full relative or absolute path
+    - Regex file-name mode
+    - Case-sensitive, case-insensitive, and smart-case modes
+    - Content search
+  satisfaction_criteria:
+    - criterion: In text mode the file-name query is treated as literal text (substring)
+    - criterion: Matching is applied to the base file name only
+    - criterion: A matching file is represented by its file path in results
+    - criterion: An empty file-name query does not filter traversed files
+  example_acceptance:
+    given: report.txt and notes.md exist under the search root
+    when: A file-name search for report in text mode is run
+    then: report.txt is returned and notes.md is not
+  validation_criteria:
+    - method: Automated test
+      coverage: report.txt vs notes.md; query report → only report.txt
+    - method: Automated test
+      coverage: my.report.txt; query .report. → match
+    - method: Automated test
+      coverage: Empty name query → no name-based exclusion
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    implementation: []
+    tests: []
+    code_annotations:
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+    related_to:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_FILENAME_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+      reason: S05 ARCH cross-link

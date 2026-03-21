@@ -2,7 +2,7 @@ REQ-TREEGREP_DEFAULT_SEARCH_ROOT:
   name: Default search root
   category: Functional
   priority: P1
-  status: Planned
+  status: Implemented
   description: When no search root path is supplied or the path is empty, the effective search root is the process current working directory (absolute). The run summary must report that effective root. Shell alias and bare environment-variable expansion in paths are out of scope.
   rationale:
     why: Directory searches must have a predictable anchor and the user must see which tree was searched.
@@ -14,6 +14,7 @@ REQ-TREEGREP_DEFAULT_SEARCH_ROOT:
       - Transparent effective root in every run summary
   boundary_conditions:
     - Empty root path equals no root path
+    - Whitespace-only root path is treated the same as no root path
   out_of_scope:
     - Resolving shell aliases in paths
     - Expanding environment-variable syntax in paths (e.g. $HOME)
@@ -32,30 +33,25 @@ REQ-TREEGREP_DEFAULT_SEARCH_ROOT:
     - method: Automated test
       coverage: Run with empty string root; same behavior as omitted root
   traceability:
-    architecture:
-      - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
-    implementation:
-      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
     tests:
       - test_effective_search_root_empty_string_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_effective_search_root_whitespace_only_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_effective_search_root_unresolvable_process_cwd_raises_invalid_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
       - test_pipeline_effective_search_root_then_attach_summary_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_pipeline_unresolvable_process_cwd_aborts_before_attach_and_traverse_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
       - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
-    code_annotations:
-      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
-      - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
-      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
   related_requirements:
     depends_on:
       - REQ-TIED_SETUP
     related_to:
       - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
     supersedes: []
   detail_file: requirements/REQ-TREEGREP_DEFAULT_SEARCH_ROOT.yaml
   metadata:
-    created:
-      date: "2026-03-21T00:00:00.000Z"
-      author: AI Agent
     last_updated:
-      date: "2026-03-23T12:00:00.000Z"
+      date: "2026-03-21T18:00:00.000Z"
       author: AI Agent
-      reason: S13 sync traceability.tests to Minitest names [PROC-AGENT_REQ_CHECKLIST]
+      reason: S13 tied_verify after passing tests [PROC-AGENT_REQ_CHECKLIST]
