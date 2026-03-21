@@ -1,0 +1,199 @@
+# SUB-PSEUDOCODE-VALIDATE record — S06.5a [PROC-AGENT_REQ_CHECKLIST] / [PROC-PSEUDOCODE_VALIDATION]
+# Checklist: tied/docs/pseudocode-validation-checklist.yaml (application_pseudocode_validation_checklist)
+# External path from agent checklist not present on disk; used workspace canonical copy per tied/processes.md.
+name: pseudocode_validate_treegrep_search_root
+impl_tokens:
+  - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+  - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+detail_paths:
+  - tied/implementation-decisions/IMPL-TREEGREP_DEFAULT_SEARCH_ROOT.yaml
+  - tied/implementation-decisions/IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
+validated_at: "2026-03-21T00:00:00Z"
+method: manual
+recommended_order_applied:
+  - parsing
+  - schema
+  - symbol_resolution
+  - contract_validation
+  - dependency_graph
+  - behavioral_coverage
+  - traceability
+  - linting
+  - semantic_simulation
+  - generation_readiness
+  - reporting
+
+tailoring:
+  description: |
+    IMPL essence_pseudocode describes implementation contracts and procedures only; it does not embed
+    unit-test or integration-test pseudo-code blocks. TEST-UNIT-* and TEST-INT-* checks are evaluated
+    as N/A for inline blocks; coverage and REQ traceability are bridged via traceability.tests and
+    implementation_approach until executable tests exist (S07+).
+  reference: tied/docs/pseudocode-writing-and-validation.md § If no parser or tool exists
+
+findings:
+  - id: PARSE-001
+    category: parsing
+    severity: pass
+    location: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT:essence_pseudocode, IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:essence_pseudocode
+    note: Blocks are well-formed prose + structured keywords (DATA, CONTRACT, FUNCTION, PROCEDURE, COMPOSITION); YAML loads.
+  - id: PARSE-002
+    category: parsing
+    severity: pass
+    location: same
+    note: Diagnostics can target IMPL token and YAML field; line numbers available via editor.
+  - id: SHAPE-001
+    category: schema
+    severity: pass
+    location: both IMPLs
+    note: Required sections present per implementation-decisions vocabulary; COMPOSITION documents ordering explicitly.
+  - id: SHAPE-002
+    category: schema
+    severity: pass
+    location: both IMPLs
+    note: Primitives and contracts declared before procedural use; cross-IMPL reference to RESOLVE_EXPLICIT_SEARCH_ROOT explicit in default IMPL DATA.
+  - id: TEST-UNIT-001
+    category: unit_test_spec
+    severity: waived
+    location: both IMPLs
+    waiver_id: TAILOR-NO-INLINE-TEST-BLOCKS
+    justification: essence_pseudocode has no separate unit-test blocks; subject under test is implied per FUNCTION/PROCEDURE and named in traceability.tests.
+  - id: TEST-UNIT-002
+    category: unit_test_spec
+    severity: waived
+    location: both IMPLs
+    waiver_id: TAILOR-NO-INLINE-TEST-BLOCKS
+    justification: Phases will be explicit in Ruby tests in S07; implementation_approach lists setup/act intent (stubbed Dir.pwd, fixtures).
+  - id: TEST-INT-001
+    category: integration_test_spec
+    severity: waived
+    location: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT COMPOSITION; IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT COMPOSITION
+    waiver_id: TAILOR-NO-INLINE-TEST-BLOCKS
+    justification: Collaborators named in COMPOSITION and composed_with; integration tests deferred to composition phase per PROC-TIED_DEV_CYCLE.
+  - id: TEST-INT-002
+    category: integration_test_spec
+    severity: waived
+    location: same
+    waiver_id: TAILOR-NO-INLINE-TEST-BLOCKS
+    justification: Dependency direction default → explicit resolver only; architecture alignment verified in pseudocode, not yet in integration test code.
+  - id: RESOLVE-001
+    category: symbol_resolution
+    severity: pass
+    location: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT FUNCTION EFFECTIVE_SEARCH_ROOT ELSE branch
+    note: RESOLVE_EXPLICIT_SEARCH_ROOT defined in IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT; primitives consistent across IMPLs.
+  - id: RESOLVE-002
+    category: symbol_resolution
+    severity: pass
+    location: both IMPLs
+    note: No duplicate CONTRACT/FUNCTION names within each IMPL.
+  - id: CONTRACT-001
+    category: contract_validation
+    severity: waived
+    location: n/a (no test pseudo-code)
+    waiver_id: PRE-TESTS-001
+    justification: No executable or pseudo test blocks to compare to contracts yet; contracts are internally consistent.
+  - id: CONTRACT-002
+    category: contract_validation
+    severity: waived
+    location: n/a
+    waiver_id: PRE-TESTS-001
+    justification: Expected outputs/errors will be asserted when tests are authored in S07.
+  - id: CONTRACT-003
+    category: contract_validation
+    severity: warning
+    location: IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT CONTRACT RESOLVE_EXPLICIT_SEARCH_ROOT ON error
+    note: Aggregate error bucket documented; refinement deferred to future missing-root REQ per pseudo-code comment — acceptable; track in S07 test design.
+  - id: GRAPH-001
+    category: dependency_graph
+    severity: pass
+    location: both IMPLs COMPOSITION
+    note: Edges among EFFECTIVE_SEARCH_ROOT, RESOLVE_EXPLICIT_SEARCH_ROOT, ATTACH_SUMMARY_SEARCH_ROOT, TRAVERSE_FOR_SEARCH are acyclic.
+  - id: GRAPH-002
+    category: dependency_graph
+    severity: pass
+    location: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    note: Delegation to explicit IMPL is explicit; no hidden collaborators in default-branch pseudocode.
+  - id: COVER-001
+    category: behavioral_coverage
+    severity: waived
+    location: repository test/ tree absent
+    waiver_id: PRE-TESTS-001
+    justification: |
+      No Ruby tests exist yet. IMPL traceability.tests names canonical targets:
+      test_default_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT,
+      test_explicit_search_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT.
+      S07 RED must create these before marking coverage gate closed.
+  - id: COVER-002
+    category: behavioral_coverage
+    severity: waived
+    location: same
+    waiver_id: PRE-TESTS-001
+    justification: Failure paths ON error RETURN error declared in pseudocode; executable failure-path tests required in S07.
+  - id: COVER-003
+    category: behavioral_coverage
+    severity: info
+    location: IMPL implementation_approach
+    note: Edge cases (relative vs absolute, dir fixtures) described in approach; optional boundary inventory when tests land.
+  - id: TRACE-001
+    category: traceability
+    severity: waived
+    location: REQ-TREEGREP_DEFAULT_SEARCH_ROOT, REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+    waiver_id: PRE-TESTS-001
+    justification: REQ tokens map to named planned tests in IMPL traceability.tests; executable tests pending S07.
+  - id: TRACE-002
+    category: traceability
+    severity: waived
+    location: both IMPLs
+    waiver_id: PRE-TESTS-001
+    justification: Implementation blocks map to planned test names; validation coverage is TBD until tests exist.
+  - id: TRACE-003
+    category: traceability
+    severity: info
+    location: COMPOSITION blocks
+    note: Architecture composition documented in pseudocode; dedicated integration test listing optional enhancement in S08.
+  - id: LINT-001
+    category: linting
+    severity: pass
+    location: both IMPLs
+    note: Verbs (LET, RETURN, INVOKE, SET) and contracts use preferred vocabulary from implementation-decisions.md.
+  - id: LINT-002
+    category: linting
+    severity: info
+    location: both IMPLs
+    note: Fixtures/mocks will be declared in Ruby tests; not applicable inside essence_pseudocode.
+  - id: SIM-001
+    category: semantic_simulation
+    severity: pass
+    location: both IMPLs
+    note: Preconditions in COMPOSITION align with FUNCTION inputs; success path returns canonical path before ATTACH_SUMMARY / TRAVERSE.
+  - id: GEN-001
+    category: generation_readiness
+    severity: pass
+    location: both IMPLs
+    note: Steps map naturally to Ruby/Minitest or RSpec; no blocking natural-language ambiguity in control flow.
+  - id: DIAG-001
+    category: reporting
+    severity: pass
+    location: this file
+    note: Findings include severity, id, and IMPL/field location.
+
+minimum_gating_rules:
+  all_required_checks_or_waivers: true
+  unresolved_symbols: false
+  requirement_test_coverage:
+    status: waived_until_s07
+    waiver_id: PRE-TESTS-001
+  implementation_success_path_coverage:
+    status: waived_until_s07
+    waiver_id: PRE-TESTS-001
+  failure_mode_coverage:
+    status: waived_until_s07
+    waiver_id: PRE-TESTS-001
+  diagnostics_with_locations: true
+
+conclusion:
+  proceed_to_S06.6: true
+  condition: |
+    Waivers PRE-TESTS-001 and TAILOR-NO-INLINE-TEST-BLOCKS are documented. S07 must implement
+    traceability.tests and close coverage gates before declaring IMPL Implemented or skipping
+    pseudo-code re-validation.

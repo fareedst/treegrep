@@ -1,0 +1,115 @@
+IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
+  name: Resolve explicit search root and subtree scope
+  status: Planned
+  test_coverage_note: |
+    S11 E2E: No e2e_only classification. TRAVERSE_FOR_SEARCH and resolution paths are unit/composition-testable via tmpdir.
+    No essence_pseudocode E2E-only boundary comment required until a UI or unmockable platform hook exists.
+    S12: traceability.tests lists only tests present in repo; RESOLVE_EXPLICIT_SEARCH_ROOT unit matrix deferred until GREEN removes NotImplementedError branch.
+  cross_references:
+    - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+  rationale:
+    why: Implements ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT and REQ-TREEGREP_EXPLICIT_SEARCH_ROOT by canonicalizing the user root and binding the walker.
+    problems_solved:
+      - Ambiguous relative roots
+      - Inconsistent summary vs traversal
+    benefits:
+      - One canonical path for walker and summary
+      - Testable resolution helper
+  implementation_approach:
+    summary: Ruby stdlib Find.find implements TRAVERSE_FOR_SEARCH (invokes match_callback for File.file? paths under effective_root). RESOLVE_EXPLICIT_SEARCH_ROOT remains in essence_pseudocode but is not yet a named method; EFFECTIVE_SEARCH_ROOT else-branch raises NotImplementedError until explicit-root GREEN.
+    details:
+      - Pair with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT EFFECTIVE_SEARCH_ROOT dispatch
+      - Invalid root (missing, not a directory) handled by separate missing-root REQ/IMPL
+      - S13 aligned to lib/treegrep/search_root.rb block comments [PROC-AGENT_REQ_CHECKLIST]
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+    # Summary: Canonicalize a non-empty user root and traverse only under that directory via a typed callback.
+
+    # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+    # How: Document composed pipeline with default-root IMPL: delegation order, shared canonicalization, and pre/post for resolution vs traversal.
+    COMPOSITION (composed_with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT):
+      ORDER: RESOLVE_EXPLICIT_SEARCH_ROOT runs inside EFFECTIVE_SEARCH_ROOT when user_root_path is non-empty; TRAVERSE_FOR_SEARCH runs after any successful resolution path with that effective_root.
+      SHARED_DATA: lib/treegrep/search_root.rb; CANONICAL_DIRECTORY_PATH must match default IMPL cwd branch.
+      PRE: For RESOLVE_EXPLICIT_SEARCH_ROOT, user_root_path is non-empty; process_cwd is absolute directory. For TRAVERSE_FOR_SEARCH, effective_root is already a canonical absolute directory.
+      POST: Resolution yields canonical directory or error; traversal invokes match_callback only for paths strictly under effective_root.
+
+    DATA:
+      # How: Path primitives aligned with default IMPL so cwd and explicit roots canonicalize consistently.
+      Primitives (map to language stdlib in code; shared with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT):
+        IS_ABSOLUTE(p: path_string) -> boolean
+          # True when path is anchored to filesystem root for the platform (e.g. POSIX leading /).
+        JOIN_PATH(base: path_string, rel: path_string) -> path_string
+          # Semantic path join; normalize separators; reject or error on drive/volume edge cases per platform.
+        CANONICAL_DIRECTORY_PATH(p: path_string) -> (absolute_directory_path | error)
+          # Same as default IMPL: realpath-style; existing directory only.
+        DEPTH_FIRST_UNDER(root: absolute_directory_path) -> iterable of path_string
+          # Depth-first file paths strictly under root; ordering implementation-defined unless a REQ specifies; permission/unreadable entries follow future permission REQ.
+
+    CONTRACT RESOLVE_EXPLICIT_SEARCH_ROOT:
+      # How: Contract for explicit root resolution from user string and cwd.
+      INPUT: user_root_path: non-empty string; process_cwd: absolute_directory_path
+      OUTPUT: (absolute_directory_path | error)
+      ON error: not_found | not_a_directory | permission_denied | join_failed (aggregate; refine when missing-root REQ lands)
+
+    FUNCTION RESOLVE_EXPLICIT_SEARCH_ROOT(user_root_path, process_cwd) -> (absolute_directory_path | error):
+      # How: Join relative paths to cwd then canonicalize; absolute paths canonicalize from filesystem root.
+      LET joined := IF IS_ABSOLUTE(user_root_path) THEN user_root_path ELSE JOIN_PATH(process_cwd, user_root_path)
+      # How: Fail fast on path join before filesystem canonicalization.
+      ON join_failed RETURN error(join_failed)
+      LET canonical := CANONICAL_DIRECTORY_PATH(joined)
+      ON error RETURN error(NOT_FOUND_OR_NOT_DIRECTORY_OR_PERMISSION)
+      RETURN canonical
+
+    CONTRACT TRAVERSE_FOR_SEARCH:
+      # How: Callback-driven enumeration contract for search matching.
+      INPUT: effective_root: absolute_directory_path; match_callback: PROCEDURE(file_path: path_string) -> void
+      OUTPUT: none
+      CONTROL: Callback exceptions propagate to caller unless a future REQ wraps traversal.
+
+    PROCEDURE TRAVERSE_FOR_SEARCH(effective_root, match_callback):
+      # How: Depth-first visit; subtree-only; no paths outside effective_root.
+      FOR each file_path IN DEPTH_FIRST_UNDER(effective_root) DO
+        # How: Dispatch each visited file to the matcher.
+        INVOKE match_callback(file_path)
+      END FOR
+  code_locations:
+    files:
+      - path: lib/treegrep/search_root.rb
+        description: |
+          TRAVERSE_FOR_SEARCH implemented here. RESOLVE_EXPLICIT_SEARCH_ROOT is not yet a named Ruby method;
+          EFFECTIVE_SEARCH_ROOT else-branch raises NotImplementedError until explicit-root RED/GREEN ([IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]).
+          [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+    functions:
+      - name: traverse_for_search
+        file: lib/treegrep/search_root.rb
+        description: File enumeration under effective_root (TRAVERSE_FOR_SEARCH) [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+    requirements:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+    tests:
+      - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
+    code_annotations:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+  related_decisions:
+    depends_on: []
+    supersedes: []
+    composed_with:
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    see_also:
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+  detail_file: implementation-decisions/IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
+  metadata:
+    created:
+      date: "2026-03-22T00:00:00.000Z"
+      author: AI Agent
+    last_updated:
+      date: "2026-03-23T12:00:00.000Z"
+      author: AI Agent
+      reason: S13 sync implementation_approach to code [PROC-AGENT_REQ_CHECKLIST]

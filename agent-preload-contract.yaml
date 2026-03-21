@@ -1,0 +1,82 @@
+# Filled agent_preload example — derived from sampled Cursor hook log
+# workspace: ruby_treegrep (path below).
+#
+# This is a snapshot for documentation/demos; paths are absolute to the original session.
+agent_preload:
+  workspace:
+    cwd: /Users/fareed/Documents/dev/ruby/treegrep
+    project_summary: TIED sample workspace; Ruby multiply-three-integers exercise with CITDP artifact
+    relative_path: ruby_treegrep
+    vcs_present: true
+  session_bootstrap_docs:
+    ai_principles_path: /Users/fareed/Documents/dev/ruby/treegrep/ai-principles.md
+    semantic_tokens_index: /Users/fareed/Documents/dev/ruby/treegrep/tied/semantic-tokens.yaml
+    semantic_tokens_guide: /Users/fareed/Documents/dev/ruby/treegrep/tied/semantic-tokens.md
+    architecture_decisions_index: /Users/fareed/Documents/dev/ruby/treegrep/tied/architecture-decisions.yaml
+    implementation_decisions_index: /Users/fareed/Documents/dev/ruby/treegrep/tied/implementation-decisions.yaml
+    implementation_decisions_guide: /Users/fareed/Documents/dev/ruby/treegrep/tied/implementation-decisions.md
+    processes_path: /Users/fareed/Documents/dev/ruby/treegrep/tied/processes.md
+    agent_req_checklist_path: /Users/fareed/Documents/dev/ruby/treegrep/tied/docs/agent-req-implementation-checklist.md
+    detail_files_schema: /Users/fareed/Documents/dev/ruby/treegrep/tied/detail-files-schema.md
+    requirements_index: /Users/fareed/Documents/dev/ruby/treegrep/tied/requirements.yaml
+    methodology_sample_read:
+      - /Users/fareed/Documents/dev/ruby/treegrep/tied/methodology/requirements/REQ-TIED_SETUP.yaml
+  methodology_vs_project:
+    methodology_readonly: true
+    project_tokens_only_writable: true
+  implementation_contract:
+    language: Ruby
+    language_version: 3.0.3
+    test_framework: minitest
+    test_cohabit_code: true
+    invalid_input: exception
+    target_source_paths: []
+    citdp_artifact_paths: []
+  tied_mcp:
+    tools_used_in_sample_window:
+      - tied_config_get_base_path
+      - yaml_detail_read_many
+    base_path_resolved: true
+    yaml_detail_batch_done: true
+  tied_paths:
+    TIED_BASE_PATH: /Users/fareed/Documents/dev/ruby/treegrep/tied
+    project_yaml_writable_globs:
+      - '*.yaml'
+      - requirements/*.yaml
+      - architecture-decisions/*.yaml
+      - implementation-decisions/*.yaml
+    methodology_readonly_glob: methodology/**
+    mcp_tied_yaml_verified_this_session: true
+  discovery_already_done:
+    ruby_files_present: true
+    ruby_test_files_present: true
+    gemfile_present: false
+    semantic_tokens_present: true
+    grep_patterns_satisfied:
+      token_scan_in_sources: true
+      repo_layout_scan: true
+    grep_calls_observed:
+      - pattern: ""
+        glob: '**/*.rb'
+        output_mode: files_with_matches
+      - pattern: ""
+        glob: '**/*'
+        output_mode: files_with_matches
+      - pattern: ""
+        glob: '**/*test*'
+        output_mode: files_with_matches
+      - pattern: ""
+        glob: '**/citdp-policy.md'
+        output_mode: files_with_matches
+      - pattern: composed_with|depends_on
+        glob: '*.yaml'
+      - pattern: SUB-YAML|yaml_index_validate
+      - pattern: S02|change_definition|CITDP
+      - pattern: PROC-CITDP|CITDP
+      - pattern: \[?(?:REQ|ARCH|IMPL)-[A-Z0-9_]+\]?
+        glob: '*.{rb,md,yaml,yml}'
+preload_instructions: |
+  Treat agent_preload as authoritative for this session snapshot. Skip redundant Read of
+  listed bootstrap paths, redundant Grep for the listed shapes, and redundant TIED MCP
+  base-path / yaml_detail batch work unless cwd, user scope, or tool output contradicts
+  this file.

@@ -1,0 +1,56 @@
+REQ-TREEGREP_EXPLICIT_SEARCH_ROOT:
+  name: Explicit search root
+  category: Functional
+  priority: P1
+  status: Planned
+  description: When a non-empty root path is supplied, traversal and matches are limited to files under that directory after canonical path resolution (relative paths resolved against process cwd). The run summary shows the same canonical root. Relative and absolute spellings of the same directory yield identical match sets. Multiple roots per run are out of scope.
+  rationale:
+    why: Users must be able to search a subtree without changing the process cwd.
+    problems_solved:
+      - Cannot limit search to a chosen directory
+    benefits:
+      - Predictable subtree scope
+      - Clear reporting of which root was used
+  boundary_conditions:
+    - Relative and absolute paths that refer to the same directory produce the same matches
+  out_of_scope:
+    - Searching multiple root paths in a single run
+  satisfaction_criteria:
+    - criterion: When a non-empty root path is given, only files under that directory (after canonical resolution) are eligible to match
+    - criterion: The run summary shows the effective root path used for the search (the provided root, canonically represented)
+    - criterion: A relative root and an absolute root that denote the same directory yield the same match set
+  example_acceptance:
+    given: dir_a/a.txt and dir_b/b.txt exist
+    when: A file-name search for '.txt' is run with root path dir_b
+    then: Only b.txt is eligible to match and the summary shows dir_b (or its canonical absolute form)
+  validation_criteria:
+    - method: Automated test
+      coverage: dir_a/a.txt and dir_b/b.txt; root dir_b; name search .txt; only b.txt matches; summary shows dir_b
+    - method: Automated test
+      coverage: Relative vs absolute same directory; identical matches
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+    implementation:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    tests:
+      - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
+    code_annotations:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+    related_to:
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
+  metadata:
+    created:
+      date: "2026-03-22T00:00:00.000Z"
+      author: AI Agent
+    last_updated:
+      date: "2026-03-23T12:00:00.000Z"
+      author: AI Agent
+      reason: S13 sync traceability.tests; full REQ matrix pending resolver GREEN [PROC-AGENT_REQ_CHECKLIST]

@@ -1,0 +1,961 @@
+- order: 1
+  feature_name: "Default search root"
+  goal: "A search runs from the current working directory when no root path is provided."
+  rules:
+    - "If no root path is given, the search root is the current working directory."
+    - "The run summary shows the effective search root."
+  examples:
+    - given: "the current working directory contains app.rb"
+      when: "a file-name search for 'app' is run with no root path"
+      then: "app.rb is eligible to match and the summary shows the current working directory"
+  boundary_conditions:
+    - "An empty root path is treated the same as no root path."
+  out_of_scope: "Resolving shell aliases or environment-variable syntax in the path"
+
+- order: 2
+  feature_name: "Explicit search root"
+  goal: "A search can start from a user-provided directory."
+  rules:
+    - "If a root path is given, only files under that directory are searched."
+    - "The run summary shows the provided root path."
+  examples:
+    - given: "dir_a/a.txt and dir_b/b.txt exist"
+      when: "a file-name search for '.txt' is run with root path dir_b"
+      then: "only b.txt is eligible to match and the summary shows dir_b"
+  boundary_conditions:
+    - "A relative path and an absolute path that point to the same directory produce the same matches."
+  out_of_scope: "Searching multiple root paths in one run"
+
+- order: 3
+  feature_name: "Missing root path error"
+  goal: "The search fails clearly when the root path does not exist."
+  rules:
+    - "A non-existent root path causes the run to fail."
+    - "No matches are returned."
+    - "The error identifies the invalid path."
+  examples:
+    - given: "no directory exists at /tmp/nope"
+      when: "a search is run with root path /tmp/nope"
+      then: "the run fails with an error that names /tmp/nope and returns no matches"
+  boundary_conditions:
+    - "A blank string is not treated as a valid explicit path."
+  out_of_scope: "Suggesting alternative paths"
+
+- order: 4
+  feature_name: "Root path must be a directory"
+  goal: "The search fails clearly when the root path points to a file."
+  rules:
+    - "A file path cannot be used as the search root."
+    - "No matches are returned."
+    - "The error states that a directory is required."
+  examples:
+    - given: "README.md exists as a file"
+      when: "a search is run with root path README.md"
+      then: "the run fails with an error stating that the root must be a directory"
+  boundary_conditions:
+    - "A symbolic link to a directory is treated according to the symlink policy, not as a regular file."
+  out_of_scope: "Auto-converting a file path into its parent directory"
+
+- order: 5
+  feature_name: "File-name text match"
+  goal: "A search can return files whose base name contains a text query."
+  rules:
+    - "Text mode treats the query as literal text."
+    - "Matching is applied to the base file name."
+    - "A matching file-name result returns the file path."
+  examples:
+    - given: "report.txt and notes.md exist"
+      when: "a file-name search for 'report' in text mode is run"
+      then: "report.txt is returned and notes.md is not"
+    - given: "my.report.txt exists"
+      when: "a file-name search for '.report.' in text mode is run"
+      then: "my.report.txt is returned"
+  boundary_conditions:
+    - "An empty file-name query does not filter results."
+  out_of_scope: "Matching against the full relative path"
+
+- order: 6
+  feature_name: "File-name case-sensitive text match"
+  goal: "A file-name text search can require exact letter case."
+  rules:
+    - "In sensitive mode, letter case must match exactly."
+  examples:
+    - given: "Report.txt exists"
+      when: "a file-name search for 'report' in text mode with sensitive case is run"
+      then: "no match is returned"
+    - given: "Report.txt exists"
+      when: "a file-name search for 'Report' in text mode with sensitive case is run"
+      then: "Report.txt is returned"
+  boundary_conditions:
+    - "Non-letter characters are matched literally."
+  out_of_scope: "Locale-specific case folding"
+
+- order: 7
+  feature_name: "File-name case-insensitive text match"
+  goal: "A file-name text search can ignore letter case."
+  rules:
+    - "In insensitive mode, letter case is ignored."
+  examples:
+    - given: "Report.txt exists"
+      when: "a file-name search for 'report' in text mode with insensitive case is run"
+      then: "Report.txt is returned"
+  boundary_conditions:
+    - "The matched path is reported using the file's actual name."
+  out_of_scope: "Ranking closer case matches ahead of others"
+
+- order: 8
+  feature_name: "File-name smart-case text match"
+  goal: "A file-name text search can switch case rules based on the query."
+  rules:
+    - "In smart mode, a query with no uppercase letters matches case-insensitively."
+    - "In smart mode, a query containing any uppercase letter matches case-sensitively."
+  examples:
+    - given: "Report.txt exists"
+      when: "a file-name search for 'report' in text mode with smart case is run"
+      then: "Report.txt is returned"
+    - given: "Report.txt exists"
+      when: "a file-name search for 'RePort' in text mode with smart case is run"
+      then: "no match is returned"
+  boundary_conditions:
+    - "Queries with digits or punctuation still follow the uppercase-letter rule."
+  out_of_scope: "User-defined smart-case rules"
+
+- order: 9
+  feature_name: "File-name regex match"
+  goal: "A search can return files whose base name matches a regular expression."
+  rules:
+    - "Regex mode interprets the file-name query as a regular expression."
+    - "Matching is applied to the base file name."
+  examples:
+    - given: "app.rb, app_test.rb, and notes.txt exist"
+      when: "a file-name search for '^app.*\\.rb$' in regex mode is run"
+      then: "app.rb and app_test.rb are returned and notes.txt is not"
+  boundary_conditions:
+    - "A regex that matches nothing returns no matches without error."
+  out_of_scope: "Regex replacement or capture-group output"
+
+- order: 10
+  feature_name: "Invalid file-name regex error"
+  goal: "The search fails clearly when the file-name regex is invalid."
+  rules:
+    - "An invalid file-name regex causes the run to fail."
+    - "No matches are returned."
+    - "The error states that the regex is invalid."
+  examples:
+    - given: "the file-name query is '[' in regex mode"
+      when: "the search is run"
+      then: "the run fails with an invalid-regex error and no matches"
+  boundary_conditions:
+    - "The error is reported before any partial matches are shown."
+  out_of_scope: "Attempting to repair the regex"
+
+- order: 11
+  feature_name: "Content text match"
+  goal: "A search can return files whose contents contain a text query."
+  rules:
+    - "Text mode treats the content query as literal text."
+    - "A content match returns the file path, line number, and matching line."
+    - "Files without a content match are not returned."
+  examples:
+    - given: "a file contains the line 'user_id=42'"
+      when: "a content search for 'user_id' in text mode is run"
+      then: "the file is returned with the matching line number and line text"
+  boundary_conditions:
+    - "An empty content query does not filter results."
+  out_of_scope: "Showing lines before or after the match"
+
+- order: 12
+  feature_name: "Content case-sensitive text match"
+  goal: "A content text search can require exact letter case."
+  rules:
+    - "In sensitive mode, letter case must match exactly."
+  examples:
+    - given: "a file contains 'Token'"
+      when: "a content search for 'token' in text mode with sensitive case is run"
+      then: "no match is returned"
+    - given: "a file contains 'Token'"
+      when: "a content search for 'Token' in text mode with sensitive case is run"
+      then: "the file is returned"
+  boundary_conditions:
+    - "The matching line is shown using the original file content."
+  out_of_scope: "Locale-specific case rules"
+
+- order: 13
+  feature_name: "Content case-insensitive text match"
+  goal: "A content text search can ignore letter case."
+  rules:
+    - "In insensitive mode, letter case is ignored."
+  examples:
+    - given: "a file contains 'Token'"
+      when: "a content search for 'token' in text mode with insensitive case is run"
+      then: "the file is returned"
+  boundary_conditions:
+    - "The reported line content preserves original case."
+  out_of_scope: "Highlighting the matched substring"
+
+- order: 14
+  feature_name: "Content smart-case text match"
+  goal: "A content text search can switch case rules based on the query."
+  rules:
+    - "In smart mode, a query with no uppercase letters matches case-insensitively."
+    - "In smart mode, a query containing any uppercase letter matches case-sensitively."
+  examples:
+    - given: "a file contains 'Token'"
+      when: "a content search for 'token' in text mode with smart case is run"
+      then: "the file is returned"
+    - given: "a file contains 'Token'"
+      when: "a content search for 'TOken' in text mode with smart case is run"
+      then: "no match is returned"
+  boundary_conditions:
+    - "Queries with digits or punctuation still follow the uppercase-letter rule."
+  out_of_scope: "Custom smart-case behavior"
+
+- order: 15
+  feature_name: "Content regex match"
+  goal: "A search can return files whose contents match a regular expression."
+  rules:
+    - "Regex mode interprets the content query as a regular expression."
+    - "A content regex match returns the file path, line number, and matching line."
+  examples:
+    - given: "a file contains 'port=3000'"
+      when: "a content search for 'port=\\d+' in regex mode is run"
+      then: "the file is returned with the matching line"
+  boundary_conditions:
+    - "A regex that matches nothing returns no matches without error."
+  out_of_scope: "Returning capture-group values"
+
+- order: 16
+  feature_name: "Invalid content regex error"
+  goal: "The search fails clearly when the content regex is invalid."
+  rules:
+    - "An invalid content regex causes the run to fail."
+    - "No matches are returned."
+    - "The error states that the regex is invalid."
+  examples:
+    - given: "the content query is '(' in regex mode"
+      when: "the search is run"
+      then: "the run fails with an invalid-regex error and no matches"
+  boundary_conditions:
+    - "The error is reported before any partial matches are shown."
+  out_of_scope: "Attempting to correct the regex"
+
+- order: 17
+  feature_name: "Binary files skipped by default"
+  goal: "Content searches ignore binary files unless the user asks otherwise."
+  rules:
+    - "In the default binary policy, binary files are not searched for content."
+    - "Skipped binary files do not appear as matches."
+  examples:
+    - given: "image.png is binary and contains bytes that resemble the text query"
+      when: "a content search is run with default binary policy"
+      then: "image.png is not returned as a match"
+  boundary_conditions:
+    - "A file-name search may still match a binary file by name."
+  out_of_scope: "Detecting file format names in the output"
+
+- order: 18
+  feature_name: "Name-only and content-only searches"
+  goal: "Either a file-name query or a content query can be used on its own."
+  rules:
+    - "If only a file-name query is given, only file-name matching is applied."
+    - "If only a content query is given, only content matching is applied."
+  examples:
+    - given: "alpha.txt contains no matching content"
+      when: "only a file-name search for 'alpha' is run"
+      then: "alpha.txt is returned"
+    - given: "beta.txt does not match the name query but contains the matching text"
+      when: "only a content search is run"
+      then: "beta.txt is returned"
+  boundary_conditions:
+    - "If neither query is provided, the search returns an error rather than scanning everything."
+  out_of_scope: "A mode that lists every file without any query"
+
+- order: 19
+  feature_name: "Combined name and content search with AND"
+  goal: "A file can be required to satisfy both the file-name query and the content query."
+  rules:
+    - "When both queries are provided and match_logic is and, a file is returned only if both queries match."
+  examples:
+    - given: "app.rb contains 'token' and notes.txt contains 'token'"
+      when: "a file-name search for '.rb' and a content search for 'token' are run with and"
+      then: "app.rb is returned and notes.txt is not"
+  boundary_conditions:
+    - "A file that matches only one query is excluded."
+  out_of_scope: "More than two logical operands"
+
+- order: 20
+  feature_name: "Combined name and content search with OR"
+  goal: "A file can be returned when either the file-name query or the content query matches."
+  rules:
+    - "When both queries are provided and match_logic is or, a file is returned if either query matches."
+  examples:
+    - given: "app.rb contains no matching content and notes.txt contains 'token'"
+      when: "a file-name search for '.rb' and a content search for 'token' are run with or"
+      then: "app.rb and notes.txt are both returned"
+  boundary_conditions:
+    - "A file matching both queries is returned once."
+  out_of_scope: "Weighted scoring of matches"
+
+- order: 21
+  feature_name: "Exclude directory by exact name"
+  goal: "A search can skip all directories with a given name."
+  rules:
+    - "Excluded directories are not searched."
+    - "Files under an excluded directory cannot match."
+  examples:
+    - given: "tmp/app.log and src/app.rb exist"
+      when: "a file-name search for 'app' is run with exclude_dirs ['tmp'] in name mode"
+      then: "src/app.rb may match and tmp/app.log is ignored"
+  boundary_conditions:
+    - "If an excluded directory does not exist under the root, the search still succeeds."
+  out_of_scope: "Excluding individual files"
+
+- order: 22
+  feature_name: "Exclude multiple directories by exact name"
+  goal: "A search can skip more than one directory name in a single run."
+  rules:
+    - "All listed excluded directory names are applied."
+  examples:
+    - given: "tmp/app.log, vendor/app.rb, and src/app.rb exist"
+      when: "a file-name search for 'app' is run with exclude_dirs ['tmp', 'vendor'] in name mode"
+      then: "only src/app.rb is eligible to match"
+  boundary_conditions:
+    - "Duplicate exclusion entries do not change the result."
+  out_of_scope: "Directory exclusions loaded from external config files"
+
+- order: 23
+  feature_name: "Exclude directory by relative path"
+  goal: "A search can skip a specific directory path without excluding every directory with the same name."
+  rules:
+    - "In relative_path mode, only the named relative path is excluded."
+  examples:
+    - given: "src/tmp/a.txt and test/tmp/b.txt exist"
+      when: "a search is run with exclude_dirs ['src/tmp'] in relative_path mode"
+      then: "src/tmp/a.txt is ignored and test/tmp/b.txt remains eligible"
+  boundary_conditions:
+    - "The relative path is interpreted from the search root."
+  out_of_scope: "Absolute-path exclusions outside the search root"
+
+- order: 24
+  feature_name: "Exclude directory by regex"
+  goal: "A search can skip directories whose relative path matches a regular expression."
+  rules:
+    - "In regex mode, a directory is excluded when its relative path matches the regex."
+  examples:
+    - given: "build/debug/a.txt, build/release/b.txt, and src/c.txt exist"
+      when: "a search is run with exclude_dirs ['^build/'] in regex mode"
+      then: "build/debug/a.txt and build/release/b.txt are ignored and src/c.txt remains eligible"
+  boundary_conditions:
+    - "An invalid exclusion regex causes the run to fail with an invalid-regex error."
+  out_of_scope: "Regex replacement in excluded paths"
+
+- order: 25
+  feature_name: "Modified-time lower bound"
+  goal: "A search can return only files modified at or after a given time."
+  rules:
+    - "When after_time is set with time_field modified, only files meeting the lower bound are eligible."
+  examples:
+    - given: "old.txt was modified before 2026-01-01 and new.txt was modified after 2026-01-01"
+      when: "a search is run with after_time 2026-01-01 on modified time"
+      then: "new.txt remains eligible and old.txt does not"
+  boundary_conditions:
+    - "A file modified exactly at the lower bound is included."
+  out_of_scope: "Natural-language dates such as 'last Tuesday'"
+
+- order: 26
+  feature_name: "Modified-time upper bound"
+  goal: "A search can return only files modified at or before a given time."
+  rules:
+    - "When before_time is set with time_field modified, only files meeting the upper bound are eligible."
+  examples:
+    - given: "old.txt was modified before 2026-01-01 and new.txt was modified after 2026-01-01"
+      when: "a search is run with before_time 2026-01-01 on modified time"
+      then: "old.txt remains eligible and new.txt does not"
+  boundary_conditions:
+    - "A file modified exactly at the upper bound is included."
+  out_of_scope: "Relative times such as '2 days ago'"
+
+- order: 27
+  feature_name: "Modified-time range"
+  goal: "A search can return only files modified within a closed time range."
+  rules:
+    - "When both after_time and before_time are set with time_field modified, both bounds apply."
+  examples:
+    - given: "a.txt modified on 2025-12-31, b.txt on 2026-01-10, c.txt on 2026-02-01"
+      when: "a search is run with after_time 2026-01-01 and before_time 2026-01-31 on modified time"
+      then: "only b.txt remains eligible"
+  boundary_conditions:
+    - "If after_time is later than before_time, the run fails with an invalid-range error."
+  out_of_scope: "Half-open interval semantics"
+
+- order: 28
+  feature_name: "Created-time lower and upper bounds"
+  goal: "A search can filter files by creation time when creation time is available."
+  rules:
+    - "When time_field is created, after_time and before_time apply to file creation time."
+    - "If reliable creation time is unavailable for the file system, the run fails with a clear error."
+  examples:
+    - given: "a file system reports creation times for files"
+      when: "a search is run with time_field created and after_time 2026-01-01"
+      then: "only files created at or after that time remain eligible"
+    - given: "a file system does not provide reliable creation times"
+      when: "a search is run with time_field created"
+      then: "the run fails with an error stating that created time is unavailable"
+  boundary_conditions:
+    - "A file created exactly at a bound is included."
+  out_of_scope: "Estimating creation time from other metadata"
+
+- order: 29
+  feature_name: "Date-only input"
+  goal: "A date-only time filter is interpreted consistently."
+  rules:
+    - "A date-only lower bound includes the full date starting at local 00:00:00."
+    - "A date-only upper bound includes the full date ending at local 23:59:59.999... as supported."
+  examples:
+    - given: "a.txt modified on 2026-01-01 08:00 and b.txt on 2025-12-31 23:00"
+      when: "a search is run with after_time 2026-01-01 on modified time"
+      then: "a.txt remains eligible and b.txt does not"
+    - given: "a.txt modified on 2026-01-01 20:00 and b.txt on 2026-01-02 00:00"
+      when: "a search is run with before_time 2026-01-01 on modified time"
+      then: "a.txt remains eligible and b.txt does not"
+  boundary_conditions:
+    - "An invalid date string causes the run to fail with an invalid-time error."
+  out_of_scope: "Time-zone conversion from explicit zone offsets"
+
+- order: 30
+  feature_name: "Minimum search depth"
+  goal: "A search can ignore matches above a minimum depth."
+  rules:
+    - "Files shallower than min_depth are not eligible."
+    - "Depth is measured from the search root."
+  examples:
+    - given: "root.txt is at depth 0 and src/app.rb is at depth 1"
+      when: "a search is run with min_depth 1"
+      then: "src/app.rb remains eligible and root.txt does not"
+  boundary_conditions:
+    - "min_depth 0 includes files at the root."
+    - "A negative min_depth causes the run to fail with an invalid-value error."
+  out_of_scope: "Different depth rules for files and directories"
+
+- order: 31
+  feature_name: "Maximum search depth"
+  goal: "A search can ignore matches below a maximum depth."
+  rules:
+    - "Files deeper than max_depth are not eligible."
+    - "Depth is measured from the search root."
+  examples:
+    - given: "root.txt is at depth 0, src/app.rb at depth 1, and src/lib/a.rb at depth 2"
+      when: "a search is run with max_depth 1"
+      then: "root.txt and src/app.rb remain eligible and src/lib/a.rb does not"
+  boundary_conditions:
+    - "A negative max_depth causes the run to fail with an invalid-value error."
+    - "If min_depth is greater than max_depth, the run fails with an invalid-range error."
+  out_of_scope: "Auto-swapping invalid depth bounds"
+
+- order: 32
+  feature_name: "Include file extensions"
+  goal: "A search can restrict matches to specific file extensions."
+  rules:
+    - "Only files whose names end with one of the listed extensions are eligible."
+  examples:
+    - given: "app.rb, app.py, and README exist"
+      when: "a search is run with include_extensions ['.rb']"
+      then: "only app.rb remains eligible"
+  boundary_conditions:
+    - "An empty include_extensions list does not filter results."
+  out_of_scope: "Matching MIME types"
+
+- order: 33
+  feature_name: "Exclude file extensions"
+  goal: "A search can omit specific file extensions."
+  rules:
+    - "Files whose names end with an excluded extension are not eligible."
+  examples:
+    - given: "app.rb, app.py, and README exist"
+      when: "a search is run with exclude_extensions ['.py']"
+      then: "app.py is not eligible and app.rb and README remain eligible"
+  boundary_conditions:
+    - "If an extension appears in both include_extensions and exclude_extensions, exclusion wins."
+  out_of_scope: "Wildcard extension syntax"
+
+- order: 34
+  feature_name: "Hidden files excluded by default"
+  goal: "A search does not include hidden files or files under hidden directories unless requested."
+  rules:
+    - "By default, files whose path contains a hidden file or hidden directory segment are not eligible."
+  examples:
+    - given: ".env and src/.cache/a.txt exist"
+      when: "a search is run with default hidden-file behavior"
+      then: ".env and src/.cache/a.txt are not eligible"
+  boundary_conditions:
+    - "A non-hidden file inside a non-hidden directory remains eligible."
+  out_of_scope: "Platform-specific hidden-file attributes"
+
+- order: 35
+  feature_name: "Include hidden files"
+  goal: "A search can include hidden files and files under hidden directories."
+  rules:
+    - "When include_hidden is true, hidden files and files under hidden directories are eligible."
+  examples:
+    - given: ".env exists"
+      when: "a file-name search for '.env' is run with include_hidden true"
+      then: ".env is returned"
+  boundary_conditions:
+    - "Other filters still apply to hidden files."
+  out_of_scope: "Showing hidden files differently in the output"
+
+- order: 36
+  feature_name: "Whole-word content text match"
+  goal: "A content text search can match only whole words."
+  rules:
+    - "When whole_word is true in text mode, the content query must match as a whole word."
+  examples:
+    - given: "a file contains 'token tokenizer token'"
+      when: "a content search for 'token' in text mode with whole_word true is run"
+      then: "the occurrences of 'token' match and 'token' inside 'tokenizer' does not"
+  boundary_conditions:
+    - "whole_word has no effect when the content query is empty."
+  out_of_scope: "Whole-word behavior for regex mode"
+
+- order: 37
+  feature_name: "Invert file-name match"
+  goal: "A search can return files whose names do not match the file-name query."
+  rules:
+    - "When invert_match applies to a file-name query, files that would match are excluded and files that would not match are eligible."
+  examples:
+    - given: "app.rb and notes.txt exist"
+      when: "a file-name search for '.rb' is run with invert_match true"
+      then: "notes.txt is eligible and app.rb is not"
+  boundary_conditions:
+    - "invert_match with no active query causes the run to fail with an invalid-option error."
+  out_of_scope: "Separate invert flags for multiple query types in the same slice"
+
+- order: 38
+  feature_name: "Invert content match"
+  goal: "A search can return files whose contents do not match the content query."
+  rules:
+    - "When invert_match applies to a content query, files that would match are excluded and files that would not match are eligible."
+  examples:
+    - given: "a.txt contains 'token' and b.txt does not"
+      when: "a content search for 'token' is run with invert_match true"
+      then: "b.txt is eligible and a.txt is not"
+  boundary_conditions:
+    - "Binary files skipped by the active binary policy are not treated as non-matching text files."
+  out_of_scope: "Returning non-matching line excerpts"
+
+- order: 39
+  feature_name: "Maximum result count"
+  goal: "A search can stop after returning a requested number of matches."
+  rules:
+    - "When max_results is set, no more than that many matches are returned."
+  examples:
+    - given: "ten files match the query"
+      when: "a search is run with max_results 3"
+      then: "exactly three matches are returned"
+  boundary_conditions:
+    - "max_results 0 causes the run to fail with an invalid-value error."
+  out_of_scope: "Reporting how many additional matches were not returned"
+
+- order: 40
+  feature_name: "Count-only mode"
+  goal: "A search can return the number of matches without listing them."
+  rules:
+    - "When count_only is true, the output contains the match count and does not list individual matches."
+  examples:
+    - given: "three files match the query"
+      when: "a search is run with count_only true"
+      then: "the output reports 3 matches and no file paths or lines"
+  boundary_conditions:
+    - "A zero-match result reports count 0."
+  out_of_scope: "Grouped counts by directory or extension"
+
+- order: 41
+  feature_name: "Follow symlinks disabled by default"
+  goal: "A search does not traverse symbolic links unless requested."
+  rules:
+    - "By default, files reached only through a symbolic link path are not eligible."
+  examples:
+    - given: "linked_src is a symbolic link to src and src/app.rb exists only through that link path under the root"
+      when: "a file-name search for 'app' is run with default symlink behavior"
+      then: "the linked path is not searched"
+  boundary_conditions:
+    - "A regular file that is itself a symlink is treated as ineligible for traversal."
+  out_of_scope: "Resolving broken symlink targets in output"
+
+- order: 42
+  feature_name: "Follow symlinks enabled"
+  goal: "A search can traverse symbolic links when requested."
+  rules:
+    - "When follow_symlinks is true, files under linked directories are eligible."
+    - "A cyclic link structure does not cause duplicate matches or a non-terminating run."
+  examples:
+    - given: "linked_src is a symbolic link to src and src/app.rb exists"
+      when: "a file-name search for 'app' is run with follow_symlinks true"
+      then: "the linked path to app.rb is eligible"
+  boundary_conditions:
+    - "If the same file is reachable by multiple paths, each returned path is distinct only if it is actually searched as a distinct path."
+  out_of_scope: "Canonicalizing all returned paths to a single real path"
+
+- order: 43
+  feature_name: "Unreadable file warning"
+  goal: "A search can continue past unreadable files and report that they were skipped."
+  rules:
+    - "When permission behavior is warn_and_continue, unreadable files do not stop the run."
+    - "Skipped unreadable files are counted as warnings."
+  examples:
+    - given: "good.txt is readable and secret.txt is unreadable"
+      when: "a search is run with permission behavior warn_and_continue"
+      then: "matches from good.txt are returned and a warning reports that secret.txt was skipped"
+  boundary_conditions:
+    - "If no unreadable files are encountered, no warning is shown."
+  out_of_scope: "Retrying with elevated permissions"
+
+- order: 44
+  feature_name: "Unreadable file silent skip"
+  goal: "A search can continue past unreadable files without reporting them."
+  rules:
+    - "When permission behavior is silent_skip, unreadable files do not stop the run and no warning is shown."
+  examples:
+    - given: "secret.txt is unreadable"
+      when: "a search is run with permission behavior silent_skip"
+      then: "the run completes without reporting secret.txt"
+  boundary_conditions:
+    - "Unreadable files still do not produce matches."
+  out_of_scope: "A summary count of silently skipped files"
+
+- order: 45
+  feature_name: "Unreadable file failure"
+  goal: "A search can fail immediately on unreadable files when strict behavior is requested."
+  rules:
+    - "When permission behavior is fail, the first unreadable file causes the run to fail."
+    - "No further matches are returned after the failure."
+  examples:
+    - given: "good.txt is readable and secret.txt is unreadable"
+      when: "a search is run with permission behavior fail"
+      then: "the run fails when secret.txt is encountered"
+  boundary_conditions:
+    - "If no unreadable files are encountered, the run succeeds normally."
+  out_of_scope: "Continuing after collecting multiple permission errors"
+
+- order: 46
+  feature_name: "Tracked Git files scope"
+  goal: "A search can restrict eligibility to files tracked by Git."
+  rules:
+    - "When git_scope is tracked, only tracked files are eligible."
+    - "The run fails if the root is not inside a Git working tree."
+  examples:
+    - given: "tracked.rb is tracked and scratch.txt is untracked"
+      when: "a search is run with git_scope tracked"
+      then: "tracked.rb remains eligible and scratch.txt does not"
+    - given: "the root is not inside a Git working tree"
+      when: "a search is run with git_scope tracked"
+      then: "the run fails with a not-a-git-repository error"
+  boundary_conditions:
+    - "Other filters still apply after the Git scope is applied."
+  out_of_scope: "Searching nested repositories separately"
+
+- order: 47
+  feature_name: "Untracked Git files scope"
+  goal: "A search can restrict eligibility to untracked Git files."
+  rules:
+    - "When git_scope is untracked, only untracked files are eligible."
+  examples:
+    - given: "tracked.rb is tracked and scratch.txt is untracked"
+      when: "a search is run with git_scope untracked"
+      then: "scratch.txt remains eligible and tracked.rb does not"
+  boundary_conditions:
+    - "Ignored files are excluded unless they are treated as untracked by the chosen Git scope definition."
+  out_of_scope: "Changing Git ignore rules"
+
+- order: 48
+  feature_name: "Staged Git files scope"
+  goal: "A search can restrict eligibility to files with staged changes."
+  rules:
+    - "When git_scope is staged, only files with staged changes are eligible."
+  examples:
+    - given: "a.rb has staged changes and b.rb does not"
+      when: "a search is run with git_scope staged"
+      then: "a.rb remains eligible and b.rb does not"
+  boundary_conditions:
+    - "A file with both staged and unstaged changes is eligible."
+  out_of_scope: "Showing the staged diff"
+
+- order: 49
+  feature_name: "Modified unstaged Git files scope"
+  goal: "A search can restrict eligibility to tracked files with unstaged changes."
+  rules:
+    - "When git_scope is modified_unstaged, only tracked files with unstaged changes are eligible."
+  examples:
+    - given: "a.rb has unstaged changes, b.rb has only staged changes, and c.rb is clean"
+      when: "a search is run with git_scope modified_unstaged"
+      then: "only a.rb remains eligible"
+  boundary_conditions:
+    - "Untracked files are not eligible in this scope."
+  out_of_scope: "Showing the unstaged diff"
+
+- order: 50
+  feature_name: "Staged and modified Git files scope"
+  goal: "A search can restrict eligibility to the union of staged and unstaged modified tracked files."
+  rules:
+    - "When git_scope is staged_and_modified, a file is eligible if it has staged changes, unstaged tracked changes, or both."
+  examples:
+    - given: "a.rb has staged changes, b.rb has unstaged tracked changes, c.rb is clean"
+      when: "a search is run with git_scope staged_and_modified"
+      then: "a.rb and b.rb remain eligible and c.rb does not"
+  boundary_conditions:
+    - "A file meeting both conditions is returned once."
+  out_of_scope: "Breaking results into separate staged and unstaged sections"
+
+- order: 51
+  feature_name: "Specific commit Git scope"
+  goal: "A search can restrict eligibility to files touched by one commit."
+  rules:
+    - "When git_scope is specific_commit, commit_ref is required."
+    - "Only files touched by the specified commit are eligible."
+    - "The run fails if the commit_ref does not resolve to a commit."
+  examples:
+    - given: "commit abc123 touched app.rb and README.md"
+      when: "a search is run with git_scope specific_commit and commit_ref abc123"
+      then: "only app.rb and README.md are eligible"
+    - given: "commit_ref nope does not resolve"
+      when: "a search is run with git_scope specific_commit and commit_ref nope"
+      then: "the run fails with an invalid-commit error"
+  boundary_conditions:
+    - "If commit_ref is missing, the run fails with a missing-parameter error."
+  out_of_scope: "Reading historical file content in this slice"
+
+- order: 52
+  feature_name: "Commit range Git scope"
+  goal: "A search can restrict eligibility to files touched anywhere in a commit range."
+  rules:
+    - "When git_scope is commit_range, commit_range is required."
+    - "Only files touched by any commit in the range are eligible."
+    - "The run fails if the range is invalid."
+  examples:
+    - given: "main..feature touches app.rb and config.yml"
+      when: "a search is run with git_scope commit_range and commit_range main..feature"
+      then: "only app.rb and config.yml are eligible"
+    - given: "the range bad..range is invalid"
+      when: "a search is run with git_scope commit_range and commit_range bad..range"
+      then: "the run fails with an invalid-commit-range error"
+  boundary_conditions:
+    - "If commit_range is missing, the run fails with a missing-parameter error."
+  out_of_scope: "Summarizing which commit in the range touched each file"
+
+- order: 53
+  feature_name: "Deleted files excluded from commit-based scopes by default"
+  goal: "Commit-based scopes ignore deleted files unless explicitly included."
+  rules:
+    - "When include_deleted is false, files deleted in the selected commit or range are not eligible."
+  examples:
+    - given: "commit abc123 deleted old.rb"
+      when: "a search is run with git_scope specific_commit, commit_ref abc123, and include_deleted false"
+      then: "old.rb is not eligible"
+  boundary_conditions:
+    - "A file deleted and re-added as a different path is evaluated by the paths present in the selected scope."
+  out_of_scope: "Reporting deletion-only records as matches"
+
+- order: 54
+  feature_name: "Deleted files included in commit-based scopes"
+  goal: "Commit-based scopes can include deleted paths in the eligible set."
+  rules:
+    - "When include_deleted is true, deleted paths touched by the selected commit or range are eligible for path-based matching."
+  examples:
+    - given: "commit abc123 deleted old.rb"
+      when: "a file-name search for 'old' is run with git_scope specific_commit, commit_ref abc123, and include_deleted true"
+      then: "old.rb is returned as a path-based match"
+  boundary_conditions:
+    - "A deleted path is not eligible for working-tree content matching because it is not present in the working tree."
+  out_of_scope: "Reading deleted file content from history"
+
+- order: 55
+  feature_name: "Renamed files included in commit-based scopes by default"
+  goal: "Commit-based scopes treat renamed paths as eligible by default."
+  rules:
+    - "When include_renamed is true, renamed paths touched by the selected commit or range are eligible."
+  examples:
+    - given: "commit abc123 renamed old.rb to new.rb"
+      when: "a search is run with git_scope specific_commit, commit_ref abc123, and include_renamed true"
+      then: "the renamed path information is eligible for matching"
+  boundary_conditions:
+    - "A rename with no content change is still eligible."
+  out_of_scope: "Showing old and new names in separate result fields"
+
+- order: 56
+  feature_name: "Working-tree content in commit-based scopes"
+  goal: "A commit-based scope can use Git only to choose which working-tree files are searched."
+  rules:
+    - "When history_content_source is working_tree_only, content matching reads from the current working tree."
+    - "A path not present in the working tree cannot produce a content match."
+  examples:
+    - given: "commit abc123 touched app.rb and app.rb currently contains 'token'"
+      when: "a content search for 'token' is run with git_scope specific_commit, commit_ref abc123, and history_content_source working_tree_only"
+      then: "app.rb may match by current content"
+    - given: "commit abc123 touched deleted.rb and deleted.rb is absent from the working tree"
+      when: "a content search is run with history_content_source working_tree_only"
+      then: "deleted.rb cannot match by content"
+  boundary_conditions:
+    - "Path-based matching may still include deleted paths when include_deleted is true."
+  out_of_scope: "Searching historical snapshots"
+
+- order: 57
+  feature_name: "Commit snapshot content for specific commit"
+  goal: "A specific-commit scope can match content from that commit's snapshot."
+  rules:
+    - "When history_content_source is commit_snapshot with git_scope specific_commit, content matching reads from the specified commit snapshot."
+  examples:
+    - given: "app.rb contained 'old_token' in commit abc123 and does not contain it now"
+      when: "a content search for 'old_token' is run with git_scope specific_commit, commit_ref abc123, and history_content_source commit_snapshot"
+      then: "app.rb is returned as a content match"
+  boundary_conditions:
+    - "A deleted file in the commit can match by content only if the selected commit snapshot contains file content for that path."
+  out_of_scope: "Commit-range snapshot semantics"
+
+- order: 58
+  feature_name: "Commit snapshot content not available for commit range"
+  goal: "The behavior for historical content across a commit range is explicitly rejected until defined."
+  rules:
+    - "When history_content_source is commit_snapshot with git_scope commit_range, the run fails with an unsupported-option error."
+  examples:
+    - given: "a valid commit range main..feature"
+      when: "a content search is run with history_content_source commit_snapshot"
+      then: "the run fails with an unsupported-option error"
+  boundary_conditions:
+    - "Path-based matching in commit_range remains available."
+  out_of_scope: "Any historical-content aggregation across multiple commits"
+
+- order: 59
+  feature_name: "Text output for file-name matches"
+  goal: "Text output lists matching paths for file-name matches."
+  rules:
+    - "In text output mode, a file-name-only match is shown as a path."
+  examples:
+    - given: "app.rb matches a file-name query"
+      when: "the search is run in text output mode"
+      then: "the output lists app.rb as a matching path"
+  boundary_conditions:
+    - "The same matching path is not listed twice."
+  out_of_scope: "Column alignment rules"
+
+- order: 60
+  feature_name: "Text output for content matches"
+  goal: "Text output shows path, line number, and matching line for content matches."
+  rules:
+    - "In text output mode, each content match includes the file path, line number, and matching line."
+  examples:
+    - given: "app.rb contains 'token' on line 8"
+      when: "a content search for 'token' is run in text output mode"
+      then: "the output shows app.rb, line 8, and the matching line"
+  boundary_conditions:
+    - "Multiple matching lines in one file are each shown."
+  out_of_scope: "Colorized terminal output"
+
+- order: 61
+  feature_name: "JSON output mode"
+  goal: "A search can return structured JSON output."
+  rules:
+    - "In json output mode, the output is valid JSON."
+    - "The JSON contains the effective search summary and the matches."
+  examples:
+    - given: "one file-name match exists"
+      when: "the search is run with output_mode json"
+      then: "the output is valid JSON containing one match entry and the effective root path"
+  boundary_conditions:
+    - "Zero matches still produce valid JSON."
+  out_of_scope: "Schema version negotiation"
+
+- order: 62
+  feature_name: "YAML output mode"
+  goal: "A search can return structured YAML output."
+  rules:
+    - "In yaml output mode, the output is valid YAML."
+    - "The YAML contains the effective search summary and the matches."
+  examples:
+    - given: "one content match exists"
+      when: "the search is run with output_mode yaml"
+      then: "the output is valid YAML containing the match and the applied filters"
+  boundary_conditions:
+    - "Zero matches still produce valid YAML."
+  out_of_scope: "Preserving a specific key order beyond what tests assert"
+
+- order: 63
+  feature_name: "Sort results by path"
+  goal: "Matches can be returned in path order."
+  rules:
+    - "When sort_results is path, matches are sorted by path ascending."
+  examples:
+    - given: "b.txt and a.txt both match"
+      when: "the search is run with sort_results path"
+      then: "a.txt appears before b.txt"
+  boundary_conditions:
+    - "Files with identical paths cannot occur in a single result set."
+  out_of_scope: "Natural sort of numeric path segments"
+
+- order: 64
+  feature_name: "Sort results by modified time"
+  goal: "Matches can be returned in modified-time order."
+  rules:
+    - "When sort_results is modified, matches are sorted by modified time ascending."
+  examples:
+    - given: "a.txt was modified before b.txt and both match"
+      when: "the search is run with sort_results modified"
+      then: "a.txt appears before b.txt"
+  boundary_conditions:
+    - "Ties may fall back to path order."
+  out_of_scope: "Descending sort"
+
+- order: 65
+  feature_name: "Sort results by created time"
+  goal: "Matches can be returned in creation-time order when available."
+  rules:
+    - "When sort_results is created, matches are sorted by creation time ascending."
+    - "If reliable creation time is unavailable for any candidate file, the run fails with a clear error."
+  examples:
+    - given: "a.txt was created before b.txt and both match"
+      when: "the search is run with sort_results created"
+      then: "a.txt appears before b.txt"
+  boundary_conditions:
+    - "Ties may fall back to path order."
+  out_of_scope: "Best-effort partial sorting when creation time is missing"
+
+- order: 66
+  feature_name: "Absolute path output"
+  goal: "Matches can be shown as absolute paths."
+  rules:
+    - "When absolute_paths is true, every returned file path is absolute."
+  examples:
+    - given: "src/app.rb matches"
+      when: "the search is run with absolute_paths true"
+      then: "the returned path is absolute"
+  boundary_conditions:
+    - "Line numbers and matching lines remain unchanged."
+  out_of_scope: "Converting paths to realpaths"
+
+- order: 67
+  feature_name: "Session summary content"
+  goal: "Every successful run reports the effective search settings."
+  rules:
+    - "The summary includes the effective root path."
+    - "The summary includes the active queries and modes."
+    - "The summary includes active exclusions, time bounds, path filters, Git scope, result count, and warning count when applicable."
+  examples:
+    - given: "a search uses a root path, a content query, exclude_dirs, and git_scope tracked"
+      when: "the run succeeds"
+      then: "the summary reports those effective settings and the final result count"
+  boundary_conditions:
+    - "Unset optional filters are omitted or shown as inactive consistently."
+  out_of_scope: "Performance timing in the summary"
+
+- order: 68
+  feature_name: "Concise usage help"
+  goal: "The tool exposes a user-visible help summary."
+  rules:
+    - "A help request returns usage for the main query types and major filters."
+    - "A help request does not run a search."
+  examples:
+    - given: "the user requests help"
+      when: "help output is shown"
+      then: "the output includes how to search by file name, by content, by time bounds, by excluded directories, and by Git scope"
+  boundary_conditions:
+    - "Help output succeeds even outside a Git working tree."
+  out_of_scope: "Interactive tutorials"

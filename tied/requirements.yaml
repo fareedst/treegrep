@@ -1,0 +1,281 @@
+REQ-TIED_SETUP:
+  name: TIED Methodology Setup
+  category: Functional
+  priority: P0
+  status: Implemented
+  rationale:
+    why: To ensure traceability of intent from requirements to code and to maintain a consistent development process
+    problems_solved:
+      - Loss of intent during development lifecycle
+      - Difficulty tracking requirements through architecture to implementation
+      - Inconsistent documentation practices across projects
+    benefits:
+      - Complete traceability from requirements to code
+      - Consistent development methodology
+      - AI-friendly documentation structure
+  satisfaction_criteria:
+    - criterion: tied/ directory exists with proper structure
+    - criterion: All required documentation files exist and are populated from templates
+      metric: requirements.yaml, architecture-decisions.yaml, implementation-decisions.yaml, semantic-tokens.yaml, semantic-tokens.md, processes.md all present
+    - criterion: Base files properly configured
+      metric: .cursorrules contains TIED rules, AGENTS.md contains canonical AI agent instructions
+    - criterion: Detail directories exist
+      metric: requirements/, architecture-decisions/, implementation-decisions/ directories present
+  validation_criteria:
+    - method: Manual verification
+      coverage: File existence checks for all required files and directories
+    - method: AI agent acknowledgment
+      coverage: Agent responds with 'Observing AI principles!' confirming rules are loaded
+    - method: Structure validation
+      coverage: All index files have corresponding detail directories with proper naming
+  traceability:
+    architecture:
+      - ARCH-TIED_STRUCTURE
+    implementation:
+      - IMPL-TIED_FILES
+    tests:
+      - Manual verification checklists
+    code_annotations:
+      - IMPL-TIED_FILES
+      - ARCH-TIED_STRUCTURE
+      - REQ-TIED_SETUP
+  related_requirements:
+    depends_on: []
+    related_to: []
+    supersedes: []
+  detail_file: requirements/REQ-TIED_SETUP.yaml
+  metadata:
+    created:
+      date: 2025-11-08T00:00:00.000Z
+      author: AI Agent
+    last_updated:
+      date: 2026-02-06T00:00:00.000Z
+      author: AI Agent
+      reason: Restructured to v1.5.0 schema with machine-parseable fields
+    last_validated:
+      date: 2026-02-06T00:00:00.000Z
+      validator: AI Agent
+      result: pass
+REQ-MODULE_VALIDATION:
+  name: Independent Module Validation Before Integration
+  category: Functional
+  priority: P0
+  status: Implemented
+  rationale:
+    why: To eliminate bugs related to code complexity by ensuring each module works correctly in isolation before combining with other modules
+    problems_solved:
+      - Integration complexity causing difficult-to-debug issues
+      - Bugs discovered too late in the development cycle
+      - Module contracts not properly validated before integration
+    benefits:
+      - Bugs caught early before integration
+      - Reduced integration complexity
+      - Clear module boundaries and contracts
+      - Easier debugging by isolating issues to specific modules
+  satisfaction_criteria:
+    - criterion: All logical modules identified and documented with clear boundaries before development
+    - criterion: Module interfaces and contracts defined and documented
+    - criterion: Module validation criteria specified for each module
+      metric: What 'validated' means is explicitly defined
+    - criterion: Each module developed independently
+    - criterion: Each module passes independent validation before integration
+      metric: Unit tests with mocks, integration tests with test doubles, contract validation, edge case testing, error handling validation all passing
+    - criterion: Module validation results documented
+    - criterion: Integration tasks separate from module development tasks
+    - criterion: Integration only occurs after module validation passes
+    - criterion: Minimize code measurable only from outside testing (E2E/manual); every IMPL has test strategy (unit/integration or E2E/glue-only with documented reason)
+    - criterion: No non-trivial logic in entry points unless documented as glue with reason
+  validation_criteria:
+    - method: Manual verification
+      coverage: Modules identified and documented before development starts
+    - method: Automated testing
+      coverage: Module validation tests exist and pass before integration
+    - method: Code review
+      coverage: Integration code references validated modules
+    - method: Documentation review
+      coverage: Module validation results are documented
+    - method: Integration testing
+      coverage: Integration tests validate combined behavior of validated modules
+    - method: Coverage gates and gap report
+      coverage: IMPL traceability.tests or test_coverage_note (E2E-only with reason) for every Active IMPL
+  traceability:
+    architecture:
+      - ARCH-MODULE_VALIDATION
+    implementation:
+      - IMPL-MODULE_VALIDATION
+    tests:
+      - testModuleName_IndependentValidation_REQ_MODULE_VALIDATION
+    code_annotations:
+      - REQ-MODULE_VALIDATION
+      - IMPL-MODULE_VALIDATION
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+    related_to: []
+    supersedes: []
+  detail_file: requirements/REQ-MODULE_VALIDATION.yaml
+  metadata:
+    created:
+      date: 2025-01-27T00:00:00.000Z
+      author: AI Agent
+    last_updated:
+      date: 2026-02-06T00:00:00.000Z
+      author: AI Agent
+      reason: Restructured to v1.5.0 schema with machine-parseable fields
+    last_validated:
+      date: 2026-02-06T00:00:00.000Z
+      validator: AI Agent
+      result: pass
+REQ-FEEDBACK_TO_TIED:
+  name: Feedback to TIED (Feature Requests, Bug Reports, Methodology)
+  category: Functional
+  priority: P1
+  status: Planned
+  rationale:
+    why: Projects and users need a standard way to submit feature requests, bug reports, and methodology improvement suggestions and to report them to the TIED project
+    problems_solved:
+      - No structured way to collect feedback from TIED adopters
+      - Methodology improvements from the field are not easily reported upstream
+    benefits:
+      - Structured feedback stored under the project TIED tree
+      - Export format suitable for reporting to the TIED project (e.g. GitHub issues)
+      - Traceability of feedback types (feature_request, bug_report, methodology_improvement)
+  satisfaction_criteria:
+    - criterion: MCP tools allow adding feedback entries (type, title, description, optional context)
+      metric: tied_feedback_add creates/updates tied/feedback.yaml
+    - criterion: Feedback can be exported for reporting to TIED
+      metric: tied_feedback_export returns markdown or JSON of all entries
+  validation_criteria:
+    - method: Unit tests
+      coverage: Feedback module load/append/export and tool handlers
+    - method: Manual or E2E
+      coverage: MCP client can call tools and get valid output
+  traceability:
+    architecture:
+      - ARCH-FEEDBACK_STORAGE
+    implementation:
+      - IMPL-MCP_FEEDBACK_TOOLS
+    tests:
+      - feedback.test.ts
+    code_annotations:
+      - IMPL-MCP_FEEDBACK_TOOLS
+      - ARCH-FEEDBACK_STORAGE
+      - REQ-FEEDBACK_TO_TIED
+  related_requirements:
+    depends_on: []
+    related_to:
+      - REQ-TIED_SETUP
+    supersedes: []
+  detail_file: requirements/REQ-FEEDBACK_TO_TIED.yaml
+  metadata:
+    created:
+      date: 2026-03-03T00:00:00.000Z
+      author: AI Agent
+    last_updated:
+      date: 2026-03-03T00:00:00.000Z
+      author: AI Agent
+      reason: Initial creation
+    last_validated:
+      date: 2026-03-03T00:00:00.000Z
+      validator: AI Agent
+      result: pass
+REQ-TREEGREP_DEFAULT_SEARCH_ROOT:
+  name: Default search root
+  category: Functional
+  priority: P1
+  status: Planned
+  description: When no search root path is supplied or the path is empty, the effective search root is the process current working directory (absolute). The run summary must report that effective root. Shell alias and bare environment-variable expansion in paths are out of scope.
+  rationale:
+    why: Directory searches must have a predictable anchor and the user must see which tree was searched.
+    problems_solved:
+      - Ambiguous scope when root is omitted
+      - Opaque summaries that omit the actual search base
+    benefits:
+      - Cwd-aligned default behavior
+      - Transparent effective root in every run summary
+  satisfaction_criteria:
+    - criterion: If no root path is given, the effective search root is the process current working directory
+    - criterion: An empty root path is treated the same as no root path
+    - criterion: The run summary shows the effective search root
+    - criterion: Files directly under the cwd are eligible (e.g. app.rb matches a file-name search for app when cwd contains app.rb)
+  validation_criteria:
+    - method: Automated test
+      coverage: Fixture cwd with app.rb; run name search without root; expect match and summary includes cwd as effective root
+    - method: Automated test
+      coverage: Run with empty string root; same behavior as omitted root
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
+    implementation:
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    tests:
+      - test_effective_search_root_empty_string_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_pipeline_effective_search_root_then_attach_summary_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
+    code_annotations:
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+    related_to:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_DEFAULT_SEARCH_ROOT.yaml
+  metadata:
+    created:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+    last_updated:
+      date: "2026-03-23T12:00:00.000Z"
+      author: AI Agent
+      reason: S13 index sync [PROC-AGENT_REQ_CHECKLIST]
+REQ-TREEGREP_EXPLICIT_SEARCH_ROOT:
+  name: Explicit search root
+  category: Functional
+  priority: P1
+  status: Planned
+  description: When a non-empty root path is supplied, traversal and matches are limited to files under that directory after canonical path resolution (relative paths resolved against process cwd). The run summary shows the same canonical root. Relative and absolute spellings of the same directory yield identical match sets. Multiple roots per run are out of scope.
+  rationale:
+    why: Users must be able to search a subtree without changing the process cwd.
+    problems_solved:
+      - Cannot limit search to a chosen directory
+    benefits:
+      - Predictable subtree scope
+      - Clear reporting of which root was used
+  satisfaction_criteria:
+    - criterion: When a non-empty root path is given, only files under that directory (after canonical resolution) are eligible to match
+    - criterion: The run summary shows the effective root path used for the search (the provided root, canonically represented)
+    - criterion: A relative root and an absolute root that denote the same directory yield the same match set
+  validation_criteria:
+    - method: Automated test
+      coverage: dir_a/a.txt and dir_b/b.txt; root dir_b; name search .txt; only b.txt matches; summary shows dir_b (or canonical equivalent)
+    - method: Automated test
+      coverage: Same logical directory via relative vs absolute path; identical match sets
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+    implementation:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    tests:
+      - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
+    code_annotations:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+    related_to:
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
+  metadata:
+    created:
+      date: "2026-03-22T00:00:00.000Z"
+      author: AI Agent
+    last_updated:
+      date: "2026-03-23T12:00:00.000Z"
+      author: AI Agent
+      reason: S13 index sync [PROC-AGENT_REQ_CHECKLIST]

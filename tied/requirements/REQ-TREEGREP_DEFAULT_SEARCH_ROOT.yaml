@@ -1,0 +1,61 @@
+REQ-TREEGREP_DEFAULT_SEARCH_ROOT:
+  name: Default search root
+  category: Functional
+  priority: P1
+  status: Planned
+  description: When no search root path is supplied or the path is empty, the effective search root is the process current working directory (absolute). The run summary must report that effective root. Shell alias and bare environment-variable expansion in paths are out of scope.
+  rationale:
+    why: Directory searches must have a predictable anchor and the user must see which tree was searched.
+    problems_solved:
+      - Ambiguous scope when root is omitted
+      - Opaque summaries that omit the actual search base
+    benefits:
+      - Cwd-aligned default behavior
+      - Transparent effective root in every run summary
+  boundary_conditions:
+    - Empty root path equals no root path
+  out_of_scope:
+    - Resolving shell aliases in paths
+    - Expanding environment-variable syntax in paths (e.g. $HOME)
+  satisfaction_criteria:
+    - criterion: If no root path is given, the effective search root is the process current working directory
+    - criterion: An empty root path is treated the same as no root path
+    - criterion: The run summary shows the effective search root
+    - criterion: Files directly under the cwd are eligible (e.g. app.rb matches a file-name search for app when cwd contains app.rb)
+  example_acceptance:
+    given: The current working directory contains app.rb
+    when: A file-name search for app is run with no root path
+    then: app.rb is eligible to match and the summary shows the current working directory as the effective search root
+  validation_criteria:
+    - method: Automated test
+      coverage: Fixture cwd with app.rb; run name search without root; expect match and summary includes cwd as effective root
+    - method: Automated test
+      coverage: Run with empty string root; same behavior as omitted root
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
+    implementation:
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    tests:
+      - test_effective_search_root_empty_string_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_pipeline_effective_search_root_then_attach_summary_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
+    code_annotations:
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+    related_to:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_DEFAULT_SEARCH_ROOT.yaml
+  metadata:
+    created:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+    last_updated:
+      date: "2026-03-23T12:00:00.000Z"
+      author: AI Agent
+      reason: S13 sync traceability.tests to Minitest names [PROC-AGENT_REQ_CHECKLIST]
