@@ -9,7 +9,7 @@ Ruby library for resolving a search root (current working directory by default o
 ## Project layout
 
 - `lib/treegrep/search_root.rb` — `Treegrep::SearchRoot`
-- `lib/treegrep/filename_text_match.rb` — `Treegrep::FilenameTextMatch` (basename substring filter for traversal callbacks)
+- `lib/treegrep/filename_text_match.rb` — `Treegrep::FilenameTextMatch` (basename filter: `case_sensitive`, `smart_case`, `regex`, optional `regexp:`; `filename_regexp!` to compile once; `InvalidFilenameRegexError` when the pattern is invalid)
 - `test/treegrep/` — Minitest unit and composition tests (including pipeline and filename-filter scenarios)
 
 ## Usage
@@ -43,6 +43,8 @@ Whitespace-only `user_root_path` is treated like empty (default root), not as an
 
 `process_cwd` must not be `nil`. If it is, `effective_search_root` raises `InvalidSearchRootError` with a message that mentions `process_cwd` (instead of a low-level `TypeError` from the stdlib).
 
+If `process_cwd` names an **existing path that is not a directory** (for example a regular file), resolution fails immediately with `InvalidSearchRootError` (before the default-branch `File.realpath`). A missing `process_cwd` path is still handled by the default branch (ENOENT → `InvalidSearchRootError` naming `process_cwd`).
+
 ### Run summary key
 
 `attach_summary_search_root` stores the display string under `run_summary["effective_search_root"]` (a `Hash`-like object is expected).
@@ -63,7 +65,11 @@ ruby -Itest test/treegrep/search_root_composition_test.rb
 ruby -Itest test/treegrep/filename_text_match_test.rb
 ruby -Itest test/treegrep/filename_text_match_case_sensitive_test.rb
 ruby -Itest test/treegrep/filename_text_match_case_insensitive_test.rb
+ruby -Itest test/treegrep/filename_text_match_smart_case_test.rb
+ruby -Itest test/treegrep/filename_text_match_regex_test.rb
+ruby -Itest test/treegrep/filename_text_match_invalid_regex_test.rb
 ruby -Itest test/treegrep/filename_text_match_composition_test.rb
+ruby -Itest test/treegrep/s11_phase_h_test.rb
 ```
 
 ## Methodology

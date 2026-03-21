@@ -15,7 +15,6 @@ REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH:
   out_of_scope:
     - Ranking matches by how closely letter case matches the query
     - Locale-specific case folding beyond Ruby String#downcase semantics
-    - Smart-case filename modes
     - Full path matching
   satisfaction_criteria:
     - criterion: When insensitive mode is selected, letter case is ignored for substring matching on the basename
@@ -46,6 +45,7 @@ REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH:
       - REQ-TREEGREP_FILENAME_TEXT_MATCH
     related_to:
       - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
       - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
       - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
     supersedes: []

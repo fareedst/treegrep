@@ -2,13 +2,14 @@
 
 require "minitest/autorun"
 
-# S11 [PROC-AGENT_REQ_CHECKLIST] Phase H — impl-code-test-linkage § 4 (The E2E decision).
+# S11 [PROC-AGENT_REQ_CHECKLIST] Phase H — [PROC-IMPL_CODE_TEST_SYNC] Phase H; impl-code-test-linkage § 4 (The E2E decision).
 #
-# This is not a browser/GUI harness. Phase H applies when behavior requires UI invocation; this
-# repository has no bin/, no CLI wrapper, and no native menus or visual surfaces, so every Active
-# treegrep IMPL stays testability integration (not e2e_only). Checklist H2 (e2e_only + e2e_only_reason)
-# and H3 (E2E test + why composition is insufficient) apply only to e2e_only slices — see
-# implementation-decisions.md (e2e_only_reason required when testability is e2e_only).
+# This file is the S11 “E2E decision” test for this repo: it is not a browser/GUI harness. Phase H applies
+# when behavior requires UI invocation; this repository has no bin/, no CLI wrapper, and no native menus
+# or visual surfaces, so every Active treegrep IMPL stays testability integration (not e2e_only).
+# Checklist H2 (e2e_only + e2e_only_reason) and H3 (E2E test + why composition is insufficient) apply only
+# to e2e_only slices — see implementation-decisions.md (e2e_only_reason required when testability is e2e_only).
+# Outcome when zero UI-only behavior: no separate E2E suite; composition tests (S10) remain authoritative for bindings.
 #
 # Named platform constraint for “why not a separate E2E suite”: N/A — no window server, WKWebView,
 # Electron shell, or OS file dialog exists in this codebase; public API is plain Ruby callable from
@@ -20,6 +21,28 @@ require "minitest/autorun"
 # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]
 # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [IMPL-TREEGREP_FILENAME_TEXT_MATCH]
 class S11PhaseHIntegrationBoundaryTest < Minitest::Test
+  # [REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT]
+  # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY]
+  # [IMPL-TREEGREP_FILENAME_TEXT_MATCH]
+  # How: Phase H — no Treegrep IMPL is e2e_only; therefore no UI-only platform constraint requires a
+  # dedicated E2E harness. Composition-level tests already exercise EFFECTIVE_SEARCH_ROOT → ATTACH → TRAVERSE
+  # bindings; adding a fake “E2E” would duplicate S10 without naming a platform constraint (violates Phase H intent).
+  def test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+    impl_dir = File.expand_path("../../tied/implementation-decisions", __dir__)
+    %w[
+      IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+      IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+      IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    ].each do |token|
+      path = File.join(impl_dir, "#{token}.yaml")
+      body = File.read(path)
+      refute_match(/^\s*testability:\s+e2e_only\s*$/m, body,
+                   "#{token}: must not be e2e_only without UI-only surface (S11 Phase H)")
+    end
+  end
+
   def test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
     impl_dir = File.expand_path("../../tied/implementation-decisions", __dir__)
     tokens = %w[

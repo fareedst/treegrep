@@ -76,6 +76,66 @@ class FilenameTextMatchCompositionTraverseTest < Minitest::Test
     end
   end
 
+  # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH]
+  # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH]
+  # How: Smart mode — lowercase-only query matches Report.txt; mixed-case query does not.
+  def test_traverse_Report_txt_smart_report_vs_RePort_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "Report.txt"), "x")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      lower = []
+      mixed = []
+      Treegrep::SearchRoot.traverse_for_search(effective) do |p|
+        lower << p if Treegrep::FilenameTextMatch.keep_path?(p, "report", smart_case: true)
+        mixed << p if Treegrep::FilenameTextMatch.keep_path?(p, "RePort", smart_case: true)
+      end
+      assert_equal 1, lower.size
+      assert_equal "Report.txt", File.basename(lower.first)
+      assert_empty mixed
+    end
+  end
+
+  # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH] [REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH]
+  # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH]
+  # How: Regex mode on basename — ^app.*\.rb$ yields app.rb and app_test.rb only.
+  def test_traverse_app_rb_regex_collects_two_rb_not_notes_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
+    pattern = "^app.*\\.rb$"
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "app.rb"), "1")
+      File.write(File.join(tmpdir, "app_test.rb"), "2")
+      File.write(File.join(tmpdir, "notes.txt"), "3")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      re = Treegrep::FilenameTextMatch.filename_regexp!(pattern)
+      collected = []
+      Treegrep::SearchRoot.traverse_for_search(effective) do |p|
+        collected << p if Treegrep::FilenameTextMatch.keep_path?(p, pattern, regex: true, regexp: re)
+      end
+      assert_equal 2, collected.size
+      basenames = collected.map { |p| File.basename(p) }.sort
+      assert_equal %w[app.rb app_test.rb], basenames
+    end
+  end
+
+  # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH]
+  # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH] [REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH]
+  # How: Invalid file-name regex fails before any path is collected (first keep_path? raises).
+  def test_traverse_invalid_filename_regex_raises_empty_collected_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "a.txt"), "1")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      collected = []
+      assert_raises(Treegrep::FilenameTextMatch::InvalidFilenameRegexError) do
+        Treegrep::SearchRoot.traverse_for_search(effective) do |p|
+          collected << p if Treegrep::FilenameTextMatch.keep_path?(p, "[", regex: true)
+        end
+      end
+      assert_empty collected
+    end
+  end
+
   # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH]
   def test_traverse_empty_filename_query_collects_all_files_REQ_TREEGREP_FILENAME_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|

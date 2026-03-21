@@ -2,7 +2,7 @@
 # [PROC-CITDP] step 8 persistence; aligned to [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S02–S15
 record:
   change_request_id: TREEGREP_SEARCH_ROOT
-  title: Search root resolution — default cwd, explicit paths, typed errors, nil process_cwd guard, traversal, filename filter, TIED sync
+  title: Search root resolution — default cwd, explicit paths, typed errors, nil/non-directory process_cwd guard, traversal, filename filter, TIED sync
   status: complete
   tied_context:
     primary_requirements:
@@ -13,6 +13,9 @@ record:
       - REQ-TREEGREP_FILENAME_TEXT_MATCH
       - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
       - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
     primary_architecture:
       - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
       - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
@@ -21,6 +24,9 @@ record:
       - ARCH-TREEGREP_FILENAME_TEXT_MATCH
       - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
       - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
     primary_implementation:
       - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
       - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
@@ -35,6 +41,9 @@ record:
       - REQ-TREEGREP_FILENAME_TEXT_MATCH
       - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
       - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
       - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
       - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
       - ARCH-TREEGREP_MISSING_SEARCH_ROOT
@@ -42,6 +51,9 @@ record:
       - ARCH-TREEGREP_FILENAME_TEXT_MATCH
       - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
       - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
       - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
       - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
       - IMPL-TREEGREP_MISSING_SEARCH_ROOT
@@ -87,6 +99,7 @@ record:
           - traverse_for_search — public
         private_class_methods:
           - validate_process_cwd!
+          - existing_non_directory_path?
           - canonical_directory_path
           - default_branch_effective_root
           - display_path
@@ -114,7 +127,7 @@ record:
     proc_citdp_step: 4
     checklist_step: S07
     refreshed_for_agent_checklist: S07
-    refreshed_at: "2026-03-23"
+    refreshed_at: "2026-03-22"
     proc_tokens:
       - PROC-CITDP
       - PROC-AGENT_REQ_CHECKLIST
@@ -222,6 +235,34 @@ record:
           - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
           - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
         mitigation: Resolver ordering documented in IMPL COMPOSITION (missing before directory guard); unit tests assert message patterns and types.
+      - id: RISK-REGEX-REDOX-AND-PERF
+        summary: User-supplied regex in filename mode can be pathological (catastrophic backtracking, extreme compile cost) and stall or exhaust CPU on large trees.
+        severity: high
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+          - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+          - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+          - ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+          - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        mitigation: Document as operational risk until a timeout or pattern guard REQ exists; callers may pre-validate patterns; tests use small benign patterns only.
+      - id: RISK-FILENAME-ERROR-TAXONOMY
+        summary: Callers confuse ArgumentError (empty pattern at filename_regexp!) with InvalidFilenameRegexError (RegexpError) and handle failures incorrectly.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+          - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        mitigation: IMPL REGEXP_COMPILE / essence_pseudocode documents both; tests name REQ tokens for each exception class; README/API notes for integrators.
+      - id: RISK-SMART-CASE-ENCODING
+        summary: QUERY_HAS_UPPER uses Ruby /[[:upper:]]/ on query encoding; edge cases across encodings may not match user intuition for “smart” case.
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+          - ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+          - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        mitigation: IMPL documents POSIX class and encoding; tests use UTF-8 exemplars; new REQ if locale-specific smart-case is required.
   test_strategy:
     proc_citdp_step: 5
     checklist_step: S08
@@ -234,53 +275,84 @@ record:
       - REQ-MODULE_VALIDATION
     scope_note: |
       Change-request id remains TREEGREP_SEARCH_ROOT; test matrix includes Treegrep::FilenameTextMatch (IMPL-TREEGREP_FILENAME_TEXT_MATCH) as the second logical module in-repo.
+      S08 covers smart_case, regex, and invalid-regex REQs/ARCHs carried by the same IMPL detail (single keep_path? / filename_regexp! surface).
     impl_block_testability:
       - impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
         blocks:
+          - block_ref: COMPOSITION ORDER / ON failure (cross-IMPL)
+            classification: integration
+            notes: EFFECTIVE_SEARCH_ROOT → ATTACH → TRAVERSE ordering; abort before attach/traverse on resolver or validate_process_cwd! failure — search_root_composition_test.rb.
+          - block_ref: PROCEDURE validate_process_cwd!
+            classification: unit
+            notes: Nil process_cwd → InvalidSearchRootError before user_root_path branch; search_root_test + composition nil-abort.
           - block_ref: FUNCTION EFFECTIVE_SEARCH_ROOT
             classification: unit
-            notes: Exercised directly with injected process_cwd; THEN/ELSE branches and TRIM_TO_EMPTY boundary.
+            notes: CALL validate_process_cwd!; TRIM_TO_EMPTY / empty_user_root?; ELSE delegates RESOLVE_EXPLICIT_SEARCH_ROOT.
+          - block_ref: FUNCTION EFFECTIVE_SEARCH_ROOT (default-branch CANONICAL_DIRECTORY_PATH on process_cwd)
+            classification: unit
+            notes: TRY realpath(process_cwd); ON Errno::ENOENT → InvalidSearchRootError naming process_cwd; other_error PROPAGATE.
           - block_ref: PROCEDURE ATTACH_SUMMARY_SEARCH_ROOT
             classification: integration
-            notes: Typically validated with EFFECTIVE_SEARCH_ROOT in composition (summary mutation); thin, no I/O.
+            notes: run_summary.effective_search_root after successful resolution — exercised with EFFECTIVE_SEARCH_ROOT in composition.
           - block_ref: CONTRACT EFFECTIVE_SEARCH_ROOT / CONTRACT ATTACH_SUMMARY_SEARCH_ROOT
             classification: unit
-            notes: Contracts validated indirectly via FUNCTION/PROCEDURE tests (inputs/outputs asserted).
+            notes: Preconditions/postconditions asserted via FUNCTION/PROCEDURE tests (typed errors, summary field).
       - impl_token: IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
         blocks:
+          - block_ref: COMPOSITION (resolver + traversal with default/missing/directory IMPLs)
+            classification: integration
+            notes: Single effective_root for ATTACH and TRAVERSE; shared lib/treegrep/search_root.rb.
           - block_ref: FUNCTION RESOLVE_EXPLICIT_SEARCH_ROOT
             classification: unit
-            notes: Exercised via effective_search_root non-empty branch; includes expand + realpath + directory guard + ENOENT slice.
+            notes: EXPAND_PATH → CANONICAL_DIRECTORY_PATH → directory guard; via effective_search_root non-empty branch.
           - block_ref: PROCEDURE TRAVERSE_FOR_SEARCH
             classification: integration
-            notes: Enumerates real files; unit-level behavior folded into composition with tmpdir trees and callbacks.
+            notes: DEPTH_FIRST_UNDER (Find.find) + File.file? gate + match_callback; tmpdir trees in composition.
           - block_ref: CONTRACT TRAVERSE_FOR_SEARCH / CONTRACT RESOLVE_EXPLICIT_SEARCH_ROOT
             classification: integration
-            notes: Callback and error contracts covered by unit + composition tests together.
+            notes: Callback arity and subtree-only rule with unit + composition coverage.
       - impl_token: IMPL-TREEGREP_MISSING_SEARCH_ROOT
         blocks:
-          - block_ref: CONTRACT MAP_MISSING_EXPLICIT_ROOT (slice inside RESOLVE_EXPLICIT_SEARCH_ROOT)
+          - block_ref: CONTRACT MAP_MISSING_EXPLICIT_ROOT / ON not_found in RESOLVE_EXPLICIT_SEARCH_ROOT
             classification: unit
-            notes: ENOENT → InvalidSearchRootError; same Ruby method as explicit IMPL.
+            notes: ENOENT → InvalidSearchRootError naming user_root_path; same Ruby method as explicit IMPL.
+          - block_ref: COMPOSITION ON missing_path_error
+            classification: integration
+            notes: No ATTACH_SUMMARY_SEARCH_ROOT or TRAVERSE_FOR_SEARCH — test_pipeline_missing_explicit_root_aborts_before_traverse.
       - impl_token: IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
         blocks:
           - block_ref: PROCEDURE ASSERT_CANONICAL_IS_DIRECTORY
             classification: unit
-            notes: Inlined in resolve_explicit_search_root; file-as-root and symlink-to-dir cases.
+            notes: Inlined after successful realpath; file-as-root vs symlink-to-directory.
           - block_ref: CONTRACT REQUIRE_DIRECTORY_ROOT
             classification: unit
-            notes: Covered by resolver tests and composition abort-before-traverse.
+            notes: InvalidSearchRootError directory-required message; unit + composition file-as-root abort.
+          - block_ref: COMPOSITION ORDER after missing slice
+            classification: integration
+            notes: Directory guard only when CANONICAL_DIRECTORY_PATH succeeded — documented in IMPL COMPOSITION.
       - impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
         blocks:
-          - block_ref: FUNCTION FILE_NAME_TEXT_KEEP
+          - block_ref: DATA REGEXP_COMPILE / Ruby filename_regexp!
             classification: unit
-            notes: keep_path? — pure string/basename; no filesystem in module.
+            notes: RegexpError → InvalidFilenameRegexError; empty stripped pattern → ArgumentError; invalid_regex_test.rb.
+          - block_ref: FUNCTION FILE_NAME_TEXT_KEEP (regex IF branch)
+            classification: unit
+            notes: regexp or REGEXP_COMPILE(q); REGEXP_MATCHES_BASENAME; ignores case_sensitive/smart_case when regex true.
+          - block_ref: FUNCTION FILE_NAME_TEXT_KEEP (smart_case / QUERY_HAS_UPPER)
+            classification: unit
+            notes: Upper in q → sensitive literal; else DOWNCASE branch per REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH.
+          - block_ref: FUNCTION FILE_NAME_TEXT_KEEP (literal case_sensitive / insensitive)
+            classification: unit
+            notes: SUBSTRING_MATCH_LITERAL and DOWNCASE paths; strip-empty no-op filter.
           - block_ref: CONTRACT FILE_NAME_TEXT_KEEP
             classification: unit
-            notes: Empty/strip-empty and case branches asserted in filename_text_match*_test.rb.
-          - block_ref: CONTRACT FULL_SEARCH_WITH_FILENAME_FILTER / COMPOSITION pipeline
+            notes: All mode keywords and empty-query pass-through.
+          - block_ref: CONTRACT FULL_SEARCH_WITH_FILENAME_FILTER
             classification: integration
-            notes: traverse_for_search + FilenameTextMatch callback; filename_text_match_composition_test.rb.
+            notes: Pipeline contract; validated with traverse + matcher composition tests.
+          - block_ref: COMPOSITION with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT / IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+            classification: integration
+            notes: ORDER EFFECTIVE_SEARCH_ROOT → ATTACH → TRAVERSE + FILE_NAME_TEXT_KEEP callback; invalid regex abort before collection when compile at traverse entry.
     e2e_only_blocks: []
     e2e_only_note: |
       No IMPL block is e2e_only. No bin/ CLI or UI in this repository — every block is unit- or integration-testable under [PROC-TEST_STRATEGY] and ai-principles.md § Thin Entry Points.
@@ -307,34 +379,36 @@ record:
             impl_tokens:
               - IMPL-TREEGREP_FILENAME_TEXT_MATCH
             criteria:
-              - Unit isolation — keep_path? without touching disk except via path strings passed in.
-              - Composition — SearchRoot.traverse_for_search receives callback using keep_path?; verifies ORDER in IMPL-TREEGREP_FILENAME_TEXT_MATCH COMPOSITION.
+              - Unit isolation — keep_path? and filename_regexp! without disk I/O; modes — literal (case_sensitive), insensitive, smart_case, regex; REGEXP_COMPILE error taxonomy (InvalidFilenameRegexError vs ArgumentError).
+              - Composition — SearchRoot.traverse_for_search receives callback using keep_path?; verifies ORDER in IMPL-TREEGREP_FILENAME_TEXT_MATCH COMPOSITION; smart_case and regex under real tmp trees.
     tdd_sequence_planned:
       description: |
-        Aligns with PROC-TIED_DEV_CYCLE and agent checklist S09–S16. For net-new work, enforce order; this repo already shipped tests — sequence documents authoritative replay for regressions.
+        Mandatory sequence per [PROC-TIED_DEV_CYCLE], tied/docs/implementation-order.md, and [PROC-AGENT_REQ_CHECKLIST] S08: (1) unit tests first, (2) unit code via TDD,
+        (3) composition tests first, (4) composition code via TDD, (5) E2E where justified, (6) validate and sync TIED. This change request is library-only — step (5) is
+        “no product E2E”; S11 documents IMPL test_coverage_note + Phase H YAML guard instead of UI/process harness tests.
       steps:
         - order: 1
-          name: Unit tests first
+          name: (1) Unit tests first
           maps_to_checklist: S09.RED
-          content: Write failing unit tests per FUNCTION/PROCEDURE before production code; tests carry [IMPL-*] [ARCH-*] [REQ-*] comments matching essence_pseudocode blocks.
+          content: Write failing unit tests per FUNCTION/PROCEDURE/DATA slice before production code; tests carry [IMPL-*] [ARCH-*] [REQ-*] comments matching essence_pseudocode blocks (SearchRoot, FilenameTextMatch including regex/smart_case/REGEXP_COMPILE).
         - order: 2
-          name: Unit code via TDD
+          name: (2) Unit code via TDD
           maps_to_checklist: S09.GREEN / S09.SYNC
           content: Implement to green; sync code comments with IMPL pseudo-code (LEAP if drift).
         - order: 3
-          name: Composition tests first
+          name: (3) Composition tests first
           maps_to_checklist: S10
-          content: Failing tests for pipeline wiring — effective_root → attach → traverse; failure paths; traverse + filename callback.
+          content: Failing tests for pipeline wiring — effective_root → attach → traverse; failure paths; traverse + filename callback (literal, case modes, smart_case, regex, invalid regex propagation).
         - order: 4
-          name: Composition code via TDD
+          name: (4) Composition code via TDD
           maps_to_checklist: S10
           content: Satisfy composition tests; keep entry points thin (orchestration only).
         - order: 5
-          name: E2E
+          name: (5) E2E
           maps_to_checklist: S11
-          content: Not used here — no e2e_only surfaces; document S11 boundary in IMPL test_coverage_note and pseudocode.
+          content: No bin/ CLI or UI — no e2e_only IMPL blocks; IMPL test_coverage_note + pseudocode S11 boundary; s11_phase_h_test.rb guards active IMPL YAML Phase H fields.
         - order: 6
-          name: Validate and sync
+          name: (6) Validate and sync
           maps_to_checklist: S12–S16
           content: Full test suite; tied_validate_consistency; tied_verify if verification-gated; update TIED indexes/details via MCP; yq -i -P per changed YAML file.
     shipped_tests:
@@ -344,9 +418,12 @@ record:
         - test/treegrep/filename_text_match_test.rb
         - test/treegrep/filename_text_match_case_sensitive_test.rb
         - test/treegrep/filename_text_match_case_insensitive_test.rb
+        - test/treegrep/filename_text_match_smart_case_test.rb
+        - test/treegrep/filename_text_match_regex_test.rb
+        - test/treegrep/filename_text_match_invalid_regex_test.rb
         - test/treegrep/filename_text_match_composition_test.rb
         - test/treegrep/s11_phase_h_test.rb
-      last_recorded_counts: 31 runs, 102 assertions, 0 failures (per-file ruby -Itest, 2026-03-21)
+      last_recorded_counts: 48 runs, 148 assertions, 0 failures (per-file ruby -Itest, 2026-03-21)
     test_matrix:
       - test_name: test_effective_search_root_empty_string_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
         test_file: test/treegrep/search_root_test.rb
@@ -368,6 +445,13 @@ record:
         impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
         req_token: REQ-TREEGREP_DEFAULT_SEARCH_ROOT
         token_comments: InvalidSearchRootError (message mentions process_cwd); avoids raw TypeError from File.realpath.
+        testability: unit
+      - test_name: test_validate_process_cwd_non_directory_absolute_path_raises_invalid_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+        test_file: test/treegrep/search_root_test.rb
+        impl_block_ref: PROCEDURE validate_process_cwd! — EXISTS && !IS_DIRECTORY (existing_non_directory_path?)
+        impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+        req_token: REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+        token_comments: File path as absolute process_cwd → InvalidSearchRootError before default_branch_effective_root.
         testability: unit
       - test_name: test_effective_search_root_unresolvable_process_cwd_raises_invalid_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
         test_file: test/treegrep/search_root_test.rb
@@ -424,6 +508,13 @@ record:
         impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
         req_token: REQ-TREEGREP_DEFAULT_SEARCH_ROOT
         token_comments: validate_process_cwd! at pipeline entry; summary and paths unchanged on failure.
+        testability: integration
+      - test_name: test_pipeline_file_as_process_cwd_aborts_before_attach_and_traverse_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+        test_file: test/treegrep/search_root_composition_test.rb
+        impl_block_ref: COMPOSITION ON failure — existing process_cwd non-directory; validate_process_cwd! before ATTACH / TRAVERSE
+        impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+        req_token: REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+        token_comments: '[IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] EXISTS && !IS_DIRECTORY pipeline abort; S10 Phase G binding.'
         testability: integration
       - test_name: test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
         test_file: test/treegrep/search_root_composition_test.rb
@@ -558,6 +649,111 @@ record:
         req_token: REQ-TREEGREP_FILENAME_TEXT_MATCH
         token_comments: All regular files collected when query is no-op.
         testability: integration
+      - test_name: test_report_smart_matches_Report_txt_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_smart_case_test.rb
+        impl_block_ref: FUNCTION FILE_NAME_TEXT_KEEP — smart_case branch, QUERY_HAS_UPPER true
+        impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH]'
+        testability: unit
+      - test_name: test_RePort_smart_does_not_match_Report_txt_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_smart_case_test.rb
+        impl_block_ref: FUNCTION FILE_NAME_TEXT_KEEP — smart_case sensitive when upper in query
+        impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        token_comments: Mixed-case query forces literal case match on basename.
+        testability: unit
+      - test_name: test_report1_smart_matches_Report1_txt_when_no_upper_in_query_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_smart_case_test.rb
+        impl_block_ref: FUNCTION FILE_NAME_TEXT_KEEP — smart_case QUERY_HAS_UPPER false → DOWNCASE branch
+        impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        token_comments: No uppercase in query → insensitive semantics per REQ.
+        testability: unit
+      - test_name: test_Report1_smart_requires_matching_case_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_smart_case_test.rb
+        impl_block_ref: FUNCTION FILE_NAME_TEXT_KEEP — smart_case upper in query branch
+        impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        token_comments: Upper in query → case-sensitive substring on basename.
+        testability: unit
+      - test_name: test_app_rb_regex_matches_app_rb_and_app_test_rb_not_notes_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_regex_test.rb
+        impl_block_ref: FUNCTION FILE_NAME_TEXT_KEEP — regex IF branch, REGEXP_MATCHES_BASENAME
+        impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+        token_comments: Basename-only regex; parent directory segment not matched.
+        testability: unit
+      - test_name: test_regex_does_not_use_parent_directory_segment_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_regex_test.rb
+        impl_block_ref: FUNCTION FILE_NAME_TEXT_KEEP — regex on BASENAME(path) only
+        impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+        token_comments: CONTRACT FILE_NAME_TEXT_KEEP / ARCH basename scope.
+        testability: unit
+      - test_name: test_regex_matching_nothing_returns_no_match_without_error_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_regex_test.rb
+        impl_block_ref: FUNCTION FILE_NAME_TEXT_KEEP — valid regexp, zero matches per path
+        impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+        token_comments: No exception when pattern valid but non-matching.
+        testability: unit
+      - test_name: test_open_bracket_filename_regexp_bang_raises_invalid_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_invalid_regex_test.rb
+        impl_block_ref: DATA REGEXP_COMPILE / filename_regexp! — RegexpError → InvalidFilenameRegexError
+        impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        token_comments: Typed invalid-regex error distinct from ArgumentError.
+        testability: unit
+      - test_name: test_keep_path_regex_mode_invalid_pattern_raises_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_invalid_regex_test.rb
+        impl_block_ref: FUNCTION FILE_NAME_TEXT_KEEP — regex branch uses REGEXP_COMPILE(q)
+        impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        token_comments: keep_path? raises InvalidFilenameRegexError on bad pattern.
+        testability: unit
+      - test_name: test_filename_regexp_bang_empty_raises_argument_error_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_invalid_regex_test.rb
+        impl_block_ref: REGEXP_COMPILE contract — empty/stripped pattern → ArgumentError
+        impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        token_comments: Empty pattern at bang API per IMPL pseudo-code; not InvalidFilenameRegexError.
+        testability: unit
+      - test_name: test_filename_regexp_bang_valid_returns_regexp_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_invalid_regex_test.rb
+        impl_block_ref: DATA REGEXP_COMPILE — successful compile path
+        impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        token_comments: Positive compile for integrators using filename_regexp!.
+        testability: unit
+      - test_name: test_traverse_Report_txt_smart_report_vs_RePort_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_composition_test.rb
+        impl_block_ref: COMPOSITION — TRAVERSE_FOR_SEARCH + FILE_NAME_TEXT_KEEP smart_case
+        impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        token_comments: Real files under tmp root; smart_case with traversal callback.
+        testability: integration
+      - test_name: test_traverse_app_rb_regex_collects_two_rb_not_notes_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_composition_test.rb
+        impl_block_ref: COMPOSITION — traverse + regex keep_path?
+        impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+        token_comments: End-to-end file collection with regex mode under SearchRoot traversal.
+        testability: integration
+      - test_name: test_traverse_invalid_filename_regex_raises_empty_collected_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_composition_test.rb
+        impl_block_ref: COMPOSITION ON failure — invalid regex before/at traverse match collection
+        impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        token_comments: Pipeline abort or empty collection per test; aligns with IMPL ON failure for invalid pattern.
+        testability: integration
+      - test_name: test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+        test_file: test/treegrep/s11_phase_h_test.rb
+        impl_block_ref: Phase H — no e2e_only Treegrep IMPLs; no UI-only platform constraint; composition (S10) remains sufficient for bindings
+        impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+        req_token: REQ-MODULE_VALIDATION
+        token_comments: '[PROC-IMPL_CODE_TEST_SYNC] Phase H negative case; REQ/IMPL tokens in test comment; refutes testability e2e_only for all active Treegrep IMPL YAML.'
+        testability: integration
       - test_name: test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
         test_file: test/treegrep/s11_phase_h_test.rb
         impl_block_ref: Phase H — active Treegrep IMPL YAML testability / S11 E2E boundary documentation
@@ -569,38 +765,56 @@ record:
       checklist_steps: S09–S11
       s09_unit: |
         RED/GREEN/SYNC for validate_process_cwd! (nil → InvalidSearchRootError), default-branch ENOENT (InvalidSearchRootError), explicit resolution,
-        missing path, directory guard; empty_user_root? / TRIM_TO_EMPTY; FilenameTextMatch keep_path? branches (empty, sensitive, insensitive).
+        missing path, directory guard; empty_user_root? / TRIM_TO_EMPTY; FilenameTextMatch keep_path? branches (empty, sensitive, insensitive, smart_case, regex,
+        REGEXP_COMPILE/filename_regexp! invalid vs ArgumentError).
       s10_composition: |
         Pipelines — success path (effective → attach → traverse); failure paths abort before attach/traverse (nil process_cwd, bogus cwd, missing explicit root, file as root);
-        traverse_for_search + FilenameTextMatch callback (ORDER per IMPL-TREEGREP_FILENAME_TEXT_MATCH COMPOSITION).
+        traverse_for_search + FilenameTextMatch callback (ORDER per IMPL-TREEGREP_FILENAME_TEXT_MATCH COMPOSITION); smart_case and regex under real traversal; invalid regex yields empty collection / typed error per tests.
       s11_e2e: |
-        No E2E tests; IMPL testability integration; test_coverage_note and pseudocode S11 boundary comments; s11_phase_h_test.rb asserts Phase H YAML fields on active IMPLs.
+        No UI-only behavior — no product E2E harness; IMPL testability integration (not e2e_only); test_coverage_note + pseudocode S11 boundary;
+        s11_phase_h_test.rb asserts no e2e_only YAML, integration + S11 boundary text on active Treegrep IMPLs (Phase H closure without browser/OS UI).
   completion_criteria:
     source_steps: S12
     all_tests_pass: true
     test_run:
       command: |
         for f in test/treegrep/*_test.rb; do ruby -Itest "$f"; done
-      last_recorded_counts: 31 runs, 102 assertions, 0 failures (S12 per-file loop, 2026-03-21)
+      last_recorded_counts: 48 runs, 148 assertions, 0 failures (S12 per-file loop, 2026-03-21)
     lint: |
       ruby -c on lib/**/*.rb and test/**/*.rb; no RuboCop/Standard in repo.
     token_validation:
-      tool: tied_validate_consistency
-      result: ok true
-    external_documentation: README.md and CHANGELOG.md updated (S14).
+      tools:
+        - tied_validate_consistency
+        - yaml_index_validate (MCP tied-yaml)
+      result: ok true (2026-03-21 S12)
+    external_documentation: README.md and CHANGELOG.md updated (S14); see s14_external_documentation.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-21"
+    readme: |
+      Documented existing non-directory process_cwd (e.g. file path) precondition; extended test command list (invalid_regex + s11_phase_h_test).
+    changelog: |
+      [Unreleased] — InvalidSearchRootError scope, non-directory process_cwd behavior, invalid-regex and S11 test file mentions; consolidated Added/Changed.
   s12_final_validation:
     checklist_step: S12
+    completed_at: "2026-03-21"
     three_way_alignment_summary: |
-      Pseudo-code, tests, and lib/treegrep/search_root.rb share REQ/ARCH/IMPL sets per block (including validate_process_cwd! at EFFECTIVE_SEARCH_ROOT entry);
-      IMPL traceability.tests and indexes list resolver/traverse/nil-process_cwd tests; FilenameTextMatch aligned in lib and tests; no e2e_only IMPL blocks.
+      S12 [PROC-AGENT_REQ_CHECKLIST] Phase I: Pseudo-code, tests, and lib/treegrep/search_root.rb share REQ/ARCH/IMPL token sets per block
+      (validate_process_cwd!, existing_non_directory_path?, default_branch_effective_root, ATTACH_SUMMARY_SEARCH_ROOT). IMPL traceability.tests lists
+      unit + composition + s11_phase_h_test.rb guards; lib/treegrep/filename_text_match.rb + filename_text_match_*_test.rb align to IMPL-TREEGREP_FILENAME_TEXT_MATCH.
+      Active Treegrep IMPL YAML: testability integration only — no e2e_only blocks; no e2e_only_reason required (S11 test documents N/A platform constraint).
     module_validation: |
-      REQ-MODULE_VALIDATION documented in IMPL implementation_approach.details; Treegrep::SearchRoot validated unit-first then composition.
+      [REQ-MODULE_VALIDATION] Two logical modules: (1) Treegrep::SearchRoot — unit tests (search_root_test.rb) then composition (search_root_composition_test.rb);
+      (2) Treegrep::FilenameTextMatch — unit tests per mode + composition (filename_text_match_composition_test.rb). Integration is explicit pipeline order in composition tests, not a third monolith.
+      S12 gate: 48 runs / 148 assertions; ruby -c on all lib/**/*.rb and test/**/*.rb; no RuboCop in repo.
   s13_tied_sync:
     checklist_step: S13
+    completed_at: "2026-03-22"
     summary: |
-      S13 sync: implementation_approach.details and traceability (tests, code_locations) aligned to Ruby — validate_process_cwd!, private_class_method, Find.find + File.file? +
-      match_callback.call, ENOENT/directory errors, keep_path? + DEBUG; metadata bumps on Treegrep IMPLs; prefer yaml_index_update for shallow metadata vs full yaml_detail_update
-      (avoids flattening essence_pseudocode). Prior LEAP: empty_user_root? / default_branch_effective_root naming; tied_verify + semantic-tokens; tied_validate_consistency ok.
+      S13 [PROC-AGENT_REQ_CHECKLIST]: MCP yaml_index_update — implementation index IMPL-TREEGREP_DEFAULT_SEARCH_ROOT (traceability.tests, code_locations.functions including existing_non_directory_path?,
+      implementation_approach.summary) and requirements index REQ-TREEGREP_DEFAULT_SEARCH_ROOT (traceability.tests, related_requirements) synced to authoritative detail YAML + lib/treegrep/search_root.rb.
+      IMPL detail implementation_approach + metadata.last_updated aligned; SUB-YAML: yq -i -P run once per TIED file (multi-arg yq corrupted implementation-decisions.yaml — recovered via head truncate + per-file yq).
+      Workspace TIED_BASE_PATH treegrep/tied (checklist stdd path not used).
   leap_feedback:
     divergences_from_analysis:
       - |
@@ -611,12 +825,19 @@ record:
         nil process_cwd previously surfaced as TypeError from File.realpath; tightened to InvalidSearchRootError at EFFECTIVE_SEARCH_ROOT entry (validate_process_cwd!) with unit + composition coverage.
       - |
         MCP yaml_detail_update on full IMPL records risked flattening essence_pseudocode to a single string; recovery via git restore and safer edits (file + yaml_index_update for metadata only).
+      - |
+        S12: metadata-only yaml_detail_update on IMPL-TREEGREP_DEFAULT_SEARCH_ROOT briefly flattened essence_pseudocode; restored multiline literal block with YAML.load + Psych.dump, removed stray document marker, yq -i -P; prefer yaml_index_update or file StrReplace for metadata-only edits on large IMPL detail files.
+      - |
+        S13: SUB-YAML ran `yq -i -P` with multiple file arguments in one invocation — mikefarah yq concatenated extra YAML documents into tied/implementation-decisions.yaml (invalid multi-document stream). Recovered by truncating after the sole valid IMPL index document (head -n 617) then `yq -i -P` per file only.
     tied_stack_updates_required:
       - None remaining for shipped search-root + filename-filter modules in this change request; optional follow-on REQs (e.g. traversal Errno policy, CLI) are separate CITDP items if pursued.
     record_status: |
-      Search-root and filename-filter behavior documented in tests, TIED, README, and CHANGELOG; CITDP record persisted at S15 (2026-03-21) with 31-test / 102-assertion matrix and SUB-YAML (yq).
+      Shipped search-root + filename-filter slice: 48 tests / 148 assertions (per-file Minitest loop); TIED indexes/details + README + CHANGELOG aligned.
+      CITDP S15 persistence at project path docs/citdp/CITDP-TREEGREP_SEARCH_ROOT.yaml (not stdd); checklist template stdd path out of scope for this workspace.
+      LEAP items (yq multi-file, yaml_detail_update flattening) captured in divergences_from_analysis for future agents.
   s15_persistence:
     checklist_step: S15
+    completed_at: "2026-03-21"
     proc_tokens:
       - PROC-CITDP
       - PROC-AGENT_REQ_CHECKLIST
@@ -624,7 +845,8 @@ record:
     storage_path: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_SEARCH_ROOT.yaml
     policy_note: |
       tied/docs/citdp-policy.md not present in this repo; record lives under docs/citdp/ outside tied/. Not indexed by tied-yaml MCP; validate with yq only.
-    sub_yaml: yq -i -P on this file after write
+      Checklist absolute path /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/ is not used — canonical store is storage_path above.
+    sub_yaml: yq -i -P on storage_path after write (one file per invocation)
   metadata:
     checklist: agent_req_implementation_checklist
     checklist_version: v1.0.1
@@ -635,6 +857,5 @@ record:
       date: "2026-03-21"
       step_completed: S15
       note: |
-        S15 2026-03-21: CITDP refresh — validate_process_cwd! / nil process_cwd, RISK-NIL-PROCESS-CWD, test_matrix + shipped_tests + counts (31 runs, 102 assertions),
-        s11_phase_h_test.rb row, LEAP divergences (nil cwd, MCP yaml_detail_update pitfall), corrected filename-in-scope wording; yq -i -P validated.
-        Prior: S07–S08 2026-03-23 risk/test_strategy expansion; matrix grew from 28 to 31 rows with nil-cwd + Phase H guard.
+        S15 [PROC-AGENT_REQ_CHECKLIST]: CITDP record finalized — s14_external_documentation, leap_feedback.record_status, s15_persistence.completed_at; test_matrix row for validate_process_cwd non-directory unit test; impact_analysis private_class_methods includes existing_non_directory_path?; SUB-YAML yq on this file.
+        Prior: S14 README/CHANGELOG; S13 index↔detail sync; S12 validation gate.

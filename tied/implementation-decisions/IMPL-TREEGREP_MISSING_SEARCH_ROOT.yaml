@@ -47,12 +47,15 @@ IMPL-TREEGREP_MISSING_SEARCH_ROOT:
 
     # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
     # How: Composed pipeline — on RAISE, caller must not ATTACH_SUMMARY_SEARCH_ROOT and must not TRAVERSE_FOR_SEARCH; match list remains empty.
-    COMPOSITION:
+    COMPOSITION (composed_with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT, IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT):
       # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
-      # How: Shared pipeline with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT / IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT; this IMPL only constrains behavior after ENOENT from resolver.
+      # How: Cross-IMPL — slice lives only inside RESOLVE_EXPLICIT_SEARCH_ROOT ([IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]); EFFECTIVE_SEARCH_ROOT ([IMPL-TREEGREP_DEFAULT_SEARCH_ROOT]) dispatches non-empty user_root_path into that resolver; this IMPL names the ENOENT → InvalidSearchRootError mapping so traceability is visible without a second Ruby entry point.
       ORDER: EFFECTIVE_SEARCH_ROOT → (on success) ATTACH_SUMMARY_SEARCH_ROOT → TRAVERSE_FOR_SEARCH
-      # How: On missing-path error from RESOLVE_EXPLICIT_SEARCH_ROOT, abort before ATTACH and TRAVERSE (collision — no partial summary).
-      ON InvalidSearchRootError: EXIT failure; no summary mutation; no callbacks
+      # How: Same success ordering as IMPL-TREEGREP_DEFAULT_SEARCH_ROOT COMPOSITION; on missing path, resolver raises before ATTACH (collision — no partial summary, no TRAVERSE).
+      SHARED_DATA: lib/treegrep/search_root.rb; InvalidSearchRootError; user_root_path string carried into error message; CANONICAL_DIRECTORY_PATH(joined) failure mode ENOENT only mapped here (other errno propagate per IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT).
+      PRE: user_root_path non-empty after strip; process_cwd absolute directory; delegation from EFFECTIVE_SEARCH_ROOT ELSE branch already occurred.
+      POST (on success): Resolver continues in IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT / IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY; this slice does not return alone.
+      ON missing_path_error: EXIT failure; no run_summary.effective_search_root mutation; no TRAVERSE_FOR_SEARCH callbacks; match_callback never invoked for that run
   code_locations:
     files:
       - path: lib/treegrep/search_root.rb
@@ -87,6 +90,6 @@ IMPL-TREEGREP_MISSING_SEARCH_ROOT:
   detail_file: implementation-decisions/IMPL-TREEGREP_MISSING_SEARCH_ROOT.yaml
   metadata:
     last_updated:
-      date: "2026-03-21T20:00:00.000Z"
+      date: "2026-03-22T14:00:00.000Z"
       author: AI Agent
-      reason: S13 Sync TIED to code/tests — SUB-YAML yq [PROC-AGENT_REQ_CHECKLIST]
+      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] composition + cross-IMPL comments

@@ -42,11 +42,13 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
     # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
     # How: Document composed pipeline with default-root IMPL: delegation order, shared canonicalization, and pre/post for resolution vs traversal.
     COMPOSITION (composed_with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT, IMPL-TREEGREP_MISSING_SEARCH_ROOT, IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY):
+      # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
       # How: Cross-IMPL — IMPL-TREEGREP_DEFAULT_SEARCH_ROOT dispatches non-empty paths into RESOLVE_EXPLICIT_SEARCH_ROOT here; IMPL-TREEGREP_MISSING_SEARCH_ROOT documents ENOENT mapping inside this resolver; IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY documents directory guard after realpath; single Ruby method resolve_explicit_search_root implements the three concerns in order (expand → realpath → missing rescue → directory check).
-      ORDER: RESOLVE_EXPLICIT_SEARCH_ROOT runs inside EFFECTIVE_SEARCH_ROOT when user_root_path is non-empty (after strip); TRAVERSE_FOR_SEARCH runs after any successful resolution path with that effective_root.
+      ORDER: RESOLVE_EXPLICIT_SEARCH_ROOT runs inside EFFECTIVE_SEARCH_ROOT when user_root_path is non-empty (after strip); when the caller follows IMPL-TREEGREP_DEFAULT_SEARCH_ROOT, ATTACH_SUMMARY_SEARCH_ROOT runs next, then TRAVERSE_FOR_SEARCH with that effective_root (no attach or traverse on resolution failure).
       SHARED_DATA: lib/treegrep/search_root.rb; CANONICAL_DIRECTORY_PATH must match default IMPL cwd branch; InvalidSearchRootError shared with missing/directory slices.
       PRE: For RESOLVE_EXPLICIT_SEARCH_ROOT, user_root_path is non-empty; process_cwd is absolute directory. For TRAVERSE_FOR_SEARCH, effective_root is already a canonical absolute directory.
       POST: Resolution yields canonical directory or error; traversal invokes match_callback only for paths strictly under effective_root.
+      ON resolution_failure: Caller following IMPL-TREEGREP_DEFAULT_SEARCH_ROOT must not run ATTACH_SUMMARY_SEARCH_ROOT or TRAVERSE_FOR_SEARCH; failures map per [IMPL-TREEGREP_MISSING_SEARCH_ROOT], [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY], or propagate errno per CONTRACT RESOLVE_EXPLICIT_SEARCH_ROOT.
 
     DATA:
       # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
@@ -64,7 +66,7 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
           # How: True when canonical path is a directory (after symlink resolution per platform).
         DEPTH_FIRST_UNDER(root: absolute_directory_path) -> iterable of path_string
           # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
-          # How: Regular files only under root, depth-first (Find.find + File.file? in Ruby); ordering implementation-defined unless a REQ specifies; permission/unreadable entries follow future permission REQ.
+          # How: Regular files only under root, depth-first (Find.find + File.file? in Ruby); ordering among siblings is implementation-defined unless a REQ specifies. Permission-denied or unreadable directories during traversal are out of scope for current REQs — behavior awaits a future permission/traversal REQ (no conflicting policy asserted here).
 
     CONTRACT RESOLVE_EXPLICIT_SEARCH_ROOT:
       # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
@@ -77,8 +79,10 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
       # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
       # How: Expand user path against cwd (Ruby File.expand_path semantics) then canonicalize existing path.
       LET joined := EXPAND_PATH(user_root_path, process_cwd)
-      # How: Fail fast on path join before filesystem canonicalization.
-      ON join_failed RETURN error(join_failed)
+      # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+      # How: Ruby File.expand_path(user_root_path.to_s, process_cwd.to_s) returns a path string for normal String inputs (current code); no separate join_failed branch. If expand_path raises (abnormal per platform/stdlib), PROPAGATE until a REQ maps that failure.
+      # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+      # How: Canonicalize expanded path with shared DATA CANONICAL_DIRECTORY_PATH (one File.realpath helper in lib/treegrep/search_root.rb, same behavior as default-root cwd branch); downstream errno and directory policy split per sibling IMPL comments.
       LET canonical := CANONICAL_DIRECTORY_PATH(joined)
       # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
       # How: ENOENT / missing final component → typed error with user_root_path in message; see IMPL-TREEGREP_MISSING_SEARCH_ROOT.
@@ -155,6 +159,6 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
   detail_file: implementation-decisions/IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
   metadata:
     last_updated:
-      date: "2026-03-21T20:00:00.000Z"
+      date: "2026-03-22T14:00:00.000Z"
       author: AI Agent
-      reason: S13 Sync TIED to code/tests — SUB-YAML yq [PROC-AGENT_REQ_CHECKLIST]
+      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] resolver block + composition ON failure + cross-IMPL CANONICAL_DIRECTORY_PATH

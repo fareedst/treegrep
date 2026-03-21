@@ -14,7 +14,6 @@ REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH:
     - Non-letter characters are matched literally
   out_of_scope:
     - Locale-specific case folding (Unicode tailoring)
-    - Smart-case filename mode
     - Full path matching
   satisfaction_criteria:
     - criterion: In case_sensitive mode, letter case in the query must match the basename exactly for a substring hit
@@ -49,6 +48,7 @@ REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH:
       - REQ-TREEGREP_FILENAME_TEXT_MATCH
     related_to:
       - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
       - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
       - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
     supersedes: []

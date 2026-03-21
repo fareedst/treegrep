@@ -14,11 +14,13 @@ once versions are published.
   - `effective_search_root(user_root_path, process_cwd)` — default branch: canonical `process_cwd` via `File.realpath` when `user_root_path` is nil, empty, or whitespace-only; explicit branch: expand + realpath + directory check
   - `attach_summary_search_root(run_summary, effective_root)` — sets `run_summary["effective_search_root"]`
   - `traverse_for_search(effective_root, &block)` — depth-first file enumeration with `Find.find` (regular files only)
-- `Treegrep::SearchRoot::InvalidSearchRootError` for missing explicit root, non-directory root, and unresolvable default `process_cwd` (typed errors instead of leaking raw `Errno::ENOENT` in those cases)
-- `Treegrep::FilenameTextMatch` in `lib/treegrep/filename_text_match.rb` — `keep_path?(path, filename_query, case_sensitive:)` for basename substring filtering (empty/whitespace-only query passes all paths; case-sensitive vs `String#downcase` insensitive branch)
-- Minitest coverage: `test/treegrep/search_root_test.rb` (unit), `test/treegrep/search_root_composition_test.rb` (composition pipelines, including abort-before-attach/traverse on failure), and filename filter unit/composition tests under `test/treegrep/filename_text_match*_test.rb`
+- `Treegrep::SearchRoot::InvalidSearchRootError` for missing explicit root, non-directory root, existing non-directory `process_cwd`, and unresolvable default `process_cwd` (typed errors instead of leaking raw `Errno::ENOENT` in those cases)
+- `Treegrep::FilenameTextMatch` in `lib/treegrep/filename_text_match.rb` — `keep_path?(path, filename_query, case_sensitive:, smart_case:, regex:, regexp:)` for basename filtering (empty/whitespace-only query passes all paths; literal substring modes; smart mode uses `/[[:upper:]]/` on the query; `regex: true` uses `(regexp || filename_regexp!(query)).match?` on `File.basename`; invalid patterns raise `InvalidFilenameRegexError` with an “invalid file-name regex” message)
+- `Treegrep::FilenameTextMatch::InvalidFilenameRegexError` for syntactically invalid file-name regexp strings in regex mode
+- Minitest coverage: `test/treegrep/search_root_test.rb` (unit), `test/treegrep/search_root_composition_test.rb` (composition pipelines, including abort-before-attach/traverse on failure, and file-as-`process_cwd`), filename filter tests (`filename_text_match*_test.rb`, `filename_text_match_invalid_regex_test.rb`), and `s11_phase_h_test.rb` (TIED Phase H / testability consistency on IMPL YAML — not a browser or OS UI E2E suite)
 
 ### Changed
 
 - **Behavior:** Non-empty explicit `user_root_path` is fully resolved; callers must no longer expect `NotImplementedError` for that path.
 - **Behavior:** `effective_search_root` rejects `nil` `process_cwd` with `InvalidSearchRootError` (message references `process_cwd`) instead of raising `TypeError` from `File.realpath`.
+- **Behavior:** `effective_search_root` rejects an existing `process_cwd` that is not a directory (e.g. a file path) with `InvalidSearchRootError` before default-branch `File.realpath`, so a file cannot be mistaken for the search root.

@@ -1,0 +1,60 @@
+REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH:
+  name: File-name smart-case text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'A file-name text search can use smart case: queries with no uppercase letters match case-insensitively; queries containing any uppercase letter match case-sensitively. Digits and punctuation do not affect the rule except via the uppercase-letter test. User-defined smart-case rules are out of scope.'
+  rationale:
+    why: Users often type lowercase when case is unknown but want exact match when they intentionally use capitals.
+    problems_solved:
+      - Too strict default vs too loose insensitive
+    benefits:
+      - Familiar smart-case behavior aligned with common search tools
+  boundary_conditions:
+    - Digits and symbols in the query follow the same uppercase-letter rule only — they do not force sensitive mode
+  out_of_scope:
+    - User-defined smart-case rules
+    - Locale-specific case folding beyond Ruby String#downcase / Regexp [[:upper:]] semantics
+    - Full path matching
+  satisfaction_criteria:
+    - criterion: When smart_case mode is selected, absence of uppercase letters in the query implies case-insensitive basename substring match
+    - criterion: When smart_case mode is selected, presence of any uppercase letter in the query implies case-sensitive basename substring match
+    - criterion: Emitted paths preserve traversed path strings (actual on-disk casing)
+  example_acceptance:
+    given: Report.txt exists under the search root
+    when: A file-name search for report in text mode with smart case is run
+    then: Report.txt is returned
+  validation_criteria:
+    - method: Automated test
+      coverage: Report.txt; query report with smart_case → match; query RePort → no match; traverse composition
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    tests:
+      - test_report_smart_matches_Report_txt_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - test_RePort_smart_does_not_match_Report_txt_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - test_report1_smart_matches_Report1_txt_when_no_upper_in_query_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - test_Report1_smart_requires_matching_case_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - test_traverse_Report_txt_smart_report_vs_RePort_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T22:00:00.000Z"
+      author: AI Agent
+      reason: REQ smart-case filename match [PROC-AGENT_REQ_CHECKLIST]

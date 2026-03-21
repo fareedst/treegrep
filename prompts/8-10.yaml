@@ -1,0 +1,45 @@
+- order: 8
+  feature_name: "File-name smart-case text match"
+  goal: "A file-name text search can switch case rules based on the query."
+  rules:
+    - "In smart mode, a query with no uppercase letters matches case-insensitively."
+    - "In smart mode, a query containing any uppercase letter matches case-sensitively."
+  examples:
+    - given: "Report.txt exists"
+      when: "a file-name search for 'report' in text mode with smart case is run"
+      then: "Report.txt is returned"
+    - given: "Report.txt exists"
+      when: "a file-name search for 'RePort' in text mode with smart case is run"
+      then: "no match is returned"
+  boundary_conditions:
+    - "Queries with digits or punctuation still follow the uppercase-letter rule."
+  out_of_scope: "User-defined smart-case rules"
+
+- order: 9
+  feature_name: "File-name regex match"
+  goal: "A search can return files whose base name matches a regular expression."
+  rules:
+    - "Regex mode interprets the file-name query as a regular expression."
+    - "Matching is applied to the base file name."
+  examples:
+    - given: "app.rb, app_test.rb, and notes.txt exist"
+      when: "a file-name search for '^app.*\\.rb$' in regex mode is run"
+      then: "app.rb and app_test.rb are returned and notes.txt is not"
+  boundary_conditions:
+    - "A regex that matches nothing returns no matches without error."
+  out_of_scope: "Regex replacement or capture-group output"
+
+- order: 10
+  feature_name: "Invalid file-name regex error"
+  goal: "The search fails clearly when the file-name regex is invalid."
+  rules:
+    - "An invalid file-name regex causes the run to fail."
+    - "No matches are returned."
+    - "The error states that the regex is invalid."
+  examples:
+    - given: "the file-name query is '[' in regex mode"
+      when: "the search is run"
+      then: "the run fails with an invalid-regex error and no matches"
+  boundary_conditions:
+    - "The error is reported before any partial matches are shown."
+  out_of_scope: "Attempting to repair the regex"

@@ -55,9 +55,23 @@ module Treegrep
     end
 
     # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
-    # How: PROCEDURE validate_process_cwd! in essence_pseudocode — CONTRACT EFFECTIVE_SEARCH_ROOT ON invalid nil process_cwd; Ruby private_class_method (S09.REFACTOR).
+    # How: PROCEDURE validate_process_cwd! — CONTRACT EFFECTIVE_SEARCH_ROOT INPUT (process_cwd absolute directory); nil → InvalidSearchRootError;
+    # existing path that is not a directory (e.g. plain file) → InvalidSearchRootError before default_branch_effective_root / RESOLVE_EXPLICIT_SEARCH_ROOT.
+    # Missing process_cwd path is not checked here — default-branch ENOENT and explicit expand still apply.
     def validate_process_cwd!(process_cwd)
       raise InvalidSearchRootError, "process_cwd must be an absolute directory path (was nil)" if process_cwd.nil?
+
+      path = process_cwd.to_s
+      return unless existing_non_directory_path?(path)
+
+      raise InvalidSearchRootError,
+            "process_cwd must be an absolute directory path (not a directory: #{process_cwd})"
+    end
+
+    # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+    # How: DATA EXISTS && !IS_DIRECTORY — used only by validate_process_cwd! (essence_pseudocode PROCEDURE branch).
+    def existing_non_directory_path?(path_string)
+      File.exist?(path_string) && !File.directory?(path_string)
     end
 
     # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
@@ -86,6 +100,7 @@ module Treegrep
     end
 
     private_class_method :canonical_directory_path, :default_branch_effective_root, :display_path,
-                         :empty_user_root?, :resolve_explicit_search_root, :validate_process_cwd!
+                         :empty_user_root?, :existing_non_directory_path?, :resolve_explicit_search_root,
+                         :validate_process_cwd!
   end
 end

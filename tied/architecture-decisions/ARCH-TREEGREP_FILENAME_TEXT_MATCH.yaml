@@ -27,7 +27,7 @@ ARCH-TREEGREP_FILENAME_TEXT_MATCH:
   implementation_approach:
     summary: 'After effective search root is resolved, traversal enumerates file paths as today. A dedicated component applies the file-name text query: if the query is non-empty, keep only paths where File.basename(path) includes the query as a literal substring; if the query is empty, pass all file paths through. Results expose paths of matching files. Composition with ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT: traversal subtree and ordering remain defined by explicit-root decision; name filter does not widen scope beyond traversed files.'
     details:
-      - Text mode literal substring on basename; exact letter case and case_sensitive flag in ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH; no regex
+      - Text mode literal substring on basename; case_sensitive and smart_case in ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH, ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH, ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH; no regex
       - Integration may wrap traverse_for_search callback or post-process yielded paths
   traceability:
     requirements:
@@ -57,6 +57,8 @@ ARCH-TREEGREP_FILENAME_TEXT_MATCH:
       - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
       - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
       - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
   detail_file: architecture-decisions/ARCH-TREEGREP_FILENAME_TEXT_MATCH.yaml
   metadata:
     last_updated:

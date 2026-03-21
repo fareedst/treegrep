@@ -53,6 +53,29 @@ class SearchRootCompositionPipelineTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+  # How: Binding — COMPOSITION ON failure when process_cwd names an existing non-directory (PROCEDURE validate_process_cwd!, EXISTS && !IS_DIRECTORY);
+  # ORDER stops before ATTACH_SUMMARY_SEARCH_ROOT / TRAVERSE_FOR_SEARCH; no summary key, no traversal callbacks (Phase G; no UI).
+  def test_pipeline_file_as_process_cwd_aborts_before_attach_and_traverse_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+    Dir.mktmpdir do |tmpdir|
+      file_abs = File.join(tmpdir, "cwd_is_file.txt")
+      File.write(file_abs, "x")
+      file_abs = File.realpath(file_abs)
+      assert File.file?(file_abs), "precondition: process_cwd must be a file path"
+
+      run_summary = {}
+      collected = []
+      err = assert_raises(Treegrep::SearchRoot::InvalidSearchRootError) do
+        effective = Treegrep::SearchRoot.effective_search_root("", file_abs)
+        Treegrep::SearchRoot.attach_summary_search_root(run_summary, effective)
+        Treegrep::SearchRoot.traverse_for_search(effective) { |p| collected << p }
+      end
+      assert_match(/process_cwd/i, err.message)
+      assert_empty collected
+      refute run_summary.key?("effective_search_root")
+    end
+  end
+
+  # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
   # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
   # How: COMPOSITION ORDER through TRAVERSE_FOR_SEARCH — same effective_root for summary and traversal; callback sees file under root only.
   def test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT

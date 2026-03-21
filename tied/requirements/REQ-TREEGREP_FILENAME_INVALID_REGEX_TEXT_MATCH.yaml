@@ -1,0 +1,57 @@
+REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH:
+  name: Invalid file-name regex error
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'When file-name search uses regex mode, a syntactically invalid Ruby regexp pattern fails the run: no matches are returned, and the error clearly states that the file-name regex is invalid. The error is raised before any successful match collection (no partial results). Auto-repair of patterns is out of scope.'
+  rationale:
+    why: Users must distinguish 'no files matched' from 'pattern cannot be compiled'.
+    problems_solved:
+      - Opaque RegexpError or silent wrong behavior
+    benefits:
+      - Predictable failure with actionable wording
+  boundary_conditions:
+    - Empty or whitespace-only file-name query remains a no-op filter (regex branch not reached)
+  out_of_scope:
+    - Attempting to repair or rewrite invalid patterns
+    - Suggesting corrected patterns
+  satisfaction_criteria:
+    - criterion: Invalid pattern raises a dedicated error whose message states the file-name regex is invalid
+    - criterion: No file paths are emitted as matches when the run fails for invalid regex
+  example_acceptance:
+    given: The file-name query is '[' in regex mode
+    when: The search is run
+    then: The run fails with an invalid-regex error and no matches are returned
+  validation_criteria:
+    - method: Automated test
+      coverage: Unit filename_regexp! and keep_path?; empty pattern ArgumentError on filename_regexp!; composition traverse + '[' before collection
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    tests:
+      - test_open_bracket_filename_regexp_bang_raises_invalid_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - test_keep_path_regex_mode_invalid_pattern_raises_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - test_filename_regexp_bang_empty_raises_argument_error_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - test_traverse_invalid_filename_regex_raises_empty_collected_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T14:00:00.000Z"
+      author: AI Agent
+      reason: S04 REQ detail metadata + validation coverage [PROC-AGENT_REQ_CHECKLIST]

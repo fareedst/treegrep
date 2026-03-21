@@ -31,7 +31,7 @@ class SearchRootEffectiveSearchRootDefaultBranchTest < Minitest::Test
   end
 end
 
-# test group: CONTRACT EFFECTIVE_SEARCH_ROOT — INPUT precondition for process_cwd
+# test group: CONTRACT EFFECTIVE_SEARCH_ROOT / PROCEDURE validate_process_cwd! — process_cwd preconditions
 # REQ-TREEGREP_DEFAULT_SEARCH_ROOT
 class SearchRootEffectiveSearchRootProcessCwdPreconditionTest < Minitest::Test
   # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
@@ -42,6 +42,23 @@ class SearchRootEffectiveSearchRootProcessCwdPreconditionTest < Minitest::Test
       Treegrep::SearchRoot.effective_search_root("", nil)
     end
     assert_match(/process_cwd/i, err.message)
+  end
+
+  # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+  # How: PROCEDURE validate_process_cwd! — existing path that is not a directory (EXISTS && !IS_DIRECTORY in IMPL DATA).
+  # OUTPUT/effect: InvalidSearchRootError; must not return a file path as effective_root for default branch.
+  def test_validate_process_cwd_non_directory_absolute_path_raises_invalid_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+    Dir.mktmpdir do |tmpdir|
+      file_abs = File.join(tmpdir, "not_a_directory.txt")
+      File.write(file_abs, "x")
+      file_abs = File.realpath(file_abs)
+      assert File.file?(file_abs), "precondition: process_cwd must resolve to a plain file"
+      refute File.directory?(file_abs), "precondition: process_cwd target must not be a directory"
+
+      assert_raises(Treegrep::SearchRoot::InvalidSearchRootError) do
+        Treegrep::SearchRoot.effective_search_root("", file_abs)
+      end
+    end
   end
 end
 
