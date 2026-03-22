@@ -88,4 +88,45 @@ class SessionSummaryPipelineCompositionTest < Minitest::Test
       end
     end
   end
+
+  # [IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # How: COMPOSITION_PIPELINE_SESSION_SUMMARY — validate+traverse+match forwards exclude_dir_relative_path_regexes into traverse (regex prune); summary with identical kwargs reports exclusions and result_count consistent with collected paths ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX]).
+  def test_pipeline_exclude_dir_relative_path_regexes_align_paths_and_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      nested_skip = File.join(tmpdir, "skip", "nested")
+      Dir.mkdir(File.join(tmpdir, "skip"))
+      Dir.mkdir(nested_skip)
+      Dir.mkdir(File.join(tmpdir, "keep"))
+      File.write(File.join(nested_skip, "a.txt"), "needle")
+      File.write(File.join(tmpdir, "keep", "b.txt"), "needle")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      fn_opts = { regex: false, smart_case: false }
+      co_opts = { regex: false, smart_case: false }
+      patterns = ["^skip/"]
+
+      paths = []
+      Treegrep::SearchRoot.each_matching_path_after_validating_queries(
+        effective, "", "needle",
+        exclude_dir_relative_path_regexes: patterns,
+        filename_match_options: fn_opts,
+        content_match_options: co_opts
+      ) { |p| paths << p }
+
+      assert_equal 1, paths.size
+      assert paths.first.end_with?("keep/b.txt"), "only keep/ subtree should yield; ^skip/ prunes skip/nested (rel must include / after prefix)"
+
+      sum = Treegrep::SearchRun.build_session_summary_content(
+        effective, "", "needle",
+        match_count: paths.size,
+        exclude_dir_relative_path_regexes: patterns,
+        filename_match_options: fn_opts,
+        content_match_options: co_opts
+      )
+
+      assert_equal patterns, sum["exclusions"]["exclude_dir_relative_path_regexes"]
+      assert_equal paths.size, sum["result_count"]
+      assert_equal "needle", sum["queries"]["content_query"]
+    end
+  end
 end

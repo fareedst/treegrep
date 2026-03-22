@@ -1,11 +1,37 @@
 ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
-  name: "Relative-path regex directory exclusion (architecture)"
-  status: "Active"
+  name: Relative-path regex directory exclusion (architecture)
+  status: Active
   cross_references:
     requirements:
-      - "REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX"
+      - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
     implementation:
-      - "IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX"
-  rationale: "Compile-once avoids per-node Regexp.new cost and surfaces syntax errors early."
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+  rationale:
+    why: Compile-once avoids per-node Regexp.new cost and surfaces syntax errors early.
+    problems_solved:
+      - Repeated compilation on every directory node
+      - Invalid patterns discovered only mid-traverse if compiled lazily
+    benefits:
+      - Fail-fast on bad patterns before any file yield
+      - Consistent relative-path canonicalization with REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
   constraints:
-    - "Same relative string canonicalization as exact relative-path exclude"
+    - Same relative string canonicalization as exact relative-path exclude
+  decision: Compile each exclude-dir regex once before walking the tree; for each visited directory, compute the same canonical relative path string as exact relative-path exclusion and prune when any compiled pattern matches via Regexp#match?; RegexpError becomes a typed invalid-regex error before callbacks.
+  traceability:
+    requirements:
+      - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+    implementation:
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+    tests:
+      - SearchRootExcludeDirectoryRelativeRegexTest
+      - SessionSummaryPipelineCompositionTest
+      - S11PhaseHIntegrationBoundaryTest
+    code_annotations:
+      - ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+  related_decisions:
+    depends_on: []
+    informs: []
+    see_also:
+      - ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH

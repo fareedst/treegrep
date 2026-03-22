@@ -1267,8 +1267,9 @@ IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-21T12:00:00.000Z"
-      reason: S09.SYNC [PROC-TOKEN_AUDIT] three-way alignment
+      date: "2026-03-22"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] registry sync — pipeline exclude regex composition
 REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
   type: REQ
   name: Concise CLI usage help
@@ -1435,14 +1436,17 @@ REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
   category: Functional
   status: Implemented
   description: See REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
-  cross_references: []
+  cross_references:
+    - ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+    - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+    - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
   source_index: requirements.yaml
   detail_file: requirements/REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] registry sync to REQ detail + tests
 REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
   type: REQ
   name: Exclude file extensions for search eligibility
@@ -2144,13 +2148,14 @@ ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
   cross_references:
     - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
     - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+    - ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
   source_index: architecture-decisions.yaml
   detail_file: architecture-decisions/ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] registry sync to ARCH traceability.tests
 ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
   type: ARCH
   name: Exclude file extensions (architecture)
@@ -2813,13 +2818,16 @@ IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH:
   cross_references:
     - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
     - ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+    - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+    - IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
+    - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] composed_with peers in semantic-tokens
 IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
   type: IMPL
   name: Relative-path regex directory exclusion (implementation)
@@ -2828,13 +2836,16 @@ IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
   cross_references:
     - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
     - ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+    - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+    - IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
+    - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] registry sync to IMPL detail + code
 IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
   type: IMPL
   name: Exclude file extensions (implementation)

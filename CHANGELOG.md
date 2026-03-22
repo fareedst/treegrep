@@ -10,6 +10,8 @@ once versions are published.
 
 ### Added
 
+- Minitest **composition** coverage for **`exclude_dir_relative_path_regexes`**: `session_summary_pipeline_composition_test.rb` asserts the validated search pipeline forwards regex directory excludes into traversal and that `build_session_summary_content` echoes the same patterns under `exclusions`; exclude-dir regex tests also cover **multi-pattern union** and the validated-traverse entry point (`search_root_exclude_dir_test.rb`).
+- **TIED / traceability** — REQ and ARCH detail plus indexes for **relative-path regex directory exclusion** aligned with implemented tests (`REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX`, `ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX`); related IMPL index metadata refreshed (`IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX`, `IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH`, session summary IMPL).
 - `bin/treegrep` and `lib/treegrep/usage_help.rb` — `ruby bin/treegrep --help` (or `-h`) prints concise static usage; other argv exits with a pointer to help (no search execution yet).
 - Expanded `Treegrep::SearchRun` and `Treegrep::SearchRoot` pipeline: optional **max_results** cap; **count_only** plain-text output; **output_mode** `:text`, `:json`, or `:yaml` with structured payloads; **sort_results** `:path`, `:modified`, or `:created`; **absolute_paths** for emitted path strings; **session summary** fields for JSON/YAML runs; **permission_behavior** (`:warn_and_continue`, `:silent_skip`, `:fail`); **git_scope** with **commit_ref** / **commit_range** where applicable; **history_content_source** for commit/snapshot-style content reads; typed errors for invalid combinations (e.g. unsupported snapshot + range).
 - Traversal and matching options aligned with TIED `REQ-TREEGREP_*`: min/max depth, hidden files, extension include/exclude, exclude-directory rules (name, relative path, relative regex), modified/created time bounds (including date-only interpretation), symlink following, filename/content **invert_match** and content **whole_word**, default binary skip for content scans, and Git eligibility scopes (tracked, untracked, staged, modified unstaged, staged+modified, specific commit, commit range, include/exclude deleted paths, include renamed default, working-tree snapshot content).
@@ -32,6 +34,7 @@ once versions are published.
 
 ### Changed
 
+- **README** — **Directory exclusion during traversal** section documents `exclude_dir_names`, `exclude_dir_relative_paths`, and `exclude_dir_relative_path_regexes` (compile-once, union matching, `InvalidExcludeDirRegexError`), plus session-summary serialization of regex exclude patterns.
 - **README** — documents the broader library surface, the CLI help entry point, and the TIED index sync script for contributors.
 - **TIED project data** — requirements, architecture, implementation indexes and detail files expanded and repaired (including trimming accidentally merged multi-document REQ detail files) so `tied_validate_consistency` passes; text-output IMPL cross-references no longer point at a non-existent `IMPL-TREEGREP_COUNT_ONLY_TEXT_MATCH` token (count-only remains documented under `IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH` per REQ).
 - **Behavior:** Non-empty explicit `user_root_path` is fully resolved; callers must no longer expect `NotImplementedError` for that path.

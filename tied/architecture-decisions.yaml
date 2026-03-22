@@ -1,4 +1,3 @@
----
 ARCH-TIED_STRUCTURE:
   name: TIED Project Structure
   status: Active
@@ -57,14 +56,14 @@ ARCH-TIED_STRUCTURE:
   detail_file: architecture-decisions/ARCH-TIED_STRUCTURE.yaml
   metadata:
     created:
-      date: 2025-12-18 00:00:00.000000000 Z
+      date: 2025-12-18T00:00:00.000Z
       author: AI Agent
     last_updated:
-      date: 2026-02-06 00:00:00.000000000 Z
+      date: 2026-02-06T00:00:00.000Z
       author: AI Agent
       reason: Restructured to v1.5.0 schema with machine-parseable fields
     last_validated:
-      date: 2026-02-06 00:00:00.000000000 Z
+      date: 2026-02-06T00:00:00.000Z
       validator: AI Agent
       result: pass
 ARCH-MODULE_VALIDATION:
@@ -138,14 +137,14 @@ ARCH-MODULE_VALIDATION:
   detail_file: architecture-decisions/ARCH-MODULE_VALIDATION.yaml
   metadata:
     created:
-      date: 2025-12-18 00:00:00.000000000 Z
+      date: 2025-12-18T00:00:00.000Z
       author: AI Agent
     last_updated:
-      date: 2026-02-06 00:00:00.000000000 Z
+      date: 2026-02-06T00:00:00.000Z
       author: AI Agent
       reason: Restructured to v1.5.0 schema with machine-parseable fields
     last_validated:
-      date: 2026-02-06 00:00:00.000000000 Z
+      date: 2026-02-06T00:00:00.000Z
       validator: AI Agent
       result: pass
 ARCH-FEEDBACK_STORAGE:
@@ -200,14 +199,14 @@ ARCH-FEEDBACK_STORAGE:
   detail_file: architecture-decisions/ARCH-FEEDBACK_STORAGE.yaml
   metadata:
     created:
-      date: 2026-03-03 00:00:00.000000000 Z
+      date: 2026-03-03T00:00:00.000Z
       author: AI Agent
     last_updated:
-      date: 2026-03-03 00:00:00.000000000 Z
+      date: 2026-03-03T00:00:00.000Z
       author: AI Agent
       reason: Initial creation
     last_validated:
-      date: 2026-03-03 00:00:00.000000000 Z
+      date: 2026-03-03T00:00:00.000Z
       validator: AI Agent
       result: pass
 ARCH-TREEGREP_DEFAULT_SEARCH_ROOT:
@@ -1175,9 +1174,9 @@ ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
       - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] traceability.tests include composition + Phase H guard
 ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
   name: Exclude file extensions (architecture)
   status: Active

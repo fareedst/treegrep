@@ -1,18 +1,27 @@
 IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
   name: Relative-path regex directory exclusion (implementation)
   status: Active
+  testability: integration
   cross_references:
     requirements:
       - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
     architecture:
       - ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+  related_decisions:
+    depends_on: []
+    composed_with:
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
+      - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+    see_also: []
   module: Treegrep::SearchRoot
   public_api:
     - 'traverse_for_search(..., exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, &block)'
     - 'traverse_for_search_after_validating_queries(..., exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, &block)'
   essence_pseudocode: |
     # [IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX]
-    # Compile exclude regex sources before Find; prune directory when canonical rel matches any regexp via match?.
+    # Summary: Compile exclude regex sources before Find; prune directory when canonical rel matches any regexp via match?.
+    # S11 E2E boundary: none — no native GUI, window server, or OS dialog; traverse and validated-traverse paths are exercised in search_root_exclude_dir_test.rb; Phase G pipeline with exclude_dir_relative_path_regexes in session_summary_pipeline_composition_test.rb; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
     #
     # function compiled_exclude_dir_relative_path_regexes!(pattern_strings)
     #   # [IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX]
@@ -24,3 +33,76 @@ IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
     #   # excluded_rel_res = compiled list; on directory rel, prune if any excluded_rel_res.match?(rel).
     #   excluded_rel_res = compiled_exclude_dir_relative_path_regexes!(exclude_dir_relative_path_regexes)
     #   ...
+  traceability:
+    tests:
+      - test_regex_build_prefix_ignores_build_trees_keeps_src_REQ_TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - test_invalid_exclude_dir_regex_raises_before_traverse_REQ_TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - test_traverse_after_validate_invalid_exclude_regex_raises_REQ_TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - test_multiple_exclude_dir_regexes_union_prunes_distinct_subtrees_REQ_TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - test_regex_matching_no_directory_prunes_nothing_REQ_TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - test_pipeline_exclude_dir_relative_path_regexes_align_paths_and_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+  test_planning_s08:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+      - PROC-TEST_STRATEGY
+    e2e_only:
+      applies: false
+      note: Unit and integration in search_root_exclude_dir_test.rb; Phase G regex kwarg in session_summary_pipeline_composition_test.rb — no UI harness ([PROC-IMPL_CODE_TEST_SYNC] Phase G/H).
+    impl_block_classification:
+      - block_ref: compiled_exclude_dir_relative_path_regexes!
+        essence_construct: compiled_exclude_dir_relative_path_regexes!
+        maps_to_code: SearchRoot.compiled_exclude_dir_relative_path_regexes!
+        testability: unit
+        e2e_only: false
+      - block_ref: traverse_for_search_regex_prune
+        essence_construct: traverse_for_search directory branch regex prune
+        maps_to_code: traverse_for_search in lib/treegrep/search_root.rb
+        testability: integration
+        e2e_only: false
+  s11_phase_h:
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; relative-path regex exclude is SearchRoot traversal from Minitest without UI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+  metadata:
+    last_updated:
+      date: "2026-03-22"
+      author: AI Agent
+      reason: S12 Phase I — code_locations, s12_phase_i, full suite + lint + tied_validate_consistency ok ([PROC-AGENT_REQ_CHECKLIST])
+  code_locations:
+    files:
+      - path: lib/treegrep/search_root.rb
+        description: compiled_exclude_dir_relative_path_regexes!; traverse_for_search directory branch regex prune (exclude_dir_relative_path_regexes)
+    functions:
+      - name: compiled_exclude_dir_relative_path_regexes!
+        file: lib/treegrep/search_root.rb
+        description: Compile exclude-dir regex patterns; InvalidExcludeDirRegexError on RegexpError
+      - name: traverse_for_search
+        file: lib/treegrep/search_root.rb
+        description: Find walk; rel match? against compiled regex list for directory prune
+  s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    full_test_suite:
+      method: ruby -Itest -e 'Dir["test/treegrep/**/*_test.rb"].sort.each { |f| load f }'
+      runs: 353
+      assertions: 1211
+      failures: 0
+    lint:
+      ruby: ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep — Syntax OK; no project .rubocop.yml
+      tied_yaml: yq -i -P per changed IMPL detail file only ([PROC-YAML_EDIT_LOOP])
+    token_validation:
+      tied_validate_consistency: ok true ([PROC-TOKEN_VALIDATION])
+    three_way_alignment:
+      verdict: Stub essence_pseudocode names [IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX]; search_root.rb comments on compiler + traverse; search_root_exclude_dir_test.rb + session_summary_pipeline_composition_test.rb + s11_phase_h_test.rb carry matching REQ/IMPL tokens ([PROC-IMPL_CODE_TEST_SYNC] Phase I).
+      e2e_only_blocks: none; s11_phase_h e2e_only false
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      note: SearchRoot exclude-regex slice — unit/integration in search_root_exclude_dir_test.rb before pipeline composition; invalid regex fail-fast before Find.

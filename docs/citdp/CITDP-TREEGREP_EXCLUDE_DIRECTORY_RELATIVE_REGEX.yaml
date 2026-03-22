@@ -1,0 +1,257 @@
+# CITDP record — REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX slice (traverse + pipeline + TIED + docs)
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+  title: |
+    Relative-path regex directory exclusion: compile-once exclude_dir_relative_path_regexes on SearchRoot traversal; invalid pattern → InvalidExcludeDirRegexError;
+    forward through validated traverse and each_matching_path_after_validating_queries; session summary exclusions; TIED REQ/ARCH/IMPL + tests + README/CHANGELOG.
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+      - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+    primary_implementation:
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+      - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Deliver and document optional exclude_dir_relative_path_regexes: patterns compiled once before Find; each visited directory’s canonical relative path tested with Regexp#match?;
+      union of multiple patterns; fail-fast InvalidExcludeDirRegexError before file callbacks; same kwarg forwarded through validated traverse and session summary builder.
+    current_behavior_at_session_start: |
+      Runtime behavior for regex directory exclude was largely present in lib/treegrep/search_root.rb; TIED detail for IMPL regex/path was stub/truncated or inconsistent;
+      composition pipeline lacked an explicit test pairing exclude_dir_relative_path_regexes with build_session_summary_content; README did not spell out directory-exclude kwargs.
+    desired_behavior: |
+      REQ/ARCH/IMPL and semantic registry aligned with code and tests; composition test proves pipeline + summary exclusions; S11 Phase H fields on exclude IMPL details;
+      S12 metrics and code_locations on IMPL details; S13 REQ/ARCH validation_criteria and traceability.tests list real test classes; README table for directory exclusion; CHANGELOG [Unreleased] entries.
+    unchanged_behavior: |
+      Basename exclude_dir_names and exact relative-path exclude unchanged in semantics; tied/methodology/** read-only ([PROC-TIED_METHODOLOGY_READONLY]); bin/treegrep remains help-only.
+    non_goals: |
+      New CLI flags for exclude regex in this change request; rewriting full IMPL essence_pseudocode to long-form CONTRACT blocks unless separately scheduled.
+    success_criteria: |
+      Full Minitest green; ruby -c clean; tied_validate_consistency ok true with include_pseudocode; README/CHANGELOG updated; CITDP YAML stored under docs/citdp/ and yq-validated.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRoot
+        path: lib/treegrep/search_root.rb
+        tied_tokens:
+          - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+          - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+        change_note: compiled_exclude_dir_relative_path_regexes!; traverse_for_search / validated helpers / each_matching_path_after_validating_queries kwargs.
+      - module: Treegrep::SearchRun
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        change_note: build_session_summary_content exclusions.exclude_dir_relative_path_regexes serialization.
+      - module: Minitest
+        path: test/treegrep/search_root_exclude_dir_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+        change_note: Regex prune, invalid pattern, validated traverse, multi-regex union tests.
+      - module: Minitest composition
+        path: test/treegrep/session_summary_pipeline_composition_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+          - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+        change_note: Phase G pipeline test forwarding exclude_dir_relative_path_regexes.
+      - module: Phase H guard
+        path: test/treegrep/s11_phase_h_test.rb
+        tied_tokens:
+          - REQ-MODULE_VALIDATION
+        change_note: IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_{PATH,REGEX} added to YAML guard lists.
+      - module: TIED project YAML
+        path: tied/
+        tied_tokens:
+          - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+          - ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+          - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+          - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+        change_note: Detail + index + semantic-tokens; S11/S12 blocks on IMPL details; S13 REQ/ARCH sync.
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: Directory exclusion section; Unreleased changelog bullets.
+    module_boundaries:
+      this_change: SearchRoot traverse slice + SearchRun summary + tests + TIED project YAML + root docs.
+      does_not_touch: tied/methodology/**; bin/treegrep search execution.
+    coupling_assessment: |
+      Regex exclude shares canonical rel with IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH; ordering with hidden/basename/exact-path prunes fixed in traverse; session summary must forward same kwargs as pipeline.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-22"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_EDIT_LOOP
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+    risks:
+      - id: RISK-S07-CITDP-EXCL-RE-001
+        summary: |
+          User regex patterns that do not match canonical rel strings (e.g. ^foo/ vs rel foo) silently fail to prune expected subtrees.
+        severity: medium
+        likelihood: medium
+        tied_token_references:
+          - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+          - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+        mitigation: |
+          Document pattern vs rel in README; acceptance examples in REQ; tests use ^build/ style for nested dirs.
+      - id: RISK-S07-CITDP-EXCL-RE-002
+        summary: |
+          yq -i -P with multiple YAML paths merges documents and corrupts TIED detail files.
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - PROC-YAML_EDIT_LOOP
+        mitigation: |
+          One path per yq invocation; restore from git and re-apply edits if corrupted.
+      - id: RISK-S07-CITDP-EXCL-RE-003
+        summary: |
+          MCP yaml_detail_update merges can collapse essence_pseudocode multiline blocks into a single quoted string.
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - PROC-IMPL_PSEUDOCODE_TOKENS
+        mitigation: |
+          Prefer yaml_detail_update only for shallow fields; restore | block scalars with direct file edit + SUB-YAML when needed.
+      - id: RISK-S07-CITDP-EXCL-RE-004
+        summary: |
+          Large exclude regex lists increase compile-time cost (mitigated by compile-once per traverse).
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+        mitigation: |
+          Document compile-once behavior; callers pass minimal pattern sets.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-22"
+      step_completed: S15
+      note: |
+        S15 persistence for exclude-dir regex REQ slice; primary storage treegrep/docs/citdp; checklist template path stdd/docs/citdp is optional mirror when that tree exists.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-22"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      Unit/integration in search_root_exclude_dir_test (traverse, invalid regex, validated traverse, multi-pattern union); Phase G composition in session_summary_pipeline_composition_test;
+      S11 Phase H YAML guard on IMPL details; full regression suite for unrelated drift.
+    impl_block_testability:
+      - block: compiled_exclude_dir_relative_path_regexes!
+        testability: unit
+      - block: traverse directory regex prune
+        testability: integration
+      - block: COMPOSITION_PIPELINE_SESSION_SUMMARY + exclude regex kwarg
+        testability: integration
+    e2e_only_blocks: []
+    e2e_only_note: |
+      No UI E2E; s11_phase_h_test documents e2e_only false for Treegrep IMPLs under guard.
+    regression_suite:
+      command: |
+        ruby -Itest -e 'Dir["test/treegrep/**/*_test.rb"].sort.each { |f| load f }'
+      note: |
+        353 runs / 1211 assertions at S12 closure (9 skips); run before merge.
+  tdd_sequence_planned:
+    description: |
+      S09 RED → GREEN for new or tightened unit tests; S10 composition before relying on pipeline; S11 Phase H documentation; strict order when adding new production code.
+    steps:
+      - order: 1
+        maps_to_checklist: S09.RED
+        content: Failing or new unit test for multi-regex union / validated traverse invalid regex (or characterization if already green).
+      - order: 2
+        maps_to_checklist: S09.GREEN
+        content: Production code only if tests fail; otherwise document GREEN-as-characterization.
+      - order: 3
+        maps_to_checklist: S10
+        content: Failing-then-pass composition test for exclude_dir_relative_path_regexes through each_matching_path_after_validating_queries + build_session_summary_content.
+      - order: 4
+        maps_to_checklist: S11
+        content: Extend s11_phase_h_test IMPL lists; confirm IMPL YAML e2e_only false and S11 boundary lines.
+      - order: 5
+        maps_to_checklist: S12–S16
+        content: Full suite, lint, tied_validate_consistency; S13 TIED sync; S14 README/CHANGELOG; S15 CITDP.
+  tdd_sequence_executed:
+    checklist_steps: S09–S11
+    s09_unit: |
+      Multi-regex union test added/verified in SearchRootExcludeDirectoryRelativeRegexTest; invalid regex + validated traverse covered; several cases passed immediately (implementation already correct).
+    s10_composition: |
+      test_pipeline_exclude_dir_relative_path_regexes_align_paths_and_summary added in session_summary_pipeline_composition_test.rb; uses skip/nested layout so ^skip/ matches canonical rel.
+    s11_e2e: |
+      Not applicable — Phase H decision test only; IMPL exclude path/regex added to guard lists.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      353 runs, 0 failures, 0 errors (session closure).
+    lint: |
+      ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep; yq -i -P once per changed TIED YAML path and CITDP file.
+    token_validation:
+      tools:
+        - yaml_index_validate (MCP tied-yaml)
+        - tied_validate_consistency (MCP tied-yaml, include_pseudocode true)
+      result: ok true
+    external_documentation: |
+      README — Directory exclusion during traversal; CHANGELOG [Unreleased] Added/Changed for tests, TIED, README.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-22"
+    readme: |
+      Table for exclude_dir_names, exclude_dir_relative_paths, exclude_dir_relative_path_regexes; InvalidExcludeDirRegexError; session summary exclusions.
+    changelog: |
+      Unreleased Added for composition + TIED; Changed for README directory exclusion section.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-22"
+    summary: |
+      REQ validation_criteria and satisfaction_criteria (union semantics); ARCH traceability.tests lists SearchRootExcludeDirectoryRelativeRegexTest, SessionSummaryPipelineCompositionTest, S11PhaseHIntegrationBoundaryTest;
+      implementation + semantic-tokens index metadata; canonical TIED root treegrep/tied via MCP TIED_BASE_PATH.
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        Checklist template paths referenced stdd/tied; all tied-yaml MCP mutations used /Users/fareed/Documents/dev/ruby/treegrep/tied.
+      - |
+        MCP yaml_detail_update flattened essence_pseudocode on exclude IMPLs when adding code_locations/s12_phase_i — repaired with direct StrReplace restoring | block + single-file yq.
+      - |
+        Multi-file yq -i -P merged YAML documents into one file — repaired by restoring single-document files and never passing multiple paths to one yq -i.
+    tied_stack_updates_required:
+      - Optional future expansion of IMPL stub pseudo to full CONTRACT-style blocks if pseudocode validation gates tighten.
+    record_status: |
+      CITDP persisted for TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX at docs/citdp/CITDP-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX.yaml; SUB-YAML passed.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-22"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX.yaml
+    storage_path_checklist_mirror: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX.yaml
+    policy_note: |
+      citdp-policy.md not vendored in this repo; CITDP lives outside tied/ and is not tied-yaml MCP index data. Create mirror under stdd only if that workspace exists.
+    sub_yaml: |
+      CALL SUB-YAML — yq -i -P /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX.yaml (single path only).

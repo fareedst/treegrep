@@ -919,9 +919,9 @@ IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T00:00:00.000Z"
+      date: "2026-03-22"
       author: AI Agent
-      reason: S12 Phase I — detail file repaired; code_locations + s12_phase_i; full suite 351 runs ([PROC-AGENT_REQ_CHECKLIST] Phase I)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced — pipeline regex composition in traceability ([PROC-TIED_DEV_CYCLE])
   public_api:
     - SearchRun.build_session_summary_content
     - SearchRun.session_summary_serialize_options_map
@@ -1072,9 +1072,9 @@ IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH:
   detail_file: implementation-decisions/IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced to code/tests ([PROC-TIED_DEV_CYCLE])
 IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
   name: Relative-path regex directory exclusion (implementation)
   status: Active
@@ -1085,9 +1085,9 @@ IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
   detail_file: implementation-decisions/IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced to code/tests ([PROC-TIED_DEV_CYCLE])
 IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
   name: Exclude file extensions (implementation)
   status: Active

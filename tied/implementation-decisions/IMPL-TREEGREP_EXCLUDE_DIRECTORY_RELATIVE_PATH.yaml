@@ -1,18 +1,27 @@
 IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH:
   name: Relative-path directory exclusion (implementation)
   status: Active
+  testability: integration
   cross_references:
     requirements:
       - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
     architecture:
       - ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+  related_decisions:
+    depends_on: []
+    composed_with:
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
+      - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+    see_also: []
   module: Treegrep::SearchRoot
   public_api:
     - 'traverse_for_search(..., exclude_dir_relative_paths:, exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false)'
     - 'traverse_for_search_after_validating_queries(..., exclude_dir_relative_paths:, exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false)'
   essence_pseudocode: |
     # [IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH] [REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH]
-    # Normalize relative exclude strings and prune when visited directory's canonical relative path from search root is in the set.
+    # Summary: Normalize relative exclude strings and prune when visited directory's canonical relative path from search root is in the set.
+    # S11 E2E boundary: none — no native GUI, window server, or OS dialog; exact relative-path exclude exercised in search_root_exclude_dir_test.rb; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
     #
     # function normalized_exclude_dir_relative_paths(list)
     #   # [IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH] [REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH]
@@ -38,3 +47,82 @@ IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH:
     #       match_callback(path)
     #     end
     #   end
+  traceability:
+    tests:
+      - test_exclude_src_tmp_keeps_test_tmp_REQ_TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+      - test_basename_tmp_excludes_both_tmp_dirs_relative_only_src_REQ_TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+      - test_exclude_nonexistent_relative_path_search_still_succeeds_REQ_TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+      - test_traverse_after_validate_honors_exclude_dir_relative_paths_REQ_TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+  test_planning_s08:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+      - PROC-TEST_STRATEGY
+    e2e_only:
+      applies: false
+      note: Integration in search_root_exclude_dir_test.rb; shared rel with regex IMPL in same traverse — no UI ([PROC-IMPL_CODE_TEST_SYNC] Phase G/H).
+    impl_block_classification:
+      - block_ref: normalized_exclude_dir_relative_paths
+        essence_construct: normalized_exclude_dir_relative_paths
+        maps_to_code: SearchRoot.normalized_exclude_dir_relative_paths
+        testability: unit
+        e2e_only: false
+      - block_ref: directory_relative_to_search_root
+        essence_construct: directory_relative_to_search_root
+        maps_to_code: SearchRoot.directory_relative_to_search_root
+        testability: unit
+        e2e_only: false
+      - block_ref: traverse_for_search_exact_rel_prune
+        essence_construct: traverse_for_search directory branch exact relative prune
+        maps_to_code: traverse_for_search in lib/treegrep/search_root.rb
+        testability: integration
+        e2e_only: false
+  s11_phase_h:
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; exact relative-path exclude is SearchRoot traversal from Minitest without UI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+  metadata:
+    last_updated:
+      date: "2026-03-22"
+      author: AI Agent
+      reason: S12 Phase I — code_locations, s12_phase_i, full suite + lint + tied_validate_consistency ok ([PROC-AGENT_REQ_CHECKLIST])
+  code_locations:
+    files:
+      - path: lib/treegrep/search_root.rb
+        description: normalized_exclude_dir_relative_paths; directory_relative_to_search_root; traverse_for_search exact relative-path prune
+    functions:
+      - name: normalized_exclude_dir_relative_paths
+        file: lib/treegrep/search_root.rb
+        description: Frozen canonical relative exclude set
+      - name: directory_relative_to_search_root
+        file: lib/treegrep/search_root.rb
+        description: Canonical rel string for directory under expanded root
+      - name: traverse_for_search
+        file: lib/treegrep/search_root.rb
+        description: Find walk; excluded_rel.include?(rel) directory prune
+  s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    full_test_suite:
+      method: ruby -Itest -e 'Dir["test/treegrep/**/*_test.rb"].sort.each { |f| load f }'
+      runs: 353
+      assertions: 1211
+      failures: 0
+    lint:
+      ruby: ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep — Syntax OK; no project .rubocop.yml
+      tied_yaml: yq -i -P per changed IMPL detail file only ([PROC-YAML_EDIT_LOOP])
+    token_validation:
+      tied_validate_consistency: ok true ([PROC-TOKEN_VALIDATION])
+    three_way_alignment:
+      verdict: Stub essence_pseudocode names [IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH] [REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH]; search_root.rb implements normalizer + rel + prune; search_root_exclude_dir_test.rb + s11_phase_h_test.rb carry matching REQ/IMPL tokens ([PROC-IMPL_CODE_TEST_SYNC] Phase I).
+      e2e_only_blocks: none; s11_phase_h e2e_only false
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      note: SearchRoot exact relative-path exclude — integration tests in search_root_exclude_dir_test.rb; shares traverse with regex IMPL.

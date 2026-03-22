@@ -1,21 +1,22 @@
 REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
-  name: "Exclude directory by regex on relative path"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "Optional exclude_dir_relative_path_regexes: array of pattern strings; each visited directory's canonical relative path is tested with Regexp#match?; any match → Find.prune. Patterns compiled once before Find; RegexpError → InvalidExcludeDirRegexError."
+  name: Exclude directory by regex on relative path
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'Optional exclude_dir_relative_path_regexes: array of pattern strings; each visited directory''s canonical relative path is tested with Regexp#match?; any match → Find.prune. Patterns compiled once before Find; RegexpError → InvalidExcludeDirRegexError.'
   boundary_conditions:
-    - "Relative path canonicalization matches REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH (forward slashes from root)"
+    - Relative path canonicalization matches REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH (forward slashes from root)
   out_of_scope:
-    - "Applying regex replacement to paths"
-    - "Absolute-path exclude strings"
+    - Applying regex replacement to paths
+    - Absolute-path exclude strings
   satisfaction_criteria:
-    - criterion: "Directory is pruned when its relative path matches at least one compiled exclude regex"
-    - criterion: "Invalid pattern raises InvalidExcludeDirRegexError with invalid exclude-directory regex in message before any file callback"
+    - criterion: Directory is pruned when its relative path matches at least one compiled exclude regex
+    - criterion: Invalid pattern raises InvalidExcludeDirRegexError with invalid exclude-directory regex in message before any file callback
+    - criterion: When multiple exclude regex patterns are supplied, a directory is pruned if any compiled pattern matches its relative path (union semantics)
   example_acceptance:
-    given: "build/debug/a.txt, build/release/b.txt, src/c.txt under root"
-    when: "exclude regex pattern '^build/' is used"
-    then: "files under build are skipped and src/c.txt remains eligible"
+    given: build/debug/a.txt, build/release/b.txt, src/c.txt under root
+    when: exclude regex pattern '^build/' is used
+    then: files under build are skipped and src/c.txt remains eligible
   validation_criteria:
-    - method: "Automated test"
-      coverage: "build/* vs src; invalid '(' and '['; no-match regex; validated traverse path"
+    - method: Automated test
+      coverage: 'SearchRootExcludeDirectoryRelativeRegexTest: build/* vs src; invalid ''('' and ''[''; no-match regex; validated traverse; multi-regex union (vendor+staging); SessionSummaryPipelineCompositionTest: Phase G pipeline forwards exclude_dir_relative_path_regexes to traverse and session summary; S11PhaseHIntegrationBoundaryTest: Phase H IMPL YAML guard ([PROC-AGENT_REQ_CHECKLIST] S13).'

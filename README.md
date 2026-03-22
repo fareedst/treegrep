@@ -137,6 +137,20 @@ If `process_cwd` names an **existing path that is not a directory** (for example
 
 `attach_summary_search_root` stores the display string under `run_summary["effective_search_root"]` (a `Hash`-like object is expected).
 
+### Directory exclusion during traversal
+
+`traverse_for_search` and callers that forward the same keywords — including `traverse_for_search_after_validating_queries`, `each_matching_path_after_validating_queries`, and `count_matching_paths_after_validating_queries` — support optional directory pruning before file callbacks:
+
+| Keyword | Effect |
+| --- | --- |
+| **`exclude_dir_names:`** | Array of **basenames**; a directory whose final segment is in the set is pruned (entire subtree skipped). |
+| **`exclude_dir_relative_paths:`** | Array of strings compared to the **canonical relative path** of each visited directory from the expanded search root (normalized, forward slashes). |
+| **`exclude_dir_relative_path_regexes:`** | Array of **Ruby regexp source strings**. Each visited directory’s canonical relative path is tested with `Regexp#match?`. Patterns are compiled **once** before the walk. **Union semantics:** if **any** pattern matches, the directory is pruned. |
+
+Invalid regexp sources raise **`Treegrep::SearchRoot::InvalidExcludeDirRegexError`** before any file is yielded (message describes an invalid exclude-directory regex). Use patterns that match the actual relative strings (for example `^build/` matches `build/debug` and `build/release`, not only a lone segment `build`).
+
+For JSON/YAML session payloads, **`Treegrep::SearchRun.build_session_summary_content`** accepts the same optional exclusion kwargs; when `exclude_dir_relative_path_regexes` is a non-empty array, the summary includes string patterns under `exclusions.exclude_dir_relative_path_regexes` (Regexp objects are serialized via `.source`).
+
 ## Running tests
 
 From the repository root:

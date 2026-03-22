@@ -270,6 +270,30 @@ class SearchRootExcludeDirectoryRelativeRegexTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX]
+  # How: COMPILED_EXCLUDE_DIR_RELATIVE_PATH_REGEXES! compiles each pattern; step 4 prunes if ANY re.match?(rel) — union of two disjoint subtree patterns; OUTPUT effect: only files outside both subtrees are yielded.
+  def test_multiple_exclude_dir_regexes_union_prunes_distinct_subtrees_REQ_TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      FileUtils.mkdir_p(File.join(tmpdir, "vendor", "lib"))
+      FileUtils.mkdir_p(File.join(tmpdir, "staging", "tmp"))
+      FileUtils.mkdir_p(File.join(tmpdir, "app"))
+      File.write(File.join(tmpdir, "vendor", "lib", "v.txt"), "v")
+      File.write(File.join(tmpdir, "staging", "tmp", "s.txt"), "s")
+      File.write(File.join(tmpdir, "app", "ok.txt"), "ok")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      paths = []
+      Treegrep::SearchRoot.traverse_for_search(
+        effective,
+        exclude_dir_relative_path_regexes: ["^vendor/", "^staging/"]
+      ) do |p|
+        paths << p if p.end_with?(".txt")
+      end
+      assert_equal 1, paths.size
+      assert paths.first.end_with?("#{File::SEPARATOR}ok.txt")
+    end
+  end
+
+  # [IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX]
   # How: Valid regex matching no directory — full tree still walked.
   def test_regex_matching_no_directory_prunes_nothing_REQ_TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
     Dir.mktmpdir do |tmpdir|

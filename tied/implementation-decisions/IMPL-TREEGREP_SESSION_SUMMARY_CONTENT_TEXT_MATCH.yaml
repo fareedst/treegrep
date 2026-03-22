@@ -92,7 +92,7 @@ IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
     last_updated:
       date: "2026-03-22T00:00:00.000Z"
       author: AI Agent
-      reason: S12 Phase I — full suite + lint + token audit; repaired detail file (single IMPL doc); code_locations + s12_phase_i ([PROC-AGENT_REQ_CHECKLIST] Phase I)
+      reason: S12 Phase I — full suite + lint + tied_validate_consistency ok; pipeline regex composition test in traceability; s12_phase_i metrics refresh ([PROC-AGENT_REQ_CHECKLIST] Phase I)
   traceability:
     tests:
       - test_summary_reports_root_queries_exclusions_git_and_count_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
@@ -106,6 +106,7 @@ IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
       - test_summary_filename_match_options_regexp_value_serializes_to_source_string_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_pipeline_name_only_then_summary_aligns_flags_count_and_options_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_pipeline_dual_query_match_logic_forwarded_into_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_exclude_dir_relative_path_regexes_align_paths_and_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
       - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
   test_planning_s08:
@@ -150,19 +151,18 @@ IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
       - PROC-TOKEN_VALIDATION
       - REQ-MODULE_VALIDATION
     full_test_suite:
-      method: sequential ruby -Itest test/treegrep/*_test.rb
-      files: 59
-      runs: 351
-      assertions: 1182
+      method: ruby -Itest -e 'Dir["test/treegrep/**/*_test.rb"].sort.each { |f| load f }'
+      runs: 353
+      assertions: 1211
       failures: 0
     lint:
       ruby: ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep — Syntax OK; no project .rubocop.yml
       tied_yaml: MCP yaml_index_validate — valid; SUB-YAML yq -i -P on changed paths ([PROC-YAML_EDIT_LOOP])
     token_validation:
       yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
-      tied_validate_consistency: repository-wide ok false — pre-existing REQ detail parse/missing-ref noise unrelated to this IMPL; pseudocode section for IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH ref_issues empty when last checked ([PROC-TOKEN_VALIDATION])
+      tied_validate_consistency: ok true — MCP tied_validate_consistency include_pseudocode true ([PROC-TOKEN_VALIDATION])
     three_way_alignment:
-      verdict: BUILD_SESSION_SUMMARY_CONTENT + SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP blocks use triple [IMPL] [ARCH] [REQ] session-summary tokens in pseudo-code, session_summary_content_test.rb, and search_run.rb; COMPOSITION_PIPELINE_SESSION_SUMMARY uses six-token set in pseudo-code, session_summary_pipeline_composition_test.rb, and comments on each_matching_path_after_validating_queries + build_session_summary_content ([PROC-IMPL_CODE_TEST_SYNC] Phase F).
+      verdict: BUILD_SESSION_SUMMARY_CONTENT + SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP blocks use triple [IMPL] [ARCH] [REQ] session-summary tokens in pseudo-code, session_summary_content_test.rb, and search_run.rb; COMPOSITION_PIPELINE_SESSION_SUMMARY uses six-token set in pseudo-code, session_summary_pipeline_composition_test.rb (incl. test_pipeline_exclude_dir_relative_path_regexes_align_paths_and_summary), and comments on each_matching_path_after_validating_queries + build_session_summary_content ([PROC-IMPL_CODE_TEST_SYNC] Phase F/I).
       e2e_only_blocks: none; s11_phase_h documents e2e_only false and e2e_only_reason
     module_validation:
       reference: REQ-MODULE_VALIDATION
