@@ -870,9 +870,9 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-21T00:00:00.000Z"
+      date: "2026-03-22T20:00:00.000Z"
       author: AI Agent
-      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] index see_also SESSION_SUMMARY (detail sync)
+      reason: S13 [PROC-TIED_DEV_CYCLE] — s13_tied_code_test_sync refreshed; TIED ↔ code/tests
 IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH:
   name: SearchMatch AND dual-query path evaluation
   status: Active
@@ -1033,9 +1033,9 @@ IMPL-TREEGREP_CREATED_TIME_BOUNDS:
   detail_file: implementation-decisions/IMPL-TREEGREP_CREATED_TIME_BOUNDS.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] persist IMPL index after essence_pseudocode refresh
 IMPL-TREEGREP_DATE_ONLY_TIME_BOUND:
   name: Date-only bound interpretation (implementation)
   status: Active
@@ -1046,9 +1046,9 @@ IMPL-TREEGREP_DATE_ONLY_TIME_BOUND:
   detail_file: implementation-decisions/IMPL-TREEGREP_DATE_ONLY_TIME_BOUND.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] persist IMPL index after essence_pseudocode refresh
 IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME:
   name: Exclude directory by exact basename (implementation)
   status: Active
@@ -1455,9 +1455,9 @@ IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
   detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22T20:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-TIED_DEV_CYCLE] — s13_tied_code_test_sync; TIED ↔ implementation sync
 IMPL-TREEGREP_MODIFIED_TIME_RANGE:
   name: Modified-time closed range (implementation)
   status: Active
@@ -1468,9 +1468,9 @@ IMPL-TREEGREP_MODIFIED_TIME_RANGE:
   detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_RANGE.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] persist IMPL index after essence_pseudocode refresh
 IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   name: Modified-time upper bound (implementation)
   status: Active
@@ -1481,9 +1481,9 @@ IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] persist IMPL index after essence_pseudocode refresh
 IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
   name: Permission fail (strict) — :fail alias
   status: Active
@@ -1539,9 +1539,9 @@ IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22T20:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-TIED_DEV_CYCLE] — s13_tied_code_test_sync block; TIED ↔ code/tests sync
 IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
   name: Creation-time sort for search results (implementation)
   status: Active

@@ -1816,8 +1816,13 @@ REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
   name: Modified-time lower bound for search eligibility
   category: Functional
   status: Implemented
-  description: See REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
-  cross_references: []
+  description: 'Optional modified mtime lower bound: after_time + time_field :modified filters traversal by File.mtime >= coerced bound; exact bound inclusive.'
+  cross_references:
+    - ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+    - REQ-TREEGREP_MODIFIED_TIME_RANGE
+    - REQ-TREEGREP_DATE_ONLY_TIME_BOUND
   source_index: requirements.yaml
   detail_file: requirements/REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND.yaml
   metadata:
@@ -2541,7 +2546,7 @@ ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
   type: ARCH
   name: Modified-time lower bound (architecture)
   status: Active
-  description: See ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  description: 'Mtime lower bound lives in SearchRoot traversal: after_time + time_field :modified coerces a lower instant; files with mtime before bound are excluded before callbacks.'
   cross_references:
     - REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND
     - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
@@ -2769,32 +2774,36 @@ IMPL-TREEGREP_CREATED_TIME_BOUNDS:
   type: IMPL
   name: Created-time bounds (implementation)
   status: Active
-  description: See IMPL-TREEGREP_CREATED_TIME_BOUNDS detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  description: 'Created-time bounds: probe birthtime support, File.birthtime per file when time_field :created; CreatedTimeUnavailableError when unsupported.'
   cross_references:
     - REQ-TREEGREP_CREATED_TIME_BOUNDS
     - ARCH-TREEGREP_CREATED_TIME_BOUNDS
+    - IMPL-TREEGREP_MODIFIED_TIME_RANGE
+    - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_CREATED_TIME_BOUNDS.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S06.6 semantic-tokens description sync
 IMPL-TREEGREP_DATE_ONLY_TIME_BOUND:
   type: IMPL
   name: Date-only bound interpretation (implementation)
   status: Active
-  description: See IMPL-TREEGREP_DATE_ONLY_TIME_BOUND detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  description: 'Coerce search time bounds to Time: Time as-is, Date/String as local calendar day start/end, #to_time objects; InvalidTimeBoundError / ArgumentError on bad input.'
   cross_references:
     - REQ-TREEGREP_DATE_ONLY_TIME_BOUND
     - ARCH-TREEGREP_DATE_ONLY_TIME_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_DATE_ONLY_TIME_BOUND.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S06.6 semantic-tokens description sync
 IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME:
   type: IMPL
   name: Exclude directory by exact basename (implementation)
@@ -3247,47 +3256,55 @@ IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
   type: IMPL
   name: Modified-time lower bound (implementation)
   status: Active
-  description: See IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  description: Optional mtime lower bound in SearchRoot traversal; composes with upper, range, created, date-only, permission IMPLs on one path.
   cross_references:
     - REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND
     - ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_RANGE
+    - IMPL-TREEGREP_CREATED_TIME_BOUNDS
+    - IMPL-TREEGREP_DATE_ONLY_TIME_BOUND
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S06.6 semantic-tokens description sync
 IMPL-TREEGREP_MODIFIED_TIME_RANGE:
   type: IMPL
   name: Modified-time closed range (implementation)
   status: Active
-  description: See IMPL-TREEGREP_MODIFIED_TIME_RANGE detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  description: 'Closed range validation: both bounds non-nil implies lower <= upper or InvalidModifiedTimeRangeError before walk.'
   cross_references:
     - REQ-TREEGREP_MODIFIED_TIME_RANGE
     - ARCH-TREEGREP_MODIFIED_TIME_RANGE
+    - IMPL-TREEGREP_CREATED_TIME_BOUNDS
+    - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_RANGE.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S06.6 semantic-tokens description sync
 IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   type: IMPL
   name: Modified-time upper bound (implementation)
   status: Active
-  description: See IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  description: Optional mtime upper bound symmetric to lower; shared traverse branch and DATE_ONLY :upper coercion.
   cross_references:
     - REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
     - ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - IMPL-TREEGREP_DATE_ONLY_TIME_BOUND
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S06.6 semantic-tokens description sync
 IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
   type: IMPL
   name: Permission fail (strict) — :fail alias

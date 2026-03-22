@@ -1,26 +1,174 @@
 IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
-  name: "Permission warn-and-continue for unreadable files"
-  status: "Active"
-  testability: "integration"
-  test_coverage_note: "test/treegrep/permission_warn_continue_test.rb; chmod-based cases skip when file stays readable (e.g. root).\n"
+  name: Permission warn-and-continue for unreadable files
+  status: Active
+  testability: integration
+  test_coverage_note: |
+    test/treegrep/permission_warn_continue_test.rb; chmod-based cases skip when file stays readable (e.g. root). S10 composition: search_run_search_root_composition_test.rb (traverse→SearchRun.validate_permission_behavior!).
   cross_references:
-    - "REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
-    - "ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
-    - "REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
-    - "ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
-    - "IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
-    - "IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
-    - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
-    - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
-    - "IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT"
-    - "IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
-    - "IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
+    - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    - ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
   rationale:
-    why: "Centralize permission policy so traversal and content layers stay consistent."
+    why: Centralize permission policy so traversal and content layers stay consistent.
     problems_solved:
-      - "Ad hoc rescues in callers"
+      - Ad hoc rescues in callers
     benefits:
-      - "One validation and one warning format"
+      - One validation and one warning format
   implementation_approach:
-    summary: "Treegrep::SearchRun — InvalidPermissionBehaviorError; validate_permission_behavior! maps nil to fail_fast; accepts :fail_fast, :warn_and_continue, :silent_skip; read_permission_failure_soft? for :warn_and_continue and :silent_skip; format_unreadable_file_warnings(Array) → nil or one line.\nTreegrep::ContentTextMatch.matches_in_file — permission_behavior soft modes rescue Errno::EACCES/EPERM and return :unreadable.\nTreegrep::SearchMatch.path_matches_search_run? — permission_behavior and unreadable_skipped; record_unreadable_skip_and_false! appends path only when :warn_and_continue.\nTreegrep::SearchRoot.traverse_for_search — time metadata rescue uses read_permission_failure_soft?; append to unreadable_skipped only for :warn_and_continue.\nTreegrep::SearchRoot.each_matching_path_after_validating_queries — allocates unreadable_skipped [] only for :warn_and_continue."
-  essence_pseudocode: "# [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]\n# Summary: VALIDATE_PERMISSION_BEHAVIOR before traverse; WARN_AND_CONTINUE records unreadable paths from time metadata and content reads; FORMAT_UNREADABLE_FILE_WARNINGS builds optional user-facing line; FAIL_FAST propagates EACCES/EPERM.\n\n# [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]\n# How: nil → fail_fast; :fail_fast and :warn_and_continue accepted; else InvalidPermissionBehaviorError — maps to SearchRun.validate_permission_behavior!.\nFUNCTION VALIDATE_PERMISSION_BEHAVIOR(permission_behavior) -> symbol:\n  IF permission_behavior IS absent OR nil THEN RETURN fail_fast END IF\n  IF permission_behavior IS fail_fast OR warn_and_continue THEN RETURN permission_behavior END IF\n  RAISE InvalidPermissionBehaviorError\nEND FUNCTION\n\n# [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]\n# How: Empty path list → absent; else one Warning line with count and sorted paths — maps to SearchRun.format_unreadable_file_warnings.\nFUNCTION FORMAT_UNREADABLE_FILE_WARNINGS(paths) -> optional string:\n  IF paths IS empty THEN RETURN absent END IF\n  RETURN string describing skipped unreadable files\nEND FUNCTION\n\n# [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]\n# How: On EACCES/EPERM during size/binread/foreach, if permission_behavior is warn_and_continue RETURN unreadable sentinel else PROPAGATE — maps to ContentTextMatch.matches_in_file rescue.\nFUNCTION MATCHES_IN_FILE_WITH_PERMISSION_POLICY(path, content_query, options, permission_behavior) -> list or absent or unreadable_sentinel:\n  TRY RETURN MATCHES_IN_FILE_BODY(...)\n  CATCH EACCES OR EPERM:\n    IF permission_behavior IS warn_and_continue THEN RETURN unreadable_sentinel END IF\n    RAISE\n  END TRY\nEND FUNCTION\n\n# [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]\n# How: When content hits are unreadable_sentinel, APPEND path to unreadable_skipped and RETURN false for path match — maps to SearchMatch.path_matches_search_run?.\nPROCEDURE PATH_MATCHES_WITH_SKIPS(path, ...):\n  LET hits := MATCHES_IN_FILE_WITH_PERMISSION_POLICY(...)\n  IF hits IS unreadable_sentinel THEN APPEND path TO unreadable_skipped; RETURN false END IF\n  CONTINUE existing AND/OR content gate\nEND PROCEDURE\n\n# [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]\n# How: Before time filter, TRY file time metadata; CATCH EACCES/EPERM — if warn_and_continue APPEND path and SKIP callback else RAISE — maps to SearchRoot.traverse_for_search time branch.\nPROCEDURE TRAVERSE_FILE_TIME_GATE(path, ...):\n  TRY LET t := FILE_TIME_FOR_SEARCH_BOUNDS(path)\n  CATCH EACCES OR EPERM:\n    IF permission_behavior IS warn_and_continue THEN APPEND path TO unreadable_skipped; SKIP TO next file END IF\n    RAISE\n  END TRY\n  APPLY lower/upper bounds to t\nEND PROCEDURE\n\n# [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]\n# How: After validate_max_results and validate_search_run_queries, validate permission_behavior; allocate unreadable_skipped when warn_and_continue and nil; pass through traverse — maps to each_matching_path_after_validating_queries.\nPROCEDURE EACH_MATCHING_PATH_WITH_PERMISSION(...):\n  CALL VALIDATE_PERMISSION_BEHAVIOR\n  IF warn_and_continue AND unreadable_skipped IS nil THEN SET unreadable_skipped TO empty mutable list END IF\n  TRAVERSE with permission kwargs; PATH_MATCHES_WITH_SKIPS\nEND PROCEDURE\n"
+    summary: |-
+      Treegrep::SearchRun — InvalidPermissionBehaviorError; validate_permission_behavior! maps nil to fail_fast; accepts :fail_fast, :warn_and_continue, :silent_skip; read_permission_failure_soft? for :warn_and_continue and :silent_skip; format_unreadable_file_warnings(Array) → nil or one line.
+      Treegrep::ContentTextMatch.matches_in_file — permission_behavior soft modes rescue Errno::EACCES/EPERM and return :unreadable.
+      Treegrep::SearchMatch.path_matches_search_run? — permission_behavior and unreadable_skipped; record_unreadable_skip_and_false! appends path only when :warn_and_continue.
+      Treegrep::SearchRoot.traverse_for_search — time metadata rescue uses read_permission_failure_soft?; append to unreadable_skipped only for :warn_and_continue.
+      Treegrep::SearchRoot.each_matching_path_after_validating_queries — allocates unreadable_skipped [] only for :warn_and_continue.
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # Summary: VALIDATE_PERMISSION_BEHAVIOR before traverse; WARN_AND_CONTINUE records unreadable paths from time metadata and content reads; FORMAT_UNREADABLE_FILE_WARNINGS builds optional user-facing line; FAIL_FAST propagates EACCES/EPERM.
+    # S11 E2E boundary: none — no native GUI, window server, or OS dialog; permission policy is SearchRun + SearchRoot from Minitest; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
+
+    # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # How: nil → fail_fast; :fail_fast and :warn_and_continue accepted; else InvalidPermissionBehaviorError — maps to SearchRun.validate_permission_behavior!.
+    FUNCTION VALIDATE_PERMISSION_BEHAVIOR(permission_behavior) -> symbol:
+      IF permission_behavior IS absent OR nil THEN RETURN fail_fast END IF
+      IF permission_behavior IS fail_fast OR warn_and_continue THEN RETURN permission_behavior END IF
+      RAISE InvalidPermissionBehaviorError
+    END FUNCTION
+
+    # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # How: Empty path list → absent; else one Warning line with count and sorted paths — maps to SearchRun.format_unreadable_file_warnings.
+    FUNCTION FORMAT_UNREADABLE_FILE_WARNINGS(paths) -> optional string:
+      IF paths IS empty THEN RETURN absent END IF
+      RETURN string describing skipped unreadable files
+    END FUNCTION
+
+    # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # How: On EACCES/EPERM during size/binread/foreach, if permission_behavior is warn_and_continue RETURN unreadable sentinel else PROPAGATE — maps to ContentTextMatch.matches_in_file rescue.
+    FUNCTION MATCHES_IN_FILE_WITH_PERMISSION_POLICY(path, content_query, options, permission_behavior) -> list or absent or unreadable_sentinel:
+      TRY RETURN MATCHES_IN_FILE_BODY(...)
+      CATCH EACCES OR EPERM:
+        IF permission_behavior IS warn_and_continue THEN RETURN unreadable_sentinel END IF
+        RAISE
+      END TRY
+    END FUNCTION
+
+    # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # How: When content hits are unreadable_sentinel, APPEND path to unreadable_skipped and RETURN false for path match — maps to SearchMatch.path_matches_search_run?.
+    PROCEDURE PATH_MATCHES_WITH_SKIPS(path, ...):
+      LET hits := MATCHES_IN_FILE_WITH_PERMISSION_POLICY(...)
+      IF hits IS unreadable_sentinel THEN APPEND path TO unreadable_skipped; RETURN false END IF
+      CONTINUE existing AND/OR content gate
+    END PROCEDURE
+
+    # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # How: Before time filter, TRY file time metadata; CATCH EACCES/EPERM — if warn_and_continue APPEND path and SKIP callback else RAISE — maps to SearchRoot.traverse_for_search time branch.
+    PROCEDURE TRAVERSE_FILE_TIME_GATE(path, ...):
+      TRY LET t := FILE_TIME_FOR_SEARCH_BOUNDS(path)
+      CATCH EACCES OR EPERM:
+        IF permission_behavior IS warn_and_continue THEN APPEND path TO unreadable_skipped; SKIP TO next file END IF
+        RAISE
+      END TRY
+      APPLY lower/upper bounds to t
+    END PROCEDURE
+
+    # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # How: After validate_max_results and validate_search_run_queries, validate permission_behavior; allocate unreadable_skipped when warn_and_continue and nil; pass through traverse — maps to each_matching_path_after_validating_queries.
+    PROCEDURE EACH_MATCHING_PATH_WITH_PERMISSION(...):
+      CALL VALIDATE_PERMISSION_BEHAVIOR
+      IF warn_and_continue AND unreadable_skipped IS nil THEN SET unreadable_skipped TO empty mutable list END IF
+      TRAVERSE with permission kwargs; PATH_MATCHES_WITH_SKIPS
+    END PROCEDURE
+
+    # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+    # How: Phase G [PROC-IMPL_CODE_TEST_SYNC] — TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE: SearchRoot.traverse_for_search calls SearchRun.validate_permission_behavior!(permission_behavior) then validate_git_scope! and conditional validate_include_deleted! / validate_include_renamed! before Find-backed walk; perm flows into TRAVERSE_FILE_TIME_GATE and matchers.
+    PROCEDURE TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE(permission_behavior, git_scope, commit_ref, commit_range, include_deleted, include_renamed):
+      LET perm := CALL SearchRun.validate_permission_behavior!(permission_behavior)
+      LET git_scope_n := CALL SearchRun.validate_git_scope!(git_scope, commit_ref kwarg, commit_range kwarg)
+      IF git_scope_n IS :specific_commit OR :commit_range THEN CALL SearchRun.validate_include_deleted!(include_deleted); CALL SearchRun.validate_include_renamed!(include_renamed) END IF
+      CONTINUE TRAVERSE_FOR_SEARCH walk holding perm
+    END PROCEDURE
+  s11_phase_h:
+    process_tokens:
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-AGENT_REQ_CHECKLIST
+    ui_only_behavior_identified: false
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; permission validation and traversal rescues are library Ruby invocable from Minitest without UI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    composition_authoritative_for_bindings: true
+    composition_tests:
+      - test/treegrep/search_run_search_root_composition_test.rb
+      - test/treegrep/permission_warn_continue_test.rb
+    phase_h_tests:
+      - test/treegrep/s11_phase_h_test.rb
+  metadata:
+    last_updated:
+      date: "2026-03-22T18:00:00.000Z"
+      author: AI Agent
+      reason: S12 Phase I — TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE + s11_phase_h; suite 356/0; tied_validate_consistency ok
+  traceability:
+    requirements:
+      - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    architecture:
+      - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    tests:
+      - test_fail_fast_raises_on_unreadable_content_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_warn_and_continue_yields_good_and_collects_secret_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_no_unreadable_no_warning_line_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_invalid_permission_behavior_raises_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_matches_in_file_unreadable_symbol_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_traverse_for_search_delegates_permission_behavior_to_search_run_validate_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+    code_annotations:
+      - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+  code_locations:
+    files:
+      - path: lib/treegrep/search_root.rb
+        description: traverse_for_search — SearchRun.validate_permission_behavior! entry; time metadata EACCES/EPERM soft skip
+      - path: lib/treegrep/search_run.rb
+        description: validate_permission_behavior!; read_permission_failure_soft?; format_unreadable_file_warnings
+    functions:
+      - name: validate_permission_behavior!
+        file: lib/treegrep/search_run.rb
+        description: Called first in SearchRoot.traverse_for_search (S10 composition binding)
+  s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    full_test_suite:
+      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      runs: 356
+      assertions: 1241
+      failures: 0
+    lint:
+      ruby: ruby -c — Syntax OK
+    token_validation:
+      tied_validate_consistency: ok true (S12)
+    three_way_alignment:
+      verdict: TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE block aligns search_root.rb entry comments, search_run_search_root_composition_test.rb delegation test, essence_pseudocode
+      e2e_only_blocks: none
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      treegrep_search_run: validate_permission_behavior! exercised via composition wrapper test
+      treegrep_search_root: traverse_for_search entry delegation + permission_warn_continue_test.rb unit rescues
+  s13_tied_code_test_sync:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-LEAP
+      - PROC-TIED_DEV_CYCLE
+    tied_verify:
+      req: REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      impl: IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      note: 'S13: traceability.tests align permission_warn_continue_test.rb + search_run_search_root_composition_test.rb delegation; essence TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE matches search_root.rb + search_run.rb'
+    block_comments_in_code: lib/treegrep/search_root.rb — traverse_for_search SearchRun.validate_permission_behavior! entry; time TRAVERSE_FILE_TIME_GATE; lib/treegrep/search_run.rb — validate_permission_behavior!; lib/treegrep/content_text_match.rb / search_match.rb per cross IMPLs
+    consistency: tied_validate_consistency ok true after S13

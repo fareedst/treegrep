@@ -1,13 +1,23 @@
 IMPL-TREEGREP_MODIFIED_TIME_RANGE:
-  name: "Modified-time closed range (implementation)"
-  status: "Active"
+  name: Modified-time closed range (implementation)
+  status: Active
   cross_references:
     requirements:
-      - "REQ-TREEGREP_MODIFIED_TIME_RANGE"
+      - REQ-TREEGREP_MODIFIED_TIME_RANGE
     architecture:
-      - "ARCH-TREEGREP_MODIFIED_TIME_RANGE"
-  module: "Treegrep::SearchRoot"
+      - ARCH-TREEGREP_MODIFIED_TIME_RANGE
+  module: Treegrep::SearchRoot
   public_api:
-    - "InvalidModifiedTimeRangeError"
-    - "validate_modified_time_closed_range! (private)"
-  essence_pseudocode: "# [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE]\n# After lower and upper bounds are computed (modified or created per time_field), if both non-nil require lower <= upper or raise InvalidModifiedTimeRangeError.\n#\n# function validate_modified_time_closed_range!(lower, upper)\n#   # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE]\n#   # If lower or upper is nil, return; if lower > upper raise Invalid time range error; else ok.\n#   return if lower.nil? || upper.nil?\n#   raise InvalidModifiedTimeRangeError unless lower <= upper\n#\n# function traverse_for_search(...)\n#   # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE]\n#   # lower = modified_time_lower_bound_time || created_time_lower_bound_time; upper = modified_* || created_*; validate_modified_time_closed_range!; then Find.\n"
+    - InvalidModifiedTimeRangeError
+    - validate_modified_time_closed_range! (private)
+  essence_pseudocode: |-
+    # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE] Summary: When both bounds non-nil, require lower <= upper before walk; else InvalidModifiedTimeRangeError.
+    # Contract: INPUT: lower Time or nil, upper Time or nil. OUTPUT: void or raise. CONTROL: after ensure_created_time_supported_if_needed!, before Find.
+    #
+    # function validate_modified_time_closed_range!(lower, upper)
+    #   # How: return if either nil; raise InvalidModifiedTimeRangeError if lower > upper.
+    #
+    # function traverse_for_search ordering hook
+    #   # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE]
+    #   # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+    #   # How: recompute lower/upper from modified/created helpers; CALL ensure_created_time_supported_if_needed! then validate_modified_time_closed_range! then continue to Find — ordering shared with [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] traverse composition.

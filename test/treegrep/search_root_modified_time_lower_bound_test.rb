@@ -18,6 +18,59 @@ class SearchRootModifiedTimeLowerBoundTest < Minitest::Test
     end
   end
 
+  # DEBUG: isolate simulated mtime failure without chmod (CI / sandbox friendly).
+  def with_file_mtime_denied_for_basename(basename)
+    real_mtime = File.method(:mtime)
+    File.singleton_class.send(:define_method, :mtime) do |path|
+      raise Errno::EACCES, "deny mtime" if File.basename(path.to_s) == basename
+
+      real_mtime.call(path)
+    end
+    yield
+  ensure
+    File.singleton_class.send(:define_method, :mtime, real_mtime)
+  end
+
+  # Group: traverse_for_search file branch (mtime gates) — permission ON EACCES/EPERM
+  # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]
+  # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND]
+  # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+  # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE]
+  # [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND] [ARCH-TREEGREP_DATE_ONLY_TIME_BOUND] [REQ-TREEGREP_DATE_ONLY_TIME_BOUND]
+  # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+  # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+  # How: Exercises lower mtime gate + warn_and_continue on mtime EACCES; same traverse composes upper/created/range/coercion/permission per IMPL essence_pseudocode.
+  def test_modified_lower_bound_warn_continue_skips_unreadable_mtime_REQ_TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      good = File.join(tmpdir, "zzz_good.txt")
+      secret = File.join(tmpdir, "aaa_secret.txt")
+      File.write(good, "g")
+      File.write(secret, "s")
+      t_ok = Time.utc(2027, 1, 1, 0, 0, 0)
+      File.utime(t_ok, t_ok, good)
+      File.utime(Time.utc(2020, 1, 1), Time.utc(2020, 1, 1), secret)
+
+      with_file_mtime_denied_for_basename("aaa_secret.txt") do
+        effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+        skipped = []
+        paths = []
+        Treegrep::SearchRoot.traverse_for_search(
+          effective,
+          after_time: Time.utc(2026, 1, 1),
+          time_field: :modified,
+          permission_behavior: :warn_and_continue,
+          unreadable_skipped: skipped
+        ) do |p|
+          paths << p if p.end_with?(".txt")
+        end
+        assert_equal 1, paths.size
+        assert paths.first.end_with?("zzz_good.txt")
+        assert(skipped.any? { |p| File.basename(p.to_s) == "aaa_secret.txt" })
+      end
+    end
+  end
+
   # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]
   # How: REQ example — old before 2026-01-01, new after; bound 2026-01-01 + time_field :modified → only new.txt.
   def test_after_time_modified_keeps_new_excludes_old_REQ_TREEGREP_MODIFIED_TIME_LOWER_BOUND

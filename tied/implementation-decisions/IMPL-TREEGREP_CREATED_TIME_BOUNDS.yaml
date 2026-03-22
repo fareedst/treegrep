@@ -10,22 +10,21 @@ IMPL-TREEGREP_CREATED_TIME_BOUNDS:
   public_api:
     - CreatedTimeUnavailableError
     - 'traverse_for_search (time_field: :created with after_time/before_time; optional depth, extension, include_hidden kwargs per traversal IMPLs)'
-  essence_pseudocode: |
-    # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
-    # Probe birthtime under root when :created bounds active; compare File.birthtime per file to coerced bounds; map failures to CreatedTimeUnavailableError.
+  essence_pseudocode: |-
+    # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS] Summary: When time_field :created and bounds set, probe birthtime support, use birthtime per file for bound checks, map unsupported FS errors to CreatedTimeUnavailableError; integrates with range validation and same traverse comparisons as mtime.
+    # Contract: INPUT: expanded_search_root, time_field, after_time, before_time, each file path; OUTPUT: birthtime-based eligibility when applicable; DATA: probe path. CONTROL: probe after bounds computed, before range validation and Find.
     #
     # function ensure_created_time_supported_if_needed!(root, time_field, after_time, before_time)
-    #   # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
-    #   # If time_field != :created or no bounds, return; else temp file under root, File.birthtime, unlink; rescue NotImplementedError/ENOTSUP/EOPNOTSUPP -> CreatedTimeUnavailableError.
-    #   return unless time_field == :created && (after_time || before_time)
-    #   probe_write_birthtime_unlink_or_raise(root)
+    #   # How: no-op unless time_field == :created and a bound present; else probe_write_birthtime_unlink_or_raise.
+    #
+    # function probe_write_birthtime_unlink_or_raise(root)
+    #   # How: write temp file under root, read birthtime, unlink in ensure; on NotImplementedError/ENOTSUP/EOPNOTSUPP raise CreatedTimeUnavailableError.
     #
     # function file_time_for_search_bounds!(path, time_field)
-    #   # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
-    #   # :created -> File.birthtime with same rescue mapping; :modified -> File.mtime.
-    #   return File.birthtime(path) if time_field == :created
-    #   return File.mtime(path)
+    #   # How: :created → File.birthtime(path); else File.mtime(path); same birthtime-unavailable rescue mapping as probe.
     #
-    # function traverse_for_search ...
+    # function traverse_for_search integration
     #   # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
-    #   # lower = modified_* || created_*; upper = modified_* || created_*; ensure_created...; validate_closed_range; Find with file_time_for_search_bounds! when bounds active.
+    #   # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE]
+    #   # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]
+    #   # How: Composition — uses lower/upper helpers from modified or created IMPLs already computed; ORDER: ensure_created then validate_modified_time_closed_range then walk; per-file t feeds same lower/upper compares as LOWER traverse (cross-IMPL shared code path).

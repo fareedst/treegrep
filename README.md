@@ -43,6 +43,14 @@ File-name and content matchers treat an empty or whitespace-only query as “no 
 - **`Treegrep::SearchRun.content_query_active?(content_query)`** — same predicate as `ContentTextMatch.content_filter_active?` (delegates to it).
 - **`Treegrep::SearchRun.validate_search_run_queries!(filename_query, content_query)`** — raises **`Treegrep::SearchRun::EmptySearchQueriesError`** if both queries are inactive; no-op when at least one is active.
 - **`Treegrep::SearchRoot.traverse_for_search_after_validating_queries(effective_root, filename_query, content_query, &block)`** — calls `validate_search_run_queries!` then `traverse_for_search`. **`traverse_for_search` alone** does not perform this check; use the validated helper (or call `validate_search_run_queries!` yourself) when you want that contract.
+- **Keyword forwarding** — after validation, `traverse_for_search_after_validating_queries` passes through the same optional traversal keywords as `traverse_for_search` (for example `after_time`, `before_time`, `time_field`, `permission_behavior`, `unreadable_skipped`, directory excludes, depth, extensions, hidden files, symlink following, and Git scope kwargs) without remapping.
+
+### Time bounds and permission behavior during traversal
+
+`traverse_for_search` begins by normalizing options through `Treegrep::SearchRun` (for example `validate_permission_behavior!`, Git scope validators when applicable) before any directory walk.
+
+- **`after_time` / `before_time`** with **`time_field: :modified`** or **`:created`** restrict yielded files to a closed time window (see TIED `REQ-TREEGREP_MODIFIED_TIME_*` / `REQ-TREEGREP_CREATED_TIME_BOUNDS` and date-only coercion rules).
+- **`permission_behavior`** — **`:fail_fast`** (default), **`:warn_and_continue`**, or **`:silent_skip`**. If reading file metadata for time filtering hits **`Errno::EACCES`** / **`Errno::EPERM`**, soft modes skip that path; with **`:warn_and_continue`**, append the path to **`unreadable_skipped`** when you pass a mutable array for that keyword (same symbol names as elsewhere in the run pipeline).
 
 Example (name-only run: empty content query is allowed; content filter methods should still be skipped when inactive):
 
@@ -178,6 +186,7 @@ ruby -Ilib:test test/treegrep/content_text_match_smart_case_test.rb
 ruby -Ilib:test test/treegrep/content_text_match_composition_test.rb
 ruby -Ilib:test test/treegrep/search_run_test.rb
 ruby -Ilib:test test/treegrep/search_run_search_root_composition_test.rb
+ruby -Ilib:test test/treegrep/search_root_modified_time_lower_bound_test.rb
 ruby -Ilib:test test/treegrep/search_run_validate_pipeline_contract_test.rb
 ruby -Ilib:test test/treegrep/search_match_test.rb
 ruby -Ilib:test test/treegrep/name_or_content_query_pipeline_composition_test.rb

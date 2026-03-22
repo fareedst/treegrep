@@ -2,7 +2,7 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
   name: Search run query validation and pipeline order
   status: Active
   testability: integration
-  test_coverage_note: 'S13: REQ/ARCH/IMPL traceability.tests list matches Minitest method names. Unit — search_run_test.rb, search_match_test.rb; composition — search_run_search_root_composition_test.rb, search_run_validate_pipeline_contract_test.rb, name_or_content_query_pipeline_composition_test.rb; Phase H — s11_phase_h_test.rb; no E2E-only harness.'
+  test_coverage_note: 'S13: REQ/ARCH/IMPL traceability.tests list matches Minitest method names. Unit — search_run_test.rb, search_match_test.rb; composition — search_run_search_root_composition_test.rb (S10 adds SearchRun validate delegation + kwarg forward), search_run_validate_pipeline_contract_test.rb, name_or_content_query_pipeline_composition_test.rb; Phase H — s11_phase_h_test.rb; no E2E-only harness.'
   cross_references:
     - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
@@ -12,6 +12,8 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
     - IMPL-TREEGREP_CONTENT_TEXT_MATCH
     - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
     - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
   rationale:
     why: Implements ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH and REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH by centralizing run-level query validation without changing filename or content module empty-query semantics.
     problems_solved:
@@ -220,6 +222,13 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY] [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
       # How: ON failure — collision ordering: EmptySearchQueriesError (this IMPL) before traverse; resolver InvalidSearchRootError before ATTACH/TRAVERSE; PATH_MATCHES_SEARCH_RUN UnsupportedMatchLogicError / ArgumentError when matcher preconditions fail; filename/content matcher errors PROPAGATE from delegated CALLs.
       ON failure: EmptySearchQueriesError — no traversal (resolver failures still InvalidSearchRootError per IMPL-TREEGREP_MISSING_SEARCH_ROOT / IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY / default-branch rules); PATH_MATCHES_SEARCH_RUN failures as above
+
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # How: Phase G [PROC-IMPL_CODE_TEST_SYNC] — traverse_for_search_after_validating_queries calls validate_search_run_queries! then traverse_for_search with the same traverse keyword arguments the caller passed (after_time, before_time, time_field, permission_behavior, unreadable_skipped, git_*, exclude_*, depth, extensions, hidden, symlinks); thin forward — maps to SearchRoot.traverse_for_search_after_validating_queries.
+    PROCEDURE VALIDATED_TRAVERSE_THIN_WRAPPER:
+      CALL SearchRun.validate_search_run_queries!(filename_query, content_query, filename_match_options:, content_match_options:)
+      CALL traverse_for_search(effective_root, **same_traverse_kwargs_as_caller)
+    END PROCEDURE
   code_locations:
     files:
       - path: lib/treegrep/search_run.rb
@@ -265,6 +274,7 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - test_validated_traverse_both_queries_inactive_raises_before_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - test_validated_traverse_name_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - test_validated_traverse_content_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_forwards_time_and_permission_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - test_supported_match_logics_returns_and_or_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
       - test_pipeline_each_supported_match_logic_dual_query_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     code_annotations:
@@ -290,44 +300,15 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-21T23:00:00.000Z"
+      date: "2026-03-22T18:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced to lib + test; S06.5 see_also IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      reason: S12 Phase I — VALIDATED_TRAVERSE_THIN_WRAPPER + composition kwarg test; suite 356/0; yaml_index_validate + tied_validate_consistency ok
   s12_phase_i:
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST
       - PROC-IMPL_CODE_TEST_SYNC
       - PROC-TOKEN_VALIDATION
       - REQ-MODULE_VALIDATION
-    full_test_suite:
-      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
-      runs: 115
-      assertions: 367
-      failures: 0
-    lint:
-      ruby: ruby -c on all lib/**/*.rb and test/**/*.rb — Syntax OK; no project .rubocop.yml (RuboCop default profile not used as gate)
-      tied_yaml: MCP yaml_index_validate valid; SUB-YAML yq -i -P per changed TIED path
-      yamllint: CLI wrapper broken on host — not gating
-    token_validation:
-      tied_validate_consistency: ok — true (S12 [PROC-TOKEN_VALIDATION])
-      yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
-    three_way_alignment:
-      impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      essence_blocks:
-        - NAME_QUERY_ACTIVE
-        - CONTENT_QUERY_ACTIVE
-        - VALIDATE_SEARCH_RUN_QUERIES
-        - COMPOSITION ORDER (validate then traverse then PATH_MATCHES_SEARCH_RUN per path)
-        - S11 E2E boundary comment
-      verdict: pseudo-code, tests (traceability.tests), and lib/treegrep/search_run.rb + search_root.rb + search_match.rb comments share REQ/ARCH/IMPL token set
-      e2e_only_blocks: none; s11_phase_h documents e2e_only false and e2e_only_reason N/A
-    module_validation:
-      reference: REQ-MODULE_VALIDATION
-      treegrep_search_run: search_run_test.rb — unit predicates and EmptySearchQueriesError without FS
-      treegrep_search_match: search_match_test.rb — supported_match_logics and dual-query paths ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH])
-      treegrep_search_root: search_run_search_root_composition_test.rb + search_run_validate_pipeline_contract_test.rb + name_or_content_query_pipeline_composition_test.rb — binding order and supported_match_logics iteration
-      filename_content_matchers: filename_text_match_* and content_text_match_* suites in full load — no regression
-      phase_h: s11_phase_h_test.rb — active IMPL YAML s11_phase_h + essence boundary
   s13_tied_code_test_sync:
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST
@@ -336,6 +317,6 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
     tied_verify:
       req: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       impl: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      note: 'S13: detail/index/traceability match search_run.rb, search_root.rb, search_match.rb and Minitest; no LEAP delta'
+      note: 'S13: detail/index/traceability match search_run.rb, search_root.rb, search_match.rb and Minitest; VALIDATED_TRAVERSE_THIN_WRAPPER + kwarg-forward composition test; no LEAP delta'
     block_comments_in_code: lib/treegrep/search_run.rb, search_root.rb, search_match.rb — REQ/ARCH/IMPL on module, methods, EmptySearchQueriesError, traverse_for_search_after_validating_queries, path_matches_search_run?, supported_match_logics
-    consistency: tied_validate_consistency ok true after S13
+    consistency: tied_validate_consistency ok true after S13 ([PROC-TIED_DEV_CYCLE] steps 8-9)

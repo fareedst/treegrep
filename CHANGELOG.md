@@ -10,6 +10,8 @@ once versions are published.
 
 ### Added
 
+- Minitest **`search_root_modified_time_lower_bound_test.rb`** — modified-time lower bound with **`permission_behavior: :warn_and_continue`** when **`File.mtime`** raises **`Errno::EACCES`** (path recorded on **`unreadable_skipped`**); other cases cover inclusive lower bound, inactive time field, and validated traverse honoring **`after_time`** + **`:modified`**.
+- Minitest **`search_run_search_root_composition_test.rb`** — composition checks that **`traverse_for_search`** passes **`permission_behavior`** into **`SearchRun.validate_permission_behavior!`** before the walk, and that **`traverse_for_search_after_validating_queries`** forwards **`after_time`**, **`time_field`**, **`permission_behavior`**, and **`unreadable_skipped`** unchanged to **`traverse_for_search`**.
 - Minitest **composition** coverage for **`exclude_dir_relative_path_regexes`**: `session_summary_pipeline_composition_test.rb` asserts the validated search pipeline forwards regex directory excludes into traversal and that `build_session_summary_content` echoes the same patterns under `exclusions`; exclude-dir regex tests also cover **multi-pattern union** and the validated-traverse entry point (`search_root_exclude_dir_test.rb`).
 - **TIED / traceability** — REQ and ARCH detail plus indexes for **relative-path regex directory exclusion** aligned with implemented tests (`REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX`, `ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX`); related IMPL index metadata refreshed (`IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX`, `IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH`, session summary IMPL).
 - `bin/treegrep` and `lib/treegrep/usage_help.rb` — `ruby bin/treegrep --help` (or `-h`) prints concise static usage; other argv exits with a pointer to help (no search execution yet).
@@ -34,6 +36,8 @@ once versions are published.
 
 ### Changed
 
+- **README** — **Time bounds and permission behavior during traversal** summarizes **`after_time` / `before_time`**, **`time_field`**, **`permission_behavior`**, and **`unreadable_skipped`** for metadata errors during time filtering; documents keyword forwarding from **`traverse_for_search_after_validating_queries`** to **`traverse_for_search`**; **Running tests** lists **`search_root_modified_time_lower_bound_test.rb`**.
+- **TIED** — implementation detail YAML for **modified-time lower bound**, **permission warn-and-continue**, and **name-or-content query** pipeline updated through checklist phases (composition, Phase H, Phase I, S13 sync) so indexes and detail files stay aligned with **`lib/treegrep`** and Minitest; **`tied_validate_consistency`** remains passing.
 - **README** — **Directory exclusion during traversal** section documents `exclude_dir_names`, `exclude_dir_relative_paths`, and `exclude_dir_relative_path_regexes` (compile-once, union matching, `InvalidExcludeDirRegexError`), plus session-summary serialization of regex exclude patterns.
 - **README** — documents the broader library surface, the CLI help entry point, and the TIED index sync script for contributors.
 - **TIED project data** — requirements, architecture, implementation indexes and detail files expanded and repaired (including trimming accidentally merged multi-document REQ detail files) so `tied_validate_consistency` passes; text-output IMPL cross-references no longer point at a non-existent `IMPL-TREEGREP_COUNT_ONLY_TEXT_MATCH` token (count-only remains documented under `IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH` per REQ).

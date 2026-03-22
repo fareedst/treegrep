@@ -10,14 +10,13 @@ IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   public_api:
     - 'traverse_for_search(effective_root, exclude_dir_names: nil, exclude_dir_relative_paths: nil, exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, &block)'
     - 'traverse_for_search_after_validating_queries(effective_root, filename_query, content_query, exclude_dir_names: nil, exclude_dir_relative_paths: nil, exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, &block)'
-  essence_pseudocode: |
-    # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND]
-    # Coerce upper bound when before_time set and time_field is :modified; skip file when File.mtime(path) > bound. Coercion: [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND] coerce_time_bound(..., :upper) for Date/String local end-of-day.
+  essence_pseudocode: |-
+    # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] Summary: Optional mtime upper bound symmetric to lower; coercion uses DATE_ONLY :upper; same traverse branch as lower IMPL.
+    # Contract: INPUT: before_time, time_field, file path in traversal; OUTPUT: upper Time or nil; files with mtime above upper excluded. CONTROL: same traversal ordering as lower-bound IMPL.
     #
     # function modified_time_upper_bound_time(before_time, time_field)
-    #   # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND]
-    #   # nil before_time or time_field not :modified -> nil; else coerce_time_bound(before_time, :upper).
-    #   return nil unless before_time && time_field == :modified
-    #   return coerce_time_bound(before_time, :upper)
+    #   # How: nil unless before_time and time_field == :modified; else coerce_time_bound(before_time, :upper) per [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND] [ARCH-TREEGREP_DATE_ONLY_TIME_BOUND] [REQ-TREEGREP_DATE_ONLY_TIME_BOUND].
     #
-    # function traverse_for_search ... upper branch per [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] companion.
+    # function traverse_for_search file branch
+    #   # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND]
+    #   # How: Cross-IMPL dependency — upper comparison lives in shared traverse with [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]; see that block for ORDER, permission handling, and file_time_for_search_bounds!.
