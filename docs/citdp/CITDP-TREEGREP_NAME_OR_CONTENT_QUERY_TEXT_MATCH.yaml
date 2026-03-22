@@ -1,0 +1,304 @@
+# CITDP record — run-level name/content query activity and validate-before-traverse pipeline
+# [PROC-CITDP] step 8 persistence; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S02–S15
+record:
+  change_request_id: TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  title: |
+    Require at least one active file-name or content query before traversal; Treegrep::SearchRun predicates + validate_search_run_queries!;
+    SearchRoot#traverse_for_search_after_validating_queries; EmptySearchQueriesError; TIED sync + README/CHANGELOG
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    primary_implementation:
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Filename and content matchers treat empty/whitespace-only queries as no-op inside their modules; ad hoc traverse callbacks could still list every file when both queries are inactive.
+      Add a run-level gate — at least one of NAME_QUERY_ACTIVE or CONTENT_QUERY_ACTIVE — raising a typed error before TRAVERSE_FOR_SEARCH when both are inactive.
+    current_behavior_at_session_start: |
+      Treegrep::SearchRoot.traverse_for_search enumerated all files under effective_root regardless of query strings; no Treegrep::SearchRun module; no EmptySearchQueriesError.
+    desired_behavior: |
+      Treegrep::SearchRun (lib/treegrep/search_run.rb): name_query_active?(filename_query), content_query_active?(content_query) delegating to ContentTextMatch.content_filter_active?,
+      validate_search_run_queries!(filename_query, content_query) raising Treegrep::SearchRun::EmptySearchQueriesError when both inactive.
+      Treegrep::SearchRoot.traverse_for_search_after_validating_queries(effective_root, filename_query, content_query, &block) calls validate then traverse_for_search.
+      Legacy traverse_for_search unchanged for callers that orchestrate validation separately. REQ Implemented / IMPL Active after tied_verify; TIED traceability.tests aligned to Minitest names.
+    unchanged_behavior: |
+      Per-path filename and content matching semantics inside FilenameTextMatch and ContentTextMatch; root resolution and InvalidSearchRootError mapping; tied/methodology/** read-only.
+    non_goals: |
+      Boolean AND/OR merge of name+content hit sets in one run; CLI or UI; changing traverse_for_search to implicitly validate (callers opt in via validated helper or explicit validate call).
+    success_criteria: |
+      Unit + composition + Phase H tests green; tied_validate_consistency ok; three-way alignment pseudo-code ↔ tests ↔ lib/treegrep/search_run.rb + search_root.rb;
+      README/CHANGELOG document validated traverse and error; REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH Implemented.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRun
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        exported_operations:
+          - name_query_active? — module_function
+          - content_query_active? — module_function
+          - validate_search_run_queries! — module_function
+        nested_types:
+          - EmptySearchQueriesError < StandardError
+      - module: Treegrep::SearchRoot
+        path: lib/treegrep/search_root.rb
+        tied_tokens:
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+          - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+        exported_operations:
+          - traverse_for_search_after_validating_queries — thin composition entry (validate then traverse_for_search)
+        change_note: require_relative search_run; new public method only — traverse_for_search body unchanged.
+    module_boundaries:
+      this_change: Stdlib-only Ruby; tmpdir composition tests; no UI.
+      internal_split: SearchRun holds predicates + validate (no filesystem); SearchRoot owns traversal and thin validated entry.
+      does_not_touch: FilenameTextMatch / ContentTextMatch per-path contracts except delegation for content_query_active?.
+    coupling_assessment: |
+      Low coupling — SearchRun depends on ContentTextMatch for one predicate; SearchRoot depends on SearchRun for validate call order; filename/content IMPLs unchanged.
+    impl_discovery: |
+      IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH detail + cross_references to default/explicit root and filename/content IMPLs; code_locations list search_run.rb and search_root.rb.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-21"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+    source_detail: requirements/REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
+    risks:
+      - id: RISK-S07-001
+        summary: Callers omit validate_search_run_queries! before traverse — both queries empty still yields full-tree listing.
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        mitigation: Document traverse_for_search_after_validating_queries; composition + contract tests; README API note.
+      - id: RISK-S07-002
+        summary: name_query_active? or content_query_active? diverges from filename/content empty-query semantics.
+        severity: high
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        mitigation: content_query_active? delegates to ContentTextMatch; LEAP + RED tests if matchers change.
+      - id: RISK-S07-003
+        summary: EmptySearchQueriesError conflated with InvalidSearchRootError or matcher errors.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        mitigation: Typed exception class; tests assert class and message; ON failure clause in IMPL COMPOSITION.
+      - id: RISK-S07-004
+        summary: Regression if SearchRun tests removed — gate loses enforcement.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        mitigation: traceability.tests in REQ/ARCH/IMPL; full suite in CI.
+      - id: RISK-S07-005
+        summary: REQ status drifts from verification-gated index if tied_verify skipped.
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        mitigation: tied_verify after passing tests; S13 yaml_detail_update + semantic-tokens sync.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-21"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      IMPL detail test_planning_s08 holds impl_block_classification, test_matrix, tdd_sequence, and module_boundaries for REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.
+    impl_block_testability:
+      - impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        blocks:
+          - block_ref: NAME_QUERY_ACTIVE
+            classification: unit
+            notes: search_run_test.rb — empty, whitespace, non-empty after strip.
+          - block_ref: CONTENT_QUERY_ACTIVE
+            classification: unit
+            notes: Delegation parity with ContentTextMatch.content_filter_active?.
+          - block_ref: VALIDATE_SEARCH_RUN_QUERIES
+            classification: unit
+            notes: Both inactive raises EmptySearchQueriesError; single active paths do not raise.
+          - block_ref: COMPOSITION_FULL_RUN
+            classification: integration
+            notes: search_run_search_root_composition_test.rb — neither-query raises before callback; name-only and content-only invoke callback.
+          - block_ref: S11_PHASE_H_BOUNDARY
+            classification: integration
+            notes: s11_phase_h_test.rb — YAML testability + S11 E2E boundary text on active IMPLs.
+    e2e_only_blocks: []
+    e2e_only_note: |
+      No e2e_only IMPL blocks — library-only; s11_phase_h documents N/A platform constraint for UI E2E.
+    module_boundaries:
+      REQ-MODULE_VALIDATION:
+        summary: Validate SearchRun without real FS for string predicates; validate SearchRoot binding with tmpdir composition tests.
+        modules:
+          - name: Treegrep::SearchRun
+            path: lib/treegrep/search_run.rb
+            criteria:
+              - Unit tests for predicates and validate without directory traversal.
+          - name: Treegrep::SearchRoot
+            path: lib/treegrep/search_root.rb
+            criteria:
+              - Composition proves validate_search_run_queries! runs before Find.find traversal on success paths; contract test asserts source wiring.
+    tdd_sequence_planned:
+      description: |
+        [PROC-TIED_DEV_CYCLE] — unit RED/GREEN for SearchRun; composition RED/GREEN for validated traverse; S11 Phase H YAML guard; S12–S16 validate and persist.
+      steps:
+        - order: 1
+          maps_to_checklist: S09.RED
+          content: Failing unit tests for NAME_QUERY_ACTIVE, CONTENT_QUERY_ACTIVE, VALIDATE_SEARCH_RUN_QUERIES.
+        - order: 2
+          maps_to_checklist: S09.GREEN
+          content: Implement SearchRun to green; token comments on each method.
+        - order: 3
+          maps_to_checklist: S10
+          content: Failing composition test — neither-query raises before traverse callback; name-only/content-only smoke.
+        - order: 4
+          maps_to_checklist: S10
+          content: traverse_for_search_after_validating_queries + contract test that source contains validate_search_run_queries!.
+        - order: 5
+          maps_to_checklist: S11
+          content: No product E2E; s11_phase_h_test.rb + IMPL pseudocode S11 boundary line.
+        - order: 6
+          maps_to_checklist: S12–S16
+          content: Full suite; tied_validate_consistency; tied_verify; S13 TIED sync; S14 README/CHANGELOG; S15 CITDP.
+    shipped_tests:
+      unit_and_integration_files:
+        - test/treegrep/search_run_test.rb
+        - test/treegrep/search_run_search_root_composition_test.rb
+        - test/treegrep/search_run_validate_pipeline_contract_test.rb
+        - test/treegrep/s11_phase_h_test.rb
+      last_recorded_counts: 102 runs, 293 assertions, 0 failures (ruby -I lib bulk load, 2026-03-21)
+    test_matrix:
+      - test_name: test_name_query_active_false_for_empty_and_whitespace_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/search_run_test.rb
+        impl_block_ref: NAME_QUERY_ACTIVE
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        testability: unit
+      - test_name: test_validate_raises_when_both_queries_inactive_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/search_run_test.rb
+        impl_block_ref: VALIDATE_SEARCH_RUN_QUERIES
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        testability: unit
+      - test_name: test_validated_traverse_both_queries_inactive_raises_before_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/search_run_search_root_composition_test.rb
+        impl_block_ref: COMPOSITION_FULL_RUN
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        testability: integration
+      - test_name: test_validate_search_run_queries_wired_into_search_root_before_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/search_run_validate_pipeline_contract_test.rb
+        impl_block_ref: COMPOSITION thin entry — source contract
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        testability: integration
+      - test_name: test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+        test_file: test/treegrep/s11_phase_h_test.rb
+        impl_block_ref: S11 Phase H — no Treegrep IMPL e2e_only
+        req_token: REQ-MODULE_VALIDATION
+        testability: integration
+  tdd_sequence_executed:
+    checklist_steps: S09–S11
+    s09_unit: |
+      RED/GREEN for SearchRun predicates and validate_search_run_queries!; EmptySearchQueriesError message; content_query_active? delegates to ContentTextMatch.
+    s10_composition: |
+      Validated traverse raises before callback when both queries inactive; name-only and content-only paths invoke callback; static contract on search_root.rb wiring.
+    s11_e2e: |
+      No UI harness; s11_phase_h_test.rb + IMPL s11_phase_h and pseudocode S11 E2E boundary — integration testability only.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: true
+    test_run:
+      command: |
+        ruby -I lib -e 'Dir["test/**/*_test.rb"].sort.each { |f| load f }'
+      last_recorded_counts: 102 runs, 293 assertions, 0 failures, 0 errors, 0 skips (2026-03-21 S12)
+    lint: |
+      ruby -c on lib/treegrep/*.rb; no RuboCop/Standard in repo; yq -i -P per changed TIED YAML file (one path per invocation).
+    token_validation:
+      tools:
+        - tied_validate_consistency (MCP tied-yaml)
+        - yaml_index_validate (MCP tied-yaml)
+      result: ok true (2026-03-21 S12/S13)
+    external_documentation: README.md and CHANGELOG.md — Search run query validation section + Unreleased Added/Changed (S14).
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-21"
+    readme: |
+      Project layout lists search_run.rb; new section documents active-query rules, validate_search_run_queries!, traverse_for_search_after_validating_queries vs traverse_for_search,
+      EmptySearchQueriesError; individual test commands for search_run_* files.
+    changelog: |
+      "[Unreleased] Added" — Treegrep::SearchRun, EmptySearchQueriesError, traverse_for_search_after_validating_queries, new tests; "Changed" clarifies policy applies only via validate/validated traverse.
+  s12_final_validation:
+    checklist_step: S12
+    completed_at: "2026-03-21"
+    three_way_alignment_summary: |
+      IMPL essence_pseudocode blocks NAME_QUERY_ACTIVE, CONTENT_QUERY_ACTIVE, VALIDATE_SEARCH_RUN_QUERIES, COMPOSITION ORDER, S11 boundary comment align with
+      lib/treegrep/search_run.rb, search_root.rb, and Minitest files listed in traceability.tests; e2e_only false with documented N/A reason.
+    module_validation: |
+      SearchRun unit-validated without FS; SearchRoot binding validated in composition + contract tests; filename/content suites unchanged (full tree regression guard).
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-21"
+    summary: |
+      tied_verify set REQ Implemented / IMPL Active; REQ and ARCH detail/index traceability.tests populated; ARCH implementation_approach.details name production modules;
+      IMPL s13_tied_code_test_sync + test_coverage_note; semantic-tokens REQ status Implemented; SUB-YAML yq one file per command.
+      Canonical TIED path — workspace treegrep/tied (checklist template stdd/tied not authoritative for this repo).
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        S13 documentation drift — REQ/ARCH traceability.tests were empty while tests existed; ARCH details still described hypothetical orchestration module; semantic-tokens REQ status Planned vs index Implemented — fixed via MCP yaml_detail_update / yaml_index_update + tied_verify (no production LEAP from pseudo-code to code).
+      - |
+        Operational: yq -i -P must not receive multiple YAML paths in one invocation (mikefarah yq can corrupt multi-document index files) — use one path per shell command.
+      - |
+        Optional: composition contract test evolved from RED “missing wiring” to GREEN “source must reference validate_search_run_queries!” — filename search_run_validate_pipeline_contract_test.rb.
+    tied_stack_updates_required:
+      - None remaining for this change request; future AND/OR combined-hit REQ or CLI would be separate CITDP items.
+    record_status: |
+      Shipped run-level query validation slice: 102 tests / 293 assertions; REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH Implemented; IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH Active;
+      CITDP primary storage docs/citdp/CITDP-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml; mirror copy under checklist stdd docs/citdp when that tree exists.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-21"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
+    storage_path_checklist_mirror: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
+    policy_note: |
+      tied/docs/citdp-policy.md not present in this repo; CITDP YAML is outside tied/ and not tied-yaml MCP index — validate with yq -i -P only.
+    sub_yaml: |
+      Run yq -i -P separately for primary and mirror absolute paths (never multiple CITDP targets in one yq invocation).
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-21"
+      step_completed: S15
+      note: |
+        S15 [PROC-AGENT_REQ_CHECKLIST]: CITDP record persisted — change_definition, impact_analysis, risks (REQ RISK-S07-*), test_strategy summary, tdd_sequence_executed,
+        completion_criteria (S12), external docs (S14), s13_tied_sync, leap_feedback; SUB-YAML on primary + mirror paths.

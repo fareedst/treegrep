@@ -155,4 +155,74 @@ class ContentTextMatchCompositionTraverseTest < Minitest::Test
       assert_equal "needle", hits.first[:line].chomp
     end
   end
+
+  # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH]
+  # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+  # How: Invalid content regex on first matches_in_file — no hit rows collected (traverse aborts).
+  def test_traverse_invalid_content_regex_raises_empty_hits_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "a.txt"), "hello\n")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      hits = []
+      assert_raises(Treegrep::ContentTextMatch::InvalidContentRegexError) do
+        Treegrep::SearchRoot.traverse_for_search(effective) do |p|
+          next unless Treegrep::ContentTextMatch.content_filter_active?("(")
+
+          Treegrep::ContentTextMatch.matches_in_file(p, "(", regex: true).each do |h|
+            hits << { path: p, **h }
+          end
+        end
+      end
+      assert_empty hits
+    end
+  end
+
+  # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH]
+  # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+  # How: Traverse + content regex — port=\d+ hits cfg line; other file omitted.
+  def test_traverse_content_regex_port_digit_finds_line_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "cfg.txt"), "host=localhost\nport=3000\n")
+      File.write(File.join(tmpdir, "other.txt"), "nothing\n")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      pattern = "port=\\d+"
+      re = Treegrep::ContentTextMatch.content_regexp!(pattern)
+      hits = []
+      Treegrep::SearchRoot.traverse_for_search(effective) do |p|
+        next unless Treegrep::ContentTextMatch.content_filter_active?(pattern)
+
+        Treegrep::ContentTextMatch.matches_in_file(p, pattern, regex: true, regexp: re).each do |h|
+          hits << { path: p, line_number: h[:line_number], line: h[:line] }
+        end
+      end
+      assert_equal 1, hits.size
+      assert hits.first[:path].end_with?("cfg.txt")
+      assert_equal 2, hits.first[:line_number]
+      assert_equal "port=3000", hits.first[:line]
+    end
+  end
+
+  # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH]
+  # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+  # How: Binary body (NUL) yields no content hits; UTF-8 sibling still matches (default include_binary false).
+  def test_traverse_skips_binary_body_hits_text_sibling_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "readme.txt"), "needle\n")
+      File.binwrite(File.join(tmpdir, "image.png"), "x\0needle\n")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      hits = []
+      Treegrep::SearchRoot.traverse_for_search(effective) do |p|
+        next unless Treegrep::ContentTextMatch.content_filter_active?("needle")
+
+        Treegrep::ContentTextMatch.matches_in_file(p, "needle", case_sensitive: true).each do |h|
+          hits << { path: p, **h }
+        end
+      end
+      assert_equal 1, hits.size
+      assert hits.first[:path].end_with?("readme.txt")
+    end
+  end
 end

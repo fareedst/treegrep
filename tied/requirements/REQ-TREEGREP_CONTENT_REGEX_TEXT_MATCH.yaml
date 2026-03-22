@@ -1,0 +1,62 @@
+REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH:
+  name: "Content regex match"
+  category: "Functional"
+  priority: "P1"
+  status: "Implemented"
+  description: "A search can return files whose contents match a regular expression. In regex mode the content query is compiled as a Ruby Regexp and matched per line. Each hit yields file path, 1-based line number, and the full matching line text. A regex that matches no lines yields no matches without error. Capture-group values in results are out of scope. Syntactically invalid patterns fail the run per REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH."
+  rationale:
+    why: "Users need pattern matching beyond literal substring (e.g. numeric ports, structured tokens)."
+    problems_solved:
+      - "Literal-only search cannot express \\d+ or alternation"
+    benefits:
+      - "Ruby Regexp semantics per line"
+      - "Same hit shape as literal content match"
+  boundary_conditions:
+    - "Empty or whitespace-only content query does not apply a content filter (same as literal mode)"
+  out_of_scope:
+    - "Returning capture-group values"
+    - "Locale-specific regexp tailoring beyond Ruby Regexp"
+  satisfaction_criteria:
+    - criterion: "When regex mode is selected, each line is tested with Regexp#match? against the compiled pattern"
+    - criterion: "Each hit includes path (from caller), line number, and full line text"
+    - criterion: "When no line matches, the file contributes no rows without error"
+  example_acceptance:
+    given: "A file contains the line port=3000"
+    when: "A content search for port=\\d+ in regex mode is run"
+    then: "The file is returned with the matching line number and line text"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "Unit matches_in_file(regex: true); traverse composition with precompiled Regexp"
+  traceability:
+    architecture:
+      - "ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+      - "ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+    tests:
+      - "test_port_digit_class_matches_line_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+      - "test_regex_matching_no_line_returns_empty_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+      - "test_dot_in_regex_matches_any_char_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+      - "test_regexp_keyword_uses_passed_regexp_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+      - "test_traverse_content_regex_port_digit_finds_line_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+    code_annotations:
+      - "REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+      - "ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+      - "ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
+  related_requirements:
+    depends_on:
+      - "REQ-TIED_SETUP"
+      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+    related_to:
+      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T12:00:00.000Z"
+      author: "AI Agent"
+      reason: "S15 content regex [PROC-AGENT_REQ_CHECKLIST]"

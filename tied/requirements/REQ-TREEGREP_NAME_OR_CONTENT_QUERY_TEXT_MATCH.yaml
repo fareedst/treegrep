@@ -1,0 +1,135 @@
+REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
+  name: Name-only or content-only search queries
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: A search run must use at least one of a file-name query or a content query (each defined as non-empty after strip). With only a file-name query, only file-name matching applies and content is not used to include or exclude files. With only a content query, only content matching applies and an empty file-name query does not filter by name. With neither query active, the run fails with a clear error and does not treat the run as listing every file under the root. Combined AND/OR logic for both queries is out of scope (separate REQs).
+  rationale:
+    why: Users need to search by name alone or by file contents alone without being forced to supply both, while avoiding accidental full-tree scans.
+    problems_solved:
+      - Empty both queries currently allows enumerating all paths in ad hoc composition
+      - Unclear run contract when only one dimension matters
+    benefits:
+      - Explicit valid search states
+      - Predictable errors for invalid empty runs
+  boundary_conditions:
+    - File-name query active iff the file-name query string is non-empty after strip
+    - Content query active iff the content query string is non-empty after strip (same predicate as content filter active)
+  out_of_scope:
+    - Boolean AND/OR combination of name and content in one run
+    - A mode that lists every file without any query
+    - CLI or UI binding
+  satisfaction_criteria:
+    - criterion: When the file-name query is active and the content query is inactive, results follow file-name matching only
+    - criterion: When the content query is active and the file-name query is inactive, results follow content matching only with no name-based exclusion from an empty name query
+    - criterion: When both queries are inactive, the run fails with a clear error and does not complete a successful full-tree listing as the outcome
+    - criterion: When both queries are active, single-query behaviors remain consistent; AND/OR is deferred
+  example_acceptance:
+    given: alpha.txt exists and contains no substring the user would use for content search
+    when: Only a file-name search for alpha is run (content query inactive)
+    then: alpha.txt is returned based on name match
+  validation_criteria:
+    - method: Automated test
+      coverage: 'Name-only: file matches name but not content is still returned'
+    - method: Automated test
+      coverage: 'Content-only: file matches content but not file-name pattern is still returned'
+    - method: Automated test
+      coverage: 'Neither query: error, no successful enumerate-all-files result'
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    tests:
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+      - test_validate_search_run_queries_wired_into_search_root_before_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_name_query_active_false_for_empty_and_whitespace_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_name_query_active_true_when_non_empty_after_strip_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_content_query_active_matches_content_filter_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validate_raises_when_both_queries_inactive_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validate_no_raise_when_only_name_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validate_no_raise_when_only_content_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_both_queries_inactive_raises_before_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_name_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_content_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T18:30:00.000Z"
+      author: AI Agent
+      reason: 'S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync: traceability.tests ↔ Minitest; status Implemented (tied_verify + detail parity) [PROC-TIED_VERIFICATION_GATED]'
+  risk_analysis:
+    - id: RISK-S07-001
+      summary: Callers omit validate_search_run_queries! before traverse — both queries empty still yields full-tree listing or unintended enumeration.
+      severity: high
+      likelihood: medium
+      tied_token_references:
+        - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+        - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      mitigation: Centralize orchestration (single pipeline entry) or composition tests that assert ATTACH → VALIDATE → TRAVERSE order; code review for new call sites; document PRE in IMPL COMPOSITION blocks.
+    - id: RISK-S07-002
+      summary: name_query_active? or content_query_active? diverges from filename empty-query pass-through or ContentTextMatch.content_filter_active? — inconsistent active semantics.
+      severity: high
+      likelihood: low
+      tied_token_references:
+        - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      mitigation: content_query_active? delegates to ContentTextMatch; name uses same strip-empty rule as basename no-op; LEAP updates to IMPL pseudo-code + RED tests if filename/content empty semantics change.
+    - id: RISK-S07-003
+      summary: EmptySearchQueriesError conflated or rescued broadly with InvalidSearchRootError or matcher errors — users see wrong failure mode.
+      severity: medium
+      likelihood: low
+      tied_token_references:
+        - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+        - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+      mitigation: Rescue specific exception types at API boundaries; keep typed errors documented in ON failure clauses; tests assert exception class and message for neither-query case.
+    - id: RISK-S07-004
+      summary: Regression if SearchRun unit or composition tests are removed — run-level gate would lose automated enforcement.
+      severity: medium
+      likelihood: low
+      tied_token_references:
+        - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      mitigation: Keep REQ/ARCH/IMPL traceability.tests aligned to Minitest names; run full ruby suite in CI; LEAP on matcher or SearchRun API changes.
+    - id: RISK-S07-005
+      summary: REQ detail or index status drifts from verification-gated truth if tied_verify is skipped after test changes.
+      severity: low
+      likelihood: low
+      tied_token_references:
+        - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      mitigation: S13 tied_verify after passing suite; yaml_detail_update keeps detail status Implemented with index [PROC-TIED_VERIFICATION_GATED].
+  s08_test_planning:
+    primary_impl_detail: implementation-decisions/IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
+    section: test_planning_s08
+    summary: All IMPL blocks classified unit or integration; no e2e_only. Test matrix and TDD sequence (1–6) recorded under IMPL test_planning_s08 per [PROC-AGENT_REQ_CHECKLIST] S08.
+  s13_tied_code_test_sync:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-LEAP
+      - PROC-TIED_DEV_CYCLE
+    verified_paths:
+      - lib/treegrep/search_run.rb
+      - lib/treegrep/search_root.rb
+    leap: No IMPL pseudo-code change required — production matches essence blocks

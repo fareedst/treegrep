@@ -9,6 +9,7 @@ Ruby library for resolving a search root (current working directory by default o
 ## Project layout
 
 - `lib/treegrep/search_root.rb` — `Treegrep::SearchRoot`
+- `lib/treegrep/search_run.rb` — `Treegrep::SearchRun` — run-level checks that at least one of the file-name query or content query is active (non-empty after strip) before traversal; raises `Treegrep::SearchRun::EmptySearchQueriesError` when both are inactive
 - `lib/treegrep/filename_text_match.rb` — `Treegrep::FilenameTextMatch` (basename filter: `case_sensitive`, `smart_case`, `regex`, optional `regexp:`; `filename_regexp!` to compile once; `InvalidFilenameRegexError` when the pattern is invalid)
 - `lib/treegrep/content_text_match.rb` — `Treegrep::ContentTextMatch` (`content_filter_active?`, `matches_in_file` with `case_sensitive`, `smart_case`, optional `max_content_file_bytes`: positive `Integer` skips line reads when `File.size(path) >= max`, returning no hits; `nil` omits the gate)
 - `test/treegrep/` — Minitest unit and composition tests (search root, filename filter, content scan, pipelines)
@@ -29,6 +30,32 @@ Treegrep::SearchRoot.attach_summary_search_root(summary, root)
 paths = []
 Treegrep::SearchRoot.traverse_for_search(root) { |p| paths << p if p.end_with?(".rb") }
 ```
+
+### Search run query validation (name and content)
+
+File-name and content matchers treat an empty or whitespace-only query as “no filter” inside their own APIs. For a **search run**, at least one of the two queries must be active (non-empty after strip): otherwise the library can refuse to traverse, so an accidental “list every file” pass does not succeed quietly.
+
+- **`Treegrep::SearchRun.name_query_active?(filename_query)`** — true when the file-name query string is non-empty after strip.
+- **`Treegrep::SearchRun.content_query_active?(content_query)`** — same predicate as `ContentTextMatch.content_filter_active?` (delegates to it).
+- **`Treegrep::SearchRun.validate_search_run_queries!(filename_query, content_query)`** — raises **`Treegrep::SearchRun::EmptySearchQueriesError`** if both queries are inactive; no-op when at least one is active.
+- **`Treegrep::SearchRoot.traverse_for_search_after_validating_queries(effective_root, filename_query, content_query, &block)`** — calls `validate_search_run_queries!` then `traverse_for_search`. **`traverse_for_search` alone** does not perform this check; use the validated helper (or call `validate_search_run_queries!` yourself) when you want that contract.
+
+Example (name-only run: empty content query is allowed; content filter methods should still be skipped when inactive):
+
+```ruby
+require "treegrep/search_root"
+
+root = Treegrep::SearchRoot.effective_search_root("", Dir.pwd)
+filename_query = ".rb"
+content_query = "" # inactive — name-only mode
+
+paths = []
+Treegrep::SearchRoot.traverse_for_search_after_validating_queries(
+  root, filename_query, content_query
+) { |p| paths << p }
+```
+
+If both `filename_query` and `content_query` are empty or whitespace-only, `traverse_for_search_after_validating_queries` raises `EmptySearchQueriesError` before any file enumeration.
 
 ### Content text matching
 
@@ -95,6 +122,9 @@ ruby -Ilib:test test/treegrep/content_text_match_case_sensitive_test.rb
 ruby -Ilib:test test/treegrep/content_text_match_case_insensitive_test.rb
 ruby -Ilib:test test/treegrep/content_text_match_smart_case_test.rb
 ruby -Ilib:test test/treegrep/content_text_match_composition_test.rb
+ruby -Ilib:test test/treegrep/search_run_test.rb
+ruby -Ilib:test test/treegrep/search_run_search_root_composition_test.rb
+ruby -Ilib:test test/treegrep/search_run_validate_pipeline_contract_test.rb
 ruby -Ilib:test test/treegrep/s11_phase_h_test.rb
 ```
 

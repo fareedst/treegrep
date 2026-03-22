@@ -686,9 +686,12 @@ REQ-TREEGREP_CONTENT_TEXT_MATCH:
   type: REQ
   name: Content literal text match
   status: Active
-  description: Literal substring content search; path + line number + line per hit; empty query no content filter; case modes and max file size via matches_in_file ([REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH], [REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH], [REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH], [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH]).
+  description: Literal substring content search; path + line number + line per hit; empty query no content filter; regex mode in [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH]; case modes and max file size via matches_in_file.
   cross_references:
     - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
     - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
     - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
     - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
@@ -698,6 +701,9 @@ REQ-TREEGREP_CONTENT_TEXT_MATCH:
     - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
     - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
     - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
   source_index: requirements.yaml
   detail_file: requirements/REQ-TREEGREP_CONTENT_TEXT_MATCH.yaml
   metadata:
@@ -709,14 +715,20 @@ ARCH-TREEGREP_CONTENT_TEXT_MATCH:
   type: ARCH
   name: Content literal text match in file bodies
   status: Active
-  description: Traversal yields paths; content module scans UTF-8 lines; case and optional max file size via matches_in_file.
+  description: Traversal yields paths; content module scans UTF-8 lines; literal substring; regex extension [ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH]; case and optional max file size via matches_in_file.
   cross_references:
     - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
     - IMPL-TREEGREP_CONTENT_TEXT_MATCH
     - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
     - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
     - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
     - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
   source_index: architecture-decisions.yaml
   detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_TEXT_MATCH.yaml
   metadata:
@@ -728,10 +740,16 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
   type: IMPL
   name: Content literal text scan per file
   status: Active
-  description: ContentTextMatch.content_filter_active? and matches_in_file — UTF-8 scan; case_sensitive and smart_case; optional max_content_file_bytes gate per ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH.
+  description: ContentTextMatch — content_filter_active?, content_regexp!, content_file_sniff_binary?, matches_in_file (include_binary false default); UTF-8 line scan; invalid regex error; max bytes gate.
   cross_references:
     - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
     - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
     - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
     - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
     - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
@@ -898,3 +916,192 @@ ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH:
   metadata:
     registered: "2026-03-21T12:45:00.000Z"
     last_updated: "2026-03-21T12:45:00.000Z"
+REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH:
+  type: REQ
+  name: Content regex match
+  status: Active
+  description: 'Content search regex mode — matches_in_file(regex: true); path + line + full line per hit; no capture output ([REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH]).'
+  cross_references:
+    - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH.yaml
+  metadata:
+    registered: "2026-03-21T00:00:00.000Z"
+    last_updated:
+      date: "2026-03-21T14:00:00.000Z"
+      reason: S15 content regex semantic token [PROC-AGENT_REQ_CHECKLIST]
+ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH:
+  type: ARCH
+  name: Content body regex match policy
+  status: Active
+  description: 'matches_in_file regex: true — Regexp#match? per line; optional regexp:; case flags ignored; same hit shape as literal ([ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH]).'
+  cross_references:
+    - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH.yaml
+  metadata:
+    registered: "2026-03-21T00:00:00.000Z"
+    last_updated:
+      date: "2026-03-21T14:00:00.000Z"
+      reason: S15 content regex semantic token [PROC-AGENT_REQ_CHECKLIST]
+REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH:
+  type: REQ
+  name: Invalid content regex error
+  status: Active
+  description: Regex content mode — invalid pattern raises InvalidContentRegexError; message states invalid content regex; compile before hits ([REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH]).
+  cross_references:
+    - ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH.yaml
+  metadata:
+    registered: "2026-03-21T00:00:00.000Z"
+    last_updated:
+      date: "2026-03-21T17:00:00.000Z"
+      reason: S16 invalid content regex semantic token [PROC-AGENT_REQ_CHECKLIST]
+ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH:
+  type: ARCH
+  name: Invalid content regex handling
+  status: Active
+  description: content_regexp! wraps RegexpError as InvalidContentRegexError; compile before max-bytes skip and line reads ([ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH]).
+  cross_references:
+    - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH.yaml
+  metadata:
+    registered: "2026-03-21T00:00:00.000Z"
+    last_updated:
+      date: "2026-03-21T17:00:00.000Z"
+      reason: S16 ARCH semantic token [PROC-AGENT_REQ_CHECKLIST]
+REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH:
+  type: REQ
+  name: Content default binary skip
+  status: Active
+  description: Default include_binary false — prefix sniff (NUL or invalid UTF-8 in first 8KiB) skips content scan; include_binary true opts in ([REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH]).
+  cross_references:
+    - ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH.yaml
+  metadata:
+    registered: "2026-03-22T00:00:00.000Z"
+    last_updated:
+      date: "2026-03-22T00:00:00.000Z"
+      reason: S17 default binary skip semantic token [PROC-AGENT_REQ_CHECKLIST]
+ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH:
+  type: ARCH
+  name: Default binary skip for content scan
+  status: Active
+  description: matches_in_file include_binary false — content_file_sniff_binary? after max-bytes skip, before foreach ([ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH]).
+  cross_references:
+    - REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH.yaml
+  metadata:
+    registered: "2026-03-22T00:00:00.000Z"
+    last_updated:
+      date: "2026-03-22T00:00:00.000Z"
+      reason: S17 ARCH semantic token [PROC-AGENT_REQ_CHECKLIST]
+REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
+  type: REQ
+  name: Name-only or content-only search queries
+  category: Functional
+  status: Implemented
+  description: At least one of name or content query (non-empty after strip) required; name-only or content-only modes; both inactive → clear error, no full-tree listing outcome. AND/OR combined search is separate REQs.
+  cross_references:
+    - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T18:35:00.000Z"
+      reason: S13 sync with requirements.yaml + tied_verify [PROC-AGENT_REQ_CHECKLIST] [PROC-TIED_VERIFICATION_GATED]
+ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
+  type: ARCH
+  name: Search run contract for optional name and content queries
+  status: Active
+  description: Orchestration validates at least one active query before traverse; name-only, content-only, or both (without AND/OR semantics here); both inactive → typed error. Composes SearchRoot with filename and content ARCH slices.
+  cross_references:
+    - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
+    - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-23T00:00:00.000Z"
+      reason: S06.4 IMPL cross-ref [PROC-AGENT_REQ_CHECKLIST]
+IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
+  type: IMPL
+  name: Search run query validation and pipeline order
+  status: Active
+  description: VALIDATE_SEARCH_RUN_QUERIES before traverse; EmptySearchQueriesError when both name and content queries inactive; NAME_QUERY_ACTIVE / CONTENT_QUERY_ACTIVE; composes with SearchRoot and filename/content IMPLs.
+  cross_references:
+    - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
+  metadata:
+    registered: "2026-03-23T00:00:00.000Z"
+    last_updated:
+      date: "2026-03-23T16:00:00.000Z"
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] IMPL token persisted in implementation index + detail
+PROC-AGENT_REQ_CHECKLIST:
+  type: PROC
+  name: Agent requirement implementation checklist
+  status: Active
+  description: 'Unified LEAD+TIED checklist (S01–S16) for REQ implementation: pseudo-code, TDD, composition, E2E decision, validation'
+  cross_references:
+    - PROC-TIED_DEV_CYCLE
+    - PROC-IMPL_PSEUDOCODE_TOKENS
+    - PROC-TOKEN_AUDIT
+    - REQ-MODULE_VALIDATION
+  source_index: tied/docs/agent-req-implementation-checklist.md
+  detail_file: null
+  metadata:
+    registered: "2026-03-24T00:00:00.000Z"
+    last_updated: "2026-03-24T00:00:00.000Z"
+    reason: S09.SYNC [PROC-TOKEN_AUDIT] register PROC cited in tests/docs
+PROC-IMPL_CODE_TEST_SYNC:
+  type: PROC
+  name: IMPL code and test synchronization (Phases D–F)
+  status: Active
+  description: Map pseudo-code blocks to tests and production code; three-way alignment; Phase H E2E decision when e2e_only
+  cross_references:
+    - PROC-IMPL_PSEUDOCODE_TOKENS
+    - PROC-TEST_STRATEGY
+    - PROC-AGENT_REQ_CHECKLIST
+  source_index: tied/processes.md
+  detail_file: null
+  metadata:
+    registered: "2026-03-24T00:00:00.000Z"
+    last_updated: "2026-03-24T00:00:00.000Z"
+    reason: S09.SYNC [PROC-TOKEN_AUDIT] register PROC cited in tests

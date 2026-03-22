@@ -1,0 +1,60 @@
+REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH:
+  name: "Content default binary skip"
+  category: "Functional"
+  priority: "P1"
+  status: "Implemented"
+  description: "In the default binary policy, content search does not read binary files for matches: a prefix sniff treats files with a NUL in the first 8KiB or invalid UTF-8 in that prefix as binary and yields no content hits. Skipped binary files do not appear as content matches. include_binary true opts into scanning those files. File-name-only search is unchanged and may still match binary paths by name. Detecting MIME types or format names in output is out of scope."
+  rationale:
+    why: "Binary payloads should not pollute text results or force full-file reads of images and objects."
+    problems_solved:
+      - "False positives from binary bytes interpreted as text lines"
+    benefits:
+      - "Small-prefix sniff; explicit opt-in to search binary"
+  boundary_conditions:
+    - "Empty files are not treated as binary by sniff (no hits typical)"
+    - "File-name filters are independent of content binary policy"
+  out_of_scope:
+    - "Detecting or labeling file formats in output"
+    - "MIME magic databases"
+    - "Git binary attributes"
+  satisfaction_criteria:
+    - criterion: "Default include_binary false skips content scan for sniff-binary files with no hit rows"
+    - criterion: "include_binary true allows content matches in those files when lines match"
+  example_acceptance:
+    given: "image.png is binary and contains bytes that resemble the text query"
+    when: "a content search is run with default binary policy"
+    then: "image.png is not returned as a content match"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "Unit NUL and invalid UTF-8 sniff; include_binary; traverse composition"
+  traceability:
+    architecture:
+      - "ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+    tests:
+      - "test_nul_byte_file_skipped_default_policy_even_when_query_matches_later_line_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "test_include_binary_searches_file_with_nul_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "test_invalid_utf8_prefix_skipped_by_default_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "test_plain_utf8_text_not_skipped_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "test_regex_mode_respects_binary_skip_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "test_traverse_skips_binary_body_hits_text_sibling_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+    code_annotations:
+      - "REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+  related_requirements:
+    depends_on:
+      - "REQ-TIED_SETUP"
+      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+    related_to:
+      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T18:00:00.000Z"
+      author: "AI Agent"
+      reason: "S17 default binary skip [PROC-AGENT_REQ_CHECKLIST]"

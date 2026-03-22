@@ -1,0 +1,309 @@
+IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
+  name: Search run query validation and pipeline order
+  status: Active
+  testability: integration
+  test_coverage_note: 'S13: REQ/ARCH/IMPL traceability.tests list matches Minitest method names. Unit — search_run_test.rb; composition — search_run_search_root_composition_test.rb, search_run_validate_pipeline_contract_test.rb; Phase H — s11_phase_h_test.rb; no E2E-only harness.'
+  cross_references:
+    - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  rationale:
+    why: Implements ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH and REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH by centralizing run-level query validation without changing filename or content module empty-query semantics.
+    problems_solved:
+      - Full-tree listing when both queries are empty
+      - Unclear ordering of validate vs traverse
+    benefits:
+      - Single typed failure before I/O
+      - Explicit pipeline contract for composition tests and future API
+  implementation_approach:
+    summary: Treegrep::SearchRun.validate_search_run_queries!(filename_query, content_query) — uses name_query_active? and content_query_active? (strip-empty); raises EmptySearchQueriesError when both inactive; callable after effective_search_root and attach_summary_search_root, before traverse_for_search. Production Ruby maps ESSENCE NAME_QUERY_ACTIVE / CONTENT_QUERY_ACTIVE to these predicates; EmptySearchQueriesError is a dedicated StandardError subclass under Treegrep::SearchRun.
+    details:
+      - lib/treegrep/search_run.rb — validate_search_run_queries!, name_query_active?, content_query_active?
+      - lib/treegrep/search_root.rb — traverse_for_search_after_validating_queries calls SearchRun.validate_search_run_queries! then traverse_for_search (S09.GREEN composition entry; legacy traverse_for_search unchanged)
+      - Does not replace EFFECTIVE_SEARCH_ROOT or TRAVERSE_FOR_SEARCH — inserts between ATTACH and TRAVERSE on successful root resolution
+      - Filename and content matchers unchanged; invalid regex errors still surface from IMPL-TREEGREP_FILENAME_TEXT_MATCH / IMPL-TREEGREP_CONTENT_TEXT_MATCH when those paths run
+  test_planning_s08:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+    e2e_only:
+      applies: false
+      note: No essence_pseudocode block is e2e_only — no bin/, CLI, or UI; public API is plain Ruby ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]). S11 Phase H documents integration testability, not a separate E2E harness.
+    impl_block_classification:
+      - block_ref: NAME_QUERY_ACTIVE
+        essence_construct: FUNCTION NAME_QUERY_ACTIVE
+        maps_to_code: Treegrep::SearchRun.name_query_active?
+        testability: unit
+        e2e_only: false
+      - block_ref: CONTENT_QUERY_ACTIVE
+        essence_construct: FUNCTION CONTENT_QUERY_ACTIVE
+        maps_to_code: Treegrep::SearchRun.content_query_active?
+        testability: unit
+        e2e_only: false
+      - block_ref: VALIDATE_SEARCH_RUN_QUERIES
+        essence_construct: PROCEDURE VALIDATE_SEARCH_RUN_QUERIES
+        maps_to_code: Treegrep::SearchRun.validate_search_run_queries!
+        testability: unit
+        e2e_only: false
+      - block_ref: COMPOSITION_FULL_RUN
+        essence_construct: COMPOSITION composed_with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT, IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT, …
+        maps_to_code: Orchestrated pipeline (SearchRoot + SearchRun + matchers); thin entry points call validated modules only
+        testability: integration
+        e2e_only: false
+      - block_ref: S11_PHASE_H_BOUNDARY
+        essence_construct: Pseudocode comment block (S11 E2E boundary)
+        maps_to_code: N/A — documentation contract in YAML
+        testability: integration
+        e2e_only: false
+    test_matrix:
+      - planned_test_name: test_name_query_active_empty_string_false_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        impl_block_ref: NAME_QUERY_ACTIVE
+        req_tokens:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
+        testability: unit
+      - planned_test_name: test_name_query_active_whitespace_only_false_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        impl_block_ref: NAME_QUERY_ACTIVE
+        req_tokens:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
+        testability: unit
+      - planned_test_name: test_name_query_active_non_empty_true_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        impl_block_ref: NAME_QUERY_ACTIVE
+        req_tokens:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
+        testability: unit
+      - planned_test_name: test_content_query_active_matches_content_filter_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        impl_block_ref: CONTENT_QUERY_ACTIVE
+        req_tokens:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+          - REQ-TREEGREP_CONTENT_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]'
+        testability: unit
+      - planned_test_name: test_validate_both_queries_inactive_raises_empty_search_queries_error_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        impl_block_ref: VALIDATE_SEARCH_RUN_QUERIES
+        req_tokens:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
+        testability: unit
+      - planned_test_name: test_validate_name_only_active_does_not_raise_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        impl_block_ref: VALIDATE_SEARCH_RUN_QUERIES
+        req_tokens:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
+        testability: unit
+      - planned_test_name: test_validate_content_only_active_does_not_raise_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        impl_block_ref: VALIDATE_SEARCH_RUN_QUERIES
+        req_tokens:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
+        testability: unit
+      - planned_test_name: test_pipeline_both_queries_empty_validate_before_traverse_no_paths_collected_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        impl_block_ref: COMPOSITION_FULL_RUN
+        req_tokens:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+          - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+          - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
+        testability: integration
+    tdd_sequence:
+      - order: 1
+        title: Unit tests first
+        detail: RED tests for NAME_QUERY_ACTIVE, CONTENT_QUERY_ACTIVE, VALIDATE_SEARCH_RUN_QUERIES in test/treegrep/search_run_test.rb (or equivalent); no filesystem for predicate-only cases.
+      - order: 2
+        title: Unit code via TDD
+        detail: Implement or adjust Treegrep::SearchRun to satisfy unit tests; keep module free of SearchRoot I/O.
+      - order: 3
+        title: Composition tests first
+        detail: Failing integration test — temp directory, SearchRoot effective root + attach + validate_search_run_queries! + traverse callback; assert neither-query does not collect paths; name-only / content-only smoke.
+      - order: 4
+        title: Composition code via TDD
+        detail: Wire validate into the single pipeline entry used by composition tests; keep filename/content matchers unchanged.
+      - order: 5
+        title: E2E
+        detail: Not applicable for this slice — no UI/CLI; S11 Phase H integration checks remain authoritative ([PROC-TEST_STRATEGY]).
+      - order: 6
+        title: Validate and sync
+        detail: Run full suite; tied_validate_consistency; LEAP if code/tests diverge from IMPL; tied_verify when project uses verification-gated mode.
+    module_boundaries:
+      reference: REQ-MODULE_VALIDATION
+      modules:
+        - name: Treegrep::SearchRun
+          responsibility: Run-level query activity predicates and validate_search_run_queries!; no directory traversal or file opens.
+          boundary_with: Treegrep::SearchRoot (caller orchestrates order); Treegrep::ContentTextMatch (content_query_active? delegation).
+          validation_criteria:
+            - Unit tests cover predicates and EmptySearchQueriesError without real FS when inputs are in-memory strings.
+            - No require of search_root.rb inside predicate specs (optional — integration suite loads full stack).
+        - name: Treegrep::SearchRoot
+          responsibility: Effective root, attach summary, traverse_for_search — unchanged contract; composition owns call order.
+          validation_criteria:
+            - Existing composition tests continue to pass; new test proves validate is invoked before traverse on success path.
+        - name: FilenameTextMatch / ContentTextMatch
+          responsibility: Per-path matching — validated independently per existing IMPLs; this REQ only adds run-level gate.
+          validation_criteria:
+            - No regression in filename_text_match_* and content_text_match_* suites.
+  s11_phase_h:
+    process_tokens:
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-AGENT_REQ_CHECKLIST
+    ui_only_behavior_identified: false
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; no bin/ or CLI wrapper in this repository; library Ruby callable from Minitest only.
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    composition_authoritative_for_bindings: true
+    composition_tests:
+      - test/treegrep/search_run_search_root_composition_test.rb
+      - test/treegrep/search_run_validate_pipeline_contract_test.rb
+    phase_h_tests:
+      - test/treegrep/s11_phase_h_test.rb
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+    # Summary: Before traversal, ensure at least one of file-name or content query is non-empty after strip; otherwise RAISE EmptySearchQueriesError. NAME_QUERY_ACTIVE and CONTENT_QUERY_ACTIVE align with FILE_NAME_TEXT_KEEP no-op vs filter boundary and CONTENT_FILTER_ACTIVE. Documents pipeline order — EFFECTIVE_SEARCH_ROOT, ATTACH_SUMMARY_SEARCH_ROOT, VALIDATE_SEARCH_RUN_QUERIES, TRAVERSE_FOR_SEARCH, then per path FILE_NAME_TEXT_KEEP when name active, MATCHES_IN_FILE when content active.
+
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+    # S11 E2E boundary: none in repository (no bin/, no UI); not e2e_only — coverage is unit and composition only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH]
+    # How: True when file-name query is non-empty after strip — dual of FILE_NAME_TEXT_KEEP strip-empty RETURN true branch.
+    FUNCTION NAME_QUERY_ACTIVE(filename_query) -> boolean:
+      RETURN NOT (STRING(filename_query).strip IS EMPTY)
+    END FUNCTION
+
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
+    # How: Same predicate as CONTENT_FILTER_ACTIVE in IMPL-TREEGREP_CONTENT_TEXT_MATCH — one definition for content query active.
+    FUNCTION CONTENT_QUERY_ACTIVE(content_query) -> boolean:
+      RETURN NOT (STRING(content_query).strip IS EMPTY)
+    END FUNCTION
+
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+    # How: Run gate only — both inactive forbidden at orchestration layer; per-module empty semantics unchanged.
+    PROCEDURE VALIDATE_SEARCH_RUN_QUERIES(filename_query, content_query):
+      LET name_active := NAME_QUERY_ACTIVE(filename_query)
+      LET content_active := CONTENT_QUERY_ACTIVE(content_query)
+      # How: Single-run invalid state — RAISE before any TRAVERSE_FOR_SEARCH ([REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]).
+      IF NOT name_active AND NOT content_active THEN
+        RAISE EmptySearchQueriesError WITH message stating file-name and content queries cannot both be empty or whitespace-only
+      END IF
+    END PROCEDURE
+
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY] [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
+    # How: End-to-end ordering for a conforming search run; resolver error slices (missing path, non-directory canonical) live in IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT with IMPL-TREEGREP_MISSING_SEARCH_ROOT and IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY; AND/OR boolean for combined match sets remains out of scope (separate REQs).
+    COMPOSITION (composed_with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT, IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT, IMPL-TREEGREP_MISSING_SEARCH_ROOT, IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY, IMPL-TREEGREP_FILENAME_TEXT_MATCH, IMPL-TREEGREP_CONTENT_TEXT_MATCH):
+      # How: ORDER — EFFECTIVE_SEARCH_ROOT and ATTACH_SUMMARY_SEARCH_ROOT ([IMPL-TREEGREP_DEFAULT_SEARCH_ROOT]); VALIDATE_SEARCH_RUN_QUERIES (this IMPL); TRAVERSE_FOR_SEARCH ([IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]); per file_path CALL FILE_NAME_TEXT_KEEP ([IMPL-TREEGREP_FILENAME_TEXT_MATCH]) when NAME_QUERY_ACTIVE else no name exclusion; CALL MATCHES_IN_FILE ([IMPL-TREEGREP_CONTENT_TEXT_MATCH]) when CONTENT_QUERY_ACTIVE else name-only path emission without line reads.
+      ORDER: EFFECTIVE_SEARCH_ROOT (IMPL-TREEGREP_DEFAULT_SEARCH_ROOT) → ATTACH_SUMMARY_SEARCH_ROOT → VALIDATE_SEARCH_RUN_QUERIES (this IMPL) → TRAVERSE_FOR_SEARCH (IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT) → for each file_path: IF NAME_QUERY_ACTIVE(filename_query) THEN CALL FILE_NAME_TEXT_KEEP (IMPL-TREEGREP_FILENAME_TEXT_MATCH) ELSE treat as name-keep (no name exclusion); IF NOT kept by name gate THEN skip path; IF CONTENT_QUERY_ACTIVE(content_query) THEN CALL MATCHES_IN_FILE (IMPL-TREEGREP_CONTENT_TEXT_MATCH) and collect hit rows ELSE emit path as name-only result (no content line reads)
+      # How: SHARED_DATA — effective_root and traversal stream from SearchRoot; queries and matcher flags from caller; validate predicates in SearchRun (maps to this IMPL).
+      SHARED_DATA: lib/treegrep/search_root.rb for root + traverse; lib/treegrep/search_run.rb for validate; filename_query; content_query; matcher options from caller (name — case_sensitive, smart_case, regex, regexp; content — case_sensitive, smart_case, max_content_file_bytes, regex, regexp, include_binary)
+      # How: PRE — EFFECTIVE_SEARCH_ROOT success path only; process_cwd and user_root_path contracts per IMPL-TREEGREP_DEFAULT_SEARCH_ROOT / IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT (including RESOLVE_EXPLICIT_SEARCH_ROOT slices for IMPL-TREEGREP_MISSING_SEARCH_ROOT and IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY).
+      PRE: EFFECTIVE_SEARCH_ROOT succeeded; run_summary ready for ATTACH; same preconditions as IMPL-TREEGREP_DEFAULT_SEARCH_ROOT COMPOSITION for process_cwd and user_root_path
+      # How: POST — REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH single-query modes; dual-query path filtering without final AND/OR merge until future REQs.
+      POST: Neither-query runs do not reach TRAVERSE; name-only collects paths without MATCHES_IN_FILE; content-only uses empty filename query so FILE_NAME_TEXT_KEEP passes all paths; both active filters by name then scans content on kept paths; final AND/OR inclusion semantics for dual-query hits deferred to future REQs
+      # How: ON failure — EmptySearchQueriesError (this IMPL) before traverse; InvalidSearchRootError from resolver ([IMPL-TREEGREP_MISSING_SEARCH_ROOT], [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY], default-branch ENOENT) per IMPL-TREEGREP_DEFAULT_SEARCH_ROOT pipeline collision rules.
+      ON failure: EmptySearchQueriesError — no traversal, no match rows (resolver failures still InvalidSearchRootError per IMPL-TREEGREP_MISSING_SEARCH_ROOT / IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY / default-branch rules)
+  code_locations:
+    files:
+      - path: lib/treegrep/search_run.rb
+        description: validate_search_run_queries!, name_query_active?, content_query_active?; EmptySearchQueriesError
+      - path: lib/treegrep/search_root.rb
+        description: traverse_for_search_after_validating_queries — VALIDATE then TRAVERSE_FOR_SEARCH
+    functions:
+      - name: name_query_active?
+        file: lib/treegrep/search_run.rb
+        description: NAME_QUERY_ACTIVE — non-empty strip-empty file-name query
+      - name: content_query_active?
+        file: lib/treegrep/search_run.rb
+        description: CONTENT_QUERY_ACTIVE — same as ContentTextMatch.content_filter_active?
+      - name: validate_search_run_queries!
+        file: lib/treegrep/search_run.rb
+        description: VALIDATE_SEARCH_RUN_QUERIES — EmptySearchQueriesError when both inactive
+      - name: traverse_for_search_after_validating_queries
+        file: lib/treegrep/search_root.rb
+        description: COMPOSITION thin entry — validate_search_run_queries! then traverse_for_search
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    requirements:
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    tests:
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+      - test_validate_search_run_queries_wired_into_search_root_before_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_name_query_active_false_for_empty_and_whitespace_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_name_query_active_true_when_non_empty_after_strip_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_content_query_active_matches_content_filter_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validate_raises_when_both_queries_inactive_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validate_no_raise_when_only_name_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validate_no_raise_when_only_content_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_both_queries_inactive_raises_before_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_name_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_content_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    code_annotations:
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  related_decisions:
+    depends_on: []
+    composed_with:
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    see_also:
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-21T18:30:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED ↔ code/tests sync; implementation_approach detail wording; s13_tied_code_test_sync [PROC-TIED_VERIFICATION_GATED]
+  s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    full_test_suite:
+      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      runs: 102
+      assertions: 293
+      failures: 0
+    lint:
+      ruby: ruby -c on lib/treegrep/*.rb — Syntax OK; no RuboCop/StandardRB in repo
+      tied_yaml: MCP yaml_index_validate valid; SUB-YAML yq -i -P after detail/index touch
+      yamllint: CLI wrapper broken on host — not gating
+    token_validation:
+      tied_validate_consistency: 'ok: true'
+      yaml_index_validate: 'requirements, architecture, implementation, semantic-tokens: valid'
+    three_way_alignment:
+      impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      essence_blocks:
+        - NAME_QUERY_ACTIVE
+        - CONTENT_QUERY_ACTIVE
+        - VALIDATE_SEARCH_RUN_QUERIES
+        - COMPOSITION ORDER (validate before traverse)
+        - S11 E2E boundary comment
+      verdict: pseudo-code, tests (traceability.tests), and lib/treegrep/search_run.rb + search_root.rb comments share REQ/ARCH/IMPL token set
+      e2e_only_blocks: none; s11_phase_h documents e2e_only false and e2e_only_reason N/A
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      treegrep_search_run: search_run_test.rb — unit predicates and EmptySearchQueriesError without FS
+      treegrep_search_root: search_run_search_root_composition_test.rb + search_run_validate_pipeline_contract_test.rb — binding order
+      filename_content_matchers: All matcher tests in full suite — no regression
+  s13_tied_code_test_sync:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-LEAP
+      - PROC-TIED_DEV_CYCLE
+    tied_verify:
+      req: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      impl: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      note: Index status set Implemented/Active after passing tests [PROC-TIED_VERIFICATION_GATED]
+    block_comments_in_code: search_run.rb and search_root.rb carry REQ/ARCH/IMPL on module, methods, and EmptySearchQueriesError

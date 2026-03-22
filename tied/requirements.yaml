@@ -1,870 +1,1042 @@
 REQ-TIED_SETUP:
-  name: "TIED Methodology Setup"
-  category: "Functional"
-  priority: "P0"
-  status: "Implemented"
+  name: TIED Methodology Setup
+  category: Functional
+  priority: P0
+  status: Implemented
   rationale:
-    why: "To ensure traceability of intent from requirements to code and to maintain a consistent development process"
+    why: To ensure traceability of intent from requirements to code and to maintain a consistent development process
     problems_solved:
-      - "Loss of intent during development lifecycle"
-      - "Difficulty tracking requirements through architecture to implementation"
-      - "Inconsistent documentation practices across projects"
+      - Loss of intent during development lifecycle
+      - Difficulty tracking requirements through architecture to implementation
+      - Inconsistent documentation practices across projects
     benefits:
-      - "Complete traceability from requirements to code"
-      - "Consistent development methodology"
-      - "AI-friendly documentation structure"
+      - Complete traceability from requirements to code
+      - Consistent development methodology
+      - AI-friendly documentation structure
   satisfaction_criteria:
-    - criterion: "tied/ directory exists with proper structure"
-    - criterion: "All required documentation files exist and are populated from templates"
-      metric: "requirements.yaml, architecture-decisions.yaml, implementation-decisions.yaml, semantic-tokens.yaml, semantic-tokens.md, processes.md all present"
-    - criterion: "Base files properly configured"
-      metric: ".cursorrules contains TIED rules, AGENTS.md contains canonical AI agent instructions"
-    - criterion: "Detail directories exist"
-      metric: "requirements/, architecture-decisions/, implementation-decisions/ directories present"
+    - criterion: tied/ directory exists with proper structure
+    - criterion: All required documentation files exist and are populated from templates
+      metric: requirements.yaml, architecture-decisions.yaml, implementation-decisions.yaml, semantic-tokens.yaml, semantic-tokens.md, processes.md all present
+    - criterion: Base files properly configured
+      metric: .cursorrules contains TIED rules, AGENTS.md contains canonical AI agent instructions
+    - criterion: Detail directories exist
+      metric: requirements/, architecture-decisions/, implementation-decisions/ directories present
   validation_criteria:
-    - method: "Manual verification"
-      coverage: "File existence checks for all required files and directories"
-    - method: "AI agent acknowledgment"
-      coverage: "Agent responds with 'Observing AI principles!' confirming rules are loaded"
-    - method: "Structure validation"
-      coverage: "All index files have corresponding detail directories with proper naming"
+    - method: Manual verification
+      coverage: File existence checks for all required files and directories
+    - method: AI agent acknowledgment
+      coverage: Agent responds with 'Observing AI principles!' confirming rules are loaded
+    - method: Structure validation
+      coverage: All index files have corresponding detail directories with proper naming
   traceability:
     architecture:
-      - "ARCH-TIED_STRUCTURE"
+      - ARCH-TIED_STRUCTURE
     implementation:
-      - "IMPL-TIED_FILES"
+      - IMPL-TIED_FILES
     tests:
-      - "Manual verification checklists"
+      - Manual verification checklists
     code_annotations:
-      - "IMPL-TIED_FILES"
-      - "ARCH-TIED_STRUCTURE"
-      - "REQ-TIED_SETUP"
+      - IMPL-TIED_FILES
+      - ARCH-TIED_STRUCTURE
+      - REQ-TIED_SETUP
   related_requirements:
     depends_on: []
     related_to: []
     supersedes: []
-  detail_file: "requirements/REQ-TIED_SETUP.yaml"
+  detail_file: requirements/REQ-TIED_SETUP.yaml
   metadata:
     created:
       date: 2025-11-08T00:00:00.000Z
-      author: "AI Agent"
+      author: AI Agent
     last_updated:
       date: 2026-02-06T00:00:00.000Z
-      author: "AI Agent"
-      reason: "Restructured to v1.5.0 schema with machine-parseable fields"
+      author: AI Agent
+      reason: Restructured to v1.5.0 schema with machine-parseable fields
     last_validated:
       date: 2026-02-06T00:00:00.000Z
-      validator: "AI Agent"
-      result: "pass"
+      validator: AI Agent
+      result: pass
 REQ-MODULE_VALIDATION:
-  name: "Independent Module Validation Before Integration"
-  category: "Functional"
-  priority: "P0"
-  status: "Implemented"
+  name: Independent Module Validation Before Integration
+  category: Functional
+  priority: P0
+  status: Implemented
   rationale:
-    why: "To eliminate bugs related to code complexity by ensuring each module works correctly in isolation before combining with other modules"
+    why: To eliminate bugs related to code complexity by ensuring each module works correctly in isolation before combining with other modules
     problems_solved:
-      - "Integration complexity causing difficult-to-debug issues"
-      - "Bugs discovered too late in the development cycle"
-      - "Module contracts not properly validated before integration"
+      - Integration complexity causing difficult-to-debug issues
+      - Bugs discovered too late in the development cycle
+      - Module contracts not properly validated before integration
     benefits:
-      - "Bugs caught early before integration"
-      - "Reduced integration complexity"
-      - "Clear module boundaries and contracts"
-      - "Easier debugging by isolating issues to specific modules"
+      - Bugs caught early before integration
+      - Reduced integration complexity
+      - Clear module boundaries and contracts
+      - Easier debugging by isolating issues to specific modules
   satisfaction_criteria:
-    - criterion: "All logical modules identified and documented with clear boundaries before development"
-    - criterion: "Module interfaces and contracts defined and documented"
-    - criterion: "Module validation criteria specified for each module"
-      metric: "What 'validated' means is explicitly defined"
-    - criterion: "Each module developed independently"
-    - criterion: "Each module passes independent validation before integration"
-      metric: "Unit tests with mocks, integration tests with test doubles, contract validation, edge case testing, error handling validation all passing"
-    - criterion: "Module validation results documented"
-    - criterion: "Integration tasks separate from module development tasks"
-    - criterion: "Integration only occurs after module validation passes"
-    - criterion: "Minimize code measurable only from outside testing (E2E/manual); every IMPL has test strategy (unit/integration or E2E/glue-only with documented reason)"
-    - criterion: "No non-trivial logic in entry points unless documented as glue with reason"
+    - criterion: All logical modules identified and documented with clear boundaries before development
+    - criterion: Module interfaces and contracts defined and documented
+    - criterion: Module validation criteria specified for each module
+      metric: What 'validated' means is explicitly defined
+    - criterion: Each module developed independently
+    - criterion: Each module passes independent validation before integration
+      metric: Unit tests with mocks, integration tests with test doubles, contract validation, edge case testing, error handling validation all passing
+    - criterion: Module validation results documented
+    - criterion: Integration tasks separate from module development tasks
+    - criterion: Integration only occurs after module validation passes
+    - criterion: Minimize code measurable only from outside testing (E2E/manual); every IMPL has test strategy (unit/integration or E2E/glue-only with documented reason)
+    - criterion: No non-trivial logic in entry points unless documented as glue with reason
   validation_criteria:
-    - method: "Manual verification"
-      coverage: "Modules identified and documented before development starts"
-    - method: "Automated testing"
-      coverage: "Module validation tests exist and pass before integration"
-    - method: "Code review"
-      coverage: "Integration code references validated modules"
-    - method: "Documentation review"
-      coverage: "Module validation results are documented"
-    - method: "Integration testing"
-      coverage: "Integration tests validate combined behavior of validated modules"
-    - method: "Coverage gates and gap report"
-      coverage: "IMPL traceability.tests or test_coverage_note (E2E-only with reason) for every Active IMPL"
+    - method: Manual verification
+      coverage: Modules identified and documented before development starts
+    - method: Automated testing
+      coverage: Module validation tests exist and pass before integration
+    - method: Code review
+      coverage: Integration code references validated modules
+    - method: Documentation review
+      coverage: Module validation results are documented
+    - method: Integration testing
+      coverage: Integration tests validate combined behavior of validated modules
+    - method: Coverage gates and gap report
+      coverage: IMPL traceability.tests or test_coverage_note (E2E-only with reason) for every Active IMPL
   traceability:
     architecture:
-      - "ARCH-MODULE_VALIDATION"
+      - ARCH-MODULE_VALIDATION
     implementation:
-      - "IMPL-MODULE_VALIDATION"
+      - IMPL-MODULE_VALIDATION
     tests:
-      - "testModuleName_IndependentValidation_REQ_MODULE_VALIDATION"
+      - testModuleName_IndependentValidation_REQ_MODULE_VALIDATION
     code_annotations:
-      - "REQ-MODULE_VALIDATION"
-      - "IMPL-MODULE_VALIDATION"
+      - REQ-MODULE_VALIDATION
+      - IMPL-MODULE_VALIDATION
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
+      - REQ-TIED_SETUP
     related_to: []
     supersedes: []
-  detail_file: "requirements/REQ-MODULE_VALIDATION.yaml"
+  detail_file: requirements/REQ-MODULE_VALIDATION.yaml
   metadata:
     created:
       date: 2025-01-27T00:00:00.000Z
-      author: "AI Agent"
+      author: AI Agent
     last_updated:
       date: 2026-02-06T00:00:00.000Z
-      author: "AI Agent"
-      reason: "Restructured to v1.5.0 schema with machine-parseable fields"
+      author: AI Agent
+      reason: Restructured to v1.5.0 schema with machine-parseable fields
     last_validated:
       date: 2026-02-06T00:00:00.000Z
-      validator: "AI Agent"
-      result: "pass"
+      validator: AI Agent
+      result: pass
 REQ-FEEDBACK_TO_TIED:
-  name: "Feedback to TIED (Feature Requests, Bug Reports, Methodology)"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
+  name: Feedback to TIED (Feature Requests, Bug Reports, Methodology)
+  category: Functional
+  priority: P1
+  status: Implemented
   rationale:
-    why: "Projects and users need a standard way to submit feature requests, bug reports, and methodology improvement suggestions and to report them to the TIED project"
+    why: Projects and users need a standard way to submit feature requests, bug reports, and methodology improvement suggestions and to report them to the TIED project
     problems_solved:
-      - "No structured way to collect feedback from TIED adopters"
-      - "Methodology improvements from the field are not easily reported upstream"
+      - No structured way to collect feedback from TIED adopters
+      - Methodology improvements from the field are not easily reported upstream
     benefits:
-      - "Structured feedback stored under the project TIED tree"
-      - "Export format suitable for reporting to the TIED project (e.g. GitHub issues)"
-      - "Traceability of feedback types (feature_request, bug_report, methodology_improvement)"
+      - Structured feedback stored under the project TIED tree
+      - Export format suitable for reporting to the TIED project (e.g. GitHub issues)
+      - Traceability of feedback types (feature_request, bug_report, methodology_improvement)
   satisfaction_criteria:
-    - criterion: "MCP tools allow adding feedback entries (type, title, description, optional context)"
-      metric: "tied_feedback_add creates/updates tied/feedback.yaml"
-    - criterion: "Feedback can be exported for reporting to TIED"
-      metric: "tied_feedback_export returns markdown or JSON of all entries"
+    - criterion: MCP tools allow adding feedback entries (type, title, description, optional context)
+      metric: tied_feedback_add creates/updates tied/feedback.yaml
+    - criterion: Feedback can be exported for reporting to TIED
+      metric: tied_feedback_export returns markdown or JSON of all entries
   validation_criteria:
-    - method: "Unit tests"
-      coverage: "Feedback module load/append/export and tool handlers"
-    - method: "Manual or E2E"
-      coverage: "MCP client can call tools and get valid output"
+    - method: Unit tests
+      coverage: Feedback module load/append/export and tool handlers
+    - method: Manual or E2E
+      coverage: MCP client can call tools and get valid output
   traceability:
     architecture:
-      - "ARCH-FEEDBACK_STORAGE"
+      - ARCH-FEEDBACK_STORAGE
     implementation:
-      - "IMPL-MCP_FEEDBACK_TOOLS"
+      - IMPL-MCP_FEEDBACK_TOOLS
     tests:
-      - "feedback.test.ts"
+      - feedback.test.ts
     code_annotations:
-      - "IMPL-MCP_FEEDBACK_TOOLS"
-      - "ARCH-FEEDBACK_STORAGE"
-      - "REQ-FEEDBACK_TO_TIED"
+      - IMPL-MCP_FEEDBACK_TOOLS
+      - ARCH-FEEDBACK_STORAGE
+      - REQ-FEEDBACK_TO_TIED
   related_requirements:
     depends_on: []
     related_to:
-      - "REQ-TIED_SETUP"
+      - REQ-TIED_SETUP
     supersedes: []
-  detail_file: "requirements/REQ-FEEDBACK_TO_TIED.yaml"
+  detail_file: requirements/REQ-FEEDBACK_TO_TIED.yaml
   metadata:
     created:
       date: 2026-03-03T00:00:00.000Z
-      author: "AI Agent"
+      author: AI Agent
     last_updated:
       date: 2026-03-03T00:00:00.000Z
-      author: "AI Agent"
-      reason: "Initial creation"
+      author: AI Agent
+      reason: Initial creation
     last_validated:
       date: 2026-03-03T00:00:00.000Z
-      validator: "AI Agent"
-      result: "pass"
+      validator: AI Agent
+      result: pass
 REQ-TREEGREP_DEFAULT_SEARCH_ROOT:
-  name: "Default search root"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "When no search root path is supplied or the path is empty, the effective search root is the process current working directory (absolute). The run summary must report that effective root. Shell alias and bare environment-variable expansion in paths are out of scope."
+  name: Default search root
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When no search root path is supplied or the path is empty, the effective search root is the process current working directory (absolute). The run summary must report that effective root. Shell alias and bare environment-variable expansion in paths are out of scope.
   rationale:
-    why: "Directory searches must have a predictable anchor and the user must see which tree was searched."
+    why: Directory searches must have a predictable anchor and the user must see which tree was searched.
     problems_solved:
-      - "Ambiguous scope when root is omitted"
-      - "Opaque summaries that omit the actual search base"
+      - Ambiguous scope when root is omitted
+      - Opaque summaries that omit the actual search base
     benefits:
-      - "Cwd-aligned default behavior"
-      - "Transparent effective root in every run summary"
+      - Cwd-aligned default behavior
+      - Transparent effective root in every run summary
   satisfaction_criteria:
-    - criterion: "If no root path is given, the effective search root is the process current working directory"
-    - criterion: "An empty root path is treated the same as no root path"
-    - criterion: "The run summary shows the effective search root"
-    - criterion: "Files directly under the cwd are eligible (e.g. app.rb matches a file-name search for app when cwd contains app.rb)"
+    - criterion: If no root path is given, the effective search root is the process current working directory
+    - criterion: An empty root path is treated the same as no root path
+    - criterion: The run summary shows the effective search root
+    - criterion: Files directly under the cwd are eligible (e.g. app.rb matches a file-name search for app when cwd contains app.rb)
   validation_criteria:
-    - method: "Automated test"
-      coverage: "Fixture cwd with app.rb; run name search without root; expect match and summary includes cwd as effective root"
-    - method: "Automated test"
-      coverage: "Run with empty string root; same behavior as omitted root"
+    - method: Automated test
+      coverage: Fixture cwd with app.rb; run name search without root; expect match and summary includes cwd as effective root
+    - method: Automated test
+      coverage: Run with empty string root; same behavior as omitted root
   traceability:
     architecture:
-      - "ARCH-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
     implementation:
-      - "IMPL-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
     tests:
-      - "test_effective_search_root_empty_string_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT"
-      - "test_effective_search_root_whitespace_only_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT"
-      - "test_effective_search_root_nil_process_cwd_raises_invalid_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT"
-      - "test_validate_process_cwd_non_directory_absolute_path_raises_invalid_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT"
-      - "test_effective_search_root_unresolvable_process_cwd_raises_invalid_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT"
-      - "test_pipeline_effective_search_root_then_attach_summary_REQ_TREEGREP_DEFAULT_SEARCH_ROOT"
-      - "test_pipeline_unresolvable_process_cwd_aborts_before_attach_and_traverse_REQ_TREEGREP_DEFAULT_SEARCH_ROOT"
-      - "test_pipeline_nil_process_cwd_aborts_before_attach_and_traverse_REQ_TREEGREP_DEFAULT_SEARCH_ROOT"
-      - "test_pipeline_file_as_process_cwd_aborts_before_attach_and_traverse_REQ_TREEGREP_DEFAULT_SEARCH_ROOT"
-      - "test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - test_effective_search_root_empty_string_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_effective_search_root_whitespace_only_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_effective_search_root_nil_process_cwd_raises_invalid_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_validate_process_cwd_non_directory_absolute_path_raises_invalid_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_effective_search_root_unresolvable_process_cwd_raises_invalid_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_pipeline_effective_search_root_then_attach_summary_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_pipeline_unresolvable_process_cwd_aborts_before_attach_and_traverse_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_pipeline_nil_process_cwd_aborts_before_attach_and_traverse_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_pipeline_file_as_process_cwd_aborts_before_attach_and_traverse_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+      - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
     code_annotations:
-      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
-      - "ARCH-TREEGREP_DEFAULT_SEARCH_ROOT"
-      - "IMPL-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
+      - REQ-TIED_SETUP
     related_to:
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "REQ-TREEGREP_MISSING_SEARCH_ROOT"
-      - "REQ-TREEGREP_SEARCH_ROOT_DIRECTORY"
-      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
     supersedes: []
-  detail_file: "requirements/REQ-TREEGREP_DEFAULT_SEARCH_ROOT.yaml"
+  detail_file: requirements/REQ-TREEGREP_DEFAULT_SEARCH_ROOT.yaml
   metadata:
     last_updated:
       date: "2026-03-21T00:00:00.000Z"
-      author: "AI Agent"
-      reason: "related_to REQ-TREEGREP_CONTENT_TEXT_MATCH"
+      author: AI Agent
+      reason: related_to REQ-TREEGREP_CONTENT_TEXT_MATCH
 REQ-TREEGREP_EXPLICIT_SEARCH_ROOT:
-  name: "Explicit search root"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "When a non-empty root path is supplied, traversal and matches are limited to files under that directory after canonical path resolution (relative paths resolved against process cwd). The run summary shows the same canonical root. Relative and absolute spellings of the same directory yield identical match sets. Multiple roots per run are out of scope."
+  name: Explicit search root
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When a non-empty root path is supplied, traversal and matches are limited to files under that directory after canonical path resolution (relative paths resolved against process cwd). The run summary shows the same canonical root. Relative and absolute spellings of the same directory yield identical match sets. Multiple roots per run are out of scope.
   rationale:
-    why: "Users must be able to search a subtree without changing the process cwd."
+    why: Users must be able to search a subtree without changing the process cwd.
     problems_solved:
-      - "Cannot limit search to a chosen directory"
+      - Cannot limit search to a chosen directory
     benefits:
-      - "Predictable subtree scope"
-      - "Clear reporting of which root was used"
+      - Predictable subtree scope
+      - Clear reporting of which root was used
   satisfaction_criteria:
-    - criterion: "When a non-empty root path is given, only files under that directory (after canonical resolution) are eligible to match"
-    - criterion: "The run summary shows the effective root path used for the search (the provided root, canonically represented)"
-    - criterion: "A relative root and an absolute root that denote the same directory yield the same match set"
+    - criterion: When a non-empty root path is given, only files under that directory (after canonical resolution) are eligible to match
+    - criterion: The run summary shows the effective root path used for the search (the provided root, canonically represented)
+    - criterion: A relative root and an absolute root that denote the same directory yield the same match set
   validation_criteria:
-    - method: "Automated test"
-      coverage: "dir_a/a.txt and dir_b/b.txt; root dir_b; name search .txt; only b.txt matches; summary shows dir_b (or canonical equivalent)"
-    - method: "Automated test"
-      coverage: "Same logical directory via relative vs absolute path; identical match sets"
+    - method: Automated test
+      coverage: dir_a/a.txt and dir_b/b.txt; root dir_b; name search .txt; only b.txt matches; summary shows dir_b (or canonical equivalent)
+    - method: Automated test
+      coverage: Same logical directory via relative vs absolute path; identical match sets
   traceability:
     architecture:
-      - "ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
     implementation:
-      - "IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
     tests:
-      - "test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
     code_annotations:
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
+      - REQ-TIED_SETUP
     related_to:
-      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
-      - "REQ-TREEGREP_MISSING_SEARCH_ROOT"
-      - "REQ-TREEGREP_SEARCH_ROOT_DIRECTORY"
-      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
-      - "REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
     supersedes: []
   supersedes: []
-  detail_file: "requirements/REQ-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml"
+  detail_file: requirements/REQ-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
   metadata:
     last_updated:
       date: "2026-03-21T00:00:00.000Z"
-      author: "AI Agent"
-      reason: "related_to REQ-TREEGREP_CONTENT_TEXT_MATCH"
+      author: AI Agent
+      reason: related_to REQ-TREEGREP_CONTENT_TEXT_MATCH
 REQ-TREEGREP_MISSING_SEARCH_ROOT:
-  name: "Missing search root path fails clearly"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "When the user supplies a non-empty search root path that does not exist on the filesystem, the run fails with an error that names that path, no matches are produced, and traversal does not run. Suggesting alternative paths is out of scope."
+  name: Missing search root path fails clearly
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When the user supplies a non-empty search root path that does not exist on the filesystem, the run fails with an error that names that path, no matches are produced, and traversal does not run. Suggesting alternative paths is out of scope.
   rationale:
-    why: "Silent failure or ambiguous errors make directory searches unsafe to script and hard to debug."
+    why: Silent failure or ambiguous errors make directory searches unsafe to script and hard to debug.
     problems_solved:
-      - "Searching a typo path appears to succeed with zero hits"
-      - "Users cannot tell which path failed"
+      - Searching a typo path appears to succeed with zero hits
+      - Users cannot tell which path failed
     benefits:
-      - "Deterministic failure"
-      - "Actionable error message"
+      - Deterministic failure
+      - Actionable error message
   satisfaction_criteria:
-    - criterion: "A non-existent explicit root path causes the run to fail"
-    - criterion: "No file matches are returned when the root path does not exist"
-    - criterion: "The error identifies the invalid root path (the user-supplied path string)"
+    - criterion: A non-existent explicit root path causes the run to fail
+    - criterion: No file matches are returned when the root path does not exist
+    - criterion: The error identifies the invalid root path (the user-supplied path string)
   validation_criteria:
-    - method: "Automated test"
-      coverage: "Absolute path under /tmp that does not exist; assert typed error message contains that path; assert traversal callback never invoked"
-    - method: "Automated test"
-      coverage: "Relative missing path from cwd; error message includes the user-supplied relative segment"
+    - method: Automated test
+      coverage: Absolute path under /tmp that does not exist; assert typed error message contains that path; assert traversal callback never invoked
+    - method: Automated test
+      coverage: Relative missing path from cwd; error message includes the user-supplied relative segment
   traceability:
     architecture:
-      - "ARCH-TREEGREP_MISSING_SEARCH_ROOT"
+      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
     implementation:
-      - "IMPL-TREEGREP_MISSING_SEARCH_ROOT"
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
     tests:
-      - "test_effective_search_root_missing_absolute_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT"
-      - "test_effective_search_root_missing_relative_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT"
-      - "test_pipeline_missing_explicit_root_aborts_before_traverse_REQ_TREEGREP_MISSING_SEARCH_ROOT"
+      - test_effective_search_root_missing_absolute_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_effective_search_root_missing_relative_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_pipeline_missing_explicit_root_aborts_before_traverse_REQ_TREEGREP_MISSING_SEARCH_ROOT
     code_annotations:
-      - "REQ-TREEGREP_MISSING_SEARCH_ROOT"
-      - "ARCH-TREEGREP_MISSING_SEARCH_ROOT"
-      - "IMPL-TREEGREP_MISSING_SEARCH_ROOT"
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
+      - REQ-TIED_SETUP
     related_to:
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
-      - "REQ-TREEGREP_SEARCH_ROOT_DIRECTORY"
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
     supersedes: []
-  detail_file: "requirements/REQ-TREEGREP_MISSING_SEARCH_ROOT.yaml"
+  detail_file: requirements/REQ-TREEGREP_MISSING_SEARCH_ROOT.yaml
   metadata:
     last_updated:
       date: "2026-03-21T00:00:00.000Z"
-      author: "AI Agent"
-      reason: "related_to REQ-TREEGREP_SEARCH_ROOT_DIRECTORY"
+      author: AI Agent
+      reason: related_to REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
 REQ-TREEGREP_SEARCH_ROOT_DIRECTORY:
-  name: "Search root must be a directory"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "When a non-empty explicit search root resolves to an existing path that is not a directory (e.g. a regular file), the run fails with an error that states a directory is required, no matches are returned, and traversal does not run. A symbolic link to a directory is treated as a directory after resolution (symlink policy). Auto-converting a file path to its parent directory is out of scope."
+  name: Search root must be a directory
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When a non-empty explicit search root resolves to an existing path that is not a directory (e.g. a regular file), the run fails with an error that states a directory is required, no matches are returned, and traversal does not run. A symbolic link to a directory is treated as a directory after resolution (symlink policy). Auto-converting a file path to its parent directory is out of scope.
   rationale:
-    why: "Using a file as a search root is ambiguous and differs from subtree search expectations."
+    why: Using a file as a search root is ambiguous and differs from subtree search expectations.
     problems_solved:
-      - "Silent or confusing behavior when the root is a file"
+      - Silent or confusing behavior when the root is a file
     benefits:
-      - "Explicit failure mode"
-      - "Clear requirement for operators"
+      - Explicit failure mode
+      - Clear requirement for operators
   satisfaction_criteria:
-    - criterion: "A file path cannot be used as the explicit search root"
-    - criterion: "No file matches are returned when the root is not a directory"
-    - criterion: "The error states that a directory is required"
+    - criterion: A file path cannot be used as the explicit search root
+    - criterion: No file matches are returned when the root is not a directory
+    - criterion: The error states that a directory is required
   validation_criteria:
-    - method: "Automated test"
-      coverage: "README.md file in cwd used as root; assert failure message requires directory"
-    - method: "Automated test"
-      coverage: "Symlink to directory as root resolves successfully to the directory"
+    - method: Automated test
+      coverage: README.md file in cwd used as root; assert failure message requires directory
+    - method: Automated test
+      coverage: Symlink to directory as root resolves successfully to the directory
   traceability:
     architecture:
-      - "ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY"
+      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
     implementation:
-      - "IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY"
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
     tests:
-      - "test_effective_search_root_file_path_requires_directory_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY"
-      - "test_effective_search_root_symlink_to_directory_resolves_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY"
-      - "test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY"
+      - test_effective_search_root_file_path_requires_directory_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_effective_search_root_symlink_to_directory_resolves_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
     code_annotations:
-      - "REQ-TREEGREP_SEARCH_ROOT_DIRECTORY"
-      - "ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY"
-      - "IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY"
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
+      - REQ-TIED_SETUP
     related_to:
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "REQ-TREEGREP_MISSING_SEARCH_ROOT"
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
     supersedes: []
-  detail_file: "requirements/REQ-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml"
+  detail_file: requirements/REQ-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml
   metadata:
     created:
       date: "2026-03-21T00:00:00.000Z"
-      author: "AI Agent"
+      author: AI Agent
     last_updated:
       date: "2026-03-21T00:00:00.000Z"
-      author: "AI Agent"
-      reason: "Implemented with tests"
+      author: AI Agent
+      reason: Implemented with tests
 REQ-TREEGREP_FILENAME_TEXT_MATCH:
-  name: "File-name literal text match"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "A search can filter files by literal text against the base file name only. Text mode uses substring matching on File.basename. An empty file-name query does not filter. Matching full path is out of scope."
+  name: File-name literal text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: A search can filter files by literal text against the base file name only. Text mode uses substring matching on File.basename. An empty file-name query does not filter. Matching full path is out of scope.
   rationale:
-    why: "Users need to find files by name without regex or content search."
+    why: Users need to find files by name without regex or content search.
     problems_solved:
-      - "Cannot narrow traversal to name substring"
+      - Cannot narrow traversal to name substring
     benefits:
-      - "Predictable literal matching"
-      - "Simple mental model"
+      - Predictable literal matching
+      - Simple mental model
   satisfaction_criteria:
-    - criterion: "In text mode the file-name query is treated as literal text (substring)"
-    - criterion: "Matching is applied to the base file name only"
-    - criterion: "A matching file is represented by its file path in results"
-    - criterion: "An empty file-name query does not filter traversed files"
+    - criterion: In text mode the file-name query is treated as literal text (substring)
+    - criterion: Matching is applied to the base file name only
+    - criterion: A matching file is represented by its file path in results
+    - criterion: An empty file-name query does not filter traversed files
   validation_criteria:
-    - method: "Automated test"
-      coverage: "report.txt vs notes.md; query report → only report.txt"
-    - method: "Automated test"
-      coverage: "my.report.txt; query .report. → match"
-    - method: "Automated test"
-      coverage: "Empty name query → no name-based exclusion"
+    - method: Automated test
+      coverage: report.txt vs notes.md; query report → only report.txt
+    - method: Automated test
+      coverage: my.report.txt; query .report. → match
+    - method: Automated test
+      coverage: Empty name query → no name-based exclusion
   traceability:
     architecture:
-      - "ARCH-TREEGREP_FILENAME_TEXT_MATCH"
+      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
     implementation:
-      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
     tests:
-      - "test_query_report_matches_report_txt_not_notes_md_REQ_TREEGREP_FILENAME_TEXT_MATCH"
-      - "test_query_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH"
-      - "test_query_does_not_match_directory_segment_in_path_REQ_TREEGREP_FILENAME_TEXT_MATCH"
-      - "test_empty_string_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH"
-      - "test_whitespace_only_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH"
-      - "test_traverse_with_report_query_returns_report_not_notes_REQ_TREEGREP_FILENAME_TEXT_MATCH"
-      - "test_traverse_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH"
-      - "test_traverse_empty_filename_query_collects_all_files_REQ_TREEGREP_FILENAME_TEXT_MATCH"
+      - test_query_report_matches_report_txt_not_notes_md_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_query_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_query_does_not_match_directory_segment_in_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_empty_string_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_whitespace_only_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_traverse_with_report_query_returns_report_not_notes_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_traverse_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_traverse_empty_filename_query_collects_all_files_REQ_TREEGREP_FILENAME_TEXT_MATCH
     code_annotations:
-      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
-      - "ARCH-TREEGREP_FILENAME_TEXT_MATCH"
-      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
+      - REQ-TIED_SETUP
     related_to:
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
-      - "REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH"
-      - "REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH"
-      - "REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
     supersedes: []
-  detail_file: "requirements/REQ-TREEGREP_FILENAME_TEXT_MATCH.yaml"
+  detail_file: requirements/REQ-TREEGREP_FILENAME_TEXT_MATCH.yaml
   metadata:
     last_updated:
       date: "2026-03-22T01:20:00.000Z"
-      author: "AI Agent"
-      reason: "related_to invalid filename regex REQ [PROC-AGENT_REQ_CHECKLIST]"
+      author: AI Agent
+      reason: related_to invalid filename regex REQ [PROC-AGENT_REQ_CHECKLIST]
 REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH:
-  name: "File-name case-sensitive text match"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "A file-name text search can require exact letter case when case_sensitive mode is selected. Non-letter characters match literally. Locale-specific case folding is out of scope."
+  name: File-name case-sensitive text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: A file-name text search can require exact letter case when case_sensitive mode is selected. Non-letter characters match literally. Locale-specific case folding is out of scope.
   traceability:
     architecture:
-      - "ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
+      - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
     implementation:
-      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
     tests:
-      - "test_report_lowercase_query_does_not_match_Report_txt_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
-      - "test_Report_query_matches_Report_txt_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
-      - "test_non_letter_query_matched_literally_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
-      - "test_default_case_sensitive_true_matches_explicit_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
-      - "test_traverse_Report_txt_case_sensitive_report_vs_Report_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
+      - test_report_lowercase_query_does_not_match_Report_txt_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - test_Report_query_matches_Report_txt_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - test_non_letter_query_matched_literally_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - test_default_case_sensitive_true_matches_explicit_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - test_traverse_Report_txt_case_sensitive_report_vs_Report_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
     code_annotations:
-      - "REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
-      - "ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
-      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
-      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
     related_to:
-      - "REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH"
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
     supersedes: []
-  detail_file: "requirements/REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH.yaml"
+  detail_file: requirements/REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH.yaml
   metadata:
     last_updated:
       date: "2026-03-21T23:45:00.000Z"
-      author: "AI Agent"
-      reason: "S04 full REQ index fields [PROC-AGENT_REQ_CHECKLIST]"
+      author: AI Agent
+      reason: S04 full REQ index fields [PROC-AGENT_REQ_CHECKLIST]
   rationale:
-    why: "Users need to distinguish names that differ only by case."
+    why: Users need to distinguish names that differ only by case.
     problems_solved:
-      - "Ambiguous matches when case should matter"
+      - Ambiguous matches when case should matter
     benefits:
-      - "Predictable exact-case behavior on basename substring"
+      - Predictable exact-case behavior on basename substring
   satisfaction_criteria:
-    - criterion: "In case_sensitive mode, letter case in the query must match the basename exactly for a substring hit"
-    - criterion: "Non-letter characters in query and basename are compared literally"
+    - criterion: In case_sensitive mode, letter case in the query must match the basename exactly for a substring hit
+    - criterion: Non-letter characters in query and basename are compared literally
   validation_criteria:
-    - method: "Automated test"
-      coverage: "Report.txt; query report → no match; query Report → match"
-    - method: "Automated test"
-      coverage: "Non-letter literal substring in basename"
+    - method: Automated test
+      coverage: Report.txt; query report → no match; query Report → match
+    - method: Automated test
+      coverage: Non-letter literal substring in basename
 REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH:
-  name: "File-name case-insensitive text match"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "A file-name text search can ignore letter case when case_sensitive is false. Results use the file's actual path and basename as reported by traversal (on-disk spelling). Ranking closer case matches is out of scope."
+  name: File-name case-insensitive text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: A file-name text search can ignore letter case when case_sensitive is false. Results use the file's actual path and basename as reported by traversal (on-disk spelling). Ranking closer case matches is out of scope.
   traceability:
     architecture:
-      - "ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
+      - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
     implementation:
-      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
     tests:
-      - "test_report_query_matches_Report_txt_when_insensitive_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
-      - "test_insensitive_still_reports_actual_basename_string_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
-      - "test_traverse_Report_txt_insensitive_query_report_returns_actual_path_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
+      - test_report_query_matches_Report_txt_when_insensitive_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - test_insensitive_still_reports_actual_basename_string_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - test_traverse_Report_txt_insensitive_query_report_returns_actual_path_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
     code_annotations:
-      - "REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
-      - "ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
-      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
-      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
     related_to:
-      - "REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH"
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
     supersedes: []
-  detail_file: "requirements/REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH.yaml"
+  detail_file: requirements/REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH.yaml
   metadata:
     last_updated:
       date: "2026-03-21T23:45:00.000Z"
-      author: "AI Agent"
-      reason: "S04 full REQ index fields [PROC-AGENT_REQ_CHECKLIST]"
+      author: AI Agent
+      reason: S04 full REQ index fields [PROC-AGENT_REQ_CHECKLIST]
   rationale:
-    why: "Users often do not remember exact capitalization of file names."
+    why: Users often do not remember exact capitalization of file names.
     problems_solved:
-      - "Missed matches when only case differs"
+      - Missed matches when only case differs
     benefits:
-      - "Familiar case-insensitive name search on basename substring"
+      - Familiar case-insensitive name search on basename substring
   satisfaction_criteria:
-    - criterion: "When insensitive mode is selected, letter case is ignored for substring matching on the basename"
-    - criterion: "Emitted file paths preserve the traversed path strings (actual on-disk casing)"
+    - criterion: When insensitive mode is selected, letter case is ignored for substring matching on the basename
+    - criterion: Emitted file paths preserve the traversed path strings (actual on-disk casing)
   validation_criteria:
-    - method: "Automated test"
-      coverage: "Report.txt; query report with insensitive → match; basename of result is Report.txt"
+    - method: Automated test
+      coverage: Report.txt; query report with insensitive → match; basename of result is Report.txt
 REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH:
-  name: "File-name smart-case text match"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "A file-name text search can use smart case: queries with no uppercase letters match case-insensitively; queries containing any uppercase letter match case-sensitively. Digits and punctuation do not affect the rule except via the uppercase-letter test. User-defined smart-case rules are out of scope."
+  name: File-name smart-case text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'A file-name text search can use smart case: queries with no uppercase letters match case-insensitively; queries containing any uppercase letter match case-sensitively. Digits and punctuation do not affect the rule except via the uppercase-letter test. User-defined smart-case rules are out of scope.'
   traceability:
     architecture:
-      - "ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH"
+      - ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
     implementation:
-      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
     tests:
-      - "test_report_smart_matches_Report_txt_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH"
-      - "test_RePort_smart_does_not_match_Report_txt_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH"
-      - "test_report1_smart_matches_Report1_txt_when_no_upper_in_query_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH"
-      - "test_Report1_smart_requires_matching_case_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH"
-      - "test_traverse_Report_txt_smart_report_vs_RePort_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH"
+      - test_report_smart_matches_Report_txt_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - test_RePort_smart_does_not_match_Report_txt_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - test_report1_smart_matches_Report1_txt_when_no_upper_in_query_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - test_Report1_smart_requires_matching_case_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - test_traverse_Report_txt_smart_report_vs_RePort_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
     code_annotations:
-      - "REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH"
-      - "ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH"
-      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
-      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
     related_to:
-      - "REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
     supersedes: []
   rationale:
-    why: "Users often type lowercase when case is unknown but want exact match when they intentionally use capitals."
+    why: Users often type lowercase when case is unknown but want exact match when they intentionally use capitals.
     problems_solved:
-      - "Too strict default vs too loose insensitive"
+      - Too strict default vs too loose insensitive
     benefits:
-      - "Familiar smart-case behavior aligned with common search tools"
+      - Familiar smart-case behavior aligned with common search tools
   satisfaction_criteria:
-    - criterion: "When smart_case mode is selected, absence of uppercase letters in the query implies case-insensitive basename substring match"
-    - criterion: "When smart_case mode is selected, presence of any uppercase letter in the query implies case-sensitive basename substring match"
-    - criterion: "Emitted paths preserve traversed path strings (actual on-disk casing)"
+    - criterion: When smart_case mode is selected, absence of uppercase letters in the query implies case-insensitive basename substring match
+    - criterion: When smart_case mode is selected, presence of any uppercase letter in the query implies case-sensitive basename substring match
+    - criterion: Emitted paths preserve traversed path strings (actual on-disk casing)
   validation_criteria:
-    - method: "Automated test"
-      coverage: "Report.txt; query report with smart_case → match; query RePort → no match; traverse composition"
-  detail_file: "requirements/REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH.yaml"
+    - method: Automated test
+      coverage: Report.txt; query report with smart_case → match; query RePort → no match; traverse composition
+  detail_file: requirements/REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH.yaml
 REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH:
-  name: "File-name regex match"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "A file-name search can interpret the query as a Ruby regular expression matched against File.basename only. A regex that matches no basenames yields no matches without error. Regex replacement and capture-group output are out of scope. Malformed pattern strings follow Ruby RegexpError behavior."
+  name: File-name regex match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: A file-name search can interpret the query as a Ruby regular expression matched against File.basename only. A regex that matches no basenames yields no matches without error. Regex replacement and capture-group output are out of scope. Malformed pattern strings follow Ruby RegexpError behavior.
   traceability:
     architecture:
-      - "ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH"
+      - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
     implementation:
-      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
     tests:
-      - "test_app_rb_regex_matches_app_rb_and_app_test_rb_not_notes_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH"
-      - "test_regex_does_not_use_parent_directory_segment_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH"
-      - "test_regex_matching_nothing_returns_no_match_without_error_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH"
-      - "test_traverse_app_rb_regex_collects_two_rb_not_notes_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH"
+      - test_app_rb_regex_matches_app_rb_and_app_test_rb_not_notes_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - test_regex_does_not_use_parent_directory_segment_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - test_regex_matching_nothing_returns_no_match_without_error_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - test_traverse_app_rb_regex_collects_two_rb_not_notes_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
     code_annotations:
-      - "REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH"
-      - "ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH"
-      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
-      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
     related_to:
-      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
     supersedes: []
   rationale:
-    why: "Users need glob-like and structural name patterns beyond literal substring."
+    why: Users need glob-like and structural name patterns beyond literal substring.
     problems_solved:
-      - "Cannot express anchored or alternation patterns as literals"
+      - Cannot express anchored or alternation patterns as literals
     benefits:
-      - "Full Ruby regexp power on basename only"
+      - Full Ruby regexp power on basename only
   satisfaction_criteria:
-    - criterion: "When regex mode is selected, the file-name query is compiled as a Regexp and matched against the basename"
-    - criterion: "When no file basename matches, the result set is empty without raising solely for that reason"
+    - criterion: When regex mode is selected, the file-name query is compiled as a Regexp and matched against the basename
+    - criterion: When no file basename matches, the result set is empty without raising solely for that reason
   validation_criteria:
-    - method: "Automated test"
-      coverage: "app.rb, app_test.rb, notes.txt with ^app.*\\.rb$; traverse composition"
-  detail_file: "requirements/REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH.yaml"
+    - method: Automated test
+      coverage: app.rb, app_test.rb, notes.txt with ^app.*\.rb$; traverse composition
+  detail_file: requirements/REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH.yaml
 REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH:
-  name: "Invalid file-name regex error"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "When file-name search uses regex mode, a syntactically invalid Ruby regexp pattern fails the run: no matches are returned, and the error clearly states that the file-name regex is invalid. The error is raised before any successful match collection (no partial results). Auto-repair of patterns is out of scope."
-  detail_file: "requirements/REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH.yaml"
+  name: Invalid file-name regex error
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'When file-name search uses regex mode, a syntactically invalid Ruby regexp pattern fails the run: no matches are returned, and the error clearly states that the file-name regex is invalid. The error is raised before any successful match collection (no partial results). Auto-repair of patterns is out of scope.'
+  detail_file: requirements/REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH.yaml
   traceability:
     architecture:
-      - "ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
+      - ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
     implementation:
-      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
     tests:
-      - "test_open_bracket_filename_regexp_bang_raises_invalid_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
-      - "test_keep_path_regex_mode_invalid_pattern_raises_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
-      - "test_filename_regexp_bang_empty_raises_argument_error_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
-      - "test_traverse_invalid_filename_regex_raises_empty_collected_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
+      - test_open_bracket_filename_regexp_bang_raises_invalid_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - test_keep_path_regex_mode_invalid_pattern_raises_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - test_filename_regexp_bang_empty_raises_argument_error_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - test_traverse_invalid_filename_regex_raises_empty_collected_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
     code_annotations:
-      - "REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
-      - "ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
-      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
   related_requirements:
     depends_on:
-      - "REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH"
-      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
+      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
     related_to:
-      - "REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH"
-      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
     supersedes: []
   rationale:
-    why: "Users must distinguish 'no files matched' from 'pattern cannot be compiled'."
+    why: Users must distinguish 'no files matched' from 'pattern cannot be compiled'.
     problems_solved:
-      - "Opaque RegexpError or silent wrong behavior"
+      - Opaque RegexpError or silent wrong behavior
     benefits:
-      - "Predictable failure with actionable wording"
+      - Predictable failure with actionable wording
   satisfaction_criteria:
-    - criterion: "Invalid pattern raises a dedicated error whose message states the file-name regex is invalid"
-    - criterion: "No file paths are emitted as matches when the run fails for invalid regex"
+    - criterion: Invalid pattern raises a dedicated error whose message states the file-name regex is invalid
+    - criterion: No file paths are emitted as matches when the run fails for invalid regex
   validation_criteria:
-    - method: "Automated test"
-      coverage: "Unit filename_regexp! and keep_path?; empty pattern ArgumentError on filename_regexp!; composition traverse + '[' before collection"
+    - method: Automated test
+      coverage: Unit filename_regexp! and keep_path?; empty pattern ArgumentError on filename_regexp!; composition traverse + '[' before collection
   metadata:
     last_updated:
       date: "2026-03-22T14:00:00.000Z"
-      author: "AI Agent"
-      reason: "S04 REQ index traceability parity [PROC-AGENT_REQ_CHECKLIST]"
+      author: AI Agent
+      reason: S04 REQ index traceability parity [PROC-AGENT_REQ_CHECKLIST]
 REQ-TREEGREP_CONTENT_TEXT_MATCH:
-  name: "Content literal text match"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "A search can return files whose contents contain a text query. In text mode the content query is a literal substring. Each content match yields file path, 1-based line number, and the matching line text. Files with no matching line are omitted when the content filter is active. An empty or whitespace-only content query does not filter by content. Context lines before or after a match are out of scope."
+  name: Content literal text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: A search can return files whose contents contain a text query. In text mode the content query is a literal substring. Each content match yields file path, 1-based line number, and the matching line text. Files with no matching line are omitted when the content filter is active. An empty or whitespace-only content query does not filter by content. Context lines before or after a match are out of scope. Regex content mode is [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH].
   traceability:
     architecture:
-      - "ARCH-TREEGREP_CONTENT_TEXT_MATCH"
-      - "ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
-      - "ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
-      - "ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
-      - "ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
+      - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
     implementation:
-      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
     tests:
-      - "test_user_id_query_matches_line_REQ_TREEGREP_CONTENT_TEXT_MATCH"
-      - "test_no_match_returns_empty_REQ_TREEGREP_CONTENT_TEXT_MATCH"
-      - "test_dot_in_query_is_literal_not_regex_REQ_TREEGREP_CONTENT_TEXT_MATCH"
-      - "test_multiple_matching_lines_REQ_TREEGREP_CONTENT_TEXT_MATCH"
-      - "test_content_filter_inactive_for_empty_and_whitespace_REQ_TREEGREP_CONTENT_TEXT_MATCH"
-      - "test_matches_in_file_empty_query_raises_REQ_TREEGREP_CONTENT_TEXT_MATCH"
-      - "test_traverse_user_id_query_returns_hit_with_path_line_REQ_TREEGREP_CONTENT_TEXT_MATCH"
-      - "test_traverse_empty_content_query_collects_all_paths_REQ_TREEGREP_CONTENT_TEXT_MATCH"
+      - test_user_id_query_matches_line_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_no_match_returns_empty_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_dot_in_query_is_literal_not_regex_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_multiple_matching_lines_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_content_filter_inactive_for_empty_and_whitespace_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_matches_in_file_empty_query_raises_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_traverse_user_id_query_returns_hit_with_path_line_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - test_traverse_empty_content_query_collects_all_paths_REQ_TREEGREP_CONTENT_TEXT_MATCH
     code_annotations:
-      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
-      - "ARCH-TREEGREP_CONTENT_TEXT_MATCH"
-      - "ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
-      - "ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
-      - "ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
-      - "ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
-      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
+      - REQ-TIED_SETUP
     related_to:
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
-      - "REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
     supersedes: []
-  detail_file: "requirements/REQ-TREEGREP_CONTENT_TEXT_MATCH.yaml"
+  detail_file: requirements/REQ-TREEGREP_CONTENT_TEXT_MATCH.yaml
 REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH:
-  name: "Content case-sensitive text match"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "A content text search can require exact letter case when case_sensitive mode is selected. Non-letter characters match literally. Reported hit lines use original file line text. Locale-specific case folding is out of scope."
+  name: Content case-sensitive text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: A content text search can require exact letter case when case_sensitive mode is selected. Non-letter characters match literally. Reported hit lines use original file line text. Locale-specific case folding is out of scope.
   traceability:
     architecture:
-      - "ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
+      - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
     implementation:
-      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
     tests:
-      - "test_token_query_does_not_match_Token_line_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
-      - "test_Token_query_matches_Token_line_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
-      - "test_matching_line_is_original_file_content_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
-      - "test_default_case_sensitive_true_same_as_explicit_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
-      - "test_non_letter_query_matched_literally_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
-      - "test_traverse_Token_line_token_query_no_hit_Token_query_hit_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
+      - test_token_query_does_not_match_Token_line_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - test_Token_query_matches_Token_line_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - test_matching_line_is_original_file_content_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - test_default_case_sensitive_true_same_as_explicit_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - test_non_letter_query_matched_literally_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - test_traverse_Token_line_token_query_no_hit_Token_query_hit_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
     code_annotations:
-      - "REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
-      - "ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
-      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
-      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
     related_to:
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
-      - "REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
     supersedes: []
-  detail_file: "requirements/REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH.yaml"
+  detail_file: requirements/REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH.yaml
 REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH:
-  name: "Content case-insensitive text match"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "A content text search can ignore letter case when case_sensitive is false. Hit records use the original line text from the file (on-disk spelling). Highlighting the matched substring is out of scope."
+  name: Content case-insensitive text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: A content text search can ignore letter case when case_sensitive is false. Hit records use the original line text from the file (on-disk spelling). Highlighting the matched substring is out of scope.
   traceability:
     architecture:
-      - "ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
+      - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
     implementation:
-      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
     tests:
-      - "test_token_query_matches_Token_line_when_insensitive_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
-      - "test_insensitive_hit_line_preserves_original_case_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
-      - "test_traverse_Token_line_insensitive_token_query_finds_original_line_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
+      - test_token_query_matches_Token_line_when_insensitive_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - test_insensitive_hit_line_preserves_original_case_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - test_traverse_Token_line_insensitive_token_query_finds_original_line_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
     code_annotations:
-      - "REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
-      - "ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
-      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
-      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
     related_to:
-      - "REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
     supersedes: []
-  detail_file: "requirements/REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH.yaml"
+  detail_file: requirements/REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH.yaml
 REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH:
-  name: "Content smart-case text match"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "A content text search can use smart case: queries with no uppercase letters match case-insensitively; queries containing any uppercase letter match case-sensitively. Digits and punctuation follow the uppercase-letter rule only. User-defined smart-case rules are out of scope."
+  name: Content smart-case text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'A content text search can use smart case: queries with no uppercase letters match case-insensitively; queries containing any uppercase letter match case-sensitively. Digits and punctuation follow the uppercase-letter rule only. User-defined smart-case rules are out of scope.'
   traceability:
     architecture:
-      - "ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
+      - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
     implementation:
-      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
     tests:
-      - "test_token_smart_matches_Token_line_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
-      - "test_TOken_smart_does_not_match_Token_line_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
-      - "test_tok3n_smart_matches_Tok3n_line_when_no_upper_in_query_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
-      - "test_Tok3n_smart_requires_matching_case_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
-      - "test_smart_case_true_ignores_case_sensitive_true_for_lowercase_query_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
-      - "test_smart_case_true_ignores_case_sensitive_false_when_query_has_upper_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
-      - "test_traverse_Token_line_smart_token_vs_TOken_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
+      - test_token_smart_matches_Token_line_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_TOken_smart_does_not_match_Token_line_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_tok3n_smart_matches_Tok3n_line_when_no_upper_in_query_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_Tok3n_smart_requires_matching_case_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_smart_case_true_ignores_case_sensitive_true_for_lowercase_query_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_smart_case_true_ignores_case_sensitive_false_when_query_has_upper_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - test_traverse_Token_line_smart_token_vs_TOken_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
     code_annotations:
-      - "REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
-      - "ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
-      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
-      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
     related_to:
-      - "REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
     supersedes: []
-  detail_file: "requirements/REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH.yaml"
+  detail_file: requirements/REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH.yaml
 REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH:
-  name: "Content max file size for text scan"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "A content text scan can skip files whose on-disk size is at or above a configured byte limit. When the limit applies, those files produce no content matches and are omitted when the content filter is active. When no limit is configured, behavior matches REQ-TREEGREP_CONTENT_TEXT_MATCH without size filtering."
+  name: Content max file size for text scan
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: A content text scan can skip files whose on-disk size is at or above a configured byte limit. When the limit applies, those files produce no content matches and are omitted when the content filter is active. When no limit is configured, behavior matches REQ-TREEGREP_CONTENT_TEXT_MATCH without size filtering.
   traceability:
     architecture:
-      - "ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
+      - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
     implementation:
-      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
     tests:
-      - "test_matches_in_file_respects_max_file_bytes_REQ_TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
-      - "test_traverse_skips_oversize_file_for_content_REQ_TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
+      - test_matches_in_file_respects_max_file_bytes_REQ_TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - test_traverse_skips_oversize_file_for_content_REQ_TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
     code_annotations:
-      - "REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
-      - "ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
-      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
-      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
     related_to:
-      - "REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
-      - "REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
     supersedes: []
-  detail_file: "requirements/REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH.yaml"
+  detail_file: requirements/REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH.yaml
+REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH:
+  name: Content regex match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'A search can return files whose contents match a regular expression. In regex mode the content query is compiled as a Ruby Regexp and matched per line. Each hit yields file path, 1-based line number, and the full matching line text. A regex that matches no lines yields no matches without error. Capture-group values in results are out of scope. Invalid patterns: REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH.'
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    tests:
+      - test_port_digit_class_matches_line_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
+      - test_regex_matching_no_line_returns_empty_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
+      - test_dot_in_regex_matches_any_char_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
+      - test_regexp_keyword_uses_passed_regexp_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
+      - test_traverse_content_regex_port_digit_finds_line_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH.yaml
+REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH:
+  name: Invalid content regex error
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'When content search uses regex mode, a syntactically invalid Ruby regexp pattern fails the run: no matches are returned, and the error clearly states that the content regex is invalid. The error is raised before any line reads or partial hit collection. Auto-repair of patterns is out of scope.'
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    tests:
+      - test_open_paren_content_regexp_bang_raises_invalid_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+      - test_matches_in_file_regex_mode_invalid_pattern_raises_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+      - test_invalid_regex_raises_before_any_line_read_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+      - test_content_regexp_bang_valid_returns_regexp_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+      - test_content_regexp_bang_empty_raises_argument_error_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+      - test_invalid_regex_raises_even_when_file_over_max_bytes_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+      - test_traverse_invalid_content_regex_raises_empty_hits_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH.yaml
+REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH:
+  name: Content default binary skip
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'In the default binary policy, content search does not read binary files for matches: a prefix sniff treats files with a NUL in the first 8KiB or invalid UTF-8 in that prefix as binary and yields no content hits. Skipped binary files do not appear as content matches. include_binary true opts into scanning those files. File-name-only search is unchanged and may still match binary paths by name. Detecting MIME types or format names in output is out of scope.'
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    tests:
+      - test_nul_byte_file_skipped_default_policy_even_when_query_matches_later_line_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - test_include_binary_searches_file_with_nul_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - test_invalid_utf8_prefix_skipped_by_default_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - test_plain_utf8_text_not_skipped_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - test_regex_mode_respects_binary_skip_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - test_traverse_skips_binary_body_hits_text_sibling_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+    supersedes: []
+  detail_file: requirements/REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH.yaml
+REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
+  name: Name-only or content-only search queries
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: A search run must use at least one of a file-name query or a content query (each defined as non-empty after strip). With only a file-name query, only file-name matching applies and content is not used to include or exclude files. With only a content query, only content matching applies and an empty file-name query does not filter by name. With neither query active, the run fails with a clear error and does not treat the run as listing every file under the root. Combined AND/OR logic for both queries is out of scope (separate REQs).
+  rationale:
+    why: Users need to search by name alone or by file contents alone without being forced to supply both, while avoiding accidental full-tree scans.
+    problems_solved:
+      - Empty both queries currently allows enumerating all paths in ad hoc composition
+      - Unclear run contract when only one dimension matters
+    benefits:
+      - Explicit valid search states
+      - Predictable errors for invalid empty runs
+  satisfaction_criteria:
+    - criterion: When the file-name query is active and the content query is inactive, results follow file-name matching only
+    - criterion: When the content query is active and the file-name query is inactive, results follow content matching only with no name-based exclusion from an empty name query
+    - criterion: When both queries are inactive (empty or whitespace-only after strip), the run fails with a clear error and does not complete a successful full-tree listing as the outcome
+    - criterion: When both queries are active, behavior is defined only insofar as it does not contradict single-query modes; AND/OR combination is deferred to dedicated requirements
+  validation_criteria:
+    - method: Automated test
+      coverage: 'Name-only: file matches name but not content is still returned'
+    - method: Automated test
+      coverage: 'Content-only: file matches content but not file-name pattern is still returned'
+    - method: Automated test
+      coverage: 'Neither query: error, no successful enumerate-all-files result'
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    tests:
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+      - test_validate_search_run_queries_wired_into_search_root_before_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_name_query_active_false_for_empty_and_whitespace_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_name_query_active_true_when_non_empty_after_strip_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_content_query_active_matches_content_filter_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validate_raises_when_both_queries_inactive_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validate_no_raise_when_only_name_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validate_no_raise_when_only_content_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_both_queries_inactive_raises_before_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_name_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_content_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T18:30:00.000Z"
+      author: AI Agent
+      reason: S13 TIED sync traceability.tests [PROC-AGENT_REQ_CHECKLIST]
+  detail_file: requirements/REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml

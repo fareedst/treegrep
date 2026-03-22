@@ -1,0 +1,48 @@
+ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH:
+  name: "Default binary skip for content scan"
+  status: "Active"
+  cross_references:
+    - "REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+    - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_TEXT_MATCH"
+  rationale:
+    why: "Keep content scan aligned with UTF-8 line iteration and avoid binary false positives."
+    alternatives_considered:
+      - name: "MIME sniff only"
+        rejected_reason: "Out of scope; prefix NUL/UTF-8 is cheap and predictable"
+    benefits:
+      - "8192-byte cap; no change to filename module"
+  decision: "matches_in_file(include_binary: false by default) runs content_file_sniff_binary? after max-bytes skip and before File.foreach: File.binread first min(size,8192) bytes; NUL → binary; else sample.force_encoding(UTF-8) valid_encoding? false → binary; empty file → not binary. include_binary true skips sniff."
+  implementation_approach:
+    summary: "Private content_file_sniff_binary?(path) on ContentTextMatch singleton; BINARY_SNIFF_PREFIX_BYTES 8192."
+    details:
+      - "lib/treegrep/content_text_match.rb"
+  traceability:
+    requirements:
+      - "REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+    tests:
+      - "test_nul_byte_file_skipped_default_policy_even_when_query_matches_later_line_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "test_include_binary_searches_file_with_nul_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "test_invalid_utf8_prefix_skipped_by_default_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "test_plain_utf8_text_not_skipped_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "test_regex_mode_respects_binary_skip_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "test_traverse_skips_binary_body_hits_text_sibling_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+    code_annotations:
+      - "ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+  related_decisions:
+    depends_on:
+      - "REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+    informs:
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+    see_also:
+      - "ARCH-TREEGREP_CONTENT_TEXT_MATCH"
+      - "ARCH-TREEGREP_FILENAME_TEXT_MATCH"
+  metadata:
+    last_updated:
+      date: "2026-03-21T18:00:00.000Z"
+      author: "AI Agent"
+      reason: "S17 ARCH default binary skip [PROC-AGENT_REQ_CHECKLIST]"
