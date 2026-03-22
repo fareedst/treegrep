@@ -1,0 +1,27 @@
+REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH:
+  name: Invert content text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'content_match_options invert_match negates content eligibility at the run level: paths with positive content hits are excluded; paths with no hits after a real scan are included. Validation requires an active content query when invert_match is true. Binary-skipped and byte-capped paths must not be conflated with scanned-empty under invert (nil vs []). Non-matching line excerpts are out of scope.'
+  boundary_conditions:
+    - 'Default binary skip or byte cap suppresses line reads: matches_in_file returns nil when invert_match is true'
+    - 'invert_match without active content query: InvalidSearchRunOptionError'
+  out_of_scope:
+    - Line excerpts or highlighting for lines that do not match the query
+  satisfaction_criteria:
+    - criterion: Given a.txt contains the query and b.txt does not, content search with invert_match true yields b.txt eligible and a.txt not
+    - criterion: Given a file skipped as binary under default policy, it is not eligible solely because invert is on
+  validation_criteria:
+    - method: Automated test
+      coverage: ContentTextMatch.matches_in_file; SearchRun.validate_search_run_queries!; SearchMatch + traverse composition
+  related_requirements:
+    depends_on:
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH

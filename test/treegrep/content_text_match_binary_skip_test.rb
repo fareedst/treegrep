@@ -6,12 +6,12 @@ require_relative "../../lib/treegrep/content_text_match"
 # test group: default binary skip for content — REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
 class ContentTextMatchBinarySkipTest < Minitest::Test
   # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH]
-  # How: Example 1 — NUL in body; query would match a later line if scanned; default policy skips entire file → no hits.
+  # How: REQ example 1 — image.png binary (NUL in prefix); bytes resemble query on a later line; default include_binary false → no content hits.
   def test_nul_byte_file_skipped_default_policy_even_when_query_matches_later_line_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
     Dir.mktmpdir do |dir|
       path = File.join(dir, "image.png")
       File.binwrite(path, "prefix\0junk\nneedle\n")
-      assert_empty Treegrep::ContentTextMatch.matches_in_file(path, "needle", include_binary: false)
+      assert_empty Treegrep::ContentTextMatch.matches_in_file(path, "needle", regex: false, smart_case: false, include_binary: false)
     end
   end
 
@@ -20,7 +20,7 @@ class ContentTextMatchBinarySkipTest < Minitest::Test
     Dir.mktmpdir do |dir|
       path = File.join(dir, "blob.bin")
       File.binwrite(path, "x\0y\nneedle\n")
-      hits = Treegrep::ContentTextMatch.matches_in_file(path, "needle", include_binary: true)
+      hits = Treegrep::ContentTextMatch.matches_in_file(path, "needle", regex: false, smart_case: false, include_binary: true)
       assert_equal 1, hits.size
       assert_equal 2, hits.first[:line_number]
       assert_equal "needle", hits.first[:line]
@@ -33,7 +33,7 @@ class ContentTextMatchBinarySkipTest < Minitest::Test
       path = File.join(dir, "bad.txt")
       # Lone high bit starter — invalid UTF-8; no NUL required.
       File.binwrite(path, "\xC3\x28needle")
-      assert_empty Treegrep::ContentTextMatch.matches_in_file(path, "needle", include_binary: false)
+      assert_empty Treegrep::ContentTextMatch.matches_in_file(path, "needle", regex: false, smart_case: false, include_binary: false)
     end
   end
 
@@ -42,7 +42,7 @@ class ContentTextMatchBinarySkipTest < Minitest::Test
     Dir.mktmpdir do |dir|
       path = File.join(dir, "a.txt")
       File.write(path, "needle here\n")
-      hits = Treegrep::ContentTextMatch.matches_in_file(path, "needle", include_binary: false)
+      hits = Treegrep::ContentTextMatch.matches_in_file(path, "needle", regex: false, smart_case: false, include_binary: false)
       refute_empty hits
     end
   end

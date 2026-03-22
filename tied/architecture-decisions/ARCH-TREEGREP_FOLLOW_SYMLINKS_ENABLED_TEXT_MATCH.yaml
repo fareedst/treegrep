@@ -1,0 +1,11 @@
+ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH:
+  name: 'Architecture: follow symlinks enabled'
+  status: Active
+  decision: search_find_each pushes [dev, ino] from File.stat(directory) before listing children; if pair already in stack, skip recursion (cycle). Pop in ensure after children. Works with follow_symlinks true; no-op duplicate paths for follow_symlinks false symlink dirs (not recursed).
+  cross_references:
+    - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+  alternatives_considered:
+    - option: Track only path strings
+      rejected_because: Same directory via different symlink paths would false-positive

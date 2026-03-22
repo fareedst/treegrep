@@ -1,0 +1,32 @@
+REQ-TREEGREP_MODIFIED_TIME_RANGE:
+  name: "Modified-time closed range"
+  category: "Functional"
+  priority: "P1"
+  status: "Implemented"
+  description: "Composition of lower and upper mtime gates when both bounds and time_field :modified are set; validate_modified_time_closed_range! enforces lower <= upper after coercion."
+  boundary_conditions:
+    - "Equal bounds form a valid degenerate closed range"
+    - "Invalid range when lower > upper"
+  out_of_scope:
+    - "Half-open [a,b) or (a,b] semantics"
+  satisfaction_criteria:
+    - criterion: "Both bounds apply together as a closed range when time_field is :modified"
+    - criterion: "Conflicting bounds fail before Find.find"
+  example_acceptance:
+    given: "a.txt 2025-12-31, b.txt 2026-01-10, c.txt 2026-02-01"
+    when: "after_time 2026-01-01 and before_time 2026-01-31 on modified"
+    then: "only b.txt is eligible"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "calendar example; invalid range; validated traverse; equal bounds"
+  related_requirements:
+    depends_on:
+      - "REQ-TIED_SETUP"
+      - "REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND"
+      - "REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND"
+    related_to:
+      - "REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND"
+      - "REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND"
+      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "REQ-TREEGREP_CREATED_TIME_BOUNDS"
+      - "REQ-TREEGREP_DATE_ONLY_TIME_BOUND"

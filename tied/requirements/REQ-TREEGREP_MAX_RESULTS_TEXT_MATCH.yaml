@@ -1,0 +1,23 @@
+REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH:
+  name: Maximum search result count
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: Optional max_results caps how many matching file paths are yielded; traversal stops once the cap is reached. Unset max_results preserves full enumeration.
+  boundary_conditions:
+    - max_results 0 — InvalidMaxResultsError before any traverse callback
+  out_of_scope:
+    - Count or reporting of matches not returned beyond the cap
+  satisfaction_criteria:
+    - criterion: Given ten files that match, max_results 3 yields exactly three matching paths
+  validation_criteria:
+    - method: Automated test
+      coverage: SearchRun.validate_max_results!; SearchRoot.each_matching_path_after_validating_queries
+  related_requirements:
+    depends_on:
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH

@@ -1,0 +1,53 @@
+REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH:
+  name: YAML output mode for search results
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'When output_mode is :yaml (validate_output_mode!), serialized output is valid YAML. The document includes search_summary (effective_search_root and applied_filters listing filename_query, content_query, and match_logic) and a matches array with the same shape as JSON structured output (kind filename or content; content rows include path, line_number, line). Zero matches yield matches: []. Key ordering in the serialized stream is not guaranteed beyond what tests assert. Schema version negotiation is out of scope.'
+  boundary_conditions:
+    - Zero matches still produce parseable YAML with an empty matches sequence
+  out_of_scope:
+    - Guaranteed key ordering in YAML stream
+    - CLI wiring
+  satisfaction_criteria:
+    - criterion: YAML.safe_load succeeds and exposes search_summary and matches
+    - criterion: applied_filters reflect the queries and match_logic passed to the formatter
+  example_acceptance:
+    given: one content match exists
+    when: the search is run with output_mode yaml (format_yaml_search_output)
+    then: the output is valid YAML containing the match and the applied filters
+  validation_criteria:
+    - method: Automated test
+      coverage: yaml_output_search_test.rb; SearchRun.format_yaml_search_output; build_yaml_search_document; validate_output_mode!
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    tests:
+      - test_yaml_content_match_includes_filters_and_hit_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - test_yaml_zero_matches_valid_document_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - test_validate_output_mode_yaml_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+      - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-22T00:00:00.000Z"
+      author: AI Agent
+      reason: '[62] YAML output mode'

@@ -1,0 +1,32 @@
+REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
+  name: Hidden files and dot-directories excluded by default
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'Default traverse_for_search uses include_hidden false: prune directories whose relative path has a dot-prefixed segment; skip files whose relative path has such a segment. include_hidden true disables this filter. Segment rule: start_with?(''.'') and not ''.'' or ''..''.'
+  boundary_conditions:
+    - Non-hidden file in non-hidden directories remains eligible
+    - Search root directory itself is not treated as hidden
+  out_of_scope:
+    - Platform-specific hidden attributes (e.g. Windows)
+    - Changing what counts as hidden beyond dot-prefix segments
+  satisfaction_criteria:
+    - criterion: With default settings, .env at the root and src/.cache/a.txt are not yielded
+    - criterion: With include_hidden true, those paths may be yielded
+  example_acceptance:
+    given: .env and src/.cache/a.txt exist
+    when: default hidden-file behavior
+    then: .env and src/.cache/a.txt are not eligible
+  validation_criteria:
+    - method: Automated test
+      coverage: SearchRoot.traverse_for_search and traverse_for_search_after_validating_queries
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    related_to:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - REQ-TREEGREP_INCLUDE_HIDDEN_FILES

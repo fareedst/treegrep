@@ -1,0 +1,16 @@
+ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
+  name: "Git staged-and-modified scope (architecture)"
+  status: "Active"
+  cross_references:
+    requirements:
+      - "REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+  rationale: "Set union of authoritative staged and unstaged-tracked path lists matches eligibility for either kind of change without duplicate traversal."
+  constraints:
+    - "Paths relative to repo toplevel from both diffs"
+    - "Same work-tree resolution as other git_scope modes"
+  alternatives_considered:
+    - option: "git status --porcelain"
+      rejected_because: "combining two name-only diffs reuses existing staged and modified-unstaged semantics without parsing status columns"

@@ -1,0 +1,36 @@
+REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH:
+  name: Commit-range scope rejects history_content_source commit_snapshot
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When git_scope is :commit_range and history_content_source is :commit_snapshot, the run fails before traversal with an unsupported-option error (SearchRun::UnsupportedSearchRunOptionError), distinct from invalid-option (InvalidSearchRunOptionError). Path-based matching and working-tree content for commit_range remain unchanged. Historical snapshot content across a commit range is explicitly out of scope until defined.
+  boundary_conditions:
+    - Valid commit_range (e.g. main..feature) with commit_snapshot still fails with unsupported-option
+  out_of_scope:
+    - Aggregating or choosing per-path commit blobs across a range
+  satisfaction_criteria:
+    - criterion: commit_range + commit_snapshot raises UnsupportedSearchRunOptionError with a message indicating unsupported combination
+  example_acceptance:
+    given: a valid commit range main..feature
+    when: a content search runs with history_content_source commit_snapshot and git_scope commit_range
+    then: the run fails with unsupported-option (UnsupportedSearchRunOptionError)
+  validation_criteria:
+    - method: Automated test
+      coverage: search_run_test.rb; git_commit_range_scope_test.rb
+  traceability:
+    tests:
+      - test_commit_range_commit_snapshot_raises_unsupported_search_run_option_REQ_TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+      - test_validate_history_content_source_commit_snapshot_only_with_specific_commit_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    related_to: []
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+      reason: '[58] Commit snapshot content not available for commit range'

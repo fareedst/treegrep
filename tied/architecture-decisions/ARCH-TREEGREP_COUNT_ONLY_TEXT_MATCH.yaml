@@ -1,0 +1,10 @@
+ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH:
+  name: 'Architecture: count-only text output'
+  status: Active
+  decision: SearchRoot.count_matching_paths_after_validating_queries wraps each_matching_path_after_validating_queries (same kwargs including max_results) and returns Integer. SearchRun.format_text_search_output with count_only true formats only match_count (singular/plural grammar); listing_lines ignored.
+  cross_references:
+    - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  alternatives_considered:
+    - option: Count inside traverse without PATH_MATCHES_SEARCH_RUN
+      rejected_because: Would diverge from match semantics

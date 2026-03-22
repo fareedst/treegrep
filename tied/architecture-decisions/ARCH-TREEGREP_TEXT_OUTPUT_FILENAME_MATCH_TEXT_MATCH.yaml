@@ -1,0 +1,16 @@
+ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH:
+  name: Text output for filename-only matches (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  rationale: Filename-only runs have no content lines to show; listing matching paths as newline-separated strings matches common grep -l style expectations and composes with existing format_text_search_output for non-count text mode.
+  constraints:
+    - Requires inactive content query for the filename-only listing helper
+    - Dedupe by exact path string; symlink aliasing out of scope
+  alternatives_considered:
+    - option: Always use basename only
+      rejected_because: Absolute paths match traversal yields and avoid ambiguity

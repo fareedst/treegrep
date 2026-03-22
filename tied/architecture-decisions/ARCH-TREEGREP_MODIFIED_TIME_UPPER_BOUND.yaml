@@ -1,0 +1,11 @@
+ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
+  name: "Modified-time upper bound (architecture)"
+  status: "Active"
+  cross_references:
+    requirements:
+      - "REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND"
+    implementation:
+      - "IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND"
+  rationale: "Symmetric gate with lower bound for closed intervals when both are set."
+  constraints:
+    - "Same coercion rules as lower bound (Time, Date, #to_time)"

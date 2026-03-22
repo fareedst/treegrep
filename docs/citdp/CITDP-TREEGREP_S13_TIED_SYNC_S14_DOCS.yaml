@@ -1,0 +1,229 @@
+# CITDP record — S13 TIED index/detail sync + consistency; S14 README/CHANGELOG
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_S13_TIED_SYNC_S14_DOCS
+  title: |
+    Align TIED project YAML indexes with on-disk REQ/ARCH/IMPL detail files; repair merged multi-document REQ detail YAML;
+    remove references to non-existent IMPL tokens; add maintainer sync script; refresh README/CHANGELOG for expanded library and CLI help.
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    primary_architecture: []
+    primary_implementation:
+      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      TIED validators failed with missing_reference and “Failed to parse detail file” because project indexes lagged detail dirs and three REQ detail files contained accidental
+      multi-document YAML (--- stitching). Text-output IMPLs referenced IMPL-TREEGREP_COUNT_ONLY_TEXT_MATCH without a detail file or index record. Session also delivered S14
+      user-facing README/CHANGELOG updates for the expanded Treegrep surface and bin/treegrep help.
+    current_behavior_at_session_start: |
+      requirements/architecture/implementation indexes listed far fewer tokens than tied/*/*/ detail files; tied_validate_consistency ok false.
+      REQ Git-scope detail YAML files included extra documents after the first --- separator. IMPL cross_references named IMPL-TREEGREP_COUNT_ONLY_TEXT_MATCH.
+      README described only the early SearchRoot/SearchRun/SearchMatch slice; CHANGELOG [Unreleased] lacked the broader pipeline and CLI help.
+    desired_behavior: |
+      Indexes and semantic-tokens include every on-disk REQ/ARCH/IMPL detail token (maintainer script + MCP updates where used); REQ detail files are single-document YAML;
+      no references to undefined IMPL tokens; tied_validate_consistency returns ok true with include_pseudocode true. README documents expanded capabilities, bin/treegrep --help,
+      and scripts/sync_tied_indexes_s13.rb. CHANGELOG [Unreleased] records Added/Changed for pipeline, tests, TIED repairs, and sync script.
+    unchanged_behavior: |
+      Production Ruby semantics except where LEAP already aligned code and TIED in prior steps; tied/methodology/** remains read-only ([PROC-TIED_METHODOLOGY_READONLY]).
+    non_goals: |
+      Replacing TIED MCP with hand-edited index merges for routine updates; implementing full CLI search in bin/treegrep in this change request.
+    success_criteria: |
+      MCP tied_validate_consistency ok true; yaml_index_validate all indexes valid; yq -i -P on each changed YAML path one file at a time; CITDP YAML stored under docs/citdp/ and validated.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: TIED project indexes + semantic registry
+        path: tied/
+        tied_tokens:
+          - tied/requirements.yaml
+          - tied/architecture-decisions.yaml
+          - tied/implementation-decisions.yaml
+          - tied/semantic-tokens.yaml
+        change_note: Bulk index rows for missing tokens; MCP yaml_index_update for targeted IMPL cross_references.
+      - module: TIED REQ detail files (repair)
+        path: tied/requirements/
+        tied_tokens:
+          - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+          - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+          - REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+        change_note: Truncate at first document separator --- to keep first REQ document only.
+      - module: TIED IMPL detail (cross_references)
+        path: tied/implementation-decisions/
+        tied_tokens:
+          - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+          - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+        change_note: Drop IMPL-TREEGREP_COUNT_ONLY_TEXT_MATCH from cross_references; align pseudo-code token line with REQ/ARCH for count-only.
+      - module: Maintainer automation
+        path: scripts/sync_tied_indexes_s13.rb
+        tied_tokens: []
+        change_note: Ruby script — YAML.unsafe_load for Time in indexes; normalize ARCH cross_references Hash vs Array.
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: User-facing capability summary; CLI help; changelog Unreleased bullets.
+    module_boundaries:
+      this_change: Project TIED YAML under tied/ (not methodology); docs; scripts; root README/CHANGELOG.
+      does_not_touch: tied/methodology/**, lib/treegrep/*.rb (no mandatory code edits for S13 alone).
+    coupling_assessment: |
+      Index rows must reference existing detail_file paths; semantic-tokens entries for REQ/ARCH/IMPL must stay consistent with indexes; validators traverse cross_references and traceability.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-22"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_EDIT_LOOP
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+    risks:
+      - id: RISK-S07-CITDP-S13-001
+        summary: |
+          Running yq -i -P with multiple file paths in one process merges YAML documents and corrupts indexes or detail files.
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - PROC-YAML_EDIT_LOOP
+        mitigation: |
+          One absolute path per yq invocation; ruby/psych smoke load after edits on critical files.
+      - id: RISK-S07-CITDP-S13-002
+        summary: |
+          Bulk index sync inserts minimal rows — traceability fields may be incomplete vs hand-curated records until detail YAML is enriched.
+        severity: medium
+        likelihood: medium
+        tied_token_references:
+          - REQ-MODULE_VALIDATION
+        mitigation: |
+          tied_validate_consistency after sync; follow-up edits via MCP yaml_detail_update / yaml_index_update for high-touch tokens.
+      - id: RISK-S07-CITDP-S13-003
+        summary: |
+          Removing IMPL-TREEGREP_COUNT_ONLY_TEXT_MATCH from cross_references could orphan narrative in other docs that still name that token.
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        mitigation: |
+          REQ traceability lists NAME_OR_CONTENT IMPL for count-only; grep repo for stale token string; LEAP if new IMPL slice is added later.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-22T00:00:00.000Z"
+      step_completed: S15
+      note: |
+        S15 persistence for S13+S14 cross-cutting TIED sync and external docs; primary storage treegrep/docs/citdp; mirror stdd/docs/citdp when present.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-22"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      S13 is documentation and index integrity — gates are MCP yaml_index_validate and tied_validate_consistency (include_detail_files, include_pseudocode) plus full Minitest regression
+      when code is touched in the same release branch. No new product tests were required solely for YAML truncation or index inserts.
+    impl_block_testability: []
+    e2e_only_blocks: []
+    e2e_only_note: Not applicable — TIED and docs change.
+    regression_suite:
+      command: |
+        ruby -I lib -e 'Dir["test/**/*_test.rb"].sort.each { |f| load f }'
+      note: Run on branch before merge when lib/ or test/ changed alongside TIED.
+  tdd_sequence_planned:
+    description: |
+      S09–S11 strict TDD applies to production code changes; this change request is predominantly TIED/docs. Planned sequence — validate RED via failing consistency report, GREEN via index/detail fixes and SUB-YAML.
+    steps:
+      - order: 1
+        maps_to_checklist: S09.RED
+        content: tied_validate_consistency captures missing_reference, missing_impl, or detail parse failures.
+      - order: 2
+        maps_to_checklist: S09.GREEN
+        content: Repair detail YAML; sync indexes; MCP updates; re-run consistency until ok true.
+      - order: 3
+        maps_to_checklist: S10
+        content: N/A for YAML-only — no new composition wiring; optional regression load of full test tree.
+      - order: 4
+        maps_to_checklist: S11
+        content: N/A — no UI E2E.
+      - order: 5
+        maps_to_checklist: S12–S16
+        content: S12 gates; S13 sync complete; S14 README/CHANGELOG; S15 CITDP persist + yq.
+  tdd_sequence_executed:
+    checklist_steps: S09–S11
+    s09_unit: |
+      Validator RED on index/detail drift and multi-document REQ files; GREEN after truncation, sync script, cross_reference fixes, and targeted MCP index updates.
+    s10_composition: |
+      Not required for pure TIED path; full ruby test load recommended on integration branches.
+    s11_e2e: |
+      Not applicable.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      Full suite expected green on branch where lib/test changed; YAML-only edits gated on tied_validate_consistency ok true.
+    lint: |
+      yq -i -P once per changed TIED or CITDP YAML path; Ruby script load check for sync_tied_indexes_s13.rb.
+    token_validation:
+      tools:
+        - yaml_index_validate (MCP tied-yaml)
+        - tied_validate_consistency (MCP tied-yaml, include_pseudocode true)
+      result: ok true (post-repair session)
+    external_documentation: |
+      README.md — expanded intro, project layout, bin/treegrep --help; CHANGELOG.md [Unreleased] Added/Changed for pipeline, CLI help, sync script, TIED repairs.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-22"
+    readme: |
+      Broader capability list; bin/treegrep and UsageHelp; scripts/sync_tied_indexes_s13.rb for maintainers.
+    changelog: |
+      Unreleased Added/Changed entries for expanded SearchRun/SearchRoot, traversal options, tests, TIED sync script, README/TIED documentation notes.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-22"
+    summary: |
+      scripts/sync_tied_indexes_s13.rb; truncate three REQ files at first ---; remove phantom IMPL-TREEGREP_COUNT_ONLY_TEXT_MATCH from text-output IMPLs and indexes; SUB-YAML discipline;
+      tied_validate_consistency ok true. Canonical TIED root — workspace treegrep/tied (not checklist template stdd/tied).
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        Initial checklist template paths referenced stdd/tied; effective work used TIED_BASE_PATH / treegrep/tied per MCP tied_config_get_base_path.
+      - |
+        Psych safe_load rejected Time in indexes — sync script uses YAML.unsafe_load / unsafe_load_file pattern with Ruby 3.0 fallback.
+      - |
+        ARCH detail cross_references appear as either nested requirements/implementation maps or flat token lists — sync script normalizes both shapes for index traceability.
+    tied_stack_updates_required:
+      - None for this closure slice; future optional IMPL-TREEGREP_COUNT_ONLY_TEXT_MATCH detail would require REQ/ARCH alignment via LEAP if count-only is split from NAME_OR_CONTENT.
+    record_status: |
+      CITDP persisted for TREEGREP_S13_TIED_SYNC_S14_DOCS; primary docs/citdp/CITDP-TREEGREP_S13_TIED_SYNC_S14_DOCS.yaml; mirror copy under stdd/docs/citdp when that tree exists.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-22"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_S13_TIED_SYNC_S14_DOCS.yaml
+    storage_path_checklist_mirror: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_S13_TIED_SYNC_S14_DOCS.yaml
+    policy_note: |
+      tied/docs/citdp-policy.md is referenced by the checklist but not present in this repo; CITDP lives outside tied/ and is not tied-yaml MCP index data.
+    sub_yaml: |
+      CALL SUB-YAML — yq -i -P <absolute_path> once per file; never pass multiple CITDP YAML paths to a single yq -i -P command.

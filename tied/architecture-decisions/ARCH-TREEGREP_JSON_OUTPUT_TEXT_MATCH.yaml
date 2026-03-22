@@ -1,0 +1,16 @@
+ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
+  name: JSON search output (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+  rationale: Standard library JSON.generate over a plain Hash yields valid UTF-8 JSON; reusing the same match enumeration as text listing keeps filename vs content semantics aligned.
+  constraints:
+    - search_summary carries effective_search_root string; matches is an array of objects with kind discriminator
+  alternatives_considered:
+    - option: Separate JSON schema file
+      rejected_because: Schema negotiation explicitly out of scope for this REQ

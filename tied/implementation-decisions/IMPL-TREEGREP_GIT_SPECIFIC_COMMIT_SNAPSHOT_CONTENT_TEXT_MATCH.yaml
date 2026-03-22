@@ -1,0 +1,42 @@
+IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH:
+  name: Specific-commit snapshot content (implementation)
+  status: Active
+  testability: unit
+  module: Treegrep::SearchRun, Treegrep::SearchRoot, Treegrep::SearchMatch, Treegrep::ContentTextMatch
+  cross_references:
+    - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+  public_api:
+    - SearchRun.validate_history_content_source!(source, git_scope:) — :commit_snapshot only for :specific_commit
+    - SearchRoot.git_file_blob_at_commit!(effective_root, commit_ref, absolute_path)
+    - SearchMatch.content_hits_for_path — commit_snapshot branch + lazy require search_root
+    - ContentTextMatch.matches_in_blob
+  implementation_approach:
+    summary: rev-parse ref^{commit}; git cat-file -p OID:relpath; ContentTextMatch.matches_in_string_body mirrors file scan; circular load avoided by lazy require of search_root from SearchMatch.
+    details:
+      - lib/treegrep/search_run.rb
+      - lib/treegrep/search_root.rb
+      - lib/treegrep/search_match.rb
+      - lib/treegrep/content_text_match.rb
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]
+    # Summary: VALIDATE_HISTORY_CONTENT_SOURCE allows :commit_snapshot only for :specific_commit; GIT_FILE_BLOB_AT_COMMIT; MATCHES_IN_BLOB ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]). :commit_range + :commit_snapshot is UnsupportedSearchRunOptionError per IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH.
+
+    # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]
+    # How: If source is :commit_snapshot and git_scope is :specific_commit — proceed; if :commit_range — RAISE UnsupportedSearchRunOptionError ([REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]); else RAISE InvalidSearchRunOptionError ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]).
+        FUNCTION VALIDATE_HISTORY_CONTENT_SOURCE(source, git_scope) -> Symbol:
+          ...
+
+    # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]
+    # How: TOPLEVEL := GIT_REPOSITORY_TOPLEVEL; REL := GIT_PATH_RELATIVE_TO_TOPLEVEL(abs, TOP); OID := rev-parse ref^{commit}; git cat-file -p OID:REL — nil on failure ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]).
+        FUNCTION GIT_FILE_BLOB_AT_COMMIT(search_root_expanded, commit_ref, absolute_path) -> String or nil:
+          ...
+
+    # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
+    # How: MATCHES_IN_STRING_BODY — same gates as file body over UTF-8-normalized lines ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]).
+        FUNCTION MATCHES_IN_BLOB(blob, content_query, options):
+          ...

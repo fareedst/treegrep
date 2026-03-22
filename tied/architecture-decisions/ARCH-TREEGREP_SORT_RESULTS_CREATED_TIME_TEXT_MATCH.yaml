@@ -1,0 +1,17 @@
+ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
+  name: Creation-time sort for search match lists (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+  rationale: Ruby exposes creation time as File::Stat#birthtime where supported; strict failure matches no partial sort requirement.
+  constraints:
+    - All match paths must yield a readable birthtime or the run errors
+    - Ascending order only
+  alternatives_considered:
+    - option: Fallback to mtime when birthtime missing
+      rejected_because: Explicitly out of scope — REQ forbids best-effort partial sorting

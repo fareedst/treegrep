@@ -7,9 +7,18 @@ record:
     S06.5a [PROC-PSEUDOCODE_VALIDATION]; S06.6 persist index/detail/semantic-tokens + SUB-YAML
   status: in_progress
   tied_context:
-    primary_requirements: []
-    primary_architecture: []
-    primary_implementation: []
+    primary_requirements:
+      - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    primary_implementation:
+      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     tied_tokens_affected:
       - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
       - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
@@ -20,6 +29,12 @@ record:
       - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
       - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
       - REQ-MODULE_VALIDATION
     tied_tokens_new: []
   change_definition:
@@ -66,6 +81,7 @@ record:
     checklist_step: S07
     refreshed_for_agent_checklist: S07
     refreshed_at: "2026-03-21"
+    checklist_pass_id: S07-risk-refresh-session-concise-nameor
     proc_tokens:
       - PROC-CITDP
       - PROC-AGENT_REQ_CHECKLIST
@@ -138,6 +154,45 @@ record:
           - IMPL-TREEGREP_CONTENT_TEXT_MATCH
         mitigation: |
           S06.6 tied_token_create_with_detail or yaml_index_insert + semantic-tokens update; tied_validate_consistency before merge.
+      - id: RISK-S07-TIED-007
+        summary: |
+          build_session_summary_content validates permission_behavior via validate_permission_behavior! — invalid symbols
+          raise InvalidPermissionBehaviorError where earlier code could have normalized and still emitted a string in summary JSON
+          (behavior change for callers passing unsupported values).
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+          - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+          - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        mitigation: |
+          session_summary_content_test.rb asserts raise for invalid policy; document allowed values alongside SearchRun.validate_permission_behavior!;
+          consumers merge summaries only from kwargs aligned with traverse.
+      - id: RISK-S07-TIED-008
+        summary: |
+          Session summary can be built without a preceding validate_search_run_queries! — queries.filename_query_active / content_query_active
+          may show both inactive while a caller still merges the map (inconsistent with pipeline invariants).
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+          - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        mitigation: |
+          IMPL composition PRE/POST documents ordering; build summary from post-validate runs only; pipeline integration tests remain authoritative.
+      - id: RISK-S07-TIED-009
+        summary: |
+          bin/treegrep is help-only; adding a search path without keeping HELP_REQUESTED? first risks running traversal on argv that should
+          have shown help or vice versa.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+          - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+          - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        mitigation: |
+          IMPL pseudocode composition/collision note; add composition or contract tests before wiring search into bin when that scope lands.
   metadata:
     checklist: agent_req_implementation_checklist
     checklist_version: v1.0.1
@@ -147,17 +202,25 @@ record:
     last_updated:
       date: "2026-03-21"
       step_completed: S08
-      note: 'S08 [PROC-AGENT_REQ_CHECKLIST]: impl_block_testability for all IMPL-TREEGREP_*; test_matrix 113 entries; TDD sequence; module_boundaries; e2e_only none.'
+      note: |
+        S07 refresh (2026-03-21): risk_analysis RISK-S07-TIED-007–009; tied_context SESSION/CONCISE/NAME_OR.
+        S08 refresh (2026-03-21): impl_block_testability SESSION+CONCISE; test_matrix +11 rows (124 total in matrix);
+        S09.SYNC (2026-03-21): test_matrix +1 row (125 total) — filename_match_options Regexp→source ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
+        module_boundaries UsageHelp + bin; shipped_tests 348 runs; TDD sequence unchanged ([PROC-TIED_DEV_CYCLE]).
   test_strategy:
     proc_citdp_step: 5
     checklist_step: S08
     refreshed_at: "2026-03-21"
+    s08_refresh_id: session-concise-blocks-matrix-2026-03-21
     proc_tokens:
       - PROC-TEST_STRATEGY
       - PROC-CITDP
       - PROC-AGENT_REQ_CHECKLIST
       - REQ-MODULE_VALIDATION
-    scope_note: 'Full Treegrep library: all IMPL-TREEGREP_* slices. test_matrix lists every Minitest method under test/treegrep/ (113 rows). Token comments: REQ suffix on method names plus class/file headers.'
+    scope_note: |
+      Treegrep test/treegrep: 349 test methods (full suite load). test_matrix below lists 125 rows — prior 113-row core export
+      plus 11 SESSION_SUMMARY + CONCISE_USAGE rows (S08) plus 1 SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP Regexp row (S09.SYNC). Full 349-row matrix backfill optional ([PROC-CITDP] tailoring).
+      Token comments: REQ suffix on method names plus class/file [IMPL]/[ARCH]/[REQ] headers.
     impl_block_testability:
       - impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
         blocks:
@@ -243,11 +306,36 @@ record:
           - block_ref: PATH_MATCHES_SEARCH_RUN_OR_BRANCH
             classification: integration
             notes: 'search_match_test.rb: OR union semantics'
+      - impl_token: IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        blocks:
+          - block_ref: CONTRACT
+            classification: unit
+            notes: I/O contract only — exercised indirectly by build_session_summary_content tests
+          - block_ref: BUILD_SESSION_SUMMARY_CONTENT
+            classification: unit
+            notes: session_summary_content_test.rb — tmpdir + SearchRoot.effective_search_root fixture; permission + Integer failure paths
+          - block_ref: SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP
+            classification: unit
+            notes: Covered when filename_match_options / content_match_options non-empty in build tests
+          - block_ref: COMPOSITION_WITH_NAME_OR
+            classification: integration
+            notes: Documentation/composition block in YAML — pipeline ordering vs validate_search_run_queries! verified via NAME_OR + caller discipline
+      - impl_token: IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        blocks:
+          - block_ref: CONCISE_USAGE_TEXT
+            classification: unit
+            notes: concise_usage_help_test.rb — frozen string content
+          - block_ref: HELP_REQUESTED?
+            classification: unit
+            notes: Bin predicate mirrored in tests via argv; pure logic
+          - block_ref: BIN_MAIN
+            classification: integration
+            notes: Subprocess ruby bin/treegrep for --help/-h (thin entry); not e2e_only — no platform UI
     e2e_only_blocks: []
-    e2e_only_note: 'No Treegrep IMPL block is e2e_only: stdlib Ruby library; no UI/CLI harness in repo ([PROC-TEST_STRATEGY]). s11_phase_h_test.rb asserts YAML testability fields; not a product E2E.'
+    e2e_only_note: 'No Treegrep IMPL block is e2e_only: stdlib Ruby library + thin bin/treegrep (--help/-h); subprocess-tested, not GUI/native-dialog E2E ([PROC-TEST_STRATEGY]). s11_phase_h_test.rb asserts YAML Phase H fields; not a browser/product E2E suite. S10 composition remains authoritative for pipeline bindings ([PROC-AGENT_REQ_CHECKLIST] Phase G).'
     module_boundaries:
       REQ-MODULE_VALIDATION:
-        summary: SearchRoot, SearchRun, FilenameTextMatch, ContentTextMatch, and SearchMatch validated as units before pipeline composition tests.
+        summary: SearchRoot, SearchRun, FilenameTextMatch, ContentTextMatch, SearchMatch, UsageHelp, and bin help gate validated per boundaries below; pipeline composition tests before full integration.
         modules:
           - name: Treegrep::SearchRoot
             path: lib/treegrep/search_root.rb
@@ -258,6 +346,7 @@ record:
             path: lib/treegrep/search_run.rb
             criteria:
               - 'Unit: string predicates and validate without filesystem'
+              - 'Unit: build_session_summary_content + session_summary_serialize_options_map (session_summary_content_test.rb)'
               - 'Integration: validated traverse before Find.find'
           - name: Treegrep::FilenameTextMatch
             path: lib/treegrep/filename_text_match.rb
@@ -273,8 +362,18 @@ record:
             path: lib/treegrep/search_match.rb
             criteria:
               - 'Integration-focused: composes filename + content matchers; search_match_test uses tmpdir fixtures'
+          - name: Treegrep::UsageHelp
+            path: lib/treegrep/usage_help.rb
+            criteria:
+              - 'Unit: concise_usage_text string shape and keywords (no I/O)'
+          - name: bin/treegrep
+            path: bin/treegrep
+            criteria:
+              - 'Integration: subprocess --help/-h exit 0 and content smoke (concise_usage_help_test.rb)'
     tdd_sequence_planned:
-      description: '[PROC-TIED_DEV_CYCLE] canonical order for future changes; main branch already executed this sequence for shipped slices.'
+      description: |
+        [PROC-TIED_DEV_CYCLE] canonical order; aligns with tied/docs/implementation-order.md (tests first, TDD code, binding/glue, E2E, close loop).
+        Main branch already executed this sequence for shipped slices; new blocks follow same order in S09+.
       steps:
         - order: 1
           maps_to_checklist: S09.RED
@@ -295,7 +394,7 @@ record:
           maps_to_checklist: S12-S16
           content: Validate, sync TIED, external docs, CITDP persist.
     shipped_tests:
-      last_recorded_counts: 113 runs, 325 assertions, 0 failures (ruby -Ilib:test bulk load)
+      last_recorded_counts: 348 runs, 1140 assertions, 0 failures, 9 skips (ruby -Ilib bulk load all test/**/*_test.rb)
       recorded_at: "2026-03-21"
     test_matrix:
       - test_name: test_nul_byte_file_skipped_default_policy_even_when_query_matches_later_line_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
@@ -1088,4 +1187,88 @@ record:
         primary_impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
         req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
         token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_summary_reports_root_queries_exclusions_git_and_count_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/session_summary_content_test.rb
+        impl_block_ref: BUILD_SESSION_SUMMARY_CONTENT
+        primary_impl_token: IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] on class and methods'
+        testability: unit
+      - test_name: test_summary_omits_unset_optional_sections_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/session_summary_content_test.rb
+        impl_block_ref: BUILD_SESSION_SUMMARY_CONTENT
+        primary_impl_token: IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]'
+        testability: unit
+      - test_name: test_summary_warning_count_when_warnings_present_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/session_summary_content_test.rb
+        impl_block_ref: BUILD_SESSION_SUMMARY_CONTENT
+        primary_impl_token: IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]'
+        testability: unit
+      - test_name: test_summary_warning_count_from_unreadable_skipped_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/session_summary_content_test.rb
+        impl_block_ref: BUILD_SESSION_SUMMARY_CONTENT
+        primary_impl_token: IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]'
+        testability: unit
+      - test_name: test_summary_path_filters_and_time_bounds_when_set_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/session_summary_content_test.rb
+        impl_block_ref: BUILD_SESSION_SUMMARY_CONTENT
+        primary_impl_token: IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]'
+        testability: unit
+      - test_name: test_summary_invalid_permission_behavior_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/session_summary_content_test.rb
+        impl_block_ref: BUILD_SESSION_SUMMARY_CONTENT
+        primary_impl_token: IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]'
+        testability: unit
+      - test_name: test_summary_non_integer_warning_count_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/session_summary_content_test.rb
+        impl_block_ref: BUILD_SESSION_SUMMARY_CONTENT
+        primary_impl_token: IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]'
+        testability: unit
+      - test_name: test_summary_filename_match_options_regexp_value_serializes_to_source_string_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/session_summary_content_test.rb
+        impl_block_ref: SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP
+        primary_impl_token: IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]'
+        testability: unit
+      - test_name: test_summary_output_options_sort_absolute_output_mode_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/session_summary_content_test.rb
+        impl_block_ref: BUILD_SESSION_SUMMARY_CONTENT
+        primary_impl_token: IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]'
+        testability: unit
+      - test_name: test_concise_usage_mentions_main_queries_and_filters_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        test_file: test/treegrep/concise_usage_help_test.rb
+        impl_block_ref: CONCISE_USAGE_TEXT
+        primary_impl_token: IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]'
+        testability: unit
+      - test_name: test_bin_help_flag_prints_usage_and_exits_zero_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        test_file: test/treegrep/concise_usage_help_test.rb
+        impl_block_ref: BIN_MAIN
+        primary_impl_token: IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]'
+        testability: integration
+      - test_name: test_bin_short_h_prints_usage_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        test_file: test/treegrep/concise_usage_help_test.rb
+        impl_block_ref: BIN_MAIN
+        primary_impl_token: IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]'
         testability: integration

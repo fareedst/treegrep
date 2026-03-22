@@ -1,0 +1,10 @@
+ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
+  name: "Architecture: permission warn-and-continue"
+  status: "Active"
+  decision: "SearchRun validates permission_behavior; format_unreadable_file_warnings formats skip list; ContentTextMatch maps permission read errors to :unreadable under warn policy; SearchMatch records skips; SearchRoot traverse skips unreadable time metadata and forwards kwargs through each_matching_path_after_validating_queries."
+  cross_references:
+    - "REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
+    - "IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
+  alternatives_considered:
+    - option: "Global process umask override"
+      rejected_because: "Out of scope; no elevated retry"

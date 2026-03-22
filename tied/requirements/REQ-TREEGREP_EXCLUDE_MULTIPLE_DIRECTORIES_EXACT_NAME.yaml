@@ -1,0 +1,20 @@
+REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME:
+  name: "Exclude multiple directories by exact basename in one run"
+  category: "Functional"
+  priority: "P1"
+  status: "Implemented"
+  description: "exclude_dir_names may contain multiple distinct basenames; traversal prunes any directory whose basename equals any normalized entry. Normalization uses uniq so repeated list entries are idempotent."
+  boundary_conditions:
+    - "Duplicate exclusion strings are equivalent to listing each once"
+  out_of_scope:
+    - "Directory exclusions from external config files"
+  satisfaction_criteria:
+    - criterion: "Every non-empty unique basename in the exclude list is honored during traversal"
+    - criterion: "Repeating the same basename in the list does not change which paths are visited"
+  example_acceptance:
+    given: "tmp/app.log, vendor/app.rb, and src/app.rb under root"
+    when: "exclude_dir_names is ['tmp','vendor'] and a name search for app runs"
+    then: "only src/app.rb can match"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "tmp+vendor vs src; duplicate list vs uniq list"

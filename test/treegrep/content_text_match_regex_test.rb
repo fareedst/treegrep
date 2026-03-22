@@ -5,7 +5,9 @@ require_relative "../../lib/treegrep/content_text_match"
 
 # test group: content body regex — REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
 class ContentTextMatchRegexTest < Minitest::Test
-  # How: Example 1 — port=\d+ matches line containing port=3000; full line returned.
+  # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH]
+  # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH]
+  # How: REQ example 1 — regex mode; port=\d+ matches line port=3000; hit has line_number + full line (path from caller).
   def test_port_digit_class_matches_line_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
     Dir.mktmpdir do |dir|
       path = File.join(dir, "cfg.txt")
@@ -17,7 +19,8 @@ class ContentTextMatchRegexTest < Minitest::Test
     end
   end
 
-  # How: Valid regex matching no line — empty list, no error.
+  # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH]
+  # How: REQ boundary — valid regex, no matching line → empty hits, no error (capture groups out of scope).
   def test_regex_matching_no_line_returns_empty_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
     Dir.mktmpdir do |dir|
       path = File.join(dir, "a.txt")
@@ -26,7 +29,8 @@ class ContentTextMatchRegexTest < Minitest::Test
     end
   end
 
-  # How: Dot in regex is wildcard (not literal); differs from text mode.
+  # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH]
+  # How: Regexp#match? per line — '.' is wildcard vs literal text mode.
   def test_dot_in_regex_matches_any_char_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
     Dir.mktmpdir do |dir|
       path = File.join(dir, "a.txt")
@@ -37,7 +41,8 @@ class ContentTextMatchRegexTest < Minitest::Test
     end
   end
 
-  # How: Precompiled regexp: optional regexp keyword skips re-parse per file in batch callers.
+  # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH]
+  # How: Optional regexp: — reuse compiled Regexp across files (same match? semantics).
   def test_regexp_keyword_uses_passed_regexp_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
     Dir.mktmpdir do |dir|
       path = File.join(dir, "a.txt")

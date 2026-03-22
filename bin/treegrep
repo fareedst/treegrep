@@ -1,0 +1,20 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+$LOAD_PATH.unshift File.expand_path("../lib", __dir__)
+
+require "treegrep/usage_help"
+
+# [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
+# How: Help flags print UsageHelp and exit — no search ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
+def help_requested?(argv)
+  argv.include?("--help") || argv.include?("-h")
+end
+
+if help_requested?(ARGV)
+  print Treegrep::UsageHelp.concise_usage_text
+  exit 0
+end
+
+warn "treegrep: use --help or -h for usage."
+exit 1

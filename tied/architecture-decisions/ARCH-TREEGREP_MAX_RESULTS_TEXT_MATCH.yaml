@@ -1,0 +1,10 @@
+ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH:
+  name: "Architecture: maximum result count"
+  status: "Active"
+  decision: "SearchRun.validate_max_results!(max_results) for nil or positive Integer; SearchRoot.each_matching_path_after_validating_queries validates then traverses, counting PATH_MATCHES_SEARCH_RUN yields and breaking at max_results."
+  cross_references:
+    - "REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH"
+    - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+  alternatives_considered:
+    - option: "Cap inside TRAVERSE_FOR_SEARCH without match predicate"
+      rejected_because: "Traverse does not know which paths are search matches"

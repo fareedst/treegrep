@@ -1,0 +1,11 @@
+ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
+  name: "Relative-path regex directory exclusion (architecture)"
+  status: "Active"
+  cross_references:
+    requirements:
+      - "REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX"
+    implementation:
+      - "IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX"
+  rationale: "Compile-once avoids per-node Regexp.new cost and surfaces syntax errors early."
+  constraints:
+    - "Same relative string canonicalization as exact relative-path exclude"

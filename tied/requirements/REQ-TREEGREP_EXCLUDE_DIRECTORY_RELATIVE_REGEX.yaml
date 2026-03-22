@@ -1,0 +1,21 @@
+REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
+  name: "Exclude directory by regex on relative path"
+  category: "Functional"
+  priority: "P1"
+  status: "Implemented"
+  description: "Optional exclude_dir_relative_path_regexes: array of pattern strings; each visited directory's canonical relative path is tested with Regexp#match?; any match → Find.prune. Patterns compiled once before Find; RegexpError → InvalidExcludeDirRegexError."
+  boundary_conditions:
+    - "Relative path canonicalization matches REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH (forward slashes from root)"
+  out_of_scope:
+    - "Applying regex replacement to paths"
+    - "Absolute-path exclude strings"
+  satisfaction_criteria:
+    - criterion: "Directory is pruned when its relative path matches at least one compiled exclude regex"
+    - criterion: "Invalid pattern raises InvalidExcludeDirRegexError with invalid exclude-directory regex in message before any file callback"
+  example_acceptance:
+    given: "build/debug/a.txt, build/release/b.txt, src/c.txt under root"
+    when: "exclude regex pattern '^build/' is used"
+    then: "files under build are skipped and src/c.txt remains eligible"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "build/* vs src; invalid '(' and '['; no-match regex; validated traverse path"

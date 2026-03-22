@@ -1,0 +1,57 @@
+REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
+  name: "Git tracked files search scope"
+  category: "Functional"
+  priority: "P1"
+  status: "Implemented"
+  description: "When git_scope is :tracked, only files that Git reports as tracked under the repository work tree (e.g. paths from git ls-files) are eligible as traversal match candidates. When the effective search root is not inside a Git working tree, the run fails with a clear not-a-git-repository style error. Nested repositories are not searched as separate Git projects (single work tree from rev-parse at the root). Extension, depth, hidden, time, exclude-dir, and permission behaviors still apply in composition after the tracked-files gate."
+  boundary_conditions:
+    - "git_scope nil or :all applies no Git-based eligibility filter"
+    - "Invalid git_scope values raise a typed validation error before traversal"
+  out_of_scope:
+    - "Separate Git scope per nested submodule"
+    - "Commit-range scopes; other git_scope modes include REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH, REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH, REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH, REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH, and REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
+  satisfaction_criteria:
+    - criterion: "With :tracked, tracked files remain eligible and untracked files under the same tree do not"
+    - criterion: "With :tracked and root not in a Git repo, the run fails with a not-a-git-repository error"
+  example_acceptance:
+    given: "tracked.rb is tracked and scratch.txt is untracked"
+    when: "a search runs with git_scope :tracked"
+    then: "tracked.rb remains eligible and scratch.txt does not"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "git_tracked_scope_test.rb; SearchRun.validate_git_scope! in search_run_test.rb"
+  traceability:
+    architecture:
+      - "ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+    tests:
+      - "test_tracked_scope_skips_untracked_files_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+      - "test_tracked_scope_non_git_root_raises_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+      - "test_tracked_scope_composes_with_include_extensions_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+      - "test_validate_git_scope_nil_all_tracked_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+      - "test_validate_git_scope_invalid_raises_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+    code_annotations:
+      - "REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+      - "ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+  related_requirements:
+    depends_on:
+      - "REQ-TIED_SETUP"
+      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - "REQ-TREEGREP_SEARCH_ROOT_DIRECTORY"
+    related_to:
+      - "REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS"
+      - "REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS"
+      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      author: "AI Agent"
+      reason: "[46] Tracked Git files scope"

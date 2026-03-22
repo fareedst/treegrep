@@ -1,0 +1,11 @@
+ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
+  name: Hidden paths excluded by default (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+    implementation:
+      - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+  rationale: Dot-prefix segments are enforced in SearchRoot traversal with early prune on hidden directories.
+  constraints:
+    - Relative path from expanded real search root; canonical Pathname cleanpath

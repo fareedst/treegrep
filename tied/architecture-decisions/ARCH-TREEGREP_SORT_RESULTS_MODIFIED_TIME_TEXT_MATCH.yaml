@@ -1,0 +1,18 @@
+ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH:
+  name: Modified-time sort for search match lists (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+      - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+  rationale: Reuse post-collect sort hook used for path order; mtime from File.mtime on match path strings keeps behavior aligned with working-tree files.
+  constraints:
+    - sort_results :modified uses ascending mtime only
+    - Tie-break path then line_number
+  alternatives_considered:
+    - option: Git object time for commit snapshots
+      rejected_because: Out of scope for this REQ; working-tree mtime keeps semantics simple

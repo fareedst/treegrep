@@ -1,0 +1,16 @@
+ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH:
+  name: "Git specific commit scope (architecture)"
+  status: "Active"
+  cross_references:
+    requirements:
+      - "REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+  rationale: "Authoritative commit resolution via rev-parse and file list via name-only show matches touched paths without reading historical blobs."
+  constraints:
+    - "Paths repo-relative from git output; same toplevel resolution as other git_scope modes"
+    - "commit_ref must be supplied at API boundary when scope is :specific_commit"
+  alternatives_considered:
+    - option: "git diff-tree --name-only"
+      rejected_because: "git show --name-only -z lists paths reliably including root commits on common Git builds where diff-tree output was empty in verification"

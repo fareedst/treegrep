@@ -1,0 +1,57 @@
+REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
+  name: "Unreadable file strict failure"
+  category: "Functional"
+  priority: "P1"
+  status: "Implemented"
+  description: "When permission_behavior is fail (or fail_fast), the first unreadable file during content or time-metadata access aborts the run with Errno::EACCES or Errno::EPERM; no further matches are returned. If no unreadable files are encountered, the run completes normally. Collecting multiple permission errors without aborting is out of scope."
+  rationale:
+    why: "Some callers need fail-fast semantics when any path is inaccessible."
+    problems_solved:
+      - "Silent partial results when strict failure is required"
+    benefits:
+      - "Immediate signal; no ambiguous completion after skips"
+  boundary_conditions:
+    - "No unreadable paths → same outcomes as any other strict run"
+  out_of_scope:
+    - "Continuing after collecting multiple permission errors"
+  satisfaction_criteria:
+    - criterion: "First unreadable file ends the run without yielding further matches"
+    - criterion: "Readable files still match when no unreadable file is hit first"
+  example_acceptance:
+    given: "good.txt is readable and secret.txt is unreadable"
+    when: "Search runs with permission_behavior fail"
+    then: "The run fails when secret.txt is encountered"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "permission_warn_continue_test.rb; SearchRun.normalize_permission_behavior; SearchRun.validate_permission_behavior!; SearchRoot.each_matching_path_after_validating_queries"
+  traceability:
+    architecture:
+      - "ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
+    tests:
+      - "test_permission_fail_raises_when_secret_encountered_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
+      - "test_permission_fail_stops_after_first_unreadable_after_a_yield_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
+      - "test_permission_fail_only_readable_succeeds_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
+      - "test_normalize_permission_behavior_fail_to_fail_fast_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
+      - "test_fail_fast_raises_on_unreadable_content_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
+    code_annotations:
+      - "REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
+      - "ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
+      - "IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
+  related_requirements:
+    depends_on:
+      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
+    related_to:
+      - "REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
+      - "REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+      - "REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-22T08:00:00.000Z"
+      author: "AI Agent"
+      reason: "[45] Unreadable file failure"

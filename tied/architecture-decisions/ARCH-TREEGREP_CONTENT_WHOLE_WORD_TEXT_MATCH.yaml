@@ -1,0 +1,12 @@
+ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH:
+  name: Whole-word literal content match (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  rationale: ContentTextMatch literal branch uses Regexp with \b boundaries and Regexp.escape(query) when whole_word is true; case flag follows the same effective_sensitive path as substring matching. Regex branch unchanged.
+  constraints:
+    - Text mode only; whole_word keyword ignored when regex is true
+    - Active content query required before matches_in_file

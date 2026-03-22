@@ -1,0 +1,32 @@
+IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
+  name: "Permission fail (strict) — :fail alias"
+  status: "Active"
+  testability: "integration"
+  test_coverage_note: "Shared with IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH strict path; chmod tests may skip on root."
+  cross_references:
+    - "REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
+    - "ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
+    - "IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
+    - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+    - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+    - "IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT"
+  rationale:
+    why: "Expose spec name :fail without duplicating strict logic."
+    problems_solved:
+      - "API mismatch between spec and :fail_fast identifier"
+    benefits:
+      - "Single canonical :fail_fast after validation"
+  implementation_approach:
+    summary: |
+      Treegrep::SearchRun.normalize_permission_behavior maps :fail → :fail_fast.
+      validate_permission_behavior! accepts :fail and returns :fail_fast.
+      read_permission_failure_soft? uses normalize_permission_behavior so :fail is never soft.
+      Downstream traverse and matches_in_file behavior unchanged from pre-alias strict mode.
+    details:
+      - "lib/treegrep/search_run.rb"
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
+    # Summary: NORMALIZE_PERMISSION_BEHAVIOR maps :fail to fail_fast so the first EACCES/EPERM still RAISEs and enumeration stops ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]).
+
+    # [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
+    # How: INPUT :fail → OUTPUT same canonical symbol as :fail_fast — maps to SearchRun.normalize_permission_behavior / validate_permission_behavior!.

@@ -1,0 +1,11 @@
+ARCH-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME:
+  name: "Multiple exclude directory basenames (architecture)"
+  status: "Active"
+  cross_references:
+    requirements:
+      - "REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME"
+    implementation:
+      - "IMPL-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME"
+  rationale: "One normalized set drives Find.prune; no per-name passes required."
+  constraints:
+    - "Builds on ARCH-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME basename match semantics"

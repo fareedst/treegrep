@@ -1078,10 +1078,9 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
   metadata:
-    registered: "2026-03-23T00:00:00.000Z"
     last_updated:
-      date: "2026-03-23T16:00:00.000Z"
-      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] IMPL token persisted in implementation index + detail
+      date: "2026-03-21T00:00:00.000Z"
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] see_also SESSION_SUMMARY cross-ref
 PROC-AGENT_REQ_CHECKLIST:
   type: PROC
   name: Agent requirement implementation checklist
@@ -1221,3 +1220,2262 @@ IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
     last_updated:
       date: "2026-03-21T22:00:00.000Z"
       reason: Prompt [20] OR search
+REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
+  type: REQ
+  name: Session summary content for effective search settings
+  category: Functional
+  status: Implemented
+  description: build_session_summary_content; merge-ready Hash with effective settings and result_count.
+  cross_references:
+    - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    - REQ-TIED_SETUP
+    - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      reason: '[67] Session summary content'
+ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
+  type: ARCH
+  name: Session summary content (architecture)
+  status: Active
+  description: Pure SearchRun helper; string-keyed Hash; omit empty optional sections.
+  cross_references:
+    - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST] ARCH registry
+IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
+  type: IMPL
+  name: Session summary content implementation
+  status: Active
+  description: SearchRun.build_session_summary_content; session_summary_serialize_options_map (string keys; Symbol/boolean/Regexp#source values); validate_permission_behavior! for summary kwargs ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
+  cross_references:
+    - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T12:00:00.000Z"
+      reason: S09.SYNC [PROC-TOKEN_AUDIT] three-way alignment
+REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
+  type: REQ
+  name: Concise CLI usage help
+  category: Functional
+  status: Implemented
+  description: bin/treegrep --help; UsageHelp.concise_usage_text; no search on help path.
+  cross_references:
+    - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    - REQ-TIED_SETUP
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      reason: '[68] Concise usage help'
+ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
+  type: ARCH
+  name: Concise usage help (architecture)
+  status: Active
+  description: Static help text module; bin argv gate for --help/-h.
+  cross_references:
+    - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST] ARCH registry
+IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
+  type: IMPL
+  name: Concise usage help implementation
+  status: Active
+  description: Treegrep::UsageHelp.concise_usage_text; bin/treegrep help gate ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
+  cross_references:
+    - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens persist
+REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
+  type: REQ
+  name: Absolute path output for search matches
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH:
+  type: REQ
+  name: Invert content text match
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH:
+  type: REQ
+  name: Content text match whole-word option (text mode)
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH:
+  type: REQ
+  name: Count-only search output
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_CREATED_TIME_BOUNDS:
+  type: REQ
+  name: Created-time lower and upper bounds
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_CREATED_TIME_BOUNDS detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_CREATED_TIME_BOUNDS.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_DATE_ONLY_TIME_BOUND:
+  type: REQ
+  name: Date-only time filter interpretation
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_DATE_ONLY_TIME_BOUND detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_DATE_ONLY_TIME_BOUND.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME:
+  type: REQ
+  name: Exclude directory by exact basename
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH:
+  type: REQ
+  name: Exclude directory by path relative to search root
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
+  type: REQ
+  name: Exclude directory by regex on relative path
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
+  type: REQ
+  name: Exclude file extensions for search eligibility
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME:
+  type: REQ
+  name: Exclude multiple directories by exact basename in one run
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH:
+  type: REQ
+  name: Invert file-name text match
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH:
+  type: REQ
+  name: Follow symlinks when requested
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH:
+  type: REQ
+  name: Commit-range scope rejects history_content_source commit_snapshot
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH:
+  type: REQ
+  name: Git commit range files search scope
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH:
+  type: REQ
+  name: Git commit-based scopes exclude deleted paths by default
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH:
+  type: REQ
+  name: Git commit-based scopes include deleted paths for path-based matching
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH:
+  type: REQ
+  name: Git commit-based scopes include rename/copy paths by default
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH:
+  type: REQ
+  name: Git commit-based scopes use working-tree content by default
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH:
+  type: REQ
+  name: Git modified unstaged files search scope
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH:
+  type: REQ
+  name: Git specific commit files search scope
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH:
+  type: REQ
+  name: Specific-commit scope can match content from commit snapshot
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
+  type: REQ
+  name: Git staged and modified tracked files search scope
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
+  type: REQ
+  name: Git staged files search scope
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
+  type: REQ
+  name: Git tracked files search scope
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH:
+  type: REQ
+  name: Git untracked files search scope
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
+  type: REQ
+  name: Hidden files and dot-directories excluded by default
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS:
+  type: REQ
+  name: Include file extensions for search eligibility
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_INCLUDE_HIDDEN_FILES:
+  type: REQ
+  name: Include hidden files when include_hidden is true
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_INCLUDE_HIDDEN_FILES detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_INCLUDE_HIDDEN_FILES.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
+  type: REQ
+  name: JSON output mode for search results
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH:
+  type: REQ
+  name: Maximum search depth from root
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH:
+  type: REQ
+  name: Maximum search result count
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_MINIMUM_SEARCH_DEPTH:
+  type: REQ
+  name: Minimum search depth from root
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_MINIMUM_SEARCH_DEPTH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_MINIMUM_SEARCH_DEPTH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
+  type: REQ
+  name: Modified-time lower bound for search eligibility
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_MODIFIED_TIME_RANGE:
+  type: REQ
+  name: Modified-time closed range
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_MODIFIED_TIME_RANGE detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_MODIFIED_TIME_RANGE.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
+  type: REQ
+  name: Modified-time upper bound for search eligibility
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references: []
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
+  type: REQ
+  name: Unreadable file strict failure
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH:
+  type: REQ
+  name: Unreadable file silent skip
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
+  type: REQ
+  name: Unreadable file warn-and-continue
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
+  type: REQ
+  name: Sort search results by file creation time
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH:
+  type: REQ
+  name: Sort search results by modified time
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH:
+  type: REQ
+  name: Sort search results by path
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT:
+  type: REQ
+  name: Symlinks not followed by default
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH:
+  type: REQ
+  name: Text output lists path, line, and text for content matches
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH:
+  type: REQ
+  name: Text output lists paths for filename-only matches
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH:
+  type: REQ
+  name: YAML output mode for search results
+  category: Functional
+  status: Implemented
+  description: See REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
+  type: ARCH
+  name: Absolute path formatting for search output (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH:
+  type: ARCH
+  name: 'Architecture: invert content match'
+  status: Active
+  description: See ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH:
+  type: ARCH
+  name: Whole-word literal content match (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH:
+  type: ARCH
+  name: 'Architecture: count-only text output'
+  status: Active
+  description: See ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_CREATED_TIME_BOUNDS:
+  type: ARCH
+  name: Created-time bounds (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_CREATED_TIME_BOUNDS detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_CREATED_TIME_BOUNDS
+    - IMPL-TREEGREP_CREATED_TIME_BOUNDS
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_CREATED_TIME_BOUNDS.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_DATE_ONLY_TIME_BOUND:
+  type: ARCH
+  name: Date-only bound interpretation (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_DATE_ONLY_TIME_BOUND detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_DATE_ONLY_TIME_BOUND
+    - IMPL-TREEGREP_DATE_ONLY_TIME_BOUND
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_DATE_ONLY_TIME_BOUND.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME:
+  type: ARCH
+  name: Exclude directory by exact basename (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
+    - IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH:
+  type: ARCH
+  name: Relative-path directory exclusion (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+    - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
+  type: ARCH
+  name: Relative-path regex directory exclusion (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+    - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
+  type: ARCH
+  name: Exclude file extensions (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+    - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME:
+  type: ARCH
+  name: Multiple exclude directory basenames (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME
+    - IMPL-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH:
+  type: ARCH
+  name: Inverted file-name match (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH:
+  type: ARCH
+  name: 'Architecture: follow symlinks enabled'
+  status: Active
+  description: See ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+    - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH:
+  type: ARCH
+  name: Commit-range + commit_snapshot unsupported (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH:
+  type: ARCH
+  name: Git commit range scope (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH:
+  type: ARCH
+  name: Commit scopes exclude deleted paths by default (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH:
+  type: ARCH
+  name: Commit scopes include deleted paths for path match (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH:
+  type: ARCH
+  name: Commit scopes include rename/copy paths by default (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH:
+  type: ARCH
+  name: Commit scopes working-tree content (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH:
+  type: ARCH
+  name: Git modified unstaged scope (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH:
+  type: ARCH
+  name: Git specific commit scope (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH:
+  type: ARCH
+  name: Specific-commit snapshot content (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
+  type: ARCH
+  name: Git staged-and-modified scope (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
+  type: ARCH
+  name: Git staged scope (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
+  type: ARCH
+  name: Git tracked scope (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH:
+  type: ARCH
+  name: Git untracked scope (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
+  type: ARCH
+  name: Hidden paths excluded by default (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+    - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS:
+  type: ARCH
+  name: Include file extensions (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS
+    - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_INCLUDE_HIDDEN_FILES:
+  type: ARCH
+  name: Include hidden paths when requested (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_INCLUDE_HIDDEN_FILES detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
+    - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_INCLUDE_HIDDEN_FILES.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
+  type: ARCH
+  name: JSON search output (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH:
+  type: ARCH
+  name: Maximum search depth (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+    - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH:
+  type: ARCH
+  name: 'Architecture: maximum result count'
+  status: Active
+  description: See ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH:
+  type: ARCH
+  name: Minimum search depth (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+    - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
+  type: ARCH
+  name: Modified-time lower bound (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_MODIFIED_TIME_RANGE:
+  type: ARCH
+  name: Modified-time closed range (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_MODIFIED_TIME_RANGE detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_MODIFIED_TIME_RANGE
+    - IMPL-TREEGREP_MODIFIED_TIME_RANGE
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_MODIFIED_TIME_RANGE.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
+  type: ARCH
+  name: Modified-time upper bound (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
+  type: ARCH
+  name: 'Architecture: permission fail (strict)'
+  status: Active
+  description: See ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH:
+  type: ARCH
+  name: 'Architecture: permission silent skip'
+  status: Active
+  description: See ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
+  type: ARCH
+  name: 'Architecture: permission warn-and-continue'
+  status: Active
+  description: See ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
+  type: ARCH
+  name: Creation-time sort for search match lists (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH:
+  type: ARCH
+  name: Modified-time sort for search match lists (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH:
+  type: ARCH
+  name: Path sort for search match lists (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT:
+  type: ARCH
+  name: 'Architecture: symlink traversal default off'
+  status: Active
+  description: See ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH:
+  type: ARCH
+  name: Text output for content matches (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH:
+  type: ARCH
+  name: Text output for filename-only matches (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH:
+  type: ARCH
+  name: YAML search output (architecture)
+  status: Active
+  description: See ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
+  type: IMPL
+  name: Absolute path output (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_CREATED_TIME_BOUNDS:
+  type: IMPL
+  name: Created-time bounds (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_CREATED_TIME_BOUNDS detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_CREATED_TIME_BOUNDS
+    - ARCH-TREEGREP_CREATED_TIME_BOUNDS
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_CREATED_TIME_BOUNDS.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_DATE_ONLY_TIME_BOUND:
+  type: IMPL
+  name: Date-only bound interpretation (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_DATE_ONLY_TIME_BOUND detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_DATE_ONLY_TIME_BOUND
+    - ARCH-TREEGREP_DATE_ONLY_TIME_BOUND
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_DATE_ONLY_TIME_BOUND.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME:
+  type: IMPL
+  name: Exclude directory by exact basename (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
+    - ARCH-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH:
+  type: IMPL
+  name: Relative-path directory exclusion (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+    - ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
+  type: IMPL
+  name: Relative-path regex directory exclusion (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+    - ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
+  type: IMPL
+  name: Exclude file extensions (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+    - ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME:
+  type: IMPL
+  name: Multiple exclude directory basenames (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME
+    - ARCH-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH:
+  type: IMPL
+  name: Commit-range + commit_snapshot unsupported (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH:
+  type: IMPL
+  name: Git commit range scope (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH:
+  type: IMPL
+  name: Commit scopes exclude deleted default (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH:
+  type: IMPL
+  name: Include deleted paths for commit scope path match (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH:
+  type: IMPL
+  name: Commit scopes include renamed paths by default (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH:
+  type: IMPL
+  name: Commit scopes working-tree content (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH:
+  type: IMPL
+  name: Git modified unstaged scope (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH:
+  type: IMPL
+  name: Git specific commit scope (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH:
+  type: IMPL
+  name: Specific-commit snapshot content (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
+  type: IMPL
+  name: Git staged-and-modified scope (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
+  type: IMPL
+  name: Git staged scope (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
+  type: IMPL
+  name: Git tracked scope (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH:
+  type: IMPL
+  name: Git untracked scope (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
+  type: IMPL
+  name: Hidden paths excluded by default (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+    - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
+    - ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+    - ARCH-TREEGREP_INCLUDE_HIDDEN_FILES
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS:
+  type: IMPL
+  name: Include file extensions (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS
+    - ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
+  type: IMPL
+  name: JSON search output (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH:
+  type: IMPL
+  name: Maximum search depth (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+    - ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH:
+  type: IMPL
+  name: Minimum search depth (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+    - ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
+  type: IMPL
+  name: Modified-time lower bound (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_MODIFIED_TIME_RANGE:
+  type: IMPL
+  name: Modified-time closed range (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_MODIFIED_TIME_RANGE detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_MODIFIED_TIME_RANGE
+    - ARCH-TREEGREP_MODIFIED_TIME_RANGE
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_RANGE.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
+  type: IMPL
+  name: Modified-time upper bound (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+    - ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
+  type: IMPL
+  name: Permission fail (strict) — :fail alias
+  status: Active
+  description: See IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    - ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH:
+  type: IMPL
+  name: Permission silent skip implementation
+  status: Active
+  description: See IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
+  type: IMPL
+  name: Permission warn-and-continue for unreadable files
+  status: Active
+  description: See IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    - ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
+  type: IMPL
+  name: Creation-time sort for search results (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH:
+  type: IMPL
+  name: Modified-time sort for search results (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH:
+  type: IMPL
+  name: Path sort for search results (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH:
+  type: IMPL
+  name: Text output for content matches (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH:
+  type: IMPL
+  name: Text output for filename-only matches (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH:
+  type: IMPL
+  name: YAML search output (implementation)
+  status: Active
+  description: See IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  cross_references:
+    - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:21:07.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync

@@ -1,0 +1,20 @@
+REQ-TREEGREP_DATE_ONLY_TIME_BOUND:
+  name: "Date-only time filter interpretation"
+  category: "Functional"
+  priority: "P1"
+  status: "Implemented"
+  description: "coerce_time_bound(value, :lower|:upper): Time unchanged; Date → Time.new(y,m,d,0,0,0) or end-of-day 23:59:59.999999999 local; String → Date.parse then same; InvalidTimeBoundError on empty or parse failure."
+  boundary_conditions:
+    - "Equality at inclusive bounds unchanged (mtime/birthtime vs coerced bound)"
+  out_of_scope:
+    - "Time-zone conversion from explicit offsets in input strings"
+  satisfaction_criteria:
+    - criterion: "Date-only lower bound includes the full local calendar day from midnight"
+    - criterion: "Date-only upper bound includes the full local calendar day through last supported subsecond of 23:59:59"
+  example_acceptance:
+    given: "a.txt mtime 2026-01-01 08:00 and b.txt 2025-12-31 23:00 local"
+    when: "after_time 2026-01-01 on modified"
+    then: "a eligible, b not"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "REQ examples with TZ=UTC; Date vs string; invalid string"

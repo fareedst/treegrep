@@ -1,0 +1,67 @@
+IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
+  name: JSON search output (implementation)
+  status: Active
+  testability: unit
+  module: Treegrep::SearchRun
+  cross_references:
+    - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+  public_api:
+    - SearchRun.validate_output_mode!(output_mode)
+    - SearchRun::InvalidOutputModeError
+    - SearchRun.search_matches_for_structured_output
+    - SearchRun.collect_content_match_hit_records
+    - SearchRun.collect_filename_only_match_records
+    - SearchRun.build_json_search_document
+    - SearchRun.format_json_search_output
+  implementation_approach:
+    summary: search_matches_for_structured_output selects content vs filename record lists; collect_content_match_hit_records factors content rows for JSON, YAML, and text; filename-only records mirror path listing with kind; JSON.generate on document Hash ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]). validate_output_mode! also accepts :yaml for sibling IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH.
+    details:
+      - lib/treegrep/search_run.rb — require json; validate_output_mode!; search_matches_for_structured_output; hit records; build_json_search_document; format_json_search_output
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+    # Summary: SEARCH_MATCHES_FOR_STRUCTURED_OUTPUT; BUILD_JSON_SEARCH_DOCUMENT then JSON.generate ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
+
+    # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]
+    # How: nil/:text → :text; :json → :json; :yaml → :yaml; else InvalidOutputModeError ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]).
+    FUNCTION VALIDATE_OUTPUT_MODE(mode) -> Symbol:
+      ...
+
+    # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]
+    # How: Content query active → COLLECT_CONTENT_MATCH_HIT_RECORDS; else COLLECT_FILENAME_ONLY_MATCH_RECORDS ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
+    FUNCTION SEARCH_MATCHES_FOR_STRUCTURED_OUTPUT(effective_root, filename_query, content_query, kwargs) -> Array:
+      ...
+
+    # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
+    # How: Same traversal as text content listing; each hit → { path, line_number, line, kind: content } ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
+    FUNCTION COLLECT_CONTENT_MATCH_HIT_RECORDS(...) -> Array of Hash:
+      ...
+
+    # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]
+    # How: Filename-only paths → { path, kind: filename } ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
+    FUNCTION COLLECT_FILENAME_ONLY_MATCH_RECORDS(...) -> Array of Hash:
+      ...
+
+    # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+    # How: search_summary.effective_search_root := effective_root.to_s; matches := SEARCH_MATCHES_FOR_STRUCTURED_OUTPUT ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]).
+    FUNCTION BUILD_JSON_SEARCH_DOCUMENT(effective_root, filename_query, content_query, kwargs) -> Hash:
+      ...

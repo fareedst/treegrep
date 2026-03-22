@@ -1,0 +1,91 @@
+# frozen_string_literal: true
+
+require "minitest/autorun"
+require_relative "../../lib/treegrep/search_root"
+require_relative "../../lib/treegrep/search_run"
+require_relative "../../lib/treegrep/search_match"
+
+# Phase G composition: SearchRoot pipeline → SearchRun.build_session_summary_content (no UI).
+class SessionSummaryPipelineCompositionTest < Minitest::Test
+  # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # How: COMPOSITION_PIPELINE_SESSION_SUMMARY — validate+traverse+match collects paths; summary with same queries/kwargs reports aligned query flags, result_count, serialized filename_match_options ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
+  def test_pipeline_name_only_then_summary_aligns_flags_count_and_options_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "alpha.txt"), "body without the name substring in content")
+      File.write(File.join(tmpdir, "beta.txt"), "alpha word appears here but wrong basename")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      fn_opts = { regex: false, smart_case: false }
+
+      paths = []
+      Treegrep::SearchRoot.each_matching_path_after_validating_queries(
+        effective, "alpha", "",
+        filename_match_options: fn_opts,
+        content_match_options: {}
+      ) { |p| paths << p }
+
+      assert_equal 1, paths.size
+      assert paths.first.end_with?("alpha.txt")
+
+      sum = Treegrep::SearchRun.build_session_summary_content(
+        effective, "alpha", "",
+        match_count: paths.size,
+        filename_match_options: fn_opts,
+        content_match_options: {}
+      )
+
+      assert_equal effective.to_s, sum["effective_search_root"]
+      assert_equal "alpha", sum["queries"]["filename_query"]
+      assert_equal "", sum["queries"]["content_query"]
+      assert_equal true, sum["queries"]["filename_query_active"]
+      assert_equal false, sum["queries"]["content_query_active"]
+      assert_equal paths.size, sum["result_count"]
+      assert_equal fn_opts.transform_keys(&:to_s), sum["filename_match_options"]
+    end
+  end
+
+  # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # How: COMPOSITION_PIPELINE_SESSION_SUMMARY — dual-query pipeline respects match_logic; summary match_logic string and result_count stay consistent with collected paths ([REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]).
+  def test_pipeline_dual_query_match_logic_forwarded_into_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "app.rb"), "token")
+      File.write(File.join(tmpdir, "notes.txt"), "token")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      fn_opts = { regex: false, smart_case: false }
+      co_opts = { regex: false, smart_case: false }
+
+      Treegrep::SearchMatch.supported_match_logics.each do |logic|
+        paths = []
+        Treegrep::SearchRoot.each_matching_path_after_validating_queries(
+          effective, ".rb", "token",
+          match_logic: logic,
+          filename_match_options: fn_opts,
+          content_match_options: co_opts
+        ) { |p| paths << p }
+
+        sum = Treegrep::SearchRun.build_session_summary_content(
+          effective, ".rb", "token",
+          match_count: paths.size,
+          match_logic: logic,
+          filename_match_options: fn_opts,
+          content_match_options: co_opts
+        )
+
+        assert_equal logic.to_s, sum["queries"]["match_logic"], "summary must echo pipeline match_logic #{logic.inspect}"
+        assert_equal true, sum["queries"]["filename_query_active"]
+        assert_equal true, sum["queries"]["content_query_active"]
+        case logic
+        when :and
+          assert_equal 1, paths.size
+          assert_equal 1, sum["result_count"]
+        when :or
+          assert_equal 2, paths.size
+          assert_equal 2, sum["result_count"]
+        else
+          flunk "unexpected match_logic #{logic.inspect}"
+        end
+      end
+    end
+  end
+end

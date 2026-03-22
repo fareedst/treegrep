@@ -1,0 +1,33 @@
+REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
+  name: Exclude file extensions for search eligibility
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: Optional exclude_extensions list; normalization matches include_extensions (leading dot, skip degenerate '.'). A file is skipped if File.basename(path) ends with any excluded suffix. nil or empty effective list applies no exclusion filter.
+  boundary_conditions:
+    - nil exclude_extensions does not filter
+    - Empty array does not filter
+    - If a suffix is both included and excluded, exclusion wins — evaluated after include gate
+  out_of_scope:
+    - Wildcard extension patterns
+    - MIME-based exclusion
+  satisfaction_criteria:
+    - criterion: With exclude_extensions ['.py'], app.py is not yielded and other files without that suffix remain eligible
+    - criterion: With include and exclude both listing .py for the same file, the file is not yielded
+  example_acceptance:
+    given: app.rb, app.py, and README exist
+    when: exclude_extensions is ['.py']
+    then: app.py is not eligible and app.rb and README remain eligible
+  validation_criteria:
+    - method: Automated test
+      coverage: SearchRoot.traverse_for_search and traverse_for_search_after_validating_queries
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS
+    related_to:
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT

@@ -1,0 +1,26 @@
+IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH:
+  name: "Git modified unstaged scope (implementation)"
+  status: "Active"
+  testability: "unit"
+  cross_references:
+    - "ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
+    - "REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
+    - "ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+    - "REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+    - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+    - "IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS"
+  module: "Treegrep::SearchRun"
+  public_api:
+    - "SearchRun.validate_git_scope!(git_scope) — :modified_unstaged branch"
+    - "SearchRoot.traverse_for_search(..., git_scope: :modified_unstaged)"
+  rationale:
+    why: "git diff --name-only lists tracked paths whose working tree differs from the index; untracked paths are absent."
+    benefits:
+      - "Matches Git unstaged-modification semantics"
+      - "No diff body parsing"
+  implementation_approach:
+    summary: "validate_git_scope! returns :modified_unstaged. git_modified_unstaged_relative_paths_set! uses git_repository_toplevel! then git diff --name-only -z. traverse_for_search file branch requires rel_git in modified_unstaged_set."
+    details:
+      - "lib/treegrep/search_run.rb — validate_git_scope!, error message"
+      - "lib/treegrep/search_root.rb — git_modified_unstaged_relative_paths_set!, modified_unstaged_set gate"
+  essence_pseudocode: "# [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]\n# Summary: GIT_MODIFIED_UNSTAGED_RELATIVE_PATHS_SET from git diff --name-only -z; TRAVERSE_FOR_SEARCH requires membership before other gates ([REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]).\n\n# [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]\n# How: GIT_REPOSITORY_TOPLEVEL then git -C top diff --name-only -z to Set ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).\nFUNCTION GIT_MODIFIED_UNSTAGED_RELATIVE_PATHS_SET(search_root_expanded) -> (Set, toplevel_path):\n  top := GIT_REPOSITORY_TOPLEVEL(search_root_expanded)\n  CALL git -C top diff --name-only -z\n  RETURN (set of relative paths, top)\n\n# [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]\n# How: Same path mapping as other Git scopes ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).\nFUNCTION GIT_PATH_RELATIVE_TO_TOPLEVEL(path, toplevel) -> string or nil:\n  ...\n\n# [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]\n# How: If modified_unstaged_set — skip unless rel_git in set; then depth, extension, hidden, time ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS]).\nPROCEDURE TRAVERSE_FOR_SEARCH(..., git_scope: nil):\n  IF VALIDATE_GIT_SCOPE(git_scope) IS :modified_unstaged THEN\n    (modified_unstaged_set, git_toplevel) := GIT_MODIFIED_UNSTAGED_RELATIVE_PATHS_SET(root)\n  END IF\n  FOR each file path FROM walk:\n    IF modified_unstaged_set:\n      rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)\n      CONTINUE IF rel_git IS nil OR NOT modified_unstaged_set.contains(rel_git)\n    ...\n"

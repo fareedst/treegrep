@@ -77,7 +77,7 @@ class SearchRootCompositionPipelineTest < Minitest::Test
 
   # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
   # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
-  # How: COMPOSITION ORDER through TRAVERSE_FOR_SEARCH — same effective_root for summary and traversal; callback sees file under root only.
+  # How: Default-root branch (empty user path); COMPOSITION ORDER — summary and TRAVERSE_FOR_SEARCH share effective_root; paths stay under root (subtree rule applies to explicit roots too; see filename_text_match_composition_test explicit examples).
   def test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
     Dir.mktmpdir do |tmpdir|
       process_cwd = File.realpath(tmpdir)
@@ -92,6 +92,27 @@ class SearchRootCompositionPipelineTest < Minitest::Test
       collected.each do |p|
         assert p.start_with?(effective), "path must stay under root: #{p}"
       end
+    end
+  end
+
+  # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
+  # How: REQ example_acceptance — /tmp/nope missing; error names path; no traverse callbacks; no summary.
+  def test_pipeline_missing_root_tmp_nope_example_REQ_TREEGREP_MISSING_SEARCH_ROOT
+    skip "/tmp/nope exists on this host" if File.exist?("/tmp/nope")
+
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      nope = "/tmp/nope"
+      run_summary = {}
+      collected = []
+      err = assert_raises(Treegrep::SearchRoot::InvalidSearchRootError) do
+        effective = Treegrep::SearchRoot.effective_search_root(nope, process_cwd)
+        Treegrep::SearchRoot.attach_summary_search_root(run_summary, effective)
+        Treegrep::SearchRoot.traverse_for_search(effective) { |p| collected << p }
+      end
+      assert_includes err.message, nope
+      assert_empty collected
+      refute run_summary.key?("effective_search_root")
     end
   end
 
@@ -117,7 +138,7 @@ class SearchRootCompositionPipelineTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
-  # How: File as root fails before ATTACH / TRAVERSE — no matches, no summary.
+  # How: REQ example_acceptance — README.md is a file; root README.md → error requires directory + names path; no traverse; no summary.
   def test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
     Dir.mktmpdir do |tmpdir|
       process_cwd = File.realpath(tmpdir)
@@ -130,6 +151,7 @@ class SearchRootCompositionPipelineTest < Minitest::Test
         Treegrep::SearchRoot.traverse_for_search(effective) { |p| collected << p }
       end
       assert_includes err.message.downcase, "directory"
+      assert_includes err.message, "README.md"
       assert_empty collected
       refute run_summary.key?("effective_search_root")
     end

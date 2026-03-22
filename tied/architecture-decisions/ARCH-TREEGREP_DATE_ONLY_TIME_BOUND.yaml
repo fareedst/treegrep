@@ -1,0 +1,11 @@
+ARCH-TREEGREP_DATE_ONLY_TIME_BOUND:
+  name: "Date-only bound interpretation (architecture)"
+  status: "Active"
+  cross_references:
+    requirements:
+      - "REQ-TREEGREP_DATE_ONLY_TIME_BOUND"
+    implementation:
+      - "IMPL-TREEGREP_DATE_ONLY_TIME_BOUND"
+  rationale: "Matches user expectation that 2026-01-01 means the whole day in local context."
+  constraints:
+    - "Process TZ defines local; no IANA parsing in strings in this REQ"

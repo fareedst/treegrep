@@ -1,0 +1,31 @@
+IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH:
+  name: Include deleted paths for commit scope path match (implementation)
+  status: Active
+  testability: unit
+  module: Treegrep::SearchRoot, Treegrep::ContentTextMatch
+  cross_references:
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  public_api:
+    - SearchRoot.traverse_for_search — post-pass yields missing worktree paths when include_deleted and commit/range scope
+    - ContentTextMatch.matches_in_file — [] when path is not a regular file
+  implementation_approach:
+    summary: traverse_for_search calls each_commit_scope_path_missing_from_worktree after search_find_each when include_deleted applies; reuses depth, extension, and hidden gates; skips synthetic yields when time bounds are active. matches_in_file returns [] unless File.file? and rescues ENOENT.
+    details:
+      - lib/treegrep/search_root.rb
+      - lib/treegrep/content_text_match.rb
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]
+    # Summary: After TRAVERSE walk, EMIT_MISSING_COMMIT_PATHS for include_deleted commit/range sets; CONTENT_MATCH skips non-files ([REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]).
+
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]
+    # How: For each rel in COMMIT_PATHS_SET sorted, abs := expand under GIT_TOPLEVEL; skip if File.file?(abs) or File.directory?(abs) or symlink when not follow_symlinks; apply same depth/extension/hidden gates as walk; skip if time bounds active; yield abs ([REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]).
+    PROCEDURE EACH_COMMIT_SCOPE_PATH_MISSING_FROM_WORKTREE(commit_paths_set, git_toplevel, root, include_deleted_flag, ...):
+      ...
+
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
+    # How: Unless File.file?(path_str) return []; rescue Errno::ENOENT → [] ([REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]).
+    FUNCTION MATCHES_IN_FILE(path, content_query, ...):
+      ...

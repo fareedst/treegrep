@@ -1,13 +1,100 @@
 # frozen_string_literal: true
 
+require "json"
+require "yaml"
 require_relative "content_text_match"
 
 module Treegrep
   # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+  # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+  # [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
+  # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]
+  # [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]
+  # [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]
+  # [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]
+  # [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]
+  # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
+  # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
+  # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]
+  # [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]
+  # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
+  # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+  # [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]
+  # [IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH]
+  # [IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH]
+  # [IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]
+  # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
+  # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
   module SearchRun
     # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
     # How: VALIDATE_SEARCH_RUN_QUERIES — typed failure when both queries inactive ([REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]).
     class EmptySearchQueriesError < StandardError; end
+
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+    # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH] [REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH]
+    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH]
+    # How: Typed failure when filename_match_options or content_match_options requests invert_match without an active query on that dimension ([REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH]).
+    class InvalidSearchRunOptionError < StandardError; end
+
+    # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+    # [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]
+    # How: output_mode must be nil, :text, :json, or :yaml ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]).
+    class InvalidOutputModeError < StandardError; end
+
+    # [IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH]
+    # [IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH]
+    # [IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]
+    # How: sort_results must be nil, :path, :modified, or :created ([REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]).
+    class InvalidSortResultsError < StandardError; end
+
+    # [IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]
+    # How: Raised when sort_results :created but birthtime cannot be read for a match path ([REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]).
+    class SortResultsCreationTimeUnavailableError < StandardError; end
+
+    # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
+    # How: absolute_paths must be true, false, or nil ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).
+    class InvalidAbsolutePathsFlagError < StandardError; end
+
+    # [IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]
+    # How: history_content_source :commit_snapshot with git_scope :commit_range — explicitly unsupported until range snapshot semantics exist ([REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]).
+    class UnsupportedSearchRunOptionError < StandardError; end
+
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH]
+    # How: Typed failure when max_results is set but not a positive Integer ([REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH]).
+    class InvalidMaxResultsError < StandardError; end
+
+    # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+    # [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
+    # How: Typed failure when permission_behavior is not a supported symbol or nil ([REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]).
+    class InvalidPermissionBehaviorError < StandardError; end
+
+    # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
+    # How: Typed failure when git_scope is not a supported symbol ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]); use MissingGitCommitRefError / InvalidGitCommitRefError for :specific_commit and MissingGitCommitRangeError / InvalidGitCommitRangeError for :commit_range ([IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
+    class InvalidGitScopeError < StandardError; end
+
+    # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
+    # How: Typed failure when git_scope is :specific_commit but commit_ref is missing or blank ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]).
+    class MissingGitCommitRefError < StandardError; end
+
+    # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
+    # How: Typed failure when commit_ref does not resolve to a commit ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]).
+    class InvalidGitCommitRefError < StandardError; end
+
+    # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
+    # How: Typed failure when git_scope is :commit_range but commit_range is missing or blank ([REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
+    class MissingGitCommitRangeError < StandardError; end
+
+    # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
+    # How: Typed failure when commit_range is not a valid revision range for git log ([REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
+    class InvalidGitCommitRangeError < StandardError; end
 
     module_function
 
@@ -24,12 +111,665 @@ module Treegrep
     end
 
     # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
-    # How: VALIDATE_SEARCH_RUN_QUERIES — both inactive → EmptySearchQueriesError before traverse.
-    def validate_search_run_queries!(filename_query, content_query)
-      return if name_query_active?(filename_query) || content_query_active?(content_query)
+    # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH] [REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH]
+    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH]
+    # How: VALIDATE_SEARCH_RUN_QUERIES — both inactive → EmptySearchQueriesError before traverse; invert_match in filename_match_options without active name query → InvalidSearchRunOptionError; invert_match in content_match_options without active content query → InvalidSearchRunOptionError.
+    # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+    # [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]
+    # How: nil or :text → :text; :json → :json; :yaml → :yaml; else InvalidOutputModeError ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]).
+    def validate_output_mode!(output_mode)
+      return :text if output_mode.nil? || output_mode == :text
 
-      raise EmptySearchQueriesError,
-            "File-name and content queries cannot both be empty or whitespace-only"
+      return :json if output_mode == :json
+
+      return :yaml if output_mode == :yaml
+
+      raise InvalidOutputModeError,
+            "output_mode must be nil, :text, :json, or :yaml (got #{output_mode.inspect})"
+    end
+
+    # [IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH]
+    # [IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH]
+    # [IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]
+    # How: nil → discovery order; :path → ascending path; :modified → ascending File.mtime; :created → ascending birthtime ([REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]).
+    def validate_sort_results!(sort_results)
+      return nil if sort_results.nil?
+
+      return :path if sort_results == :path
+
+      return :modified if sort_results == :modified
+
+      return :created if sort_results == :created
+
+      raise InvalidSortResultsError,
+            "sort_results must be nil, :path, :modified, or :created (got #{sort_results.inspect})"
+    end
+
+    # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
+    # How: nil/false → false; true → true ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).
+    def validate_absolute_paths!(absolute_paths)
+      return false if absolute_paths.nil? || absolute_paths == false
+
+      return true if absolute_paths == true
+
+      raise InvalidAbsolutePathsFlagError,
+            "absolute_paths must be true, false, or nil (got #{absolute_paths.inspect})"
+    end
+
+    # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
+    # How: File.expand_path only — not File.realpath ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).
+    def match_path_for_output(path, effective_root, absolute_paths)
+      s = path.to_s
+      return s unless absolute_paths
+
+      File.expand_path(s, effective_root.to_s)
+    end
+
+    # [IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]
+    # How: File.stat(path).birthtime — no silent fallback ([REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]).
+    def file_creation_time_for_sort!(path_str)
+      p = path_str.to_s
+      File.stat(p).birthtime
+    rescue NotImplementedError => e
+      raise SortResultsCreationTimeUnavailableError,
+            "sort_results :created requires file creation time (birthtime), which is not available for #{p.inspect}: #{e.message}"
+    rescue SystemCallError => e
+      raise SortResultsCreationTimeUnavailableError,
+            "cannot read file creation time for #{p.inspect}: #{e.class}: #{e.message}"
+    end
+
+    # [IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH]
+    # How: Filesystem mtime for sort key; SystemCallError → Time.at(0) so order stays deterministic ([REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH]).
+    def path_mtime_sort_key(path_str)
+      p = path_str.to_s
+      [File.mtime(p), p]
+    rescue SystemCallError
+      [Time.at(0), p]
+    end
+
+    # [IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH]
+    # How: mtime then path then line_number — ties on mtime fall back to path ([REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH]).
+    def match_record_mtime_sort_key(record)
+      p = record["path"].to_s
+      ln = (record["line_number"] || 0).to_i
+      [File.mtime(p), p, ln]
+    rescue SystemCallError
+      [Time.at(0), p, ln]
+    end
+
+    # [IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH]
+    # [IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH]
+    # [IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]
+    # How: :path → path then line_number; :modified → mtime then path then line_number; :created → birthtime then path then line_number ([REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]).
+    def apply_sort_results_to_match_records(records, sort_results)
+      return records if sort_results.nil?
+
+      case sort_results
+      when :path
+        records.sort_by { |r| [r["path"].to_s, (r["line_number"] || 0).to_i] }
+      when :modified
+        records.sort_by { |r| match_record_mtime_sort_key(r) }
+      when :created
+        cache = {}
+        records.each do |r|
+          p = r["path"].to_s
+          cache[p] = file_creation_time_for_sort!(p) unless cache.key?(p)
+        end
+        records.sort_by do |r|
+          p = r["path"].to_s
+          ln = (r["line_number"] || 0).to_i
+          [cache[p], p, ln]
+        end
+      else
+        records
+      end
+    end
+
+    # [IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH]
+    # [IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH]
+    # [IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]
+    # How: Deduped path strings sorted by sort_results ([REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]).
+    def sort_filename_listing_lines(lines, sort_results)
+      case sort_results
+      when :path
+        lines.sort
+      when :modified
+        lines.sort_by { |p| path_mtime_sort_key(p) }
+      when :created
+        cache = {}
+        lines.each do |line|
+          p = line.to_s
+          cache[p] = file_creation_time_for_sort!(p) unless cache.key?(p)
+        end
+        lines.sort_by { |p| ps = p.to_s; [cache[ps], ps] }
+      else
+        lines
+      end
+    end
+
+    def validate_search_run_queries!(filename_query, content_query, filename_match_options: {}, content_match_options: {})
+      fn_opts = filename_match_options || {}
+      co_opts = content_match_options || {}
+      unless name_query_active?(filename_query) || content_query_active?(content_query)
+        raise EmptySearchQueriesError,
+              "File-name and content queries cannot both be empty or whitespace-only"
+      end
+
+      if fn_opts[:invert_match] && !name_query_active?(filename_query)
+        raise InvalidSearchRunOptionError,
+              "invert_match in filename_match_options requires an active file-name query (non-empty after strip)"
+      end
+
+      return unless co_opts[:invert_match]
+
+      return if content_query_active?(content_query)
+
+      raise InvalidSearchRunOptionError,
+            "invert_match in content_match_options requires an active content query (non-empty after strip)"
+    end
+
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH]
+    # How: VALIDATE_MAX_RESULTS — nil means unlimited; else positive Integer required ([REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH] max_results 0 boundary).
+    def validate_max_results!(max_results)
+      return if max_results.nil?
+
+      return if max_results.is_a?(Integer) && max_results >= 1
+
+      raise InvalidMaxResultsError,
+            "max_results must be a positive integer or nil (got #{max_results.inspect})"
+    end
+
+    # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+    # [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
+    # How: nil, absent, :fail, or :fail_fast → canonical :fail_fast; :warn_and_continue and :silent_skip accepted ([REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]).
+    def normalize_permission_behavior(permission_behavior)
+      b = permission_behavior.nil? ? :fail_fast : permission_behavior
+      b == :fail ? :fail_fast : b
+    end
+
+    # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+    # [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
+    # How: Validates normalize_permission_behavior output; :fail is accepted and normalized to :fail_fast ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]).
+    def validate_permission_behavior!(permission_behavior)
+      b = normalize_permission_behavior(permission_behavior)
+      return b if %i[fail_fast warn_and_continue silent_skip].include?(b)
+
+      raise InvalidPermissionBehaviorError,
+            "permission_behavior must be :fail, :fail_fast, :warn_and_continue, :silent_skip, or nil (got #{permission_behavior.inspect})"
+    end
+
+    # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+    # [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
+    # How: true when EACCES/EPERM on content or time metadata reads should not abort the run ([REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]).
+    def read_permission_failure_soft?(permission_behavior)
+      b = normalize_permission_behavior(permission_behavior)
+      %i[warn_and_continue silent_skip].include?(b)
+    end
+
+    # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
+    # How: nil or :all → no Git filter; :tracked → git ls-files; :untracked → git ls-files --others --exclude-standard; :staged → git diff --cached --name-only; :modified_unstaged → git diff --name-only (working tree vs index); :staged_and_modified → union of staged and modified-unstaged path sets; :specific_commit → requires non-empty commit_ref; :commit_range → requires non-empty commit_range ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
+    def validate_git_scope!(git_scope, commit_ref: nil, commit_range: nil)
+      return nil if git_scope.nil? || git_scope == :all
+
+      return :tracked if git_scope == :tracked
+
+      return :untracked if git_scope == :untracked
+
+      return :staged if git_scope == :staged
+
+      return :modified_unstaged if git_scope == :modified_unstaged
+
+      return :staged_and_modified if git_scope == :staged_and_modified
+
+      if git_scope == :specific_commit
+        ref = commit_ref.to_s.strip
+        if ref.empty?
+          raise MissingGitCommitRefError,
+                "commit_ref is required when git_scope is :specific_commit (missing parameter)"
+        end
+
+        return :specific_commit
+      end
+
+      if git_scope == :commit_range
+        cr = commit_range.to_s.strip
+        if cr.empty?
+          raise MissingGitCommitRangeError,
+                "commit_range is required when git_scope is :commit_range (missing parameter)"
+        end
+
+        return :commit_range
+      end
+
+      raise InvalidGitScopeError,
+            "git_scope must be nil, :all, :tracked, :untracked, :staged, :modified_unstaged, :staged_and_modified, :specific_commit, or :commit_range (got #{git_scope.inspect})"
+    end
+
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
+    # How: nil or false → include_deleted false (deleted paths excluded from commit-based path sets); true → include git-reported delete paths; other values → InvalidSearchRunOptionError ([REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]). SearchRoot.traverse_for_search calls this only when git_scope is :specific_commit or :commit_range; other scopes ignore the kwarg without validating it.
+    def validate_include_deleted!(include_deleted)
+      return false if include_deleted.nil? || include_deleted == false
+      return true if include_deleted == true
+
+      raise InvalidSearchRunOptionError,
+            "include_deleted must be true, false, or nil (got #{include_deleted.inspect})"
+    end
+
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH]
+    # How: nil or true → include_renamed true (rename/copy source and target paths both in commit path sets); false → only target in touched, source treated like a deletion for set math ([REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH]). SearchRoot.traverse_for_search validates only for :specific_commit or :commit_range.
+    def validate_include_renamed!(include_renamed)
+      return true if include_renamed.nil? || include_renamed == true
+      return false if include_renamed == false
+
+      raise InvalidSearchRunOptionError,
+            "include_renamed must be true, false, or nil (got #{include_renamed.inspect})"
+    end
+
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]
+    # How: nil or :working_tree_only → :working_tree_only; :commit_snapshot with :specific_commit → :commit_snapshot (git cat-file — [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]); :commit_snapshot with :commit_range → UnsupportedSearchRunOptionError ([REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]); other :commit_snapshot git_scope → InvalidSearchRunOptionError. Pass git_scope from validate_git_scope! when validating commit-based scopes ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]).
+    def validate_history_content_source!(history_content_source, git_scope:)
+      return :working_tree_only if history_content_source.nil? || history_content_source == :working_tree_only
+
+      if history_content_source == :commit_snapshot
+        return :commit_snapshot if git_scope == :specific_commit
+
+        if git_scope == :commit_range
+          raise UnsupportedSearchRunOptionError,
+                "history_content_source :commit_snapshot is not supported for git_scope :commit_range"
+        end
+
+        raise InvalidSearchRunOptionError,
+              "history_content_source :commit_snapshot requires git_scope :specific_commit (got #{git_scope.inspect})"
+      end
+
+      raise InvalidSearchRunOptionError,
+            "history_content_source must be nil, :working_tree_only, or :commit_snapshot (got #{history_content_source.inspect})"
+    end
+
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+    # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
+    # How: Shared git/history/snapshot resolution and permission/unreadable_skipped normalization for traverse + PATH_MATCHES_SEARCH_RUN + content hit reads ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]).
+    def match_transport_for_each_matching_path(git_scope:, commit_ref:, commit_range:, history_content_source:,
+                                               permission_behavior:, unreadable_skipped:)
+      git_scope_n = validate_git_scope!(git_scope, commit_ref: commit_ref, commit_range: commit_range)
+      history_content_for_match = if git_scope_n == :specific_commit || git_scope_n == :commit_range
+                                    validate_history_content_source!(history_content_source, git_scope: git_scope_n)
+                                  end
+      snapshot_ref = (history_content_for_match == :commit_snapshot) ? commit_ref.to_s.strip : nil
+      perm = validate_permission_behavior!(permission_behavior)
+      skipped = unreadable_skipped
+      skipped = [] if perm == :warn_and_continue && skipped.nil?
+      [history_content_for_match, snapshot_ref, perm, skipped]
+    end
+
+    # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
+    # How: One output line per content hit: path, 1-based line number, matching line text ([REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]).
+    def format_content_match_text_line(path, line_number, line_text)
+      "#{path}:#{line_number}:#{line_text}"
+    end
+
+    # [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]
+    # How: Collapse duplicate path strings to first occurrence; order preserved ([REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] duplicate path boundary).
+    def uniq_text_listing_lines(lines)
+      seen = {}
+      out = []
+      Array(lines).each do |s|
+        k = s.to_s
+        next if seen[k]
+
+        seen[k] = true
+        out << k
+      end
+      out
+    end
+
+    # [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+    # How: Requires active name query and inactive content query; EACH_MATCHING_PATH yields paths; string paths deduped ([REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]).
+    def collect_filename_only_text_listing_lines(effective_root, filename_query, content_query, **kwargs)
+      unless name_query_active?(filename_query) && !content_query_active?(content_query)
+        raise ArgumentError,
+              "filename-only text listing requires an active filename query and inactive content query"
+      end
+
+      require_relative "search_root" unless defined?(Treegrep::SearchRoot)
+
+      kw = kwargs.dup
+      sort_results = validate_sort_results!(kw.delete(:sort_results))
+      absolute_paths = validate_absolute_paths!(kw.delete(:absolute_paths))
+
+      lines = []
+      Treegrep::SearchRoot.each_matching_path_after_validating_queries(
+        effective_root, filename_query, content_query, **kw
+      ) do |path|
+        lines << match_path_for_output(path, effective_root, absolute_paths)
+      end
+
+      lines = uniq_text_listing_lines(lines)
+      sort_filename_listing_lines(lines, sort_results)
+    end
+
+    # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
+    # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
+    # How: Requires active content query; EACH_MATCHING_PATH + CONTENT_HITS; non-invert Array hits → records with kind content ([REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
+    def collect_content_match_hit_records(effective_root, filename_query, content_query, **kwargs)
+      unless content_query_active?(content_query)
+        raise ArgumentError,
+              "content match hit collection requires an active content query"
+      end
+
+      require_relative "search_match" unless defined?(Treegrep::SearchMatch)
+      require_relative "search_root" unless defined?(Treegrep::SearchRoot)
+
+      kw = kwargs.dup
+      sort_results = validate_sort_results!(kw.delete(:sort_results))
+      absolute_paths = validate_absolute_paths!(kw.delete(:absolute_paths))
+      fn = kw.delete(:filename_match_options) || {}
+      co = kw.delete(:content_match_options) || {}
+      ml = kw.delete(:match_logic) || :and
+      perm = validate_permission_behavior!(kw.fetch(:permission_behavior, :fail_fast))
+      kw[:permission_behavior] = perm
+      kw[:unreadable_skipped] = [] if perm == :warn_and_continue && kw[:unreadable_skipped].nil?
+
+      history_content_for_match, snapshot_ref, = match_transport_for_each_matching_path(
+        git_scope: kw[:git_scope], commit_ref: kw[:commit_ref], commit_range: kw[:commit_range],
+        history_content_source: kw[:history_content_source],
+        permission_behavior: perm,
+        unreadable_skipped: kw[:unreadable_skipped]
+      )
+
+      out = []
+      Treegrep::SearchRoot.each_matching_path_after_validating_queries(
+        effective_root, filename_query, content_query,
+        filename_match_options: fn, content_match_options: co, match_logic: ml, **kw
+      ) do |path|
+        hits = Treegrep::SearchMatch.content_hits_for_search_run_path(
+          path, content_query, co, perm,
+          history_content_source: history_content_for_match,
+          commit_snapshot_ref: snapshot_ref,
+          content_git_anchor_root: effective_root
+        )
+        next unless hits.is_a?(Array)
+        next if co[:invert_match]
+
+        disp = match_path_for_output(path, effective_root, absolute_paths)
+        hits.each do |h|
+          out << {
+            "path" => disp,
+            "line_number" => h[:line_number],
+            "line" => h[:line],
+            "kind" => "content"
+          }
+        end
+      end
+
+      apply_sort_results_to_match_records(out, sort_results)
+    end
+
+    # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
+    # How: Delegates to collect_content_match_hit_records then path:line:text lines ([REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]).
+    def collect_content_match_text_listing_lines(effective_root, filename_query, content_query, **kwargs)
+      collect_content_match_hit_records(effective_root, filename_query, content_query, **kwargs).map do |rec|
+        format_content_match_text_line(rec["path"], rec["line_number"], rec["line"])
+      end
+    end
+
+    # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+    # [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]
+    # How: Filename-only path set as JSON records with kind filename ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
+    def collect_filename_only_match_records(effective_root, filename_query, content_query, **kwargs)
+      unless name_query_active?(filename_query) && !content_query_active?(content_query)
+        raise ArgumentError,
+              "filename-only match records require an active filename query and inactive content query"
+      end
+
+      require_relative "search_root" unless defined?(Treegrep::SearchRoot)
+
+      kw = kwargs.dup
+      sort_results = validate_sort_results!(kw.delete(:sort_results))
+      absolute_paths = validate_absolute_paths!(kw.delete(:absolute_paths))
+
+      paths = []
+      Treegrep::SearchRoot.each_matching_path_after_validating_queries(
+        effective_root, filename_query, content_query, **kw
+      ) do |path|
+        paths << match_path_for_output(path, effective_root, absolute_paths)
+      end
+
+      records = uniq_text_listing_lines(paths).map { |p| { "path" => p, "kind" => "filename" } }
+      apply_sort_results_to_match_records(records, sort_results)
+    end
+
+    # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+    # [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]
+    # [IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH]
+    # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+    # How: Content query active → content hit records; else filename-only records; sort_results and absolute_paths handled in collectors ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).
+    def search_matches_for_structured_output(effective_root, filename_query, content_query, **kwargs)
+      if content_query_active?(content_query)
+        collect_content_match_hit_records(effective_root, filename_query, content_query, **kwargs)
+      else
+        collect_filename_only_match_records(effective_root, filename_query, content_query, **kwargs)
+      end
+    end
+
+    # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+    # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+    # How: search_summary.effective_search_root — same string as attach_summary_search_root / DISPLAY_PATH (.to_s) ([REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]); matches via search_matches_for_structured_output ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
+    def build_json_search_document(effective_root, filename_query, content_query, **kwargs)
+      {
+        "search_summary" => {
+          "effective_search_root" => effective_root.to_s
+        },
+        "matches" => search_matches_for_structured_output(effective_root, filename_query, content_query, **kwargs)
+      }
+    end
+
+    # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+    # How: JSON.generate on build_json_search_document — valid JSON including zero matches ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
+    def format_json_search_output(effective_root, filename_query, content_query, **kwargs)
+      JSON.generate(build_json_search_document(effective_root, filename_query, content_query, **kwargs))
+    end
+
+    # [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+    # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+    # How: search_summary includes effective_search_root and applied_filters (queries + match_logic); matches via search_matches_for_structured_output ([REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]).
+    def build_yaml_search_document(effective_root, filename_query, content_query, **kwargs)
+      ml = kwargs.fetch(:match_logic, :and)
+      {
+        "search_summary" => {
+          "effective_search_root" => effective_root.to_s,
+          "applied_filters" => {
+            "filename_query" => filename_query.to_s,
+            "content_query" => content_query.to_s,
+            "match_logic" => ml.to_s
+          }
+        },
+        "matches" => search_matches_for_structured_output(effective_root, filename_query, content_query, **kwargs)
+      }
+    end
+
+    # [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]
+    # How: YAML.dump on build_yaml_search_document — valid YAML including zero matches ([REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]).
+    def format_yaml_search_output(effective_root, filename_query, content_query, **kwargs)
+      YAML.dump(build_yaml_search_document(effective_root, filename_query, content_query, **kwargs))
+    end
+
+    # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
+    # How: Caller merges into run_summary after a successful search; omits unset optional sections; warning_count only if > 0 ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
+    # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+    # How: COMPOSITION_PIPELINE_SESSION_SUMMARY — after SearchRoot.each_matching_path_after_validating_queries, pass the same filename_query, content_query, match_logic, and matcher option hashes; match_count must equal collected path count ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
+    def build_session_summary_content(effective_root, filename_query, content_query, match_count:, warning_count: nil, **kwargs)
+      kw = kwargs.dup
+      sort_results = kw.delete(:sort_results)
+      absolute_paths = kw.delete(:absolute_paths)
+      output_mode = kw.delete(:output_mode)
+
+      exclude_dir_names = kw[:exclude_dir_names]
+      exclude_dir_relative_paths = kw[:exclude_dir_relative_paths]
+      exclude_dir_relative_path_regexes = kw[:exclude_dir_relative_path_regexes]
+      after_time = kw[:after_time]
+      before_time = kw[:before_time]
+      time_field = kw[:time_field]
+      min_depth = kw[:min_depth]
+      max_depth = kw[:max_depth]
+      include_extensions = kw[:include_extensions]
+      exclude_extensions = kw[:exclude_extensions]
+      include_hidden = kw.fetch(:include_hidden, false)
+      follow_symlinks = kw.fetch(:follow_symlinks, false)
+      filename_match_options = kw[:filename_match_options] || {}
+      content_match_options = kw[:content_match_options] || {}
+      match_logic = kw.fetch(:match_logic, :and)
+      max_results = kw[:max_results]
+      permission_behavior = kw.fetch(:permission_behavior, :fail_fast)
+      unreadable_skipped = kw[:unreadable_skipped]
+      git_scope = kw[:git_scope]
+      commit_ref = kw[:commit_ref]
+      commit_range = kw[:commit_range]
+      include_deleted = kw[:include_deleted]
+      include_renamed = kw[:include_renamed]
+      history_content_source = kw[:history_content_source]
+
+      perm = validate_permission_behavior!(permission_behavior)
+      warns = warning_count.nil? ? Array(unreadable_skipped).size : Integer(warning_count)
+
+      out = {
+        "effective_search_root" => effective_root.to_s,
+        "queries" => {
+          "filename_query" => filename_query.to_s,
+          "content_query" => content_query.to_s,
+          "filename_query_active" => name_query_active?(filename_query),
+          "content_query_active" => content_query_active?(content_query),
+          "match_logic" => match_logic.to_s
+        },
+        "result_count" => Integer(match_count)
+      }
+
+      fmo = session_summary_serialize_options_map(filename_match_options)
+      out["filename_match_options"] = fmo unless fmo.empty?
+
+      cmo = session_summary_serialize_options_map(content_match_options)
+      out["content_match_options"] = cmo unless cmo.empty?
+
+      exclusions = {}
+      if exclude_dir_names.is_a?(Array) && !exclude_dir_names.empty?
+        exclusions["exclude_dir_names"] = exclude_dir_names.map(&:to_s)
+      end
+      if exclude_dir_relative_paths.is_a?(Array) && !exclude_dir_relative_paths.empty?
+        exclusions["exclude_dir_relative_paths"] = exclude_dir_relative_paths.map(&:to_s)
+      end
+      if exclude_dir_relative_path_regexes.is_a?(Array) && !exclude_dir_relative_path_regexes.empty?
+        exclusions["exclude_dir_relative_path_regexes"] =
+          exclude_dir_relative_path_regexes.map { |re| re.is_a?(Regexp) ? re.source : re.to_s }
+      end
+      out["exclusions"] = exclusions unless exclusions.empty?
+
+      if after_time || before_time || time_field
+        tb = {}
+        tb["after"] = after_time.to_s if after_time
+        tb["before"] = before_time.to_s if before_time
+        tb["field"] = time_field.to_s if time_field
+        out["time_bounds"] = tb
+      end
+
+      path_filters = {}
+      path_filters["min_depth"] = min_depth unless min_depth.nil?
+      path_filters["max_depth"] = max_depth unless max_depth.nil?
+      if include_extensions.is_a?(Array) && !include_extensions.empty?
+        path_filters["include_extensions"] = include_extensions.map(&:to_s)
+      end
+      if exclude_extensions.is_a?(Array) && !exclude_extensions.empty?
+        path_filters["exclude_extensions"] = exclude_extensions.map(&:to_s)
+      end
+      path_filters["include_hidden"] = true if include_hidden
+      path_filters["follow_symlinks"] = true if follow_symlinks
+      out["path_filters"] = path_filters unless path_filters.empty?
+
+      out["max_results"] = max_results unless max_results.nil?
+
+      out["permission_behavior"] = perm.to_s if perm != :fail_fast
+
+      unless git_scope.nil?
+        git = { "scope" => git_scope.to_s }
+        cr = commit_ref.to_s.strip
+        git["commit_ref"] = cr unless cr.empty?
+        crg = commit_range.to_s.strip
+        git["commit_range"] = crg unless crg.empty?
+        git["include_deleted"] = include_deleted unless include_deleted.nil?
+        git["include_renamed"] = include_renamed unless include_renamed.nil?
+        git["history_content_source"] = history_content_source.to_s if history_content_source
+        out["git"] = git
+      end
+
+      oo = {}
+      oo["sort_results"] = sort_results.to_s unless sort_results.nil?
+      oo["absolute_paths"] = true if absolute_paths == true
+      oo["output_mode"] = output_mode.to_s if output_mode
+      out["output_options"] = oo unless oo.empty?
+
+      out["warning_count"] = warns if warns.positive?
+
+      out
+    end
+
+    # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
+    # How: SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP — string keys via transform_keys; values via transform_values (Symbol→string; booleans; Regexp→source; else pass-through) ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
+    def session_summary_serialize_options_map(opts)
+      return {} if opts.nil? || opts.empty?
+
+      opts.transform_keys(&:to_s).transform_values do |v|
+        case v
+        when Symbol then v.to_s
+        when true, false then v
+        when Regexp then v.source
+        else v
+        end
+      end
+    end
+
+    # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # How: nil when no paths; else one warning line listing skipped unreadable files ([REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] no-warning boundary).
+    def format_unreadable_file_warnings(paths)
+      arr = Array(paths).map(&:to_s).reject(&:empty?).sort
+      return nil if arr.empty?
+
+      n = arr.size
+      noun = n == 1 ? "file" : "files"
+      "Warning: skipped #{n} unreadable #{noun}: #{arr.join(", ")}"
+    end
+
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]
+    # [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]
+    # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
+    # How: When count_only, text output is only the match count line — listing_lines ignored ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]); when false, join listing_lines (path-per-line for filename-only [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]; path:line:text for content hits [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]).
+    def format_text_search_output(count_only:, match_count:, listing_lines: nil)
+      if count_only
+        n = Integer(match_count)
+        word = n == 1 ? "match" : "matches"
+        "#{n} #{word}"
+      else
+        Array(listing_lines).join("\n")
+      end
     end
   end
 end

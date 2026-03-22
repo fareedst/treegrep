@@ -1,0 +1,42 @@
+IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH:
+  name: Maximum search depth (implementation)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+    architecture:
+      - ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH
+  module: Treegrep::SearchRoot
+  public_api:
+    - 'traverse_for_search(..., min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, ...)'
+    - 'traverse_for_search_after_validating_queries(..., min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, ...)'
+    - SearchRoot::InvalidMaxDepthError
+    - SearchRoot::InvalidSearchDepthRangeError
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
+    # Optional max_depth caps file depth; invalid max_depth or min>max range fails before Find; composes with [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] and [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT].
+    #
+    # class InvalidMaxDepthError < StandardError
+    #   # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
+    #   # Invalid-value for negative or non-Integer max_depth.
+    #
+    # class InvalidSearchDepthRangeError < StandardError
+    #   # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
+    #   # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
+    #   # Both min_depth and max_depth set and min_depth > max_depth.
+    #
+    # function normalized_max_depth!(max_depth)
+    #   # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
+    #   # nil -> nil; Integer >= 0 -> max_depth; else InvalidMaxDepthError.
+    #
+    # function validate_search_depth_range!(min_gate, max_gate)
+    #   # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
+    #   # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
+    #   # If both non-nil and min_gate > max_gate raise InvalidSearchDepthRangeError.
+    #
+    # procedure traverse_for_search(..., max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, ...)
+    #   # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
+    #   # [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS]
+    #   # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
+    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
+    #   # max_gate = normalized_max_depth!(max_depth); validate_search_depth_range!(min_gate, max_gate); on file, depth = file_depth_from_search_root; skip if max_gate && depth > max_gate; extension and hidden gates per companion IMPLs.

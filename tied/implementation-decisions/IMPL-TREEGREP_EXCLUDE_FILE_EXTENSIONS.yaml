@@ -1,0 +1,31 @@
+IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
+  name: Exclude file extensions (implementation)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+    architecture:
+      - ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+  module: Treegrep::SearchRoot
+  public_api:
+    - 'traverse_for_search(..., include_extensions: nil, exclude_extensions: nil, include_hidden: false, ...)'
+    - 'traverse_for_search_after_validating_queries(..., include_extensions: nil, exclude_extensions: nil, include_hidden: false, ...)'
+    - normalized_exclude_extension_suffixes (private)
+    - normalized_extension_suffix_gate (private, shared with IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS)
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
+    # Optional exclude_extensions: normalize via shared gate with [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS]; after include gate, skip file if basename end_with? any excluded suffix; [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] unless include_hidden.
+    #
+    # function normalized_extension_suffix_gate(extension_list)
+    #   # [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS]
+    #   # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
+    #   # Shared strip, leading-dot suffix, skip lone ".", uniq freeze; empty -> nil.
+    #
+    # function normalized_exclude_extension_suffixes(exclude_extensions)
+    #   # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
+    #   # Delegate to normalized_extension_suffix_gate.
+    #
+    # procedure traverse_for_search(..., exclude_extensions: nil, include_hidden: false, ...)
+    #   # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
+    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
+    #   # On file: if include_suffixes require match; if exclude_suffixes skip when any end_with? — order implements exclusion wins over include for same suffix; then hidden gate.

@@ -1,0 +1,47 @@
+IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH:
+  name: Commit scopes exclude deleted default (implementation)
+  status: Active
+  testability: unit
+  cross_references:
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+  module: Treegrep::SearchRun
+  public_api:
+    - SearchRun.validate_include_deleted!(include_deleted)
+    - 'SearchRoot.traverse_for_search(..., include_deleted: nil)'
+    - SearchRoot.git_commit_paths_set_from_name_status_output(out, include_deleted:)
+    - SearchRoot.git_specific_commit_relative_paths_set!(..., include_deleted:)
+    - SearchRoot.git_commit_range_relative_paths_set!(..., include_deleted:)
+  rationale:
+    why: Centralize boolean validation in SearchRun; parse name-status in SearchRoot next to git subprocess helpers.
+    benefits:
+      - Default false excludes ghost delete paths
+      - Explicit true restores prior name-only breadth for deletes
+  implementation_approach:
+    summary: validate_include_deleted! maps nil/false→false, true→true, else InvalidSearchRunOptionError. traverse_for_search validates include_deleted only for :specific_commit and :commit_range. git_commit_paths_set_from_name_status_output builds touched vs deleted sets from tab-separated name-status lines (R/C split old/new). git_specific_commit_relative_paths_set! uses diff-tree --root --name-status -r OID. git_commit_range_relative_paths_set! uses git log --name-status.
+    details:
+      - lib/treegrep/search_run.rb — validate_include_deleted!
+      - lib/treegrep/search_root.rb — include_deleted kwarg, helper, diff-tree/log wiring
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]
+    # Summary: VALIDATE_INCLUDE_DELETED for commit scopes; GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT subtracts deleted/rename-source paths unless include_deleted ([REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]).
+
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]
+    # How: nil/false→false; true→true; else InvalidSearchRunOptionError — SearchRun.validate_include_deleted! ([REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]).
+    FUNCTION VALIDATE_INCLUDE_DELETED(include_deleted) -> boolean:
+      ...
+
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]
+    # How: Parse each name-status line — D and R/C old → deleted set; A/M/T/U and R/C new → touched set; result is touched − deleted or union per include_deleted ([REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]).
+    FUNCTION GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT(out, include_deleted) -> Set:
+      ...
+
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]
+    # How: If :specific_commit or :commit_range — include_deleted_flag := VALIDATE_INCLUDE_DELETED; else false without validating kwarg ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
+    PROCEDURE TRAVERSE_FOR_SEARCH(..., include_deleted: nil):
+      IF git_scope_n IN (:specific_commit, :commit_range) THEN include_deleted_flag := VALIDATE_INCLUDE_DELETED(include_deleted) ELSE include_deleted_flag := false END IF
+      ...

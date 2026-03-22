@@ -1,0 +1,54 @@
+REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH:
+  name: Git commit-based scopes include rename/copy paths by default
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When git_scope is :specific_commit or :commit_range, paths touched by a commit or range include rename/copy (R/C) source and target path strings from git name-status when include_renamed is true (default; nil or true). For :specific_commit, diff-tree uses rename detection (-M) so content-preserving renames are reported as R lines rather than separate A/D lines. When include_renamed is false, the source path is treated like a deletion for path-set aggregation (same as prior default behavior for R/C sources relative to touched paths). A pure rename with no content change is still eligible. include_renamed must be true, false, or nil when a commit-based scope is active; other values raise InvalidSearchRunOptionError. Other git_scope values ignore include_renamed without validating it. Separate result fields for old vs new names are out of scope.
+  boundary_conditions:
+    - include_renamed defaults to true (nil or true)
+    - Invalid include_renamed is rejected only when using :specific_commit or :commit_range
+  out_of_scope:
+    - Distinct old-name and new-name fields in search results
+    - Reading blob content from git objects for missing paths
+  satisfaction_criteria:
+    - criterion: With :specific_commit on a rename commit and default include_renamed, both source and target paths are eligible for path-based matching at the checked-out tree tip when applicable
+    - criterion: With the same commit and include_renamed false, only the target path is in the touched set from the rename line
+    - criterion: :commit_range applies the same include_renamed semantics across aggregated name-status output
+  example_acceptance:
+    given: commit abc123 renamed old.rb to new.rb
+    when: a search runs with git_scope :specific_commit, commit_ref abc123, and include_renamed true
+    then: both path strings are eligible for matching
+  validation_criteria:
+    - method: Automated test
+      coverage: search_run_test.rb; git_specific_commit_scope_test.rb; git_commit_range_scope_test.rb
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+    tests:
+      - test_validate_include_renamed_nil_true_false_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - test_validate_include_renamed_invalid_raises_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - test_specific_commit_scope_rename_commit_includes_old_and_new_paths_by_default_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - test_specific_commit_scope_rename_commit_include_renamed_false_only_new_path_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - test_specific_commit_rename_filename_match_old_name_without_include_deleted_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - test_commit_range_scope_rename_in_range_includes_old_and_new_by_default_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+      reason: '[55] Renamed files included in commit-based scopes by default'

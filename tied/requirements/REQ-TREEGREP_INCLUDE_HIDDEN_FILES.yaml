@@ -1,0 +1,29 @@
+REQ-TREEGREP_INCLUDE_HIDDEN_FILES:
+  name: Include hidden files when include_hidden is true
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When include_hidden is true, dot-prefixed path segments do not exclude files or prune directories during traversal; hidden files and files under hidden directories become eligible. Other traversal gates (include_extensions, exclude_extensions, min_depth, max_depth, time bounds, exclude_dir_*) still apply in the same order as default traversal.
+  boundary_conditions:
+    - A file under a hidden directory is eligible only if include_hidden is true and no other active filter excludes it
+    - include_hidden false preserves REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT behavior
+  out_of_scope:
+    - Different presentation of hidden paths in CLI or report output
+  satisfaction_criteria:
+    - criterion: Given .env at search root, a filename query for .env with include_hidden true yields .env after basename match
+    - criterion: Given include_hidden true and exclude_extensions including .env, .env is not yielded even when the name query matches
+  example_acceptance:
+    given: .env exists at search root
+    when: traverse_for_search_after_validating_queries with filename query .env, content empty, include_hidden true
+    then: .env is among paths that pass FilenameTextMatch for .env
+  validation_criteria:
+    - method: Automated test
+      coverage: SearchRoot.traverse_for_search_after_validating_queries with FilenameTextMatch.keep_path?
+  related_requirements:
+    depends_on:
+      - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+    related_to:
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS

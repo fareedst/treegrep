@@ -1,0 +1,51 @@
+REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH:
+  name: Specific-commit scope can match content from commit snapshot
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When git_scope is :specific_commit and history_content_source is commit_snapshot, content matching reads file bytes from the tree of the resolved commit (git cat-file at rev:path), not from the working tree. A path that has no blob at that commit produces no content match. Path-based matching and traversal rules are unchanged. commit_snapshot with git_scope :commit_range is rejected with UnsupportedSearchRunOptionError per REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH (not a single-commit snapshot). validate_history_content_source! requires a git_scope argument for commit-based validation. Other git_scope values do not use commit_snapshot.
+  boundary_conditions:
+    - commit_snapshot only with :specific_commit
+    - Deleted paths can content-match when the chosen commit’s tree still contains that path’s blob
+  out_of_scope:
+    - Aggregated snapshot across a commit range
+    - Merge-conflict or non-UTF-8 policy beyond existing content matcher rules
+  satisfaction_criteria:
+    - criterion: Content query can match text present only in the scoped commit's blob when the working tree differs
+  example_acceptance:
+    given: app.rb contained 'old_token' in commit abc123 and does not contain it now
+    when: a content search for 'old_token' runs with git_scope :specific_commit, commit_ref abc123, and history_content_source commit_snapshot
+    then: app.rb is returned as a content match
+  validation_criteria:
+    - method: Automated test
+      coverage: search_run_test.rb; git_specific_commit_scope_test.rb; git_commit_range_scope_test.rb
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    tests:
+      - test_validate_history_content_source_commit_snapshot_only_with_specific_commit_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - test_specific_commit_commit_snapshot_matches_content_from_commit_not_worktree_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - test_specific_commit_commit_snapshot_matches_deleted_file_from_prior_commit_snapshot_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - test_commit_range_commit_snapshot_raises_unsupported_search_run_option_REQ_TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+      reason: '[57] Commit snapshot content for specific commit'

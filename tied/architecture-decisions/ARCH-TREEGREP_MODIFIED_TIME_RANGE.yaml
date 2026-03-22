@@ -1,0 +1,11 @@
+ARCH-TREEGREP_MODIFIED_TIME_RANGE:
+  name: "Modified-time closed range (architecture)"
+  status: "Active"
+  cross_references:
+    requirements:
+      - "REQ-TREEGREP_MODIFIED_TIME_RANGE"
+    implementation:
+      - "IMPL-TREEGREP_MODIFIED_TIME_RANGE"
+  rationale: "Fail fast on impossible range before walking the tree."
+  constraints:
+    - "Reuses coercion from ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND / UPPER"

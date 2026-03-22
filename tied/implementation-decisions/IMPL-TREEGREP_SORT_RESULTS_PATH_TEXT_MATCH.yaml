@@ -1,0 +1,67 @@
+IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH:
+  name: Path sort for search results (implementation)
+  status: Active
+  testability: unit
+  module: Treegrep::SearchRun
+  cross_references:
+    - ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+  public_api:
+    - SearchRun.validate_sort_results!(sort_results)
+    - SearchRun::InvalidSortResultsError
+    - SearchRun::SortResultsCreationTimeUnavailableError
+    - SearchRun.apply_sort_results_to_match_records(records, sort_results)
+    - SearchRun.sort_filename_listing_lines(lines, sort_results)
+    - SearchRun.file_creation_time_for_sort!(path_str)
+  implementation_approach:
+    summary: validate_sort_results! accepts nil, :path, :modified, or :created; kwargs :sort_results removed before SearchRoot; sort_filename_listing_lines for filename text lines; structured records via apply_sort_results_to_match_records; :created uses file_creation_time_for_sort! ([REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]).
+    details:
+      - lib/treegrep/search_run.rb — InvalidSortResultsError; SortResultsCreationTimeUnavailableError; validate_sort_results!; file_creation_time_for_sort!; apply_sort_results_to_match_records; sort_filename_listing_lines; path_mtime_sort_key; match_record_mtime_sort_key; collect_filename_only_text_listing_lines; collect_filename_only_match_records; collect_content_match_hit_records
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH]
+    # Summary: VALIDATE_SORT_RESULTS; strip :sort_results before SearchRoot; APPLY_SORT_RESULTS when :path ([REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH]).
+
+    # [IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]
+    # How: nil → nil; :path → :path; :modified → :modified; :created → :created; else InvalidSortResultsError ([REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]).
+    FUNCTION VALIDATE_SORT_RESULTS(sort_results) -> Symbol or nil:
+      ...
+
+    # [IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]
+    # How: nil → same array; :path → path then line_number; :modified → mtime keys; :created → birthtime keys ([REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]).
+    FUNCTION APPLY_SORT_RESULTS_TO_MATCH_RECORDS(records, sort_results) -> Array:
+      ...
+
+    # [IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH]
+    # How: kwargs delete :sort_results; uniq lines then SORT_FILENAME_LISTING_LINES ([REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH]).
+    FUNCTION COLLECT_FILENAME_ONLY_TEXT_LISTING_LINES(...):
+      ...
+
+    # [IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH]
+    # How: kwargs delete :sort_results; COLLECT_FILENAME_ONLY_MATCH_RECORDS body ends with APPLY_SORT_RESULTS_TO_MATCH_RECORDS ([REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH]).
+    FUNCTION COLLECT_FILENAME_ONLY_MATCH_RECORDS(...):
+      ...
+
+    # [IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH]
+    # How: kwargs delete :sort_results; COLLECT_CONTENT_MATCH_HIT_RECORDS ends with APPLY_SORT_RESULTS_TO_MATCH_RECORDS ([REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH]).
+    FUNCTION COLLECT_CONTENT_MATCH_HIT_RECORDS(...):
+      ...
+  test_planning_s08:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+    e2e_only:
+      applies: false
+      note: Unit tests only
+    impl_block_classification: []

@@ -1,0 +1,42 @@
+IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH:
+  name: Text output for content matches (implementation)
+  status: Active
+  testability: unit
+  module: Treegrep::SearchRun, Treegrep::SearchMatch, Treegrep::SearchRoot
+  cross_references:
+    - ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+  public_api:
+    - SearchRun.match_transport_for_each_matching_path
+    - SearchRun.format_content_match_text_line(path, line_number, line_text)
+    - SearchRun.collect_content_match_hit_records(effective_root, filename_query, content_query, **kwargs)
+    - SearchRun.collect_content_match_text_listing_lines(effective_root, filename_query, content_query, **kwargs)
+    - SearchMatch.content_hits_for_search_run_path(...)
+    - SearchRun.format_text_search_output — joins listing_lines when count_only false
+  implementation_approach:
+    summary: match_transport_for_each_matching_path centralizes git/history/snapshot and permission context for each_matching_path_after_validating_queries and content listing; collect_content_match_text_listing_lines enumerates matching paths then expands Array hits to path:line:text rows; invert_match skips line emission.
+    details:
+      - lib/treegrep/search_run.rb
+      - lib/treegrep/search_match.rb
+      - lib/treegrep/search_root.rb
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
+    # Summary: MATCH_TRANSPORT then EACH_MATCHING_PATH; CONTENT_HITS per path; FORMAT_CONTENT_MATCH_TEXT_LINE per hit ([REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]).
+
+    # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+    # How: VALIDATE_GIT_SCOPE, VALIDATE_HISTORY_CONTENT_SOURCE when commit scope, SNAPSHOT_REF, VALIDATE_PERMISSION_BEHAVIOR, unreadable_skipped default for warn_and_continue — shared with EACH_MATCHING_PATH ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]).
+    FUNCTION MATCH_TRANSPORT_FOR_EACH_MATCHING_PATH(git_scope, commit_ref, commit_range, history_content_source, permission_behavior, unreadable_skipped) -> Tuple:
+      ...
+
+    # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
+    # How: Unless CONTENT_QUERY_ACTIVE — RAISE ArgumentError; FOR EACH path from EACH_MATCHING_PATH — CALL CONTENT_HITS_FOR_SEARCH_RUN_PATH; IF hits is Array AND NOT invert_match — FOR EACH hit APPEND path:line_number:line ([REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]).
+    FUNCTION COLLECT_CONTENT_MATCH_TEXT_LISTING_LINES(effective_root, filename_query, content_query, kwargs) -> Array of String:
+      ...
+
+    # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
+    # How: String join path, line_number, line_text with colon separators ([REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]).
+    FUNCTION FORMAT_CONTENT_MATCH_TEXT_LINE(path, line_number, line_text) -> String:
+      ...

@@ -1,0 +1,29 @@
+IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH:
+  name: "Git untracked scope (implementation)"
+  status: "Active"
+  testability: "unit"
+  cross_references:
+    - "ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH"
+    - "REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH"
+    - "ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+    - "REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+    - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+    - "ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
+    - "REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
+    - "IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
+    - "IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS"
+  module: "Treegrep::SearchRun"
+  public_api:
+    - "SearchRun.validate_git_scope!(git_scope) — :untracked branch"
+    - "SearchRoot.traverse_for_search(..., git_scope: :untracked)"
+  rationale:
+    why: "Reuse Git's definition of untracked non-ignored paths; keep validation in SearchRun."
+    benefits:
+      - "Consistent with git status-style untracked lists"
+      - "Ignores ignored files without parsing ignore rules in Ruby"
+  implementation_approach:
+    summary: "validate_git_scope! returns :untracked for :untracked. git_untracked_relative_paths_set! calls git_repository_toplevel! then git ls-files --others --exclude-standard -z. traverse_for_search keeps files only when repo-relative path is in untracked_set."
+    details:
+      - "lib/treegrep/search_run.rb — validate_git_scope!, error message lists :untracked"
+      - "lib/treegrep/search_root.rb — git_repository_toplevel!, git_untracked_relative_paths_set!, file branch elsif untracked_set"
+  essence_pseudocode: "# [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]\n# Summary: GIT_UNTRACKED_RELATIVE_PATHS_SET at repo toplevel; TRAVERSE_FOR_SEARCH file gate requires membership in that set before other gates ([REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]).\n\n# [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]\n# How: Shared with tracked scope — rev-parse from search root ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).\nFUNCTION GIT_REPOSITORY_TOPLEVEL(search_root_expanded) -> absolute_path:\n  CALL git -C search_root rev-parse --show-toplevel\n  RAISE NotAGitRepositoryError ON failure\n  RETURN expanded toplevel\n\n# [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]\n# How: git -C toplevel ls-files --others --exclude-standard -z → Set; --exclude-standard applies standard ignore rules so ignored paths are omitted ([REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]).\nFUNCTION GIT_UNTRACKED_RELATIVE_PATHS_SET(search_root_expanded) -> (Set, toplevel_path):\n  top := GIT_REPOSITORY_TOPLEVEL(search_root_expanded)\n  CALL git -C top ls-files --others --exclude-standard -z\n  RETURN (set of relative paths, top)\n\n# [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]\n# How: Same as tracked scope path mapping ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).\nFUNCTION GIT_PATH_RELATIVE_TO_TOPLEVEL(path, toplevel) -> string or nil:\n  ...\n\n# [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]\n# How: After tracked_set branch, if untracked_set — skip unless rel_git in untracked_set; then depth, extension, hidden, time gates ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] traversal composition).\nPROCEDURE TRAVERSE_FOR_SEARCH(..., git_scope: nil):\n  IF VALIDATE_GIT_SCOPE(git_scope) IS :untracked THEN\n    (untracked_set, git_toplevel) := GIT_UNTRACKED_RELATIVE_PATHS_SET(root)\n  END IF\n  FOR each file path FROM walk:\n    IF untracked_set:\n      rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)\n      CONTINUE IF rel_git IS nil OR NOT untracked_set.contains(rel_git)\n    ...\n"

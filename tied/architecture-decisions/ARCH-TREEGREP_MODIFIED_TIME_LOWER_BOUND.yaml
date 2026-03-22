@@ -1,0 +1,11 @@
+ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
+  name: "Modified-time lower bound (architecture)"
+  status: "Active"
+  cross_references:
+    requirements:
+      - "REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND"
+    implementation:
+      - "IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND"
+  rationale: "Central gate keeps matchers and content reads unaware of time filtering."
+  constraints:
+    - "Uses File.mtime; platform/filesystem timestamp resolution applies"

@@ -1,0 +1,33 @@
+REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME:
+  name: "Exclude directory by exact basename"
+  category: "Functional"
+  priority: "P1"
+  status: "Implemented"
+  description: "Traversal accepts optional exclude_dir_names: each entry is compared to File.basename of visited directories; Find.prune skips that subtree. Applies to all downstream matching (name and content). Non-existent excluded names are harmless."
+  boundary_conditions:
+    - "Exact basename match only (tmp does not exclude tmp2)"
+    - "Empty or missing exclude list means no pruning"
+  out_of_scope:
+    - "Excluding individual files by basename"
+    - "Glob or regex directory patterns"
+  satisfaction_criteria:
+    - criterion: "Directories whose basename is in exclude_dir_names are not descended into"
+    - criterion: "No file path under a pruned directory is passed to match callbacks"
+  example_acceptance:
+    given: "tmp/app.log and src/app.rb exist under root"
+    when: "exclude_dir_names includes tmp and a name search for app runs"
+    then: "src/app.rb may match and tmp/app.log is never visited"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "tmp vs src; ghost name; tmp2; validated traverse"
+  related_requirements:
+    depends_on:
+      - "REQ-TIED_SETUP"
+    related_to:
+      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME"
+      - "REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH"

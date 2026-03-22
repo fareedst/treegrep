@@ -1,0 +1,11 @@
+ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH:
+  name: "Relative-path directory exclusion (architecture)"
+  status: "Active"
+  cross_references:
+    requirements:
+      - "REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH"
+    implementation:
+      - "IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH"
+  rationale: "Exact relative match targets one subtree without global basename rules."
+  constraints:
+    - "Canonical relative form must match user input normalization"

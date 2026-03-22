@@ -7,7 +7,7 @@ require_relative "../../lib/treegrep/content_text_match"
 class ContentTextMatchInvalidRegexTest < Minitest::Test
   # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH]
   # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH]
-  # How: Example 1 — '(' invalid; message names content regex.
+  # How: REQ example 1 — '(' invalid; dedicated error; message states invalid content regex.
   def test_open_paren_content_regexp_bang_raises_invalid_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
     err = assert_raises(Treegrep::ContentTextMatch::InvalidContentRegexError) do
       Treegrep::ContentTextMatch.content_regexp!("(")
@@ -16,13 +16,15 @@ class ContentTextMatchInvalidRegexTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH]
+  # How: REQ example 1 — matches_in_file regex mode '(' → InvalidContentRegexError before line reads; message states invalid regex.
   def test_matches_in_file_regex_mode_invalid_pattern_raises_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
     Dir.mktmpdir do |dir|
       path = File.join(dir, "a.txt")
       File.write(path, "hello\n")
-      assert_raises(Treegrep::ContentTextMatch::InvalidContentRegexError) do
+      err = assert_raises(Treegrep::ContentTextMatch::InvalidContentRegexError) do
         Treegrep::ContentTextMatch.matches_in_file(path, "(", regex: true)
       end
+      assert_match(/invalid content regex/i, err.message)
     end
   end
 
@@ -32,9 +34,10 @@ class ContentTextMatchInvalidRegexTest < Minitest::Test
     Dir.mktmpdir do |dir|
       path = File.join(dir, "a.txt")
       File.write(path, "matchable\n")
-      assert_raises(Treegrep::ContentTextMatch::InvalidContentRegexError) do
+      err = assert_raises(Treegrep::ContentTextMatch::InvalidContentRegexError) do
         Treegrep::ContentTextMatch.matches_in_file(path, "[", regex: true)
       end
+      assert_match(/invalid content regex/i, err.message)
     end
   end
 
@@ -60,9 +63,10 @@ class ContentTextMatchInvalidRegexTest < Minitest::Test
       File.write(path, "#{'x' * 80}\n")
       limit = 50
       assert_operator File.size(path), :>=, limit
-      assert_raises(Treegrep::ContentTextMatch::InvalidContentRegexError) do
+      err = assert_raises(Treegrep::ContentTextMatch::InvalidContentRegexError) do
         Treegrep::ContentTextMatch.matches_in_file(path, "(", regex: true, max_content_file_bytes: limit)
       end
+      assert_match(/invalid content regex/i, err.message)
     end
   end
 end

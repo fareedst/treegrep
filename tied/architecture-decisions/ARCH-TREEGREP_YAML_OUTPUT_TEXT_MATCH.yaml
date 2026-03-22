@@ -1,0 +1,15 @@
+ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH:
+  name: "YAML search output (architecture)"
+  status: "Active"
+  cross_references:
+    requirements:
+      - "REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH"
+  rationale: "Psych YAML.dump over the same match list as JSON keeps parity; search_summary adds applied_filters for machine-readable filter echo without changing JSON shape."
+  constraints:
+    - "applied_filters uses string keys and string match_logic value"
+  alternatives_considered:
+    - option: "Identical document shape as JSON"
+      rejected_because: "REQ example requires applied filters in YAML summary"

@@ -1,0 +1,16 @@
+ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
+  name: Git tracked scope (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+  rationale: Git eligibility is a traversal pre-filter in SearchRoot so filename/content matchers and other gates see a consistent path stream.
+  constraints:
+    - Single repository work tree derived from git -C <root> rev-parse --show-toplevel
+    - Tracked set from git ls-files -z at toplevel; paths compared repo-relative with forward slashes
+    - NotAGitRepositoryError when rev-parse fails or ls-files fails
+  alternatives_considered:
+    - option: Call git per file
+      rejected_because: Would be slow and fragile for large trees

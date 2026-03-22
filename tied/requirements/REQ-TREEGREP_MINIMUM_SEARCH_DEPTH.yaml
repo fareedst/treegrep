@@ -1,0 +1,31 @@
+REQ-TREEGREP_MINIMUM_SEARCH_DEPTH:
+  name: Minimum search depth from root
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: Optional min_depth from effective search root; files shallower than min_depth are not passed to the file callback. min_depth 0 includes root-level files. Negative min_depth raises invalid-value before Find. Non-Integer min_depth raises the same typed error.
+  boundary_conditions:
+    - min_depth nil omits the depth gate
+    - Depth uses canonical relative path segment count from search root (root file = 0, one subdirectory = 1 for nested files)
+    - When max_depth is also set ([REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]), min_depth must be <= max_depth or the run fails with an invalid-range error before traversal
+  out_of_scope:
+    - Different min depth for directories vs files
+  satisfaction_criteria:
+    - criterion: When min_depth is 1, a file at relative depth 0 is skipped and a file at relative depth 1 may be yielded
+    - criterion: When min_depth is negative, traversal does not start and an invalid-value error is raised
+  example_acceptance:
+    given: root.txt at depth 0 and src/app.rb at depth 1
+    when: min_depth is 1
+    then: src/app.rb remains eligible and root.txt does not
+  validation_criteria:
+    - method: Automated test
+      coverage: SearchRoot.traverse_for_search and traverse_for_search_after_validating_queries
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    related_to:
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH

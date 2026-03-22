@@ -1,0 +1,56 @@
+REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH:
+  name: Git commit-based scopes use working-tree content by default
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When git_scope is :specific_commit or :commit_range, Git selects which paths are eligible; content matching reads from the current working tree when history_content_source is :working_tree_only (default; nil is equivalent). A path with no regular file on disk cannot produce a content match under that mode. Path-based matching (e.g. file-name query) may still include deleted or missing paths when include_deleted or include_renamed applies. validate_history_content_source! takes git_scope; for commit-based scopes nil or :working_tree_only are valid; :commit_snapshot is valid only for :specific_commit (per REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH); :commit_snapshot with :commit_range raises UnsupportedSearchRunOptionError per REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH. Other values raise InvalidSearchRunOptionError. Other git_scope values ignore history_content_source without validating it.
+  boundary_conditions:
+    - history_content_source defaults to working tree only (nil or :working_tree_only)
+    - Invalid history_content_source is rejected only for :specific_commit or :commit_range
+  out_of_scope:
+    - Per-commit blob content reads (REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH)
+  satisfaction_criteria:
+    - criterion: Content search against a path touched in the scoped commit uses the file as it exists on disk when history_content_source is working_tree_only
+    - criterion: A path eligible only as a deletion (absent from disk) does not content-match under working_tree_only even when include_deleted is true
+  example_acceptance:
+    given: commit abc123 touched app.rb and app.rb currently contains 'token'
+    when: a content search for 'token' runs with git_scope :specific_commit, commit_ref abc123, and history_content_source :working_tree_only
+    then: app.rb may match by current content
+  validation_criteria:
+    - method: Automated test
+      coverage: search_run_test.rb; search_match_test.rb; git_specific_commit_scope_test.rb
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    tests:
+      - test_validate_history_content_source_nil_and_working_tree_only_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_validate_history_content_source_commit_snapshot_only_with_specific_commit_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - test_validate_history_content_source_invalid_raises_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_working_tree_only_content_false_for_missing_path_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_working_tree_only_content_true_when_file_exists_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_specific_commit_content_matches_working_tree_when_history_content_source_working_tree_only_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_specific_commit_include_deleted_no_content_match_for_missing_file_working_tree_only_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_each_matching_invalid_history_content_source_with_specific_commit_raises_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_commit_range_commit_snapshot_raises_unsupported_search_run_option_REQ_TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+      reason: '[56] Working-tree content in commit-based scopes'

@@ -10,6 +10,11 @@ once versions are published.
 
 ### Added
 
+- `bin/treegrep` and `lib/treegrep/usage_help.rb` — `ruby bin/treegrep --help` (or `-h`) prints concise static usage; other argv exits with a pointer to help (no search execution yet).
+- Expanded `Treegrep::SearchRun` and `Treegrep::SearchRoot` pipeline: optional **max_results** cap; **count_only** plain-text output; **output_mode** `:text`, `:json`, or `:yaml` with structured payloads; **sort_results** `:path`, `:modified`, or `:created`; **absolute_paths** for emitted path strings; **session summary** fields for JSON/YAML runs; **permission_behavior** (`:warn_and_continue`, `:silent_skip`, `:fail`); **git_scope** with **commit_ref** / **commit_range** where applicable; **history_content_source** for commit/snapshot-style content reads; typed errors for invalid combinations (e.g. unsupported snapshot + range).
+- Traversal and matching options aligned with TIED `REQ-TREEGREP_*`: min/max depth, hidden files, extension include/exclude, exclude-directory rules (name, relative path, relative regex), modified/created time bounds (including date-only interpretation), symlink following, filename/content **invert_match** and content **whole_word**, default binary skip for content scans, and Git eligibility scopes (tracked, untracked, staged, modified unstaged, staged+modified, specific commit, commit range, include/exclude deleted paths, include renamed default, working-tree snapshot content).
+- Minitest coverage under `test/treegrep/` for the above areas (output modes, Git scopes, filters, sort order, session summary, permissions, usage help, etc.).
+- Maintainer script `scripts/sync_tied_indexes_s13.rb` — rebuilds missing entries in `tied/requirements.yaml`, `tied/architecture-decisions.yaml`, `tied/implementation-decisions.yaml`, and `tied/semantic-tokens.yaml` from on-disk detail YAML (handles ARCH `cross_references` as either nested maps or flat token lists).
 - `Treegrep::SearchRoot` in `lib/treegrep/search_root.rb`:
   - `effective_search_root(user_root_path, process_cwd)` — default branch: canonical `process_cwd` via `File.realpath` when `user_root_path` is nil, empty, or whitespace-only; explicit branch: expand + realpath + directory check
   - `attach_summary_search_root(run_summary, effective_root)` — sets `run_summary["effective_search_root"]`
@@ -27,6 +32,8 @@ once versions are published.
 
 ### Changed
 
+- **README** — documents the broader library surface, the CLI help entry point, and the TIED index sync script for contributors.
+- **TIED project data** — requirements, architecture, implementation indexes and detail files expanded and repaired (including trimming accidentally merged multi-document REQ detail files) so `tied_validate_consistency` passes; text-output IMPL cross-references no longer point at a non-existent `IMPL-TREEGREP_COUNT_ONLY_TEXT_MATCH` token (count-only remains documented under `IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH` per REQ).
 - **Behavior:** Non-empty explicit `user_root_path` is fully resolved; callers must no longer expect `NotImplementedError` for that path.
 - **Behavior:** `effective_search_root` rejects `nil` `process_cwd` with `InvalidSearchRootError` (message references `process_cwd`) instead of raising `TypeError` from `File.realpath`.
 - **Behavior:** `effective_search_root` rejects an existing `process_cwd` that is not a directory (e.g. a file path) with `InvalidSearchRootError` before default-branch `File.realpath`, so a file cannot be mistaken for the search root.

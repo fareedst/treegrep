@@ -1,0 +1,13 @@
+ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH:
+  name: 'Architecture: invert content match'
+  status: Active
+  decision: Use content_match_options[:invert_match]; extend validate_search_run_queries! with content_match_options alongside filename_match_options; matches_in_file returns nil when invert and scan suppressed so binary/byte-cap paths are not inverted-eligible; SearchMatch applies CONTENT_PATH_PASSES_CONTENT_GATE (nil => false; invert => empty hits pass).
+  cross_references:
+    - REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+  alternatives_considered:
+    - option: Treat suppressed scan as empty hit list under invert
+      rejected_because: Would incorrectly include binary-skipped files as non-matching text

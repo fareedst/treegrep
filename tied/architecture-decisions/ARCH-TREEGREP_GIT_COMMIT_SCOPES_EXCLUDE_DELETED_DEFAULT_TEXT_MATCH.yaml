@@ -1,0 +1,18 @@
+ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH:
+  name: "Commit scopes exclude deleted paths by default (architecture)"
+  status: "Active"
+  cross_references:
+    requirements:
+      - "REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH"
+  rationale: "git name-status distinguishes D and rename sources from adds/modifies; default exclude_deleted matches user expectation that deleted paths are not search candidates unless explicitly requested."
+  constraints:
+    - "Single commit uses diff-tree --name-status with --root for initial commits"
+    - "Ranges use git log --name-status"
+    - "include_deleted validated only when git_scope is commit-based"
+  alternatives_considered:
+    - option: "Always use name-only and post-filter with a second git invocation"
+      rejected_because: "name-status gives deletion signal in one pass"

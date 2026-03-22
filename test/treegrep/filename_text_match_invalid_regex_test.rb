@@ -16,10 +16,12 @@ class FilenameTextMatchInvalidRegexTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH]
+  # How: REQ example 1 — keep_path? regex mode with '[' → InvalidFilenameRegexError; message states invalid file-name regex.
   def test_keep_path_regex_mode_invalid_pattern_raises_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-    assert_raises(Treegrep::FilenameTextMatch::InvalidFilenameRegexError) do
-      Treegrep::FilenameTextMatch.keep_path?("/tmp/x.txt", "(", regex: true)
+    err = assert_raises(Treegrep::FilenameTextMatch::InvalidFilenameRegexError) do
+      Treegrep::FilenameTextMatch.keep_path?("/tmp/x.txt", "[", regex: true)
     end
+    assert_match(/invalid file-name regex/i, err.message)
   end
 
   # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH]

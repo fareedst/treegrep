@@ -1,0 +1,10 @@
+ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
+  name: "Architecture: permission fail (strict)"
+  status: "Active"
+  decision: "permission_behavior :fail is accepted and normalized to :fail_fast alongside legacy :fail_fast. Strict mode does not use read_permission_failure_soft?; EACCES/EPERM propagate from ContentTextMatch and from traverse time-metadata reads, aborting enumeration."
+  cross_references:
+    - "REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
+    - "IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
+  alternatives_considered:
+    - option: "Separate code path named only :fail_fast"
+      rejected_because: "Spec uses :fail; alias preserves one internal canonical strict mode"

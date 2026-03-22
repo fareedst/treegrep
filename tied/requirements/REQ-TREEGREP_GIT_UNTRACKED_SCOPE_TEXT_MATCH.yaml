@@ -1,0 +1,54 @@
+REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH:
+  name: Git untracked files search scope
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When git_scope is :untracked, only files that Git treats as untracked and not ignored (git ls-files --others --exclude-standard relative to the repository work tree) are eligible as traversal match candidates. Tracked index paths are excluded. Ignored paths are excluded; changing .gitignore rules is out of scope. When the effective search root is not inside a Git working tree, the run fails like other Git scopes. Extension, depth, hidden, time, exclude-dir, and permission behaviors still apply after the Git gate.
+  boundary_conditions:
+    - Ignored files are not eligible (standard exclude rules apply)
+    - git_scope nil or :all applies no Git-based filter
+    - Invalid git_scope values still raise InvalidGitScopeError before traversal
+  out_of_scope:
+    - Modifying or overriding repository ignore rules from treegrep
+    - Nested repositories as separate Git projects
+    - Commit-range or history-based scopes (see REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH for staged paths)
+  satisfaction_criteria:
+    - criterion: With :untracked, an untracked file remains eligible and a tracked file in the same tree does not
+    - criterion: A file ignored by standard Git ignore rules is not eligible under :untracked
+  example_acceptance:
+    given: tracked.rb is tracked and scratch.txt is untracked
+    when: a search runs with git_scope :untracked
+    then: scratch.txt remains eligible and tracked.rb does not
+  validation_criteria:
+    - method: Automated test
+      coverage: git_untracked_scope_test.rb; SearchRun.validate_git_scope! in search_run_test.rb
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    tests:
+      - test_untracked_scope_skips_tracked_files_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - test_untracked_scope_non_git_root_raises_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - test_untracked_scope_excludes_gitignored_files_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_untracked_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    related_to:
+      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+      reason: '[47] Untracked Git files scope; repair detail file; link staged REQ'

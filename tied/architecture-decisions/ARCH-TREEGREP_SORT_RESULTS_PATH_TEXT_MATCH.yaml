@@ -1,0 +1,19 @@
+ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH:
+  name: Path sort for search match lists (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+  rationale: Optional sort_results keyword is stripped before SearchRoot traversal so Ruby keyword lists stay stable; sorting applies after collection using lexical path order.
+  constraints:
+    - sort_results is nil or :path only
+    - sort_results must not be forwarded to each_matching_path_after_validating_queries
+  alternatives_considered:
+    - option: Sort during traversal
+      rejected_because: Traversal order stays independent; post-sort keeps a single ordering policy for records and text lines

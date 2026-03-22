@@ -1,0 +1,52 @@
+REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
+  name: Absolute path output for search matches
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When absolute_paths is true, every file path in structured match records and filename-only text listing lines is made absolute using File.expand_path against the effective search root (or the path alone when already absolute). Line numbers and matching line text for content hits are unchanged. File.realpath is not used. absolute_paths is nil or false by default.
+  boundary_conditions:
+    - Content hit line_number and line fields are identical to the same run with absolute_paths false
+  out_of_scope:
+    - Resolving symlinks via File.realpath
+    - CLI wiring
+  satisfaction_criteria:
+    - criterion: absolute_paths true yields Pathname-absolute paths in matches and listings
+  example_acceptance:
+    given: src/app.rb matches
+    when: the search is run with absolute_paths true
+    then: the returned path is absolute
+  validation_criteria:
+    - method: Automated test
+      coverage: absolute_paths_output_search_test.rb; validate_absolute_paths!; match_path_for_output; collectors
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    tests:
+      - test_json_filename_match_path_absolute_when_flag_true_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_json_content_match_line_fields_unchanged_with_absolute_paths_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_validate_absolute_paths_true_false_nil_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_validate_absolute_paths_invalid_raises_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_match_path_for_output_expand_without_realpath_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_collect_with_absolute_paths_does_not_forward_to_search_root_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    related_to: []
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-22T00:00:00.000Z"
+      author: AI Agent
+      reason: '[66] Absolute path output'

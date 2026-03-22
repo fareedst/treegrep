@@ -1,0 +1,12 @@
+ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH:
+  name: Commit scopes include deleted paths for path match (architecture)
+  status: Active
+  rationale:
+    why: Filesystem walks never visit paths that do not exist at the checked-out tree; eligibility still requires surfacing those names for path-only queries.
+    benefits:
+      - Filename matches align with git-reported paths
+      - No git cat-file / history reads
+  cross_references:
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH

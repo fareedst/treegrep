@@ -1,0 +1,26 @@
+IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
+  name: Relative-path regex directory exclusion (implementation)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+    architecture:
+      - ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+  module: Treegrep::SearchRoot
+  public_api:
+    - 'traverse_for_search(..., exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, &block)'
+    - 'traverse_for_search_after_validating_queries(..., exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, &block)'
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX]
+    # Compile exclude regex sources before Find; prune directory when canonical rel matches any regexp via match?.
+    #
+    # function compiled_exclude_dir_relative_path_regexes!(pattern_strings)
+    #   # [IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX]
+    #   # nil -> []; else array strip reject empty uniq; each Regexp.new rescue RegexpError -> InvalidExcludeDirRegexError.
+    #   return frozen_array_of_regex_or_raise(pattern_strings)
+    #
+    # function traverse_for_search(..., exclude_dir_relative_path_regexes, ...)
+    #   # [IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX]
+    #   # excluded_rel_res = compiled list; on directory rel, prune if any excluded_rel_res.match?(rel).
+    #   excluded_rel_res = compiled_exclude_dir_relative_path_regexes!(exclude_dir_relative_path_regexes)
+    #   ...

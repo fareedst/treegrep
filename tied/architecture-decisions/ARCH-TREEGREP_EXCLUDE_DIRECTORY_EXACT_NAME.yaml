@@ -1,0 +1,14 @@
+ARCH-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME:
+  name: "Exclude directory by exact basename (architecture)"
+  status: "Active"
+  cross_references:
+    requirements:
+      - "REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME"
+    implementation:
+      - "IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME"
+  rationale: "Pruning at traversal keeps all matchers unaware of exclusion and guarantees no file under excluded dirs is read or matched."
+  constraints:
+    - "Compare basename only; no path segment matching in this REQ"
+  alternatives_considered:
+    - option: "Filter in each matcher"
+      rejected_because: "Duplicate logic and risk of reading excluded files for content"

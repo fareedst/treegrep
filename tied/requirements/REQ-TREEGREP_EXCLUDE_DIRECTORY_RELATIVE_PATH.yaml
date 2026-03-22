@@ -1,0 +1,30 @@
+REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH:
+  name: "Exclude directory by path relative to search root"
+  category: "Functional"
+  priority: "P1"
+  status: "Implemented"
+  description: "Optional exclude_dir_relative_paths: each entry is a relative path from effective_search_root; when Find visits a directory whose canonical relative path equals an entry, Find.prune. Coexists with basename-based exclude_dir_names."
+  boundary_conditions:
+    - "Paths are resolved from the expanded search root"
+    - "Absolute exclude strings are ignored (out of scope for external absolute exclusions)"
+  out_of_scope:
+    - "Absolute-path exclusions pointing outside the search root"
+  satisfaction_criteria:
+    - criterion: "Only directories whose relative path from root matches a listed path are pruned"
+    - criterion: "Same-named directories at different relative locations are not excluded unless listed"
+  example_acceptance:
+    given: "src/tmp/a.txt and test/tmp/b.txt under root"
+    when: "exclude_dir_relative_paths includes src/tmp"
+    then: "a.txt subtree is skipped and b.txt remains eligible"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "src/tmp vs test/tmp; basename contrast; ghost path; validated traverse"
+  related_requirements:
+    depends_on:
+      - "REQ-TIED_SETUP"
+      - "REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME"
+    related_to:
+      - "REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME"
+      - "REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME"
+      - "REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX"
+      - "REQ-TREEGREP_SEARCH_ROOT_DIRECTORY"

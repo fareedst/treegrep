@@ -1,0 +1,31 @@
+IMPL-TREEGREP_CREATED_TIME_BOUNDS:
+  name: Created-time bounds (implementation)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_CREATED_TIME_BOUNDS
+    architecture:
+      - ARCH-TREEGREP_CREATED_TIME_BOUNDS
+  module: Treegrep::SearchRoot
+  public_api:
+    - CreatedTimeUnavailableError
+    - 'traverse_for_search (time_field: :created with after_time/before_time; optional depth, extension, include_hidden kwargs per traversal IMPLs)'
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+    # Probe birthtime under root when :created bounds active; compare File.birthtime per file to coerced bounds; map failures to CreatedTimeUnavailableError.
+    #
+    # function ensure_created_time_supported_if_needed!(root, time_field, after_time, before_time)
+    #   # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+    #   # If time_field != :created or no bounds, return; else temp file under root, File.birthtime, unlink; rescue NotImplementedError/ENOTSUP/EOPNOTSUPP -> CreatedTimeUnavailableError.
+    #   return unless time_field == :created && (after_time || before_time)
+    #   probe_write_birthtime_unlink_or_raise(root)
+    #
+    # function file_time_for_search_bounds!(path, time_field)
+    #   # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+    #   # :created -> File.birthtime with same rescue mapping; :modified -> File.mtime.
+    #   return File.birthtime(path) if time_field == :created
+    #   return File.mtime(path)
+    #
+    # function traverse_for_search ...
+    #   # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+    #   # lower = modified_* || created_*; upper = modified_* || created_*; ensure_created...; validate_closed_range; Find with file_time_for_search_bounds! when bounds active.

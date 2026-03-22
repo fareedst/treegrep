@@ -1,0 +1,12 @@
+ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH:
+  name: Maximum search depth (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+    implementation:
+      - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+  rationale: Upper depth gate and min/max range validation live in SearchRoot traversal alongside the minimum gate.
+  constraints:
+    - Same depth metric as minimum depth from expanded real search root
+    - Applies to regular files yielded to the callback

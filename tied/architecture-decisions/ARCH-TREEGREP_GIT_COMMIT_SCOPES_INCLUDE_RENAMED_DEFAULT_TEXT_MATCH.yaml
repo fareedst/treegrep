@@ -1,0 +1,18 @@
+ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH:
+  name: Commit scopes include rename/copy paths by default (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+  rationale: Rename and copy lines carry two path strings; users expect both to be searchable against the commit’s change set by default, while still allowing opt-out to match legacy exclude-rename-source behavior.
+  constraints:
+    - include_renamed validated only when git_scope is :specific_commit or :commit_range
+    - Synthetic missing-worktree emission runs when include_renamed or include_deleted is true so rename sources at tip remain path-matchable
+  alternatives_considered:
+    - option: Require include_deleted to surface rename sources
+      rejected_because: Renames are not deletions; default-on rename inclusion matches product expectation [55]

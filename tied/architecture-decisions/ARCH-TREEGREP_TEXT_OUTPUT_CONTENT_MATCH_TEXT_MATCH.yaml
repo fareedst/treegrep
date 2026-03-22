@@ -1,0 +1,17 @@
+ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH:
+  name: Text output for content matches (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  rationale: Content hits already carry line_number and line text from ContentTextMatch; newline-joined path:line:text rows compose with format_text_search_output and mirror common grep-style tooling.
+  constraints:
+    - Requires active content query for the listing helper
+    - invert_match file-level matches do not emit positive content lines
+  alternatives_considered:
+    - option: Separate columns with padding
+      rejected_because: Column alignment explicitly out of scope for this REQ

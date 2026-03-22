@@ -1,0 +1,54 @@
+IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
+  name: Creation-time sort for search results (implementation)
+  status: Active
+  testability: unit
+  module: Treegrep::SearchRun
+  cross_references:
+    - ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+  public_api:
+    - SearchRun.file_creation_time_for_sort!(path_str)
+    - SearchRun::SortResultsCreationTimeUnavailableError
+  implementation_approach:
+    summary: file_creation_time_for_sort! wraps File.stat.birthtime; :created branch in apply_sort_results_to_match_records and sort_filename_listing_lines builds a per-path cache then sort_by [time, path, line] ([REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]).
+    details:
+      - lib/treegrep/search_run.rb — SortResultsCreationTimeUnavailableError; file_creation_time_for_sort!; validate_sort_results!; apply_sort_results_to_match_records; sort_filename_listing_lines
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]
+    # Summary: FILE_CREATION_TIME_FOR_SORT raises if birthtime missing; :created sort uses cached birthtimes per path ([REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]).
+
+    # [IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]
+    # How: File.stat(path).birthtime; NotImplementedError or SystemCallError → SortResultsCreationTimeUnavailableError ([REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]).
+    FUNCTION FILE_CREATION_TIME_FOR_SORT(path_str) -> Time:
+      ...
+
+    # [IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH]
+    # How: nil/:path/:modified/:created or InvalidSortResultsError ([REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]).
+    FUNCTION VALIDATE_SORT_RESULTS(sort_results):
+      ...
+
+    # [IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]
+    # How: Unique paths → FILE_CREATION_TIME_FOR_SORT each; sort_by birthtime, path, line_number ([REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]).
+    FUNCTION APPLY_SORT_RESULTS_TO_MATCH_RECORDS(records, :created):
+      ...
+
+    # [IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]
+    # How: Each listing path → FILE_CREATION_TIME_FOR_SORT; sort_by birthtime, path ([REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]).
+    FUNCTION SORT_FILENAME_LISTING_LINES(lines, :created):
+      ...
+  test_planning_s08:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+    e2e_only:
+      applies: false
+      note: Unit tests; birthtime integration tests skip when unsupported
+    impl_block_classification: []

@@ -1,0 +1,35 @@
+REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
+  name: "Modified-time lower bound for search eligibility"
+  category: "Functional"
+  priority: "P1"
+  status: "Implemented"
+  description: "traverse_for_search and traverse_for_search_after_validating_queries accept after_time and time_field; filter applies only when time_field is :modified and after_time is non-nil. Comparison uses File.mtime(path) >= coerced bound."
+  boundary_conditions:
+    - "Equality at lower bound includes the file"
+    - "Other time_field values do not enable this mtime filter in this REQ"
+  out_of_scope:
+    - "Natural-language dates"
+    - "Upper bounds"
+    - "Non-mtime fields such as :access"
+  satisfaction_criteria:
+    - criterion: "With after_time and time_field :modified, files with mtime strictly before bound are not passed to the file callback"
+    - criterion: "Files with mtime equal to or after bound are eligible"
+  example_acceptance:
+    given: "old.txt mtime before 2026-01-01 and new.txt after"
+    when: "after_time is 2026-01-01 and time_field is modified"
+    then: "new.txt may be yielded and old.txt is not"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "old vs new; exact bound; non-modified time_field; validated traverse"
+  related_requirements:
+    depends_on:
+      - "REQ-TIED_SETUP"
+      - "REQ-TREEGREP_SEARCH_ROOT_DIRECTORY"
+    related_to:
+      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND"
+      - "REQ-TREEGREP_MODIFIED_TIME_RANGE"
+      - "REQ-TREEGREP_CREATED_TIME_BOUNDS"
+      - "REQ-TREEGREP_DATE_ONLY_TIME_BOUND"

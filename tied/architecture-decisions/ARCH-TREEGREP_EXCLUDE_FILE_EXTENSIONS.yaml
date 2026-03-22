@@ -1,0 +1,11 @@
+ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
+  name: Exclude file extensions (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+    implementation:
+      - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+  rationale: Extension deny-list runs in SearchRoot after the include allow-list so exclusion overrides inclusion for the same suffix.
+  constraints:
+    - Suffix match on basename; case-sensitive String#end_with?

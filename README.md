@@ -1,6 +1,6 @@
 # treegrep
 
-Ruby library for resolving a search root (current working directory by default or an explicit path), attaching it to a run summary, traversing regular files under that root, and scanning file contents for literal substring queries (with optional case modes and a configurable maximum file size for content reads). Behavior is driven by the project’s TIED requirements (`REQ-TREEGREP_*`).
+Ruby library for resolving a search root (current working directory by default or an explicit path), attaching it to a run summary, traversing regular files under that root, and matching file names and/or file contents. Beyond basename and line scanning, the run pipeline supports optional **depth** bounds, **hidden** files, **extension** include/exclude lists, **directory exclude** rules, **modified/created time** windows, **symlink** following, **Git path scopes** (tracked, untracked, staged, modified, specific commit, commit range, and related combinations), **permission** behavior when entries are unreadable, **invert** and **whole-word** options for name/content matchers, **max_results** and **count_only** modes, **sorted** match ordering (path or file times), **text / JSON / YAML** session output (including optional absolute paths and session summary fields), and **history/snapshot** hooks used by the structured output paths. Behavior is driven by the project’s TIED requirements (`REQ-TREEGREP_*`).
 
 ## Requirements
 
@@ -8,12 +8,15 @@ Ruby library for resolving a search root (current working directory by default o
 
 ## Project layout
 
-- `lib/treegrep/search_root.rb` — `Treegrep::SearchRoot`
-- `lib/treegrep/search_run.rb` — `Treegrep::SearchRun` — run-level checks that at least one of the file-name query or content query is active (non-empty after strip) before traversal; raises `Treegrep::SearchRun::EmptySearchQueriesError` when both are inactive
+- `bin/treegrep` — minimal CLI: `--help` / `-h` prints concise usage via `Treegrep::UsageHelp` (no search is executed)
+- `lib/treegrep/usage_help.rb` — static concise usage text for the CLI
+- `lib/treegrep/search_root.rb` — `Treegrep::SearchRoot` — effective root resolution, traversal with the filters above, Git-scoped path gates, permission handling, and composition helpers that validate queries before traverse
+- `lib/treegrep/search_run.rb` — `Treegrep::SearchRun` — run-level validation (at least one active name or content query unless using APIs that intentionally allow both empty), option validation for output mode, sort order, Git parameters, permissions, max results, and formatters for text/JSON/YAML output and session summaries
 - `lib/treegrep/search_match.rb` — `Treegrep::SearchMatch` — per-path decision when combining file-name and content queries: `path_matches_search_run?` with `match_logic: :and` (intersection) or `:or` (union, with a file-name short-circuit before content reads); `SUPPORTED_MATCH_LOGICS` / `supported_match_logics`; raises `UnsupportedMatchLogicError` for other symbols when both queries are active, and `ArgumentError` if both queries are inactive (call `validate_search_run_queries!` before traversing)
 - `lib/treegrep/filename_text_match.rb` — `Treegrep::FilenameTextMatch` (basename filter: `case_sensitive`, `smart_case`, `regex`, optional `regexp:`; `filename_regexp!` to compile once; `InvalidFilenameRegexError` when the pattern is invalid)
-- `lib/treegrep/content_text_match.rb` — `Treegrep::ContentTextMatch` (`content_filter_active?`, `matches_in_file` with `case_sensitive`, `smart_case`, optional `max_content_file_bytes`: positive `Integer` skips line reads when `File.size(path) >= max`, returning no hits; `nil` omits the gate)
-- `test/treegrep/` — Minitest unit and composition tests (search root, filename filter, content scan, pipelines)
+- `lib/treegrep/content_text_match.rb` — `Treegrep::ContentTextMatch` (`content_filter_active?`, `matches_in_file` with `case_sensitive`, `smart_case`, optional `max_content_file_bytes`, regex and binary-skip behavior, invert and whole-word options where implemented)
+- `test/treegrep/` — Minitest unit and composition tests (search root, filename filter, content scan, pipelines, Git scopes, output modes, and related REQ-scoped tests)
+- `scripts/sync_tied_indexes_s13.rb` — maintainer helper to align TIED YAML indexes with on-disk REQ/ARCH/IMPL detail files (run from repo root after bulk detail changes)
 
 ## Usage
 
@@ -57,6 +60,18 @@ Treegrep::SearchRoot.traverse_for_search_after_validating_queries(
 ```
 
 If both `filename_query` and `content_query` are empty or whitespace-only, `traverse_for_search_after_validating_queries` raises `EmptySearchQueriesError` before any file enumeration.
+
+### Command-line helper
+
+The repository includes `bin/treegrep` for a **short usage summary** only. It does not parse search arguments yet.
+
+```bash
+ruby bin/treegrep --help
+# or
+ruby bin/treegrep -h
+```
+
+Any other invocation exits with a message to use `--help`. For real searches, use the Ruby API under `lib/treegrep/`.
 
 ### Dual-query path matching (`SearchMatch`)
 

@@ -1,0 +1,50 @@
+REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH:
+  name: Git commit-based scopes include deleted paths for path-based matching
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When git_scope is :specific_commit or :commit_range and include_deleted is true, paths that appear only as deletions or rename sources in the scoped name-status output are eligible for path-based matching (e.g. file-name query) using canonical paths under the repository root even when absent from the working tree. Working-tree content matching does not read git history; paths that are not regular files on disk produce no content hits. Reading blob content from objects is out of scope.
+  boundary_conditions:
+    - Content matching uses the working tree only; deleted paths are not eligible for content hits when the file is missing on disk
+  out_of_scope:
+    - git cat-file or other history content reads
+  acceptance_criteria:
+    - criterion: File-name search returns a deleted path at the repo tip when include_deleted is true and the path matches the name query
+    - criterion: Name + content AND does not match a deleted-only path for content that existed only in history
+    - criterion: ContentTextMatch returns empty hits for paths that are not regular files on disk
+  example_acceptance:
+    given: commit abc123 deleted old.rb
+    when: a file-name search for 'old' runs with git_scope :specific_commit, commit_ref abc123, and include_deleted true
+    then: old.rb is returned as a path-based match
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    tests:
+      - test_specific_commit_include_deleted_filename_match_deleted_path_at_tip_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - test_specific_commit_include_deleted_content_and_name_and_excludes_deleted_for_content_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - test_commit_range_include_deleted_filename_match_deleted_path_at_tip_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - test_missing_file_returns_empty_hits_not_unreadable_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+      reason: '[54] Deleted files included in commit-based scopes (path-based matching)'

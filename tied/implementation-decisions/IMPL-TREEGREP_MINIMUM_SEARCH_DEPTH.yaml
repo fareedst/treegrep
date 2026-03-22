@@ -1,0 +1,38 @@
+IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH:
+  name: Minimum search depth (implementation)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+    architecture:
+      - ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH
+  module: Treegrep::SearchRoot
+  public_api:
+    - 'traverse_for_search(effective_root, exclude_dir_names: nil, exclude_dir_relative_paths: nil, exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, &block)'
+    - 'traverse_for_search_after_validating_queries(effective_root, filename_query, content_query, exclude_dir_names: nil, exclude_dir_relative_paths: nil, exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, &block)'
+    - SearchRoot::InvalidMinDepthError
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
+    # Optional min_depth filters regular files by depth from search root; invalid min_depth raises before Find. Composes with [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] max_depth and validate_search_depth_range! when both bounds set and [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] / [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] extension gates and [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] include_hidden.
+    #
+    # class InvalidMinDepthError < StandardError
+    #   # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
+    #   # Invalid-value error for negative or non-Integer min_depth.
+    #
+    # function normalized_min_depth!(min_depth)
+    #   # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
+    #   # nil -> nil; Integer and min_depth >= 0 -> min_depth; else raise InvalidMinDepthError.
+    #
+    # function file_depth_from_search_root(file_absolute_path, expanded_search_root)
+    #   # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
+    #   # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
+    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
+    #   # canonical_relative_file_path_from_search_root then count '/'.
+    #
+    # procedure traverse_for_search(..., min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, ...)
+    #   # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
+    #   # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
+    #   # [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS]
+    #   # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
+    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
+    #   # min_gate = normalized_min_depth!(min_depth); max_gate per companion IMPL; validate_search_depth_range!(min_gate, max_gate); for each file compute depth once if either gate; skip if depth < min_gate or depth > max_gate; include then exclude basename gates; hidden path gate unless include_hidden; else apply time/exclude dirs and callback.

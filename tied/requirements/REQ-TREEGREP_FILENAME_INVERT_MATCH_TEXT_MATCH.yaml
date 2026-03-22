@@ -1,0 +1,30 @@
+REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH:
+  name: Invert file-name text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: invert_match true negates the positive basename match from literal or regex modes; strip-empty name query remains a no-op pass-through for keep_path?, but runs that set invert_match without an active name query fail at validate_search_run_queries! with InvalidSearchRunOptionError.
+  boundary_conditions:
+    - 'Both queries empty: EmptySearchQueriesError before invert option check'
+    - 'Name-inactive run with filename_match_options invert_match true: InvalidSearchRunOptionError (message names filename_match_options)'
+  out_of_scope:
+    - Multiple independent invert flags per query type in one API slice
+  satisfaction_criteria:
+    - criterion: Given app.rb and notes.txt, file-name query .rb with invert_match true yields notes.txt eligible and app.rb not
+    - criterion: invert_match true with inactive file-name query causes validate_search_run_queries! to raise InvalidSearchRunOptionError
+  example_acceptance:
+    given: app.rb and notes.txt exist
+    when: file-name search for .rb with invert_match true
+    then: notes.txt is eligible and app.rb is not
+  validation_criteria:
+    - method: Automated test
+      coverage: FilenameTextMatch.keep_path?, SearchRun.validate_search_run_queries!, SearchMatch + traverse composition
+  related_requirements:
+    depends_on:
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH

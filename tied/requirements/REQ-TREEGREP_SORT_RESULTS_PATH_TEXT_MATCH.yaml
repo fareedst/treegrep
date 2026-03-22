@@ -1,0 +1,53 @@
+REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH:
+  name: Sort search results by path
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When sort_results is :path (validated via validate_sort_results!), match lists and filename-only text listing lines are ordered by path ascending using String <=> on the path string. Default nil leaves discovery order unchanged. Identical paths as distinct filename entries do not occur in one result set; content hits on the same path sort by path then line_number for stability. Natural sort of numeric path segments is out of scope.
+  boundary_conditions:
+    - Duplicate path strings as separate filename matches do not appear in one run
+  out_of_scope:
+    - Natural / version sort of numeric segments in path components
+    - CLI wiring
+  satisfaction_criteria:
+    - criterion: sort_results :path yields matches sorted by path ascending
+  example_acceptance:
+    given: b.txt and a.txt both match
+    when: the search is run with sort_results path
+    then: a.txt appears before b.txt
+  validation_criteria:
+    - method: Automated test
+      coverage: sort_results_path_search_test.rb; SearchRun.validate_sort_results!; collect_* and apply_sort_results_to_match_records
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    tests:
+      - test_json_filename_matches_sorted_by_path_ascending_REQ_TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - test_yaml_filename_matches_sorted_by_path_ascending_REQ_TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - test_text_filename_listing_sorted_by_path_ascending_REQ_TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - test_validate_sort_results_nil_and_path_REQ_TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - test_validate_sort_results_invalid_raises_REQ_TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - test_collect_filename_only_with_sort_results_does_not_raise_REQ_TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+      - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-22T00:00:00.000Z"
+      author: AI Agent
+      reason: '[63] Sort results by path'

@@ -6,12 +6,12 @@ require_relative "../../lib/treegrep/content_text_match"
 # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
 class ContentTextMatchLiteralTest < Minitest::Test
   # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
-  # How: File line user_id=42 — query user_id returns line number and full line text.
+  # How: REQ example 1 — text mode (regex: false); line user_id=42; query user_id → 1-based line number + full line (path from caller).
   def test_user_id_query_matches_line_REQ_TREEGREP_CONTENT_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
       path = File.join(tmpdir, "data.txt")
       File.write(path, "other\nuser_id=42\n")
-      hits = Treegrep::ContentTextMatch.matches_in_file(path, "user_id")
+      hits = Treegrep::ContentTextMatch.matches_in_file(path, "user_id", regex: false, smart_case: false)
       assert_equal 1, hits.size
       assert_equal 2, hits.first[:line_number]
       assert_equal "user_id=42", hits.first[:line]
@@ -19,34 +19,34 @@ class ContentTextMatchLiteralTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
-  # How: No substring hit — empty hit list (file would not appear in content-filtered results).
+  # How: Active content filter + no substring → empty hits (file omitted from content-filtered results).
   def test_no_match_returns_empty_REQ_TREEGREP_CONTENT_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
       path = File.join(tmpdir, "a.txt")
       File.write(path, "hello\n")
-      assert_empty Treegrep::ContentTextMatch.matches_in_file(path, "user_id")
+      assert_empty Treegrep::ContentTextMatch.matches_in_file(path, "user_id", regex: false, smart_case: false)
     end
   end
 
   # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
-  # How: Literal text — metacharacters are not regexp (e.g. "." in file matches literal "." in query).
+  # How: Text mode — metacharacters are literal (e.g. "." is not regexp).
   def test_dot_in_query_is_literal_not_regex_REQ_TREEGREP_CONTENT_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
       path = File.join(tmpdir, "x.txt")
       File.write(path, "a.c\nabc\n")
-      hits = Treegrep::ContentTextMatch.matches_in_file(path, ".")
+      hits = Treegrep::ContentTextMatch.matches_in_file(path, ".", regex: false, smart_case: false)
       assert_equal 1, hits.size
       assert_equal "a.c", hits.first[:line]
     end
   end
 
   # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
-  # How: Multiple lines can match — one record per matching line.
+  # How: One hit record per matching line (path still supplied by caller per hit).
   def test_multiple_matching_lines_REQ_TREEGREP_CONTENT_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
       path = File.join(tmpdir, "m.txt")
       File.write(path, "foo\nfoo bar\nbaz\n")
-      hits = Treegrep::ContentTextMatch.matches_in_file(path, "foo")
+      hits = Treegrep::ContentTextMatch.matches_in_file(path, "foo", regex: false, smart_case: false)
       assert_equal 2, hits.size
       assert_equal [1, 2], hits.map { |h| h[:line_number] }
     end
@@ -108,5 +108,13 @@ class ContentTextMatchMaxFileBytesTest < Minitest::Test
       refute_empty hits_below_limit, "below limit must scan and find needle"
       assert_equal "needle", hits_below_limit.first[:line].chomp
     end
+  end
+
+  # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
+  # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]
+  # How: Missing path — no line reads; empty hits ([REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]).
+  def test_missing_file_returns_empty_hits_not_unreadable_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    missing = File.join(Dir.mktmpdir, "nope.txt")
+    assert_empty Treegrep::ContentTextMatch.matches_in_file(missing, "x", regex: false, smart_case: false)
   end
 end

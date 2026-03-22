@@ -1,0 +1,55 @@
+REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
+  name: Sort search results by file creation time
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When sort_results is :created, match lists and filename-only text listing lines are ordered by filesystem creation time (File.stat(path).birthtime) ascending. If birthtime is unavailable for any match path (NotImplementedError, SystemCallError, or missing file), the run fails with SortResultsCreationTimeUnavailableError and a clear message — no partial or best-effort ordering. Equal birthtimes tie-break by path then line_number for content hits. Descending sort is out of scope.
+  boundary_conditions:
+    - Ties on birthtime fall back to path order (then line number for content hits)
+  out_of_scope:
+    - Descending (newest-first) sort
+    - CLI wiring
+    - Continuing with a subset when some paths lack birthtime
+  satisfaction_criteria:
+    - criterion: sort_results :created yields matches sorted by creation time ascending when every path has birthtime
+  example_acceptance:
+    given: a.txt was created before b.txt and both match
+    when: the search is run with sort_results created
+    then: a.txt appears before b.txt
+  validation_criteria:
+    - method: Automated test
+      coverage: sort_results_creation_time_search_test.rb; SearchRun.file_creation_time_for_sort!; SortResultsCreationTimeUnavailableError; apply_sort_results_to_match_records; sort_filename_listing_lines
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    tests:
+      - test_json_filename_matches_sorted_by_creation_time_ascending_REQ_TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - test_text_filename_listing_sorted_by_creation_time_ascending_REQ_TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - test_json_content_matches_sorted_by_file_birthtime_REQ_TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - test_created_sort_tiebreaks_by_path_REQ_TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - test_validate_sort_results_accepts_created_REQ_TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - test_created_sort_raises_when_birthtime_not_implemented_REQ_TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - test_file_creation_time_for_sort_raises_on_missing_path_REQ_TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    related_to: []
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-22T00:00:00.000Z"
+      author: AI Agent
+      reason: '[65] Sort results by created time'

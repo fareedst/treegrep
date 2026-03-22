@@ -1,0 +1,33 @@
+REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS:
+  name: Include file extensions for search eligibility
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: Optional include_extensions list; each entry is normalized to a suffix with a leading dot (e.g. rb → .rb). A file is eligible only if File.basename(path) ends with one of the suffixes. nil or empty list (including after dropping blank entries) applies no extension filter.
+  boundary_conditions:
+    - nil include_extensions does not filter by extension
+    - Empty array does not filter
+    - Blank-only entries are ignored; degenerate '.' alone yields no valid suffixes and does not filter
+  out_of_scope:
+    - MIME type detection
+    - Wildcard extension patterns
+  satisfaction_criteria:
+    - criterion: With include_extensions ['.rb'], only files whose names end with .rb are yielded
+    - criterion: With include_extensions [] traversal behavior matches no extension filter
+  example_acceptance:
+    given: app.rb, app.py, and README exist
+    when: include_extensions is ['.rb']
+    then: only app.rb remains eligible
+  validation_criteria:
+    - method: Automated test
+      coverage: SearchRoot.traverse_for_search and traverse_for_search_after_validating_queries
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    related_to:
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT

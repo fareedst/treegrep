@@ -1,0 +1,12 @@
+ARCH-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH:
+  name: Inverted file-name match (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  rationale: keep_path? computes positive match then negates when invert_match; validate_search_run_queries! rejects invert_match without name_query_active? so content-only runs cannot set an ambiguous invert.
+  constraints:
+    - invert_match is a filename_match_options keyword only; not applied to content matching in this slice

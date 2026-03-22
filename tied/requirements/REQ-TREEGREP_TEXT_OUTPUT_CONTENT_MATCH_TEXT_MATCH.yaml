@@ -1,0 +1,50 @@
+REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH:
+  name: Text output lists path, line, and text for content matches
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When the content query is active and plain-text listing output is used (count_only false), each content match is represented as one line that includes the file path, the 1-based line number, and the matching line text. Multiple matching lines in the same file each produce a separate output line. Colorized terminal output is out of scope.
+  boundary_conditions:
+    - Several hits in one file yield several lines
+  out_of_scope:
+    - Colorized terminal output
+    - Column alignment beyond path:line:text
+  satisfaction_criteria:
+    - criterion: Each content hit appears with path, line number, and line body
+    - criterion: Multiple hits in one file are all listed
+  example_acceptance:
+    given: app.rb contains 'token' on line 8
+    when: a content search for 'token' is run in text output mode
+    then: the output shows app.rb, line 8, and the matching line
+  validation_criteria:
+    - method: Automated test
+      coverage: text_output_content_match_test.rb; SearchRun.collect_content_match_text_listing_lines; SearchRun.format_content_match_text_line; SearchMatch.content_hits_for_search_run_path
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    tests:
+      - test_content_text_output_shows_path_line_and_text_REQ_TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - test_multiple_content_hits_in_one_file_each_shown_REQ_TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - test_collect_content_raises_when_content_query_inactive_REQ_TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - test_format_content_match_text_line_REQ_TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-22T00:00:00.000Z"
+      author: AI Agent
+      reason: '[60] Text output for content matches'

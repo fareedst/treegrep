@@ -21,6 +21,16 @@ class SearchRootEffectiveSearchRootDefaultBranchTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+  # How: Omitted root (nil) same THEN-branch as empty string — API for "no root path provided".
+  def test_effective_search_root_nil_user_path_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      result = Treegrep::SearchRoot.effective_search_root(nil, process_cwd)
+      assert_equal process_cwd, result
+    end
+  end
+
+  # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
   # How: Whitespace-only root is not an explicit path; same THEN-branch as empty string.
   def test_effective_search_root_whitespace_only_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
     Dir.mktmpdir do |tmpdir|
@@ -105,6 +115,17 @@ class SearchRootMissingExplicitRootTest < Minitest::Test
         Treegrep::SearchRoot.effective_search_root(rel, process_cwd)
       end
       assert_includes err.message, rel
+    end
+  end
+
+  # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
+  # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+  # How: REQ boundary — blank/whitespace is not an explicit path; no RESOLVE_EXPLICIT_SEARCH_ROOT missing-path failure.
+  def test_blank_user_root_not_missing_explicit_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      assert_equal process_cwd, Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      assert_equal process_cwd, Treegrep::SearchRoot.effective_search_root("  \t  ", process_cwd)
     end
   end
 end

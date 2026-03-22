@@ -1,0 +1,12 @@
+ARCH-TREEGREP_INCLUDE_HIDDEN_FILES:
+  name: Include hidden paths when requested (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
+    implementation:
+      - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+  rationale: SearchRoot traversal uses include_hidden to bypass dot-segment prune and file skip while leaving other gates unchanged.
+  constraints:
+    - Same relative-path and canonical path rules as ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+    - Callers compose with FilenameTextMatch and extension filters separately

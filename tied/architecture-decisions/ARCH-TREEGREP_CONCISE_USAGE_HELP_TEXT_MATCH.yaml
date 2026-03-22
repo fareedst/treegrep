@@ -1,0 +1,32 @@
+ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
+  name: Concise usage help (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+  rationale: Separate UsageHelp module holds static copy; bin entry only branches on argv for help flags then prints and exits, keeping help free of search and Git side effects.
+  constraints:
+    - No search or Git on help path
+  alternatives_considered:
+    - option: Embed help only in README
+      rejected_because: REQ requires user-visible help from the tool
+  traceability:
+    requirements:
+      - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    tests:
+      - test_concise_usage_mentions_main_queries_and_filters_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - test_bin_help_flag_prints_usage_and_exits_zero_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - test_bin_short_h_prints_usage_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    code_annotations:
+      - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST] ARCH detail traceability

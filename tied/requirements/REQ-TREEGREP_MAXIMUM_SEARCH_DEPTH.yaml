@@ -1,0 +1,33 @@
+REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH:
+  name: Maximum search depth from root
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: Optional max_depth from effective search root; files strictly deeper than max_depth are not passed to the file callback. Negative or non-Integer max_depth raises invalid-value before Find. When min_depth and max_depth are both set, min_depth > max_depth raises invalid-range. No auto-correction of bounds.
+  boundary_conditions:
+    - max_depth nil omits the upper depth gate
+    - Depth uses the same canonical relative path segment count as REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+    - min_depth and max_depth both nil imposes no depth limits
+  out_of_scope:
+    - Auto-swapping min_depth and max_depth when reversed
+    - Different depth rules for directories vs files
+  satisfaction_criteria:
+    - criterion: When max_depth is 1, files at depth 0 and 1 may be yielded and depth 2 files are skipped
+    - criterion: When max_depth is negative, traversal does not start and an invalid-value error is raised
+    - criterion: When min_depth exceeds max_depth with both set, traversal does not start and an invalid-range error is raised
+  example_acceptance:
+    given: root.txt at depth 0, src/app.rb at depth 1, src/lib/a.rb at depth 2
+    when: max_depth is 1
+    then: root.txt and src/app.rb remain eligible and src/lib/a.rb does not
+  validation_criteria:
+    - method: Automated test
+      coverage: SearchRoot.traverse_for_search and traverse_for_search_after_validating_queries
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+    related_to:
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT

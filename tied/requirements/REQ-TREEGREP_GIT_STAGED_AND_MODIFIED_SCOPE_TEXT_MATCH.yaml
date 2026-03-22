@@ -1,0 +1,56 @@
+REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
+  name: "Git staged and modified tracked files search scope"
+  category: "Functional"
+  priority: "P1"
+  status: "Implemented"
+  description: "When git_scope is :staged_and_modified, a tracked file is eligible if it has staged changes (index vs HEAD), unstaged tracked changes (working tree vs index), or both. The eligible set is the set union of those two Git path lists; a file satisfying both conditions is still traversed at most once. Untracked files are not eligible. When the effective search root is not inside a Git working tree, the run fails like other Git scopes. Extension, depth, hidden, time, exclude-dir, and permission behaviors still apply after the gate. Breaking results into separate staged and unstaged sections is out of scope."
+  boundary_conditions:
+    - "A file in both staged and unstaged lists appears once in traversal"
+    - "Untracked paths are not in either underlying diff list and are not eligible"
+  out_of_scope:
+    - "Separate UI or output sections for staged vs unstaged"
+    - "Nested repositories as separate Git projects"
+    - "Commit-range scopes"
+  satisfaction_criteria:
+    - criterion: "With :staged_and_modified, staged-only and unstaged-only tracked files are eligible; clean tracked files are not"
+    - criterion: "With :staged_and_modified, a file with both staged and additional unstaged edits is eligible and yielded once"
+  example_acceptance:
+    given: "a.rb has staged changes, b.rb has unstaged tracked changes, c.rb is clean"
+    when: "a search runs with git_scope :staged_and_modified"
+    then: "a.rb and b.rb remain eligible and c.rb does not"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "git_staged_and_modified_scope_test.rb; SearchRun.validate_git_scope! in search_run_test.rb"
+  traceability:
+    architecture:
+      - "ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+    tests:
+      - "test_staged_and_modified_scope_staged_or_unstaged_not_clean_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+      - "test_staged_and_modified_scope_both_staged_and_unstaged_yields_once_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+      - "test_staged_and_modified_scope_untracked_not_eligible_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+      - "test_staged_and_modified_scope_non_git_root_raises_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+      - "test_validate_git_scope_staged_and_modified_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+    code_annotations:
+      - "REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+      - "ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+  related_requirements:
+    depends_on:
+      - "REQ-TIED_SETUP"
+      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - "REQ-TREEGREP_SEARCH_ROOT_DIRECTORY"
+    related_to:
+      - "REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
+      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      author: "AI Agent"
+      reason: "[50] Staged and modified Git files scope"

@@ -1,0 +1,19 @@
+ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
+  name: Absolute path formatting for search output (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+  rationale: expand_path normalizes to absolute strings without symlink canonicalization; keyword stripped before traversal like sort_results.
+  constraints:
+    - absolute_paths only true/false/nil
+    - effective_search_root string used as expand_path base for relative paths
+  alternatives_considered:
+    - option: Always use realpath
+      rejected_because: Explicitly out of scope for this REQ

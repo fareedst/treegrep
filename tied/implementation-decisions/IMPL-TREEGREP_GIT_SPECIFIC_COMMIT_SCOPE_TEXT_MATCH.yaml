@@ -1,0 +1,72 @@
+IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH:
+  name: Git specific commit scope (implementation)
+  status: Active
+  testability: unit
+  cross_references:
+    - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+  module: Treegrep::SearchRun
+  public_api:
+    - 'SearchRun.validate_git_scope!(git_scope, commit_ref: nil, commit_range: nil) — :specific_commit requires non-empty commit_ref (commit_range ignored for other scopes)'
+    - SearchRun::MissingGitCommitRefError
+    - SearchRun::InvalidGitCommitRefError
+    - 'SearchRoot.traverse_for_search(..., git_scope: :specific_commit, commit_ref:, include_deleted: nil, include_renamed: nil)'
+    - 'SearchRoot.git_specific_commit_relative_paths_set!(root, commit_ref, include_deleted: false, include_renamed: true)'
+    - SearchRoot.git_file_blob_at_commit! — optional content snapshot read ([IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH])
+  rationale:
+    why: Keyword commit_ref keeps other scopes unchanged; Git resolution and listing isolated in SearchRoot.
+    benefits:
+      - Typed missing vs invalid commit failures
+      - Composable with existing traverse kwargs
+  implementation_approach:
+    summary: validate_git_scope! raises MissingGitCommitRefError when :specific_commit and blank commit_ref. git_specific_commit_relative_paths_set! runs rev-parse --verify ref^{commit} then git diff-tree --root -M --no-commit-id --name-status -r OID (-M for R/C rename lines); output through GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT with include_deleted and include_renamed ([IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH]); InvalidGitCommitRefError on failure. traverse_for_search takes commit_ref, include_deleted, and include_renamed and gates on specific_commit_set.
+    details:
+      - lib/treegrep/search_run.rb — validate_git_scope!, error classes, InvalidGitScopeError message
+      - lib/treegrep/search_root.rb — git_specific_commit_relative_paths_set! (diff-tree -M), git_file_blob_at_commit!, git_commit_paths_set_from_name_status_output, traverse_for_search/each_matching_path commit_ref, include_deleted, include_renamed kwargs
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
+    # Summary: VALIDATE_GIT_SCOPE requires commit_ref for :specific_commit; GIT_SPECIFIC_COMMIT_RELATIVE_PATHS_SET resolves commit then lists touched paths; TRAVERSE_FOR_SEARCH gates membership ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]).
+
+    # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
+    # How: If git_scope is :specific_commit and STRIP(commit_ref) is empty — RAISE MissingGitCommitRefError ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]).
+    FUNCTION VALIDATE_GIT_SCOPE(git_scope, commit_ref):
+      ... existing branches ...
+      IF git_scope IS :specific_commit THEN
+        IF STRIP(commit_ref) IS EMPTY THEN RAISE MissingGitCommitRefError END IF
+        RETURN :specific_commit
+      END IF
+
+    # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
+    # How: GIT_REPOSITORY_TOPLEVEL then rev-parse --verify ref^{commit} — RAISE InvalidGitCommitRefError on failure; git diff-tree --root -M --name-status -r OID — GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT with include_deleted and include_renamed ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH]).
+    FUNCTION GIT_SPECIFIC_COMMIT_RELATIVE_PATHS_SET(search_root_expanded, commit_ref, include_deleted) -> (Set, toplevel_path):
+      top := GIT_REPOSITORY_TOPLEVEL(search_root_expanded)
+      oid := VERIFY_COMMIT(top, commit_ref)  # InvalidGitCommitRefError if not a commit
+      CALL git diff-tree --root --no-commit-id --name-status -r oid
+      RETURN (GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT(out, include_deleted), top)
+
+    # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
+    # How: Same path mapping as other Git scopes ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
+    FUNCTION GIT_PATH_RELATIVE_TO_TOPLEVEL(path, toplevel) -> string or nil:
+      ...
+
+    # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
+    # How: If specific_commit_set — skip unless rel_git in set; then depth, extension, hidden, time per shared traverse composition ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
+    PROCEDURE TRAVERSE_FOR_SEARCH(..., git_scope: nil, commit_ref: nil, commit_range: nil, include_deleted: nil):
+      git_scope_n := VALIDATE_GIT_SCOPE(git_scope, commit_ref, commit_range)
+      IF git_scope_n IS :specific_commit OR git_scope_n IS :commit_range THEN include_deleted_flag := VALIDATE_INCLUDE_DELETED(include_deleted) ELSE include_deleted_flag := false END IF
+      IF git_scope_n IS :specific_commit THEN
+        (specific_commit_set, git_toplevel) := GIT_SPECIFIC_COMMIT_RELATIVE_PATHS_SET(root, STRIP(commit_ref), include_deleted_flag)
+      END IF
+      FOR each file path FROM walk:
+        IF specific_commit_set:
+          rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)
+          CONTINUE IF rel_git IS nil OR NOT specific_commit_set.contains(rel_git)
+        ...

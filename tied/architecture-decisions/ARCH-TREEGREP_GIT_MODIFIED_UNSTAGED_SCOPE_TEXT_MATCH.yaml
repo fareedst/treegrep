@@ -1,0 +1,16 @@
+ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH:
+  name: "Git modified unstaged scope (architecture)"
+  status: "Active"
+  cross_references:
+    requirements:
+      - "REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+  rationale: "Working-tree vs index name-only diff matches Git unstaged modification paths without listing untracked files or rendering patch text."
+  constraints:
+    - "Paths from git diff --name-only relative to repo toplevel"
+    - "Same work-tree resolution as other git_scope modes"
+  alternatives_considered:
+    - option: "git status --porcelain"
+      rejected_because: "name-only diff is a direct modified-unstaged path list without parsing porcelain columns"

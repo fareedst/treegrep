@@ -1,0 +1,50 @@
+REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH:
+  name: Text output lists paths for filename-only matches
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When the content query is inactive and the file-name query is active (filename-only search), plain-text listing output (count_only false) lists each matching path as a line. The same path string is not listed twice. Column alignment and sorting rules are out of scope.
+  boundary_conditions:
+    - Duplicate path strings in the listing are collapsed to one line
+  out_of_scope:
+    - Column alignment
+    - Content match line formatting (REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH)
+    - JSON/YAML output modes
+  satisfaction_criteria:
+    - criterion: Filename-only search produces text lines that include each matching path
+    - criterion: Duplicate path strings appear at most once
+  example_acceptance:
+    given: app.rb matches a file-name query
+    when: the search is run in text output mode (not count_only)
+    then: the output lists app.rb as a matching path
+  validation_criteria:
+    - method: Automated test
+      coverage: text_output_filename_match_test.rb; SearchRun.collect_filename_only_text_listing_lines; SearchRun.uniq_text_listing_lines; SearchRun.format_text_search_output
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    tests:
+      - test_filename_only_text_output_lists_matching_path_REQ_TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - test_uniq_text_listing_lines_drops_duplicate_strings_REQ_TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - test_collect_filename_only_raises_when_content_query_active_REQ_TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-22T00:00:00.000Z"
+      author: AI Agent
+      reason: '[59] Text output for file-name matches'

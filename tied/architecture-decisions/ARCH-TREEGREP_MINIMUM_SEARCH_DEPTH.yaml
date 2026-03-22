@@ -1,0 +1,12 @@
+ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH:
+  name: Minimum search depth (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+    implementation:
+      - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+  rationale: Depth gating lives in SearchRoot traversal so matchers and content readers stay unaware of depth.
+  constraints:
+    - Depth is computed from the expanded real search root path
+    - Applies only to regular files yielded to the callback, not to directory pruning rules

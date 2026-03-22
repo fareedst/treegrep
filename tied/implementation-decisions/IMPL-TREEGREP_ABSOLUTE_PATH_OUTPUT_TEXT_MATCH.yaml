@@ -1,0 +1,43 @@
+IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
+  name: Absolute path output (implementation)
+  status: Active
+  testability: unit
+  module: Treegrep::SearchRun
+  cross_references:
+    - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+  public_api:
+    - SearchRun.validate_absolute_paths!(absolute_paths)
+    - SearchRun::InvalidAbsolutePathsFlagError
+    - SearchRun.match_path_for_output(path, effective_root, absolute_paths)
+  implementation_approach:
+    summary: validate_absolute_paths!; match_path_for_output uses File.expand_path; :absolute_paths removed from kwargs before SearchRoot; applied in collect_filename_only_text_listing_lines, collect_content_match_hit_records, collect_filename_only_match_records ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).
+    details:
+      - lib/treegrep/search_run.rb — InvalidAbsolutePathsFlagError; validate_absolute_paths!; match_path_for_output; collectors
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
+    # Summary: VALIDATE_ABSOLUTE_PATHS; MATCH_PATH_FOR_OUTPUT via File.expand_path; strip keyword before SearchRoot ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).
+
+    # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
+    # How: nil/false → false; true → true; else InvalidAbsolutePathsFlagError ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).
+    FUNCTION VALIDATE_ABSOLUTE_PATHS(flag) -> Boolean:
+      ...
+
+    # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
+    # How: false → path.to_s; true → File.expand_path(path, effective_root) ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).
+    FUNCTION MATCH_PATH_FOR_OUTPUT(path, effective_root, absolute_paths) -> String:
+      ...
+  test_planning_s08:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+    e2e_only:
+      applies: false
+      note: Unit tests
+    impl_block_classification: []

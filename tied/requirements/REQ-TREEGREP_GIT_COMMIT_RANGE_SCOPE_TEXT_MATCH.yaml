@@ -1,0 +1,54 @@
+REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH:
+  name: Git commit range files search scope
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When git_scope is :commit_range, commit_range is required (non-empty after strip). Only files touched in any commit in the range (as interpreted by git log for that revision range) are eligible as traversal match candidates. If commit_range is missing or blank, the run fails with a missing-parameter error (MissingGitCommitRangeError). If the range is invalid for Git, the run fails with an invalid-commit-range error (InvalidGitCommitRangeError). When the effective search root is not inside a Git working tree, the run fails like other Git scopes. Eligibility is path names from commits in the range; traversal still only visits paths that exist in the working tree. Extension, depth, hidden, time, exclude-dir, and permission behaviors still apply after the range path gate. Summarizing which commit touched each file is out of scope.
+  boundary_conditions:
+    - commit_range is required whenever git_scope is :commit_range
+    - Empty revision list yields an empty eligible set
+  out_of_scope:
+    - Mapping each path back to a specific commit in the range
+    - Nested repositories as separate Git projects
+  satisfaction_criteria:
+    - criterion: With :commit_range and valid commit_range, only paths touched in some commit in the range are eligible (among files present on disk)
+    - criterion: With :commit_range and invalid commit_range, InvalidGitCommitRangeError is raised
+    - criterion: With :commit_range and missing or blank commit_range, MissingGitCommitRangeError is raised
+  example_acceptance:
+    given: main..feature touched app.rb and config.yml in commits in that range
+    when: a search runs with git_scope :commit_range and commit_range main..feature
+    then: only those paths are eligible when they exist under the search root
+  validation_criteria:
+    - method: Automated test
+      coverage: git_commit_range_scope_test.rb; SearchRun.validate_git_scope! in search_run_test.rb
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    tests:
+      - test_commit_range_scope_union_of_paths_touched_in_range_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - test_commit_range_scope_invalid_range_raises_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - test_commit_range_scope_non_git_root_raises_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_commit_range_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_commit_range_missing_commit_range_raises_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    related_to:
+      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+      reason: '[52] Commit range Git scope'

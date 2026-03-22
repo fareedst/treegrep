@@ -1,0 +1,56 @@
+REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH:
+  name: "Unreadable file silent skip"
+  category: "Functional"
+  priority: "P1"
+  status: "Implemented"
+  description: "silent_skip continues past unreadable files without listing them; they do not match content. No silent skip count in scope."
+  rationale:
+    why: "Some callers want quiet partial results without warning noise."
+    problems_solved:
+      - "Mandatory warning UX when warn_and_continue is too chatty"
+    benefits:
+      - "Same resilience as warn without user-visible skip list"
+  boundary_conditions:
+    - "Unreadable paths never yield content matches"
+  out_of_scope:
+    - "Summary count of silently skipped files"
+  satisfaction_criteria:
+    - criterion: "Run completes without reporting unreadable paths when silent_skip is set"
+    - criterion: "Unreadable files are excluded from match results"
+  example_acceptance:
+    given: "secret.txt is unreadable"
+    when: "Search runs with permission_behavior silent_skip"
+    then: "Run completes without reporting secret.txt"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "permission_warn_continue_test.rb; SearchRun.validate_permission_behavior!; SearchRoot.each_matching_path_after_validating_queries; ContentTextMatch.matches_in_file"
+  traceability:
+    architecture:
+      - "ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
+    tests:
+      - "test_silent_skip_completes_without_reporting_secret_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
+      - "test_silent_skip_unreadable_file_not_a_match_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
+      - "test_matches_in_file_silent_skip_unreadable_symbol_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
+      - "test_validate_permission_behavior_accepts_silent_skip_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
+      - "test_invalid_permission_behavior_raises_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
+    code_annotations:
+      - "REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
+      - "ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
+      - "IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
+  related_requirements:
+    depends_on:
+      - "REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+    related_to:
+      - "REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+      - "REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-22T07:30:00.000Z"
+      author: "AI Agent"
+      reason: "[44] Unreadable file silent skip"

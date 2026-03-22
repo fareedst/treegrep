@@ -1,0 +1,14 @@
+IMPL-TREEGREP_DATE_ONLY_TIME_BOUND:
+  name: "Date-only bound interpretation (implementation)"
+  status: "Active"
+  cross_references:
+    requirements:
+      - "REQ-TREEGREP_DATE_ONLY_TIME_BOUND"
+    architecture:
+      - "ARCH-TREEGREP_DATE_ONLY_TIME_BOUND"
+  module: "Treegrep::SearchRoot"
+  public_api:
+    - "InvalidTimeBoundError"
+    - "coerce_time_bound (private)"
+    - "coerce_string_time_bound! (private)"
+  essence_pseudocode: "# [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND] [ARCH-TREEGREP_DATE_ONLY_TIME_BOUND] [REQ-TREEGREP_DATE_ONLY_TIME_BOUND]\n# Map Date or date string to local day start (:lower) or end (:upper); Time stays exact; parse errors -> InvalidTimeBoundError.\n#\n# function coerce_time_bound(value, bound_kind)\n#   # [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND] [ARCH-TREEGREP_DATE_ONLY_TIME_BOUND] [REQ-TREEGREP_DATE_ONLY_TIME_BOUND]\n#   # Time -> value; Date -> date_to_local_day_start or date_to_local_day_end; String -> coerce_string_time_bound!; else to_time.\n#   ...\n#\n# function coerce_string_time_bound!(str, bound_kind)\n#   # [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND] [ARCH-TREEGREP_DATE_ONLY_TIME_BOUND] [REQ-TREEGREP_DATE_ONLY_TIME_BOUND]\n#   # strip; empty -> InvalidTimeBoundError; Date.parse -> coerce_time_bound(Date, bound_kind); rescue parse errors -> InvalidTimeBoundError.\n#   ...\n"

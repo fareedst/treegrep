@@ -1,3 +1,4 @@
+---
 REQ-TIED_SETUP:
   name: TIED Methodology Setup
   category: Functional
@@ -46,14 +47,14 @@ REQ-TIED_SETUP:
   detail_file: requirements/REQ-TIED_SETUP.yaml
   metadata:
     created:
-      date: 2025-11-08T00:00:00.000Z
+      date: 2025-11-08 00:00:00.000000000 Z
       author: AI Agent
     last_updated:
-      date: 2026-02-06T00:00:00.000Z
+      date: 2026-02-06 00:00:00.000000000 Z
       author: AI Agent
       reason: Restructured to v1.5.0 schema with machine-parseable fields
     last_validated:
-      date: 2026-02-06T00:00:00.000Z
+      date: 2026-02-06 00:00:00.000000000 Z
       validator: AI Agent
       result: pass
 REQ-MODULE_VALIDATION:
@@ -116,14 +117,14 @@ REQ-MODULE_VALIDATION:
   detail_file: requirements/REQ-MODULE_VALIDATION.yaml
   metadata:
     created:
-      date: 2025-01-27T00:00:00.000Z
+      date: 2025-01-27 00:00:00.000000000 Z
       author: AI Agent
     last_updated:
-      date: 2026-02-06T00:00:00.000Z
+      date: 2026-02-06 00:00:00.000000000 Z
       author: AI Agent
       reason: Restructured to v1.5.0 schema with machine-parseable fields
     last_validated:
-      date: 2026-02-06T00:00:00.000Z
+      date: 2026-02-06 00:00:00.000000000 Z
       validator: AI Agent
       result: pass
 REQ-FEEDBACK_TO_TIED:
@@ -169,14 +170,14 @@ REQ-FEEDBACK_TO_TIED:
   detail_file: requirements/REQ-FEEDBACK_TO_TIED.yaml
   metadata:
     created:
-      date: 2026-03-03T00:00:00.000Z
+      date: 2026-03-03 00:00:00.000000000 Z
       author: AI Agent
     last_updated:
-      date: 2026-03-03T00:00:00.000Z
+      date: 2026-03-03 00:00:00.000000000 Z
       author: AI Agent
       reason: Initial creation
     last_validated:
-      date: 2026-03-03T00:00:00.000Z
+      date: 2026-03-03 00:00:00.000000000 Z
       validator: AI Agent
       result: pass
 REQ-TREEGREP_DEFAULT_SEARCH_ROOT:
@@ -1052,3 +1053,1001 @@ REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
   priority: P1
   status: Implemented
   detail_file: requirements/REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH.yaml
+REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
+  name: Session summary content for effective search settings
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    tests:
+      - test_summary_reports_root_queries_exclusions_git_and_count_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_omits_unset_optional_sections_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_warning_count_when_warnings_present_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_warning_count_from_unreadable_skipped_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_path_filters_and_time_bounds_when_set_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_output_options_sort_absolute_output_mode_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_invalid_permission_behavior_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_non_integer_warning_count_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_filename_match_options_regexp_value_serializes_to_source_string_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
+  name: Concise CLI usage help
+  category: Functional
+  priority: P1
+  status: Implemented
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    tests:
+      - test_concise_usage_mentions_main_queries_and_filters_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - test_bin_help_flag_prints_usage_and_exits_zero_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - test_bin_short_h_prints_usage_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+  detail_file: requirements/REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH.yaml
+REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
+  name: Absolute path output for search matches
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    tests:
+      - test_json_filename_match_path_absolute_when_flag_true_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_json_content_match_line_fields_unchanged_with_absolute_paths_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_validate_absolute_paths_true_false_nil_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_validate_absolute_paths_invalid_raises_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_match_path_for_output_expand_without_realpath_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_collect_with_absolute_paths_does_not_forward_to_search_root_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH:
+  name: Invert content text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH:
+  name: Content text match whole-word option (text mode)
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH:
+  name: Count-only search output
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    tests:
+      - test_count_only_output_three_no_paths_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - test_count_only_zero_matches_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - test_count_matches_each_matching_enumeration_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - test_format_count_only_one_match_grammar_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_CREATED_TIME_BOUNDS:
+  name: Created-time lower and upper bounds
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_CREATED_TIME_BOUNDS.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_CREATED_TIME_BOUNDS
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_DATE_ONLY_TIME_BOUND:
+  name: Date-only time filter interpretation
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_DATE_ONLY_TIME_BOUND.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_DATE_ONLY_TIME_BOUND
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME:
+  name: Exclude directory by exact basename
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH:
+  name: Exclude directory by path relative to search root
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
+  name: Exclude directory by regex on relative path
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
+  name: Exclude file extensions for search eligibility
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME:
+  name: Exclude multiple directories by exact basename in one run
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH:
+  name: Invert file-name text match
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH:
+  name: Follow symlinks when requested
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    tests:
+      - test_follow_symlinks_linked_src_to_src_app_eligible_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+      - test_follow_symlinks_cycle_terminates_no_runaway_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+      - test_follow_symlinks_true_searches_through_link_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+    code_annotations:
+      - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+      - ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH:
+  name: Commit-range scope rejects history_content_source commit_snapshot
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH.yaml
+  traceability:
+    tests:
+      - test_commit_range_commit_snapshot_raises_unsupported_search_run_option_REQ_TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+      - test_validate_history_content_source_commit_snapshot_only_with_specific_commit_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH:
+  name: Git commit range files search scope
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    tests:
+      - test_commit_range_scope_union_of_paths_touched_in_range_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - test_commit_range_scope_invalid_range_raises_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - test_commit_range_scope_non_git_root_raises_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_commit_range_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_commit_range_missing_commit_range_raises_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH:
+  name: Git commit-based scopes exclude deleted paths by default
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    tests:
+      - test_validate_include_deleted_nil_false_true_REQ_TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - test_validate_include_deleted_invalid_raises_REQ_TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - test_specific_commit_scope_deletion_commit_excludes_deleted_when_include_deleted_false_REQ_TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - test_specific_commit_scope_deletion_commit_includes_deleted_when_include_deleted_true_REQ_TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - test_commit_range_scope_excludes_deleted_in_range_when_include_deleted_false_REQ_TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - test_commit_range_scope_includes_deleted_in_range_when_include_deleted_true_REQ_TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH:
+  name: Git commit-based scopes include deleted paths for path-based matching
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    tests:
+      - test_specific_commit_include_deleted_filename_match_deleted_path_at_tip_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - test_specific_commit_include_deleted_content_and_name_and_excludes_deleted_for_content_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - test_commit_range_include_deleted_filename_match_deleted_path_at_tip_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - test_missing_file_returns_empty_hits_not_unreadable_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH:
+  name: Git commit-based scopes include rename/copy paths by default
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+    tests:
+      - test_validate_include_renamed_nil_true_false_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - test_validate_include_renamed_invalid_raises_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - test_specific_commit_scope_rename_commit_includes_old_and_new_paths_by_default_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - test_specific_commit_scope_rename_commit_include_renamed_false_only_new_path_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - test_specific_commit_rename_filename_match_old_name_without_include_deleted_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - test_commit_range_scope_rename_in_range_includes_old_and_new_by_default_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH:
+  name: Git commit-based scopes use working-tree content by default
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    tests:
+      - test_validate_history_content_source_nil_and_working_tree_only_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_validate_history_content_source_commit_snapshot_only_with_specific_commit_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - test_validate_history_content_source_invalid_raises_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_working_tree_only_content_false_for_missing_path_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_working_tree_only_content_true_when_file_exists_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_specific_commit_content_matches_working_tree_when_history_content_source_working_tree_only_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_specific_commit_include_deleted_no_content_match_for_missing_file_working_tree_only_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_each_matching_invalid_history_content_source_with_specific_commit_raises_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_commit_range_commit_snapshot_raises_unsupported_search_run_option_REQ_TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH:
+  name: Git modified unstaged files search scope
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    tests:
+      - test_modified_unstaged_scope_only_unstaged_tracked_changes_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - test_modified_unstaged_scope_untracked_not_eligible_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - test_modified_unstaged_scope_non_git_root_raises_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_modified_unstaged_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH:
+  name: Git specific commit files search scope
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    tests:
+      - test_specific_commit_scope_only_paths_touched_in_that_commit_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - test_specific_commit_scope_invalid_ref_raises_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - test_specific_commit_scope_non_git_root_raises_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_specific_commit_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_specific_commit_missing_commit_ref_raises_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH:
+  name: Specific-commit scope can match content from commit snapshot
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    tests:
+      - test_validate_history_content_source_commit_snapshot_only_with_specific_commit_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - test_specific_commit_commit_snapshot_matches_content_from_commit_not_worktree_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - test_specific_commit_commit_snapshot_matches_deleted_file_from_prior_commit_snapshot_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - test_commit_range_commit_snapshot_raises_unsupported_search_run_option_REQ_TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
+  name: Git staged and modified tracked files search scope
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    tests:
+      - test_staged_and_modified_scope_staged_or_unstaged_not_clean_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - test_staged_and_modified_scope_both_staged_and_unstaged_yields_once_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - test_staged_and_modified_scope_untracked_not_eligible_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - test_staged_and_modified_scope_non_git_root_raises_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_staged_and_modified_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
+  name: Git staged files search scope
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    tests:
+      - test_staged_scope_only_staged_files_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - test_staged_scope_eligible_when_also_has_unstaged_changes_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - test_staged_scope_non_git_root_raises_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_staged_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
+  name: Git tracked files search scope
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    tests:
+      - test_tracked_scope_skips_untracked_files_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - test_tracked_scope_non_git_root_raises_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - test_tracked_scope_composes_with_include_extensions_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_nil_all_tracked_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_invalid_raises_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH:
+  name: Git untracked files search scope
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    tests:
+      - test_untracked_scope_skips_tracked_files_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - test_untracked_scope_non_git_root_raises_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - test_untracked_scope_excludes_gitignored_files_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_untracked_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
+  name: Hidden files and dot-directories excluded by default
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS:
+  name: Include file extensions for search eligibility
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_INCLUDE_HIDDEN_FILES:
+  name: Include hidden files when include_hidden is true
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_INCLUDE_HIDDEN_FILES.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
+  name: JSON output mode for search results
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    tests:
+      - test_json_filename_match_includes_root_and_one_match_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - test_json_zero_matches_valid_document_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - test_json_content_match_includes_line_fields_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - test_validate_output_mode_json_and_text_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - test_validate_output_mode_invalid_raises_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH:
+  name: Maximum search depth from root
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH:
+  name: Maximum search result count
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_MINIMUM_SEARCH_DEPTH:
+  name: Minimum search depth from root
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_MINIMUM_SEARCH_DEPTH.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
+  name: Modified-time lower bound for search eligibility
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_MODIFIED_TIME_RANGE:
+  name: Modified-time closed range
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_MODIFIED_TIME_RANGE.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_MODIFIED_TIME_RANGE
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
+  name: Modified-time upper bound for search eligibility
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND.yaml
+  traceability:
+    code_annotations:
+      - REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
+  name: Unreadable file strict failure
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    tests:
+      - test_permission_fail_raises_when_secret_encountered_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - test_permission_fail_stops_after_first_unreadable_after_a_yield_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - test_permission_fail_only_readable_succeeds_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - test_normalize_permission_behavior_fail_to_fail_fast_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - test_fail_fast_raises_on_unreadable_content_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH:
+  name: Unreadable file silent skip
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    tests:
+      - test_silent_skip_completes_without_reporting_secret_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - test_silent_skip_unreadable_file_not_a_match_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - test_matches_in_file_silent_skip_unreadable_symbol_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - test_validate_permission_behavior_accepts_silent_skip_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - test_invalid_permission_behavior_raises_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
+  name: Unreadable file warn-and-continue
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    tests:
+      - test_fail_fast_raises_on_unreadable_content_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_warn_and_continue_yields_good_and_collects_secret_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_no_unreadable_no_warning_line_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_invalid_permission_behavior_raises_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_matches_in_file_unreadable_symbol_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
+  name: Sort search results by file creation time
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    tests:
+      - test_json_filename_matches_sorted_by_creation_time_ascending_REQ_TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - test_text_filename_listing_sorted_by_creation_time_ascending_REQ_TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - test_json_content_matches_sorted_by_file_birthtime_REQ_TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - test_created_sort_tiebreaks_by_path_REQ_TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - test_validate_sort_results_accepts_created_REQ_TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - test_created_sort_raises_when_birthtime_not_implemented_REQ_TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - test_file_creation_time_for_sort_raises_on_missing_path_REQ_TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH:
+  name: Sort search results by modified time
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    tests:
+      - test_json_filename_matches_sorted_by_mtime_ascending_REQ_TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+      - test_text_filename_listing_sorted_by_mtime_ascending_REQ_TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+      - test_modified_sort_tiebreaks_by_path_REQ_TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+      - test_json_content_matches_sorted_by_file_mtime_REQ_TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+      - test_validate_sort_results_accepts_modified_REQ_TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+      - ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+      - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH:
+  name: Sort search results by path
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    tests:
+      - test_json_filename_matches_sorted_by_path_ascending_REQ_TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - test_yaml_filename_matches_sorted_by_path_ascending_REQ_TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - test_text_filename_listing_sorted_by_path_ascending_REQ_TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - test_validate_sort_results_nil_and_path_REQ_TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - test_validate_sort_results_invalid_raises_REQ_TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - test_collect_filename_only_with_sort_results_does_not_raise_REQ_TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT:
+  name: Symlinks not followed by default
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+    implementation:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    tests:
+      - test_default_does_not_search_through_symlink_dir_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+      - test_symlink_file_not_eligible_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+      - test_follow_symlinks_true_searches_through_link_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+    code_annotations:
+      - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+      - ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH:
+  name: Text output lists path, line, and text for content matches
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    tests:
+      - test_content_text_output_shows_path_line_and_text_REQ_TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - test_multiple_content_hits_in_one_file_each_shown_REQ_TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - test_collect_content_raises_when_content_query_inactive_REQ_TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - test_format_content_match_text_line_REQ_TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH:
+  name: Text output lists paths for filename-only matches
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    tests:
+      - test_filename_only_text_output_lists_matching_path_REQ_TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - test_uniq_text_listing_lines_drops_duplicate_strings_REQ_TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - test_collect_filename_only_raises_when_content_query_active_REQ_TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH:
+  name: YAML output mode for search results
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH.yaml
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    tests:
+      - test_yaml_content_match_includes_filters_and_hit_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - test_yaml_zero_matches_valid_document_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - test_validate_output_mode_yaml_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T09:19:52.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)

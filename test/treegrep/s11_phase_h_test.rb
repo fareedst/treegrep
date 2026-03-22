@@ -5,32 +5,37 @@ require "minitest/autorun"
 # S11 [PROC-AGENT_REQ_CHECKLIST] Phase H — [PROC-IMPL_CODE_TEST_SYNC] Phase H; impl-code-test-linkage § 4 (The E2E decision).
 #
 # This file is the S11 “E2E decision” test for this repo: it is not a browser/GUI harness. Phase H applies
-# when behavior requires UI invocation; this repository has no bin/, no CLI wrapper, and no native menus
-# or visual surfaces, so every Active treegrep IMPL stays testability integration (not e2e_only).
+# when behavior requires UI-only invocation (native OS menus, visual rendering, platform surfaces that cannot
+# be simulated below E2E). This repository ships bin/treegrep for --help/-h only (plain Ruby); that path is
+# covered by subprocess tests in concise_usage_help_test.rb — still not e2e_only because no GUI/native dialog
+# constraint applies. Session summary + search pipeline bindings are covered by session_summary_pipeline_composition_test.rb (S10).
 # Checklist H2 (e2e_only + e2e_only_reason) and H3 (E2E test + why composition is insufficient) apply only
 # to e2e_only slices — see implementation-decisions.md (e2e_only_reason required when testability is e2e_only).
-# Outcome when zero UI-only behavior: no separate E2E suite; composition tests (S10) remain authoritative for bindings.
+# Outcome when zero UI-only behavior: no separate product E2E suite; composition tests (S10) remain authoritative for bindings.
 #
 # Named platform constraint for “why not a separate E2E suite”: N/A — no window server, WKWebView,
-# Electron shell, or OS file dialog exists in this codebase; public API is plain Ruby callable from
-# Minitest (unit + composition already cover bindings per Phase G).
+# Electron shell, or OS file dialog; library and bin entry are Ruby-invokable from Minitest ([PROC-TEST_STRATEGY]).
 #
 # [REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]
 # [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
 # [REQ-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH]
+# [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
 # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]
 # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]
+# [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
 class S11PhaseHIntegrationBoundaryTest < Minitest::Test
   # [REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT]
   # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY]
   # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]
+  # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
   # How: Phase H — no Treegrep IMPL is e2e_only; therefore no UI-only platform constraint requires a
   # dedicated E2E harness. Composition tests (S10) exercise bindings without UI — e.g. SearchRoot → SearchRun
   # validated traverse ([REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] / IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH)
   # in test/treegrep/search_run_search_root_composition_test.rb and name_or_content_query_pipeline_composition_test.rb;
-  # adding a fake “E2E” would duplicate S10 without naming a platform constraint (violates Phase H intent).
+  # session summary pipeline in session_summary_pipeline_composition_test.rb; bin/treegrep help via subprocess in concise_usage_help_test.rb.
+  # Adding a fake “E2E” would duplicate S10 without naming a platform constraint (violates Phase H intent).
   # Max file size for content scan ([REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] / IMPL-TREEGREP_CONTENT_TEXT_MATCH)
-  # is still unit + composition (traverse callback passes max_content_file_bytes) — no window server or CLI process.
+  # is still unit + composition (traverse callback passes max_content_file_bytes) — no window server or GUI.
   def test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
     impl_dir = File.expand_path("../../tied/implementation-decisions", __dir__)
     %w[
@@ -43,6 +48,8 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
       IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
       IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+      IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
     ].each do |token|
       path = File.join(impl_dir, "#{token}.yaml")
       body = File.read(path)
@@ -63,6 +70,8 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
       IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
       IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+      IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
     ]
     tokens.each do |token|
       path = File.join(impl_dir, "#{token}.yaml")

@@ -1,0 +1,53 @@
+REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT:
+  name: Symlinks not followed by default
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'By default a search does not traverse symbolic links: symlink directories are not entered and symlink regular files are not eligible matches. The effective search root path may be a symlink; children of that root are still traversed. Opt-in follow_symlinks true restores traversal into symlink directories and allows symlink files as candidates. Broken symlink targets in output are out of scope.'
+  rationale:
+    why: Following symlinks by default causes duplicate search, cycles, and unexpected paths.
+    problems_solved:
+      - Unintended traversal through dependency or build symlinks
+    benefits:
+      - Predictable subtree scope
+  boundary_conditions:
+    - Symlink regular files are ineligible when follow_symlinks is false
+    - Search root may be a symlink to a directory
+  out_of_scope:
+    - Resolving broken symlink targets in output
+  satisfaction_criteria:
+    - criterion: Default traversal does not enter symlink directories or yield symlink files
+    - criterion: follow_symlinks true may traverse symlink directories to reach files
+  example_acceptance:
+    given: linked_src is a symlink to an external tree containing app.rb
+    when: A name search runs with default symlink behavior
+    then: app.rb is not found through the link
+  validation_criteria:
+    - method: Automated test
+      coverage: search_root_symlink_traversal_test.rb; SearchRoot.search_find_each; traverse_for_search follow_symlinks
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+    implementation:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    tests:
+      - test_default_does_not_search_through_symlink_dir_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+      - test_symlink_file_not_eligible_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+      - test_follow_symlinks_true_searches_through_link_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+    code_annotations:
+      - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+      - ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  related_requirements:
+    depends_on:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    related_to:
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-22T14:00:00.000Z"
+      author: AI Agent
+      reason: '[41] Follow symlinks disabled by default'

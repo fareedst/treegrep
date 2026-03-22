@@ -1,0 +1,11 @@
+ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS:
+  name: Include file extensions (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS
+    implementation:
+      - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+  rationale: Extension gating runs in SearchRoot traversal so content and filename matchers see a pre-filtered path stream.
+  constraints:
+    - Suffix match on basename only; case-sensitive per String#end_with?

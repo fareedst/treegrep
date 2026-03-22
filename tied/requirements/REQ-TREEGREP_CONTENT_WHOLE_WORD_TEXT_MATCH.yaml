@@ -1,0 +1,32 @@
+REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH:
+  name: Content text match whole-word option (text mode)
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When whole_word is true and regex is false, each line is tested with a regexp built from the literal query surrounded by word boundaries (Regexp.escape), using the same effective case policy as substring mode (IGNORECASE when case-insensitive). Substrings inside larger words do not match. When regex is true, whole_word is not applied (regex semantics unchanged).
+  boundary_conditions:
+    - 'Empty or whitespace-only content query: filter inactive; matches_in_file not used for content scan — whole_word is moot'
+    - 'Regex content mode: whole_word must not alter matching'
+  out_of_scope:
+    - Whole-word semantics for regex content mode
+    - Locale-specific word characters beyond Ruby regexp \b / Unicode word classes
+  satisfaction_criteria:
+    - criterion: Line 'token tokenizer token' with query 'token', text mode, whole_word true yields a hit for the line (standalone tokens match; 'token' inside 'tokenizer' does not satisfy word-boundary match as the only hit source for that substring)
+    - criterion: Line 'tokenizer' with query 'token', whole_word true yields no hit
+    - criterion: Same line with whole_word false still matches via substring
+  example_acceptance:
+    given: File line contains 'token tokenizer token'
+    when: Content search for 'token' in text mode with whole_word true
+    then: Line matches due to whole words 'token'; 'token' inside 'tokenizer' is not a whole-word match
+  validation_criteria:
+    - method: Automated test
+      coverage: ContentTextMatch.matches_in_file whole_word keyword
+  related_requirements:
+    depends_on:
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH

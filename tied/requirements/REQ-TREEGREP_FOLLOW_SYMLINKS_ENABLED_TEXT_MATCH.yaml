@@ -1,0 +1,51 @@
+REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH:
+  name: Follow symlinks when requested
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When follow_symlinks is true, traversal enters symlinked directories so files under linked paths are eligible. Symlink cycles are detected via (device, inode) ancestry so the walk terminates and does not yield the same path string repeatedly; the same file may appear under multiple distinct path strings without canonicalizing to one real path.
+  rationale:
+    why: Some workflows need to search through vendor or build symlinks.
+    problems_solved:
+      - Cannot search trees that use symlinks intentionally
+    benefits:
+      - Opt-in parity with user expectation when enabled
+  boundary_conditions:
+    - Same inode reachable by multiple symlink paths may yield multiple distinct path strings
+  out_of_scope:
+    - Canonicalizing all returned paths to a single real path
+  satisfaction_criteria:
+    - criterion: follow_symlinks true makes files under linked directories eligible
+    - criterion: Cyclic symlink graphs terminate without runaway traversal or duplicate path-string yields
+  example_acceptance:
+    given: linked_src → src and src/app.rb exists
+    when: follow_symlinks true and name search for app
+    then: A path under linked_src to app.rb is eligible
+  validation_criteria:
+    - method: Automated test
+      coverage: search_root_symlink_traversal_test.rb; SearchRoot.search_find_each inode stack
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    tests:
+      - test_follow_symlinks_linked_src_to_src_app_eligible_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+      - test_follow_symlinks_cycle_terminates_no_runaway_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+      - test_follow_symlinks_true_searches_through_link_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+    code_annotations:
+      - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+      - ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  related_requirements:
+    depends_on:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+    related_to:
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-22T16:00:00.000Z"
+      author: AI Agent
+      reason: '[42] Follow symlinks enabled'

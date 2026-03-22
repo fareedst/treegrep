@@ -1,0 +1,34 @@
+IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH:
+  name: Commit scopes working-tree content (implementation)
+  status: Active
+  testability: unit
+  module: Treegrep::SearchRun, Treegrep::SearchRoot, Treegrep::SearchMatch
+  cross_references:
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+  public_api:
+    - SearchRun.validate_history_content_source!(source, git_scope:)
+    - SearchRoot.each_matching_path_after_validating_queries — history_content_source kwarg; passed to path_matches_search_run?
+    - SearchMatch.path_matches_search_run? / content_hits_for_path — :working_tree_only skips content without File.file?
+  implementation_approach:
+    summary: validate_history_content_source!(source, git_scope:) for commit scopes; each_matching forwards history mode and optional commit_snapshot_ref; content_hits_for_path returns [] before matches_in_file when :working_tree_only and path is not a regular file; :commit_snapshot for :specific_commit in IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH; :commit_snapshot for :commit_range raises UnsupportedSearchRunOptionError per IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH.
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]
+    # Summary: VALIDATE_HISTORY_CONTENT_SOURCE for commit scopes; CONTENT_HITS_FOR_PATH enforces working-tree file for :working_tree_only ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]).
+
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]
+    # How: nil or :working_tree_only → :working_tree_only; :commit_snapshot with :commit_range → UnsupportedSearchRunOptionError ([REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]); :commit_snapshot with :specific_commit → delegated to snapshot IMPL ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]); other :commit_snapshot git_scope → InvalidSearchRunOptionError ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]).
+    FUNCTION VALIDATE_HISTORY_CONTENT_SOURCE(history_content_source, git_scope) -> Symbol:
+      ...
+
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]
+    # How: If history_content_source is :working_tree_only and not File.file?(path) then return [] before ContentTextMatch.matches_in_file ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]).
+    FUNCTION CONTENT_HITS_FOR_PATH(path, content_query, content_match_options, permission_behavior, history_content_source):
+      ...
+
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]
+    # How: EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES — after VALIDATE_GIT_SCOPE, if scope is commit-based then history_content_for_match := VALIDATE_HISTORY_CONTENT_SOURCE; pass to PATH_MATCHES_SEARCH_RUN ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]).
+    PROCEDURE EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES(..., history_content_source: nil):
+      ...

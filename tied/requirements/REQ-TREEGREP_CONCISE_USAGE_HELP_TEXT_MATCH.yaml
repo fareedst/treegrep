@@ -1,0 +1,44 @@
+REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
+  name: Concise CLI usage help
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'The treegrep executable exposes user-visible help: on a help request (--help or -h), print a concise summary covering main query types (file name, content) and major filters (time bounds, excluded directories, Git scope). A help request must not run a search. Help must succeed even when the current directory is not a Git working tree (no Git subprocess required for help). Interactive tutorials are out of scope.'
+  boundary_conditions:
+    - Help exits successfully without .git
+  out_of_scope:
+    - Interactive tutorials
+    - Full search CLI beyond help
+  satisfaction_criteria:
+    - criterion: Help text mentions file name, content, time bounds, exclusions, Git scope
+    - criterion: Help path does not execute search traversal
+  example_acceptance:
+    given: User requests help
+    when: Help output is shown
+    then: Output explains file name, content, time bounds, excluded directories, and Git scope
+  validation_criteria:
+    - method: Automated test
+      coverage: concise_usage_help_test.rb; UsageHelp.concise_usage_text; bin/treegrep
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    tests:
+      - test_concise_usage_mentions_main_queries_and_filters_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - test_bin_help_flag_prints_usage_and_exits_zero_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - test_bin_short_h_prints_usage_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+    related_to: []
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T00:00:00.000Z"
+      author: AI Agent
+      reason: '[68] Concise usage help'

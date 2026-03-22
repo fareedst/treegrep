@@ -7,46 +7,58 @@ require_relative "../../lib/treegrep/content_text_match"
 class ContentTextMatchSmartCaseTest < Minitest::Test
   # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH]
   # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
-  # How: All-lowercase query → case-insensitive line match (Example 1).
+  # How: REQ example 1 — text mode (regex: false), smart_case; no upper in query → insensitive; token matches line Token.
   def test_token_smart_matches_Token_line_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
       path = File.join(tmpdir, "a.txt")
       File.write(path, "Token\n")
-      hits = Treegrep::ContentTextMatch.matches_in_file(path, "token", smart_case: true)
+      hits = Treegrep::ContentTextMatch.matches_in_file(path, "token", smart_case: true, regex: false)
       assert_equal 1, hits.size
       assert_equal "Token", hits.first[:line]
     end
   end
 
   # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH]
-  # How: Mixed-case query triggers sensitive match → substring must match exactly (Example 2).
+  # How: REQ example 2 — upper in query (TOken) → sensitive; substring not in line Token.
   def test_TOken_smart_does_not_match_Token_line_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
       path = File.join(tmpdir, "a.txt")
       File.write(path, "Token\n")
-      assert_empty Treegrep::ContentTextMatch.matches_in_file(path, "TOken", smart_case: true)
+      assert_empty Treegrep::ContentTextMatch.matches_in_file(path, "TOken", smart_case: true, regex: false)
     end
   end
 
   # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH]
-  # How: Digits without uppercase letters → still insensitive (boundary).
+  # How: REQ boundary — digits without uppercase letters do not force sensitive mode.
   def test_tok3n_smart_matches_Tok3n_line_when_no_upper_in_query_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
       path = File.join(tmpdir, "a.txt")
       File.write(path, "x Tok3n y\n")
-      hits = Treegrep::ContentTextMatch.matches_in_file(path, "tok3n", smart_case: true)
+      hits = Treegrep::ContentTextMatch.matches_in_file(path, "tok3n", smart_case: true, regex: false)
       assert_equal 1, hits.size
       assert_equal "x Tok3n y", hits.first[:line]
     end
   end
 
   # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH]
-  # How: Single uppercase in query forces sensitive literal include? on line.
+  # How: REQ boundary — one uppercase in query forces case-sensitive include?.
   def test_Tok3n_smart_requires_matching_case_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
       path = File.join(tmpdir, "a.txt")
       File.write(path, "x tok3n y\n")
-      assert_empty Treegrep::ContentTextMatch.matches_in_file(path, "Tok3n", smart_case: true)
+      assert_empty Treegrep::ContentTextMatch.matches_in_file(path, "Tok3n", smart_case: true, regex: false)
+    end
+  end
+
+  # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH]
+  # How: REQ boundary — punctuation in query without uppercase still uses insensitive branch.
+  def test_foo_bar_smart_matches_Foo_Bar_line_when_no_upper_in_query_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      path = File.join(tmpdir, "a.txt")
+      File.write(path, "see Foo-Bar here\n")
+      hits = Treegrep::ContentTextMatch.matches_in_file(path, "foo-bar", smart_case: true, regex: false)
+      assert_equal 1, hits.size
+      assert_equal "see Foo-Bar here", hits.first[:line]
     end
   end
 
@@ -56,7 +68,7 @@ class ContentTextMatchSmartCaseTest < Minitest::Test
     Dir.mktmpdir do |tmpdir|
       path = File.join(tmpdir, "a.txt")
       File.write(path, "Token\n")
-      refute_empty Treegrep::ContentTextMatch.matches_in_file(path, "token", case_sensitive: true, smart_case: true)
+      refute_empty Treegrep::ContentTextMatch.matches_in_file(path, "token", case_sensitive: true, smart_case: true, regex: false)
     end
   end
 
@@ -66,7 +78,7 @@ class ContentTextMatchSmartCaseTest < Minitest::Test
     Dir.mktmpdir do |tmpdir|
       path = File.join(tmpdir, "a.txt")
       File.write(path, "Token\n")
-      assert_empty Treegrep::ContentTextMatch.matches_in_file(path, "TOken", case_sensitive: false, smart_case: true)
+      assert_empty Treegrep::ContentTextMatch.matches_in_file(path, "TOken", case_sensitive: false, smart_case: true, regex: false)
     end
   end
 end

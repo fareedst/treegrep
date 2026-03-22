@@ -1,0 +1,10 @@
+ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT:
+  name: 'Architecture: symlink traversal default off'
+  status: Active
+  decision: 'search_find_each(top, follow_symlinks:, search_root_expanded:) yields depth-first; after each yield, recurse with Dir.children only if File.directory?(path) and (!symlink || follow_symlinks || expand_path(path)==search_root_expanded). traverse_for_search adds follow_symlinks: false default and skips symlink files before match_callback when !follow_symlinks. Validated composition methods forward follow_symlinks.'
+  cross_references:
+    - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  alternatives_considered:
+    - option: Use stock Find.find only
+      rejected_because: Ruby Find never recurses symlink dirs; follow_symlinks true could not be implemented

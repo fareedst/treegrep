@@ -1,0 +1,17 @@
+ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH:
+  name: Commit-range + commit_snapshot unsupported (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+  rationale: A commit range does not identify a single tree; snapshot content would require undefined per-path or aggregated semantics. Fail fast with a dedicated unsupported error so callers distinguish unsupported combinations from malformed options.
+  constraints:
+    - UnsupportedSearchRunOptionError when git_scope is :commit_range and history_content_source is :commit_snapshot
+    - InvalidSearchRunOptionError remains for truly invalid history_content_source values or impossible git_scope with commit_snapshot
+  alternatives_considered:
+    - option: Treat as InvalidSearchRunOptionError
+      rejected_because: Product needs a distinct unsupported-option signal for commit_range + commit_snapshot until range snapshot behavior is specified

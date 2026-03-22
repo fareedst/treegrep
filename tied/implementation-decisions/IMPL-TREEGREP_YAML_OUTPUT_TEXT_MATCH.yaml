@@ -1,0 +1,50 @@
+IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH:
+  name: YAML search output (implementation)
+  status: Active
+  testability: unit
+  module: Treegrep::SearchRun
+  cross_references:
+    - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+    - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+  public_api:
+    - SearchRun.search_matches_for_structured_output
+    - SearchRun.build_yaml_search_document
+    - SearchRun.format_yaml_search_output
+    - SearchRun.validate_output_mode! — includes :yaml
+  implementation_approach:
+    summary: search_matches_for_structured_output shared with JSON; build_yaml_search_document adds applied_filters; YAML.dump.
+    details:
+      - lib/treegrep/search_run.rb — require yaml; validate_output_mode!; search_matches_for_structured_output; build_json_search_document refactor; build_yaml_search_document; format_yaml_search_output
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]
+    # Summary: BUILD_YAML_SEARCH_DOCUMENT then YAML.dump ([REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]).
+
+    # [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+    # How: SEARCH_MATCHES_FOR_STRUCTURED_OUTPUT — same branch as JSON ([REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]).
+    FUNCTION SEARCH_MATCHES_FOR_STRUCTURED_OUTPUT(effective_root, filename_query, content_query, kwargs) -> Array:
+      ...
+
+    # [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]
+    # How: search_summary.applied_filters := filename_query, content_query, match_logic strings ([REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]).
+    FUNCTION BUILD_YAML_SEARCH_DOCUMENT(effective_root, filename_query, content_query, kwargs) -> Hash:
+      ...
+
+    # [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]
+    # How: YAML.dump(document) ([REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]).
+    FUNCTION FORMAT_YAML_SEARCH_OUTPUT(...) -> String:
+      ...

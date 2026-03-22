@@ -1,0 +1,17 @@
+ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH:
+  name: Specific-commit snapshot content (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+  rationale: A single resolved commit has a unique tree; cat-file blob at OID:path is the standard Git read without checkout.
+  constraints:
+    - commit_snapshot only when git_scope is :specific_commit
+    - Blob bytes pass through the same ContentTextMatch rules as working-tree scans (binary skip, max bytes, regex)
+  alternatives_considered:
+    - option: git show without rev-parse
+      rejected_because: rev-parse ^{commit} matches existing invalid-ref handling

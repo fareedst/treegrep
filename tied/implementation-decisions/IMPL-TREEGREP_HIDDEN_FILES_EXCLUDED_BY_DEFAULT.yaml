@@ -1,0 +1,37 @@
+IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
+  name: Hidden paths excluded by default (implementation)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
+    architecture:
+      - ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - ARCH-TREEGREP_INCLUDE_HIDDEN_FILES
+  module: Treegrep::SearchRoot
+  public_api:
+    - 'traverse_for_search(..., include_hidden: false, ...)'
+    - 'traverse_for_search_after_validating_queries(..., include_hidden: false, ...)'
+    - relative_path_has_hidden_segment? (private)
+    - canonical_relative_file_path_from_search_root (private)
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
+    # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_INCLUDE_HIDDEN_FILES] [REQ-TREEGREP_INCLUDE_HIDDEN_FILES]
+    # Default include_hidden false: prune directory when relative path has dot-prefixed segment; skip file when same.
+    # include_hidden true: omit hidden-segment prune and file skip so dotfiles and paths under dot-directories are eligible; extension/time/depth/exclude-dir gates unchanged ([REQ-TREEGREP_INCLUDE_HIDDEN_FILES]).
+    #
+    # function canonical_relative_file_path_from_search_root(file_abs, root)
+    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
+    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_INCLUDE_HIDDEN_FILES] [REQ-TREEGREP_INCLUDE_HIDDEN_FILES]
+    #   # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
+    #   # relative_path_from root, canonical_relative_path_string; rescue ArgumentError -> nil.
+    #
+    # function relative_path_has_hidden_segment?(rel_str)
+    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
+    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_INCLUDE_HIDDEN_FILES] [REQ-TREEGREP_INCLUDE_HIDDEN_FILES]
+    #   # Split on /; any segment start_with?('.') and not '.' or '..' -> true; root '.' -> false.
+    #
+    # procedure traverse_for_search(..., include_hidden: false, ...)
+    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
+    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_INCLUDE_HIDDEN_FILES] [REQ-TREEGREP_INCLUDE_HIDDEN_FILES]
+    #   # On directory: rel = directory_relative_to_search_root; if !include_hidden && rel && relative_path_has_hidden_segment?(rel) Find.prune; on file: after extension gates, unless include_hidden, skip when canonical_relative_file_path_from_search_root has hidden segment.

@@ -1,0 +1,17 @@
+ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH:
+  name: Commit scopes working-tree content (architecture)
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+  rationale: Git narrows which paths are considered; content scanning stays on the checkout unless a future history_content_source mode adds object reads.
+  constraints:
+    - history_content_source validated only for :specific_commit and :commit_range
+    - Content eligibility requires a readable working-tree regular file path for working_tree_only
+  alternatives_considered:
+    - option: Implicit behavior only, no SearchRun flag
+      rejected_because: Explicit history_content_source documents the contract and allows future non-working-tree modes without API churn

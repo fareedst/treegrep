@@ -1,0 +1,11 @@
+ARCH-TREEGREP_CREATED_TIME_BOUNDS:
+  name: "Created-time bounds (architecture)"
+  status: "Active"
+  cross_references:
+    requirements:
+      - "REQ-TREEGREP_CREATED_TIME_BOUNDS"
+    implementation:
+      - "IMPL-TREEGREP_CREATED_TIME_BOUNDS"
+  rationale: "Fail fast when the OS/FS cannot supply birthtime; avoid silent fallback to mtime (unreliable for created semantics)."
+  constraints:
+    - "Platform birthtime resolution and availability vary"

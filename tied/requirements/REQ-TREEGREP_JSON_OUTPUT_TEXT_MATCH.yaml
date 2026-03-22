@@ -1,0 +1,57 @@
+REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
+  name: JSON output mode for search results
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When output_mode is :json (validated via validate_output_mode! alongside :text and :yaml), the serialized output is valid JSON. The document includes a search_summary with the effective search root path and a matches array. Each match entry includes a kind field (filename or content) and path; content matches also include line_number and line. Zero matches yield an empty matches array while the document remains valid JSON. Match lists are produced by search_matches_for_structured_output, shared with YAML output. Schema version negotiation is out of scope.
+  boundary_conditions:
+    - Zero matches still produce parseable JSON with matches []
+  out_of_scope:
+    - Schema version negotiation
+    - Streaming JSON
+    - CLI wiring
+  satisfaction_criteria:
+    - criterion: JSON output parses and includes search_summary.effective_search_root and matches
+    - criterion: Filename-only search produces filename kind entries with path
+    - criterion: Content-active search produces content kind entries with path, line_number, line
+  example_acceptance:
+    given: one file-name match exists
+    when: the search is run with output_mode json (format_json_search_output)
+    then: the output is valid JSON containing one match entry and the effective root path
+  validation_criteria:
+    - method: Automated test
+      coverage: json_output_search_test.rb; SearchRun.format_json_search_output; SearchRun.build_json_search_document; SearchRun.search_matches_for_structured_output; validate_output_mode!
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    tests:
+      - test_json_filename_match_includes_root_and_one_match_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - test_json_zero_matches_valid_document_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - test_json_content_match_includes_line_fields_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - test_validate_output_mode_json_and_text_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - test_validate_output_mode_invalid_raises_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+      - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-22T00:00:00.000Z"
+      author: AI Agent
+      reason: '[61] JSON output mode'

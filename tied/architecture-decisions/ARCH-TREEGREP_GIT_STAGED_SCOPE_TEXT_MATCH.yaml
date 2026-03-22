@@ -1,0 +1,16 @@
+ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
+  name: "Git staged scope (architecture)"
+  status: "Active"
+  cross_references:
+    requirements:
+      - "REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+  rationale: "Index-vs-HEAD path list matches Git’s notion of staged changes without implementing diff rendering."
+  constraints:
+    - "Paths from git diff --cached --name-only relative to repo toplevel"
+    - "Same work-tree resolution as other git_scope modes"
+  alternatives_considered:
+    - option: "git status --porcelain"
+      rejected_because: "name-only cached diff is a direct staged path list without parsing porcelain columns"
