@@ -1,0 +1,29 @@
+ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
+  name: Combined name and content OR match orchestration
+  status: Active
+  description: 'SearchMatch evaluates union when both queries are active and match_logic is :or: true if basename matches (short-circuit, no content read) or if content scan yields hits. Composes FilenameTextMatch and ContentTextMatch with REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH for :and.'
+  rationale:
+    why: Same SearchMatch entry point serves AND and OR with explicit match_logic.
+  cross_references:
+    - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  constraints:
+    - No weighted scoring; binary include per path
+  implementation_approach:
+    summary: Treegrep::SearchMatch.path_matches_search_run? branch for both active and match_logic :or.
+  traceability:
+    requirements:
+      - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T01:00:00.000Z"
+      author: AI Agent
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST] full ARCH cross_ref set

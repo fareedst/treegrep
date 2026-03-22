@@ -3,7 +3,7 @@ REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
   category: Functional
   priority: P1
   status: Implemented
-  description: A search run must use at least one of a file-name query or a content query (each defined as non-empty after strip). With only a file-name query, only file-name matching applies and content is not used to include or exclude files. With only a content query, only content matching applies and an empty file-name query does not filter by name. With neither query active, the run fails with a clear error and does not treat the run as listing every file under the root. Combined AND/OR logic for both queries is out of scope (separate REQs).
+  description: A search run must use at least one of a file-name query or a content query (each defined as non-empty after strip). With only a file-name query, only file-name matching applies and content is not used to include or exclude files. With only a content query, only content matching applies and an empty file-name query does not filter by name. With neither query active, the run fails with a clear error and does not treat the run as listing every file under the root. Dual-query AND and OR (match_logic) are specified in REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH and REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH and implemented in Treegrep::SearchMatch alongside this REQ’s validate-before-traverse contract.
   rationale:
     why: Users need to search by name alone or by file contents alone without being forced to supply both, while avoiding accidental full-tree scans.
     problems_solved:
@@ -16,14 +16,14 @@ REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
     - File-name query active iff the file-name query string is non-empty after strip
     - Content query active iff the content query string is non-empty after strip (same predicate as content filter active)
   out_of_scope:
-    - Boolean AND/OR combination of name and content in one run
+    - Redundant definition of AND/OR union and intersection semantics in this REQ (see REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH and REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH)
     - A mode that lists every file without any query
     - CLI or UI binding
   satisfaction_criteria:
     - criterion: When the file-name query is active and the content query is inactive, results follow file-name matching only
     - criterion: When the content query is active and the file-name query is inactive, results follow content matching only with no name-based exclusion from an empty name query
     - criterion: When both queries are inactive, the run fails with a clear error and does not complete a successful full-tree listing as the outcome
-    - criterion: When both queries are active, single-query behaviors remain consistent; AND/OR is deferred
+    - criterion: When both queries are active, conforming orchestrations use REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH and REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH for match_logic :and and :or; single-query active/inactive rules above remain consistent
   example_acceptance:
     given: alpha.txt exists and contains no substring the user would use for content search
     when: Only a file-name search for alpha is run (content query inactive)
@@ -67,12 +67,14 @@ REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
       - REQ-TREEGREP_CONTENT_TEXT_MATCH
       - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-21T18:30:00.000Z"
+      date: "2026-03-22T00:00:00.000Z"
       author: AI Agent
-      reason: 'S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync: traceability.tests ↔ Minitest; status Implemented (tied_verify + detail parity) [PROC-TIED_VERIFICATION_GATED]'
+      reason: 'S04 [PROC-AGENT_REQ_CHECKLIST] LEAP: link dual-query AND/OR REQs; refresh out_of_scope and satisfaction_criterion'
   risk_analysis:
     - id: RISK-S07-001
       summary: Callers omit validate_search_run_queries! before traverse — both queries empty still yields full-tree listing or unintended enumeration.

@@ -50,11 +50,20 @@ IMPL-TREEGREP_MISSING_SEARCH_ROOT:
     COMPOSITION (composed_with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT, IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT):
       # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
       # How: Cross-IMPL — slice lives only inside RESOLVE_EXPLICIT_SEARCH_ROOT ([IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]); EFFECTIVE_SEARCH_ROOT ([IMPL-TREEGREP_DEFAULT_SEARCH_ROOT]) dispatches non-empty user_root_path into that resolver; this IMPL names the ENOENT → InvalidSearchRootError mapping so traceability is visible without a second Ruby entry point.
+      # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+      # How: ORDER — success path same as default-root COMPOSITION; missing-path RAISE inside RESOLVE before ATTACH ([PROC-IMPL_PSEUDOCODE_TOKENS] collision with ATTACH/TRAVERSE).
       ORDER: EFFECTIVE_SEARCH_ROOT → (on success) ATTACH_SUMMARY_SEARCH_ROOT → TRAVERSE_FOR_SEARCH
-      # How: Same success ordering as IMPL-TREEGREP_DEFAULT_SEARCH_ROOT COMPOSITION; on missing path, resolver raises before ATTACH (collision — no partial summary, no TRAVERSE).
+      # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+      # How: SHARED_DATA — resolver in search_root.rb; ENOENT → InvalidSearchRootError naming user_root_path; other errno per explicit IMPL.
       SHARED_DATA: lib/treegrep/search_root.rb; InvalidSearchRootError; user_root_path string carried into error message; CANONICAL_DIRECTORY_PATH(joined) failure mode ENOENT only mapped here (other errno propagate per IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT).
+      # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+      # How: PRE — non-empty explicit path branch only; process_cwd valid; CALL chain from EFFECTIVE_SEARCH_ROOT ELSE branch.
       PRE: user_root_path non-empty after strip; process_cwd absolute directory; delegation from EFFECTIVE_SEARCH_ROOT ELSE branch already occurred.
+      # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
+      # How: POST (success) — flow continues to directory guard ([IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY]) then RETURN canonical in explicit resolver.
       POST (on success): Resolver continues in IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT / IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY; this slice does not return alone.
+      # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+      # How: ON missing_path_error — no summary attach, no traverse, no callbacks (full pipeline abort for that run).
       ON missing_path_error: EXIT failure; no run_summary.effective_search_root mutation; no TRAVERSE_FOR_SEARCH callbacks; match_callback never invoked for that run
   code_locations:
     files:
@@ -88,8 +97,47 @@ IMPL-TREEGREP_MISSING_SEARCH_ROOT:
     see_also:
       - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
   detail_file: implementation-decisions/IMPL-TREEGREP_MISSING_SEARCH_ROOT.yaml
+  s11_phase_h:
+    e2e_only: false
+    e2e_only_reason: N/A — no bin/, CLI, native OS menus, or visual surfaces; Minitest unit + composition only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+  s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    full_test_suite:
+      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      runs: 115
+      assertions: 367
+      failures: 0
+    lint:
+      ruby: ruby -c on all lib/**/*.rb and test/**/*.rb — Syntax OK; no project .rubocop.yml (RuboCop default profile not used as gate)
+      tied_yaml: MCP yaml_index_validate valid; SUB-YAML yq -i -P per changed TIED path
+      yamllint: CLI wrapper broken on host — not gating
+    token_validation:
+      tied_validate_consistency: ok — true (S12 [PROC-TOKEN_VALIDATION])
+      yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
+    three_way_alignment:
+      impl_token: IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      verdict: ENOENT / InvalidSearchRootError slice in essence matches resolve_explicit_search_root and search_root tests
+      e2e_only_blocks: none; s11_phase_h e2e_only false with e2e_only_reason
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      note: Exercised inside explicit resolver — search_root_test.rb + composition; full suite 115/367 green
   metadata:
     last_updated:
-      date: "2026-03-22T14:00:00.000Z"
+      date: "2026-03-21T23:00:00.000Z"
       author: AI Agent
-      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] composition + cross-IMPL comments
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced to code/tests
+  s13_tied_code_test_sync:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-LEAP
+      - PROC-TIED_DEV_CYCLE
+    tied_verify:
+      req: REQ-TREEGREP_MISSING_SEARCH_ROOT
+      impl: IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      note: 'S13: ENOENT slice matches resolve_explicit_search_root in search_root.rb'
+    block_comments_in_code: lib/treegrep/search_root.rb — InvalidSearchRootError missing path ([REQ-TREEGREP_MISSING_SEARCH_ROOT])
+    consistency: tied_validate_consistency ok true after S13

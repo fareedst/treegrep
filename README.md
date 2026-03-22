@@ -10,6 +10,7 @@ Ruby library for resolving a search root (current working directory by default o
 
 - `lib/treegrep/search_root.rb` — `Treegrep::SearchRoot`
 - `lib/treegrep/search_run.rb` — `Treegrep::SearchRun` — run-level checks that at least one of the file-name query or content query is active (non-empty after strip) before traversal; raises `Treegrep::SearchRun::EmptySearchQueriesError` when both are inactive
+- `lib/treegrep/search_match.rb` — `Treegrep::SearchMatch` — per-path decision when combining file-name and content queries: `path_matches_search_run?` with `match_logic: :and` (intersection) or `:or` (union, with a file-name short-circuit before content reads); `SUPPORTED_MATCH_LOGICS` / `supported_match_logics`; raises `UnsupportedMatchLogicError` for other symbols when both queries are active, and `ArgumentError` if both queries are inactive (call `validate_search_run_queries!` before traversing)
 - `lib/treegrep/filename_text_match.rb` — `Treegrep::FilenameTextMatch` (basename filter: `case_sensitive`, `smart_case`, `regex`, optional `regexp:`; `filename_regexp!` to compile once; `InvalidFilenameRegexError` when the pattern is invalid)
 - `lib/treegrep/content_text_match.rb` — `Treegrep::ContentTextMatch` (`content_filter_active?`, `matches_in_file` with `case_sensitive`, `smart_case`, optional `max_content_file_bytes`: positive `Integer` skips line reads when `File.size(path) >= max`, returning no hits; `nil` omits the gate)
 - `test/treegrep/` — Minitest unit and composition tests (search root, filename filter, content scan, pipelines)
@@ -57,6 +58,30 @@ Treegrep::SearchRoot.traverse_for_search_after_validating_queries(
 
 If both `filename_query` and `content_query` are empty or whitespace-only, `traverse_for_search_after_validating_queries` raises `EmptySearchQueriesError` before any file enumeration.
 
+### Dual-query path matching (`SearchMatch`)
+
+After a successful run-level validate, you can decide per file whether it matches **both** dimensions using one call that composes `FilenameTextMatch` and `ContentTextMatch`:
+
+- **`Treegrep::SearchMatch.supported_match_logics`** — returns the frozen list of allowed dual-query symbols (currently `:and` and `:or`), same as `SUPPORTED_MATCH_LOGICS`.
+- **`Treegrep::SearchMatch.path_matches_search_run?(path, filename_query, content_query, match_logic: :and, filename_match_options: {}, content_match_options: {})`**
+  - **Single-query runs** — if only the file-name query or only the content query is active, `match_logic` is ignored; behavior matches applying the active matcher only.
+  - **Dual-query `:and`** — file-name keep (if name active) then content hits required when content is active (intersection).
+  - **Dual-query `:or`** — true if the basename matches **or** content has hits; a name match returns true without reading file lines for content.
+  - **`UnsupportedMatchLogicError`** — raised when both queries are active and `match_logic` is not in `supported_match_logics`.
+  - **`ArgumentError`** — raised when both queries are inactive (use `SearchRun.validate_search_run_queries!` or `traverse_for_search_after_validating_queries` so traversal does not reach this state).
+
+```ruby
+require "treegrep/search_match"
+
+path = "/tmp/app.rb"
+Treegrep::SearchMatch.path_matches_search_run?(
+  path, ".rb", "def foo",
+  match_logic: :or,
+  filename_match_options: { case_sensitive: false },
+  content_match_options: { case_sensitive: true }
+)
+```
+
 ### Content text matching
 
 ```ruby
@@ -102,7 +127,7 @@ If `process_cwd` names an **existing path that is not a directory** (for example
 From the repository root:
 
 ```bash
-ruby -Ilib:test -e 'Dir["test/**/*_test.rb"].each { |f| load f }'
+ruby -Ilib:test -e 'Dir["test/**/*_test.rb"].sort.each { |f| load f }'
 ```
 
 Or individual files (add `-Ilib` so `lib/` is on the load path):
@@ -125,6 +150,8 @@ ruby -Ilib:test test/treegrep/content_text_match_composition_test.rb
 ruby -Ilib:test test/treegrep/search_run_test.rb
 ruby -Ilib:test test/treegrep/search_run_search_root_composition_test.rb
 ruby -Ilib:test test/treegrep/search_run_validate_pipeline_contract_test.rb
+ruby -Ilib:test test/treegrep/search_match_test.rb
+ruby -Ilib:test test/treegrep/name_or_content_query_pipeline_composition_test.rb
 ruby -Ilib:test test/treegrep/s11_phase_h_test.rb
 ```
 

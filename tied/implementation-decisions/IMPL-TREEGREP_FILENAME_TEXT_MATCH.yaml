@@ -83,7 +83,8 @@ IMPL-TREEGREP_FILENAME_TEXT_MATCH:
       # How: REQ boundary — empty or whitespace-only file-name query does not filter results.
       LET q := STRING(filename_query)
       IF q.strip IS EMPTY THEN
-        # How: Empty or whitespace-only file-name query is a no-op filter (same REQ/ARCH/IMPL as FUNCTION header).
+        # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH]
+        # How: Empty or whitespace-only file-name query is a no-op filter (aligns NAME_QUERY_ACTIVE / FILE_NAME_TEXT_KEEP boundary with [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]).
         RETURN true
       END IF
       LET base := BASENAME(path)
@@ -97,16 +98,19 @@ IMPL-TREEGREP_FILENAME_TEXT_MATCH:
       # How: smart_case true ignores case_sensitive; QUERY_HAS_UPPER(q) true → sensitive literal match; else insensitive downcase branch.
       IF smart_case IS true THEN
         IF QUERY_HAS_UPPER(q) IS true THEN
-          # How: Uppercase in q forces SUBSTRING_MATCH_LITERAL(base, q) per smart-case REQ.
+          # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH]
+          # How: Uppercase in q forces case-sensitive literal SUBSTRING_MATCH_LITERAL(base, q).
           RETURN SUBSTRING_MATCH_LITERAL(base, q)
         END IF
-        # How: No uppercase in q — same insensitive semantics as non-smart branch ([REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH]).
+        # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH]
+        # How: No uppercase in q — insensitive literal branch same as non-smart insensitive mode.
         RETURN SUBSTRING_MATCH_LITERAL(DOWNCASE(base), DOWNCASE(q))
       END IF
       # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH] [REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH]
       # How: Exact letter case and literal non-letters via SUBSTRING_MATCH_LITERAL on base and q.
       IF case_sensitive IS true THEN
-        # How: Sensitive branch only — same case_sensitive REQ/ARCH as prior comment.
+        # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH] [REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH]
+        # How: Sensitive literal substring on basename and q.
         RETURN SUBSTRING_MATCH_LITERAL(base, q)
       END IF
       # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH] [REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH]
@@ -125,11 +129,21 @@ IMPL-TREEGREP_FILENAME_TEXT_MATCH:
     # How: Full run — resolve root, record summary, traverse, filter by basename; invalid file-name regex fails before match collection when compile runs at traverse start; on-disk path spelling preserved in emitted paths.
     COMPOSITION (composed_with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT, IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT via SearchRoot.traverse_for_search):
       # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
-      # How: ATTACH_SUMMARY_SEARCH_ROOT is defined in IMPL-TREEGREP_DEFAULT_SEARCH_ROOT; VALIDATE_SEARCH_RUN_QUERIES ([IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]) runs after ATTACH and before TRAVERSE_FOR_SEARCH on conforming runs; TRAVERSE_FOR_SEARCH is owned by IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT. Filename matcher does not replace those IMPLs — callback composition only. EFFECTIVE_SEARCH_ROOT delegates explicit user_root_path to RESOLVE_EXPLICIT_SEARCH_ROOT, which applies [IMPL-TREEGREP_MISSING_SEARCH_ROOT] and [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] in the same resolver code path ([IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]) — this IMPL depends on that ordering but does not redefine those errors. Cross-IMPL — combined filename + content pipelines call FILE_NAME_TEXT_KEEP (this IMPL) before CALL MATCHES_IN_FILE from [IMPL-TREEGREP_CONTENT_TEXT_MATCH] on the same file_path ([ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]).
+      # How: ATTACH_SUMMARY_SEARCH_ROOT is defined in IMPL-TREEGREP_DEFAULT_SEARCH_ROOT; VALIDATE_SEARCH_RUN_QUERIES ([IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]) runs after ATTACH and before TRAVERSE_FOR_SEARCH on conforming runs; TRAVERSE_FOR_SEARCH is owned by IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT. Filename matcher does not replace those IMPLs — callback composition only. EFFECTIVE_SEARCH_ROOT delegates explicit user_root_path to RESOLVE_EXPLICIT_SEARCH_ROOT, which applies [IMPL-TREEGREP_MISSING_SEARCH_ROOT] and [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] in the same resolver code path ([IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]) — this IMPL depends on that ordering but does not redefine those errors. Cross-IMPL — combined filename + content pipelines call FILE_NAME_TEXT_KEEP (this IMPL) before CALL MATCHES_IN_FILE from [IMPL-TREEGREP_CONTENT_TEXT_MATCH] on the same file_path ([ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]); conforming dual-query runs may instead CALL PATH_MATCHES_SEARCH_RUN ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]) inside the callback, which delegates to FILE_NAME_TEXT_KEEP and MATCHES_IN_FILE.
+      # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+      # How: ORDER — EFFECTIVE_SEARCH_ROOT → ATTACH → VALIDATE ([IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]) → TRAVERSE; callback may invoke FILE_NAME_TEXT_KEEP alone (name-only / simple pipeline) or PATH_MATCHES_SEARCH_RUN (SearchMatch) which CALLs this IMPL’s FILE_NAME_TEXT_KEEP when name filter applies.
       ORDER: EFFECTIVE_SEARCH_ROOT → (on success) ATTACH_SUMMARY_SEARCH_ROOT → VALIDATE_SEARCH_RUN_QUERIES (IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH) → TRAVERSE_FOR_SEARCH with match_callback that applies FILE_NAME_TEXT_KEEP → emit path if true
+      # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+      # How: SHARED_DATA — effective_root and summary from default IMPL; traversed paths from explicit TRAVERSE; keep predicate stateless in filename module.
       SHARED_DATA: effective_root from EFFECTIVE_SEARCH_ROOT; run_summary.effective_search_root from ATTACH_SUMMARY_SEARCH_ROOT; file paths from TRAVERSE_FOR_SEARCH (same module lib/treegrep/search_root.rb for root pipeline; lib/treegrep/filename_text_match.rb for keep predicate).
+      # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+      # How: PRE — callback receives regular file paths under effective_root from TRAVERSE_FOR_SEARCH ([IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]).
       PRE: path is a regular file from traversal under effective root
+      # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH]
+      # How: POST — emitted paths ⊆ traversed files; strip-empty query keeps all basenames; spelling unchanged from walker.
       POST: emitted paths are a subset of traversed files (or all files when query is no-op); basename spelling matches filesystem / walker output
+      # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH]
+      # How: ON failure — root/validate pipeline collision (no traverse); EmptySearchQueriesError before traverse; invalid file-name regex typed error from this IMPL’s REGEXP_COMPILE path.
       ON failure: EFFECTIVE_SEARCH_ROOT error — no ATTACH, no VALIDATE, no TRAVERSE, no filename emissions (pipeline collision per IMPL-TREEGREP_DEFAULT_SEARCH_ROOT; missing path [IMPL-TREEGREP_MISSING_SEARCH_ROOT], non-directory [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY], default cwd ENOENT → InvalidSearchRootError, non-ENOENT errno from default-branch realpath propagate unchanged per IMPL-TREEGREP_DEFAULT_SEARCH_ROOT). EmptySearchQueriesError from IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH — no TRAVERSE when both queries inactive after strip. Invalid file-name regex ([REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH]) — no emitted matches; raise before successful collection when compile occurs at traverse entry. Empty regex pattern at filename_regexp! — ArgumentError per REGEXP_COMPILE contract above.
   code_locations:
     files:
@@ -213,8 +227,47 @@ IMPL-TREEGREP_FILENAME_TEXT_MATCH:
       - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - IMPL-TREEGREP_CONTENT_TEXT_MATCH
   detail_file: implementation-decisions/IMPL-TREEGREP_FILENAME_TEXT_MATCH.yaml
+  s11_phase_h:
+    e2e_only: false
+    e2e_only_reason: N/A — no bin/, CLI, native OS menus, or visual surfaces; Minitest unit + composition only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+  s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    full_test_suite:
+      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      runs: 115
+      assertions: 367
+      failures: 0
+    lint:
+      ruby: ruby -c on all lib/**/*.rb and test/**/*.rb — Syntax OK; no project .rubocop.yml (RuboCop default profile not used as gate)
+      tied_yaml: MCP yaml_index_validate valid; SUB-YAML yq -i -P per changed TIED path
+      yamllint: CLI wrapper broken on host — not gating
+    token_validation:
+      tied_validate_consistency: ok — true (S12 [PROC-TOKEN_VALIDATION])
+      yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
+    three_way_alignment:
+      impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      verdict: FILE_NAME_TEXT_KEEP / matcher branches in essence, filename_text_match_test.rb + composition, lib/treegrep/filename_text_match.rb align on REQ/ARCH/IMPL tokens
+      e2e_only_blocks: none; s11_phase_h e2e_only false with e2e_only_reason
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      note: FilenameTextMatch — dedicated unit + composition tests; full suite 115/367 green
   metadata:
     last_updated:
-      date: "2026-03-23T16:00:00.000Z"
+      date: "2026-03-21T23:00:00.000Z"
       author: AI Agent
-      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] persist detail (VALIDATE in COMPOSITION)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced to code/tests
+  s13_tied_code_test_sync:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-LEAP
+      - PROC-TIED_DEV_CYCLE
+    tied_verify:
+      req: REQ-TREEGREP_FILENAME_TEXT_MATCH
+      impl: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      note: 'S13: FILE_NAME_TEXT_KEEP + options match filename_text_match.rb'
+    block_comments_in_code: lib/treegrep/filename_text_match.rb — keep_path? and sub-REQ ARCH refs ([REQ-TREEGREP_FILENAME_TEXT_MATCH])
+    consistency: tied_validate_consistency ok true after S13

@@ -1,0 +1,28 @@
+ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH:
+  name: Combined name and content AND match orchestration
+  status: Active
+  description: 'A dedicated SearchMatch module evaluates each traversed path: when both queries are active and match_logic is :and, require FilenameTextMatch keep_path? then non-empty ContentTextMatch matches_in_file; name gate runs first to avoid content reads on excluded basenames. When only one query is active, behavior matches REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH and match_logic is not consulted. Dual-query :or is specified in ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH / REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH; unknown match_logic when both active raises UnsupportedMatchLogicError.'
+  rationale:
+    why: Centralize dual-query semantics without overloading SearchRun validate-only scope.
+  cross_references:
+    - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  constraints:
+    - Both active requires match_logic :and for this slice; :or uses ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+  implementation_approach:
+    summary: Treegrep::SearchMatch.path_matches_search_run? — :and and single-query sequential gates; shares lib/treegrep/search_match.rb with IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH.
+  traceability:
+    requirements:
+      - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T01:00:00.000Z"
+      author: AI Agent
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST] OR no longer deferred; cross_ref IMPL + OR ARCH

@@ -980,7 +980,7 @@ REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
   category: Functional
   priority: P1
   status: Implemented
-  description: A search run must use at least one of a file-name query or a content query (each defined as non-empty after strip). With only a file-name query, only file-name matching applies and content is not used to include or exclude files. With only a content query, only content matching applies and an empty file-name query does not filter by name. With neither query active, the run fails with a clear error and does not treat the run as listing every file under the root. Combined AND/OR logic for both queries is out of scope (separate REQs).
+  description: A search run must use at least one of a file-name query or a content query (each defined as non-empty after strip). With only a file-name query, only file-name matching applies and content is not used to include or exclude files. With only a content query, only content matching applies and an empty file-name query does not filter by name. With neither query active, the run fails with a clear error and does not treat the run as listing every file under the root. Dual-query AND and OR (match_logic) are specified in REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH and REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH and implemented in Treegrep::SearchMatch alongside this REQ’s validate-before-traverse contract.
   rationale:
     why: Users need to search by name alone or by file contents alone without being forced to supply both, while avoiding accidental full-tree scans.
     problems_solved:
@@ -1036,7 +1036,19 @@ REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-21T18:30:00.000Z"
+      date: "2026-03-22T00:00:00.000Z"
       author: AI Agent
-      reason: S13 TIED sync traceability.tests [PROC-AGENT_REQ_CHECKLIST]
+      reason: S04 [PROC-AGENT_REQ_CHECKLIST] index parity with REQ detail
   detail_file: requirements/REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
+REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH:
+  name: Combined name and content search with AND
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH.yaml
+REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
+  name: Combined name and content search with OR
+  category: Functional
+  priority: P1
+  status: Implemented
+  detail_file: requirements/REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH.yaml

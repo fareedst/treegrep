@@ -46,7 +46,8 @@ IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY:
       # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
       # How: Logical slice matching Ruby directory guard; same procedure name optional in code (inlined in RESOLVE_EXPLICIT_SEARCH_ROOT).
       IF NOT File.directory?(canonical) THEN
-        # How: Emit directory-required message naming user-supplied root (not canonical) for UX parity with missing-path IMPL.
+        # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
+        # How: Emit directory-required message naming user-supplied root (not canonical) for UX parity with missing-path IMPL ([IMPL-TREEGREP_MISSING_SEARCH_ROOT]).
         RAISE InvalidSearchRootError WITH "Search root must be a directory: " + user_root_path
       END IF
     END PROCEDURE
@@ -56,9 +57,17 @@ IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY:
     COMPOSITION (composed_with IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT, IMPL-TREEGREP_MISSING_SEARCH_ROOT, IMPL-TREEGREP_DEFAULT_SEARCH_ROOT):
       # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
       # How: Cross-IMPL — ASSERT_CANONICAL_IS_DIRECTORY semantics are folded into FUNCTION RESOLVE_EXPLICIT_SEARCH_ROOT after IMPL-TREEGREP_MISSING_SEARCH_ROOT ENOENT handling; ordering collision avoided because directory guard runs only after successful realpath.
+      # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+      # How: ORDER — missing path fails before directory check; directory guard before RETURN canonical; then caller ATTACH and TRAVERSE ([IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]).
       ORDER: EXPAND_PATH → CANONICAL_DIRECTORY_PATH → (on ENOENT → [IMPL-TREEGREP_MISSING_SEARCH_ROOT] error) → ASSERT_CANONICAL_IS_DIRECTORY → RETURN canonical → (caller [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT]) ATTACH_SUMMARY_SEARCH_ROOT → TRAVERSE_FOR_SEARCH ([IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT])
+      # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+      # How: SHARED_DATA — search_root.rb; InvalidSearchRootError shared with missing-path IMPL; canonical from same CANONICAL_DIRECTORY_PATH as explicit resolver.
       SHARED_DATA: lib/treegrep/search_root.rb; InvalidSearchRootError shared with IMPL-TREEGREP_MISSING_SEARCH_ROOT; canonical path string from CANONICAL_DIRECTORY_PATH(joined); effective_root returned to EFFECTIVE_SEARCH_ROOT caller for summary + traversal.
+      # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
+      # How: PRE — realpath succeeded; missing-path branch did not fire; canonical is absolute path string.
       PRE: CANONICAL_DIRECTORY_PATH succeeded; canonical is absolute; missing-path branch did not fire.
+      # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+      # How: POST — directory confirmed or RAISE before ATTACH/TRAVERSE; no partial summary on directory-required failure ([PROC-IMPL_PSEUDOCODE_TOKENS] collision).
       POST: canonical is a directory, or resolver raised InvalidSearchRootError (directory required) before ATTACH/TRAVERSE; no partial summary on failure.
   code_locations:
     files:
@@ -90,8 +99,47 @@ IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY:
     see_also:
       - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
   detail_file: implementation-decisions/IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml
+  s11_phase_h:
+    e2e_only: false
+    e2e_only_reason: N/A — no bin/, CLI, native OS menus, or visual surfaces; Minitest unit + composition only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+  s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    full_test_suite:
+      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      runs: 115
+      assertions: 367
+      failures: 0
+    lint:
+      ruby: ruby -c on all lib/**/*.rb and test/**/*.rb — Syntax OK; no project .rubocop.yml (RuboCop default profile not used as gate)
+      tied_yaml: MCP yaml_index_validate valid; SUB-YAML yq -i -P per changed TIED path
+      yamllint: CLI wrapper broken on host — not gating
+    token_validation:
+      tied_validate_consistency: ok — true (S12 [PROC-TOKEN_VALIDATION])
+      yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
+    three_way_alignment:
+      impl_token: IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+      verdict: non-directory canonical path slice in essence matches resolve_explicit_search_root and search_root tests
+      e2e_only_blocks: none; s11_phase_h e2e_only false with e2e_only_reason
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      note: Exercised inside explicit resolver — search_root_test.rb + composition; full suite 115/367 green
   metadata:
     last_updated:
-      date: "2026-03-22T14:00:00.000Z"
+      date: "2026-03-21T23:00:00.000Z"
       author: AI Agent
-      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] composition block tokens + collision notes
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced to code/tests
+  s13_tied_code_test_sync:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-LEAP
+      - PROC-TIED_DEV_CYCLE
+    tied_verify:
+      req: REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+      impl: IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+      note: 'S13: non-directory canonical slice matches resolve_explicit_search_root'
+    block_comments_in_code: lib/treegrep/search_root.rb — directory guard after realpath ([REQ-TREEGREP_SEARCH_ROOT_DIRECTORY])
+    consistency: tied_validate_consistency ok true after S13

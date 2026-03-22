@@ -788,9 +788,11 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
     - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
     - IMPL-TREEGREP_FILENAME_TEXT_MATCH
     - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
   detail_file: implementation-decisions/IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
   testability: integration
-  test_coverage_note: Unit search_run_test.rb; composition search_run_search_root_composition_test.rb + validate pipeline contract + S11 Phase H; no E2E-only.
+  test_coverage_note: Unit search_run_test.rb; composition search_run_search_root_composition_test.rb + validate pipeline contract + name_or_content_query_pipeline_composition_test.rb (S10 supported_match_logics iterate) + S11 Phase H; no E2E-only.
   rationale:
     why: Implements ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH and REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH by centralizing run-level query validation without changing filename or content module empty-query semantics.
     problems_solved:
@@ -800,17 +802,20 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - Single typed failure before I/O
       - Explicit pipeline contract for composition tests and future API
   implementation_approach:
+    summary: Treegrep::SearchRun validates queries; SearchRoot traverse after validate; dual-query per-path AND/OR via Treegrep::SearchMatch.path_matches_search_run? ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH], [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]).
     details:
       - lib/treegrep/search_run.rb — validate_search_run_queries!, name_query_active?, content_query_active?
       - lib/treegrep/search_root.rb — traverse_for_search_after_validating_queries (S09.GREEN)
-      - Inserts between ATTACH and TRAVERSE on successful root resolution
-      - Invalid regex errors still surface from filename/content IMPLs when those paths run
+      - lib/treegrep/search_match.rb — supported_match_logics, path_matches_search_run? after validate in conforming pipelines
+      - Inserts VALIDATE between ATTACH and TRAVERSE on successful root resolution
   code_locations:
     files:
       - path: lib/treegrep/search_run.rb
         description: validate_search_run_queries!, name_query_active?, content_query_active?; EmptySearchQueriesError
       - path: lib/treegrep/search_root.rb
         description: traverse_for_search_after_validating_queries — VALIDATE then TRAVERSE_FOR_SEARCH
+      - path: lib/treegrep/search_match.rb
+        description: Treegrep::SearchMatch.path_matches_search_run? — PATH_MATCHES_SEARCH_RUN / OR branch ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH])
     functions:
       - name: name_query_active?
         file: lib/treegrep/search_run.rb
@@ -824,8 +829,15 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - name: traverse_for_search_after_validating_queries
         file: lib/treegrep/search_root.rb
         description: COMPOSITION thin entry — validate then traverse_for_search
+      - name: supported_match_logics
+        file: lib/treegrep/search_match.rb
+        description: SUPPORTED_MATCH_LOGIC_VALUES — frozen [:and, :or] ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH])
+      - name: path_matches_search_run?
+        file: lib/treegrep/search_match.rb
+        description: PATH_MATCHES_SEARCH_RUN — per-path AND/OR after validate ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH])
   traceability:
     tests:
+      - test_supported_match_logics_returns_and_or_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
       - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
       - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
       - test_validate_search_run_queries_wired_into_search_root_before_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
@@ -838,6 +850,7 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - test_validated_traverse_both_queries_inactive_raises_before_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - test_validated_traverse_name_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - test_validated_traverse_content_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_pipeline_each_supported_match_logic_dual_query_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
   related_decisions:
     depends_on: []
     composed_with:
@@ -847,11 +860,49 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
       - IMPL-TREEGREP_FILENAME_TEXT_MATCH
       - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     see_also:
       - IMPL-TREEGREP_FILENAME_TEXT_MATCH
       - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-21T16:00:00.000Z"
+      author: AI Agent
+      reason: S10 [PROC-AGENT_REQ_CHECKLIST] composition test_pipeline_each_supported_match_logic_dual_query + test_coverage_note
+IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH:
+  name: SearchMatch AND dual-query path evaluation
+  status: Active
+  testability: integration
+  cross_references:
+    - ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+  detail_file: implementation-decisions/IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH.yaml
   metadata:
     last_updated:
       date: "2026-03-21T12:00:00.000Z"
       author: AI Agent
-      reason: S12 Phase I final validation recorded in detail (s12_phase_i) [PROC-AGENT_REQ_CHECKLIST]
+      reason: S09.GREEN [PROC-AGENT_REQ_CHECKLIST] SearchMatch.supported_match_logics; SUB-LEAP-MICRO detail sync
+IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
+  name: SearchMatch OR dual-query path evaluation
+  status: Active
+  testability: integration
+  cross_references:
+    - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  detail_file: implementation-decisions/IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T12:00:00.000Z"
+      author: AI Agent
+      reason: S09.GREEN SUB-LEAP-MICRO shared supported_match_logics in search_match.rb

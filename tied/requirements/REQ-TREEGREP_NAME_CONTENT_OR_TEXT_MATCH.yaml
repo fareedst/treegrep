@@ -1,0 +1,58 @@
+REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
+  name: "Combined name and content search with OR"
+  category: "Functional"
+  priority: "P1"
+  status: "Implemented"
+  description: "When both the file-name query and the content query are active (non-empty after strip) and match_logic is :or, a file is included if it satisfies the file-name match or the content match (union). A file matching both is still one path in traversal results. Weighted scoring of matches is out of scope."
+  rationale:
+    why: "Users need hits from either basename or body in one run."
+    benefits:
+      - "Union semantics without running two separate searches manually"
+  boundary_conditions:
+    - "Both queries active and match_logic :or applies union semantics"
+    - "Each file path appears at most once in a traversal callback"
+  out_of_scope:
+    - "Weighted scoring of matches"
+    - "More than two logical operands"
+    - "CLI or UI binding"
+  satisfaction_criteria:
+    - criterion: "With both queries active and match_logic :or, a path matches if basename or content matches"
+    - criterion: "A file matching both dimensions is included once per traverse visit"
+  example_acceptance:
+    given: "app.rb has no matching content and notes.txt contains token"
+    when: "File-name query .rb and content query token with match_logic or"
+    then: "app.rb and notes.txt are both returned"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "OR example two files"
+    - method: "Automated test"
+      coverage: "Single file matches both → one result"
+  traceability:
+    architecture:
+      - "ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
+    tests:
+      - "test_or_logic_returns_app_rb_and_notes_txt_REQ_TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
+      - "test_or_file_matching_both_queries_appears_once_REQ_TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
+    code_annotations:
+      - "REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
+      - "ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
+  related_requirements:
+    depends_on:
+      - "REQ-TIED_SETUP"
+      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+    related_to:
+      - "REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T22:00:00.000Z"
+      author: "AI Agent"
+      reason: "Prompt [20] OR combined search"

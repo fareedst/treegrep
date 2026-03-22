@@ -44,17 +44,28 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
     COMPOSITION (composed_with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT, IMPL-TREEGREP_MISSING_SEARCH_ROOT, IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY):
       # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
       # How: Cross-IMPL — IMPL-TREEGREP_DEFAULT_SEARCH_ROOT dispatches non-empty paths into RESOLVE_EXPLICIT_SEARCH_ROOT here; IMPL-TREEGREP_MISSING_SEARCH_ROOT documents ENOENT mapping inside this resolver; IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY documents directory guard after realpath; single Ruby method resolve_explicit_search_root implements the three concerns in order (expand → realpath → missing rescue → directory check).
+      # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+      # How: ORDER — RESOLVE_EXPLICIT_SEARCH_ROOT inside EFFECTIVE_SEARCH_ROOT non-empty branch; ATTACH_SUMMARY_SEARCH_ROOT ([IMPL-TREEGREP_DEFAULT_SEARCH_ROOT]) then TRAVERSE_FOR_SEARCH (this IMPL) on success only.
       ORDER: RESOLVE_EXPLICIT_SEARCH_ROOT runs inside EFFECTIVE_SEARCH_ROOT when user_root_path is non-empty (after strip); when the caller follows IMPL-TREEGREP_DEFAULT_SEARCH_ROOT, ATTACH_SUMMARY_SEARCH_ROOT runs next, then TRAVERSE_FOR_SEARCH with that effective_root (no attach or traverse on resolution failure).
+      # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
+      # How: SHARED_DATA — one search_root.rb; shared CANONICAL_DIRECTORY_PATH and InvalidSearchRootError with default, missing, directory IMPLs.
       SHARED_DATA: lib/treegrep/search_root.rb; CANONICAL_DIRECTORY_PATH must match default IMPL cwd branch; InvalidSearchRootError shared with missing/directory slices.
+      # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+      # How: PRE — RESOLVE needs non-empty user_root_path and absolute process_cwd from EFFECTIVE_SEARCH_ROOT; TRAVERSE needs canonical directory effective_root.
       PRE: For RESOLVE_EXPLICIT_SEARCH_ROOT, user_root_path is non-empty; process_cwd is absolute directory. For TRAVERSE_FOR_SEARCH, effective_root is already a canonical absolute directory.
+      # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+      # How: POST — resolver returns directory or raises; traversal yields regular files under root only to match_callback ([REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]).
       POST: Resolution yields canonical directory or error; traversal invokes match_callback only for paths strictly under effective_root.
+      # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
+      # How: ON resolution_failure — caller must not ATTACH or TRAVERSE ([IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] collision); errno mapping per missing/directory IMPLs or PROPAGATE.
       ON resolution_failure: Caller following IMPL-TREEGREP_DEFAULT_SEARCH_ROOT must not run ATTACH_SUMMARY_SEARCH_ROOT or TRAVERSE_FOR_SEARCH; failures map per [IMPL-TREEGREP_MISSING_SEARCH_ROOT], [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY], or propagate errno per CONTRACT RESOLVE_EXPLICIT_SEARCH_ROOT.
 
     DATA:
       # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
       # How: Path primitives aligned with default IMPL so cwd and explicit roots canonicalize consistently (one CANONICAL_DIRECTORY_PATH in lib/treegrep/search_root.rb).
       Primitives (map to language stdlib in code; shared with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT):
-        # How: Declarations only; same REQ/ARCH/IMPL set as DATA header above.
+        # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+        # How: Declarations only — same token set as DATA header above; primitives shared with default-root IMPL for path parity.
         EXPAND_PATH(user: path_string, base: absolute_directory_path) -> path_string
           # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
           # How: Platform expand (e.g. Ruby File.expand_path); resolves . and ..; absolute user unchanged.
@@ -157,8 +168,47 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
       - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
       - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
   detail_file: implementation-decisions/IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
+  s11_phase_h:
+    e2e_only: false
+    e2e_only_reason: N/A — no bin/, CLI, native OS menus, or visual surfaces; Minitest unit + composition only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+  s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    full_test_suite:
+      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      runs: 115
+      assertions: 367
+      failures: 0
+    lint:
+      ruby: ruby -c on all lib/**/*.rb and test/**/*.rb — Syntax OK; no project .rubocop.yml (RuboCop default profile not used as gate)
+      tied_yaml: MCP yaml_index_validate valid; SUB-YAML yq -i -P per changed TIED path
+      yamllint: CLI wrapper broken on host — not gating
+    token_validation:
+      tied_validate_consistency: ok — true (S12 [PROC-TOKEN_VALIDATION])
+      yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
+    three_way_alignment:
+      impl_token: IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      verdict: essence_pseudocode, traceability.tests, and lib/treegrep/search_root.rb (traverse_for_search, resolve_explicit_search_root) share [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+      e2e_only_blocks: none; s11_phase_h e2e_only false with e2e_only_reason
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      note: Resolver + traversal — search_root_test.rb + search_root_composition_test.rb + pipeline tests; full suite 115/367 green
   metadata:
     last_updated:
-      date: "2026-03-22T14:00:00.000Z"
+      date: "2026-03-21T23:00:00.000Z"
       author: AI Agent
-      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] resolver block + composition ON failure + cross-IMPL CANONICAL_DIRECTORY_PATH
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced to code/tests
+  s13_tied_code_test_sync:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-LEAP
+      - PROC-TIED_DEV_CYCLE
+    tied_verify:
+      req: REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      impl: IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      note: 'S13: traverse + resolve paths match search_root.rb'
+    block_comments_in_code: lib/treegrep/search_root.rb — traverse_for_search, resolve_explicit_search_root, canonical_directory_path ([REQ-TREEGREP_EXPLICIT_SEARCH_ROOT])
+    consistency: tied_validate_consistency ok true after S13

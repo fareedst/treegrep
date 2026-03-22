@@ -19,16 +19,16 @@ require "minitest/autorun"
 # [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
 # [REQ-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH]
 # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]
-# [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+# [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]
 class S11PhaseHIntegrationBoundaryTest < Minitest::Test
   # [REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT]
   # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY]
-  # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]
   # How: Phase H — no Treegrep IMPL is e2e_only; therefore no UI-only platform constraint requires a
   # dedicated E2E harness. Composition tests (S10) exercise bindings without UI — e.g. SearchRoot → SearchRun
   # validated traverse ([REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] / IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH)
-  # in test/treegrep/search_run_search_root_composition_test.rb; adding a fake “E2E” would duplicate S10 without
-  # naming a platform constraint (violates Phase H intent).
+  # in test/treegrep/search_run_search_root_composition_test.rb and name_or_content_query_pipeline_composition_test.rb;
+  # adding a fake “E2E” would duplicate S10 without naming a platform constraint (violates Phase H intent).
   # Max file size for content scan ([REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] / IMPL-TREEGREP_CONTENT_TEXT_MATCH)
   # is still unit + composition (traverse callback passes max_content_file_bytes) — no window server or CLI process.
   def test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
@@ -41,6 +41,8 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
       IMPL-TREEGREP_FILENAME_TEXT_MATCH
       IMPL-TREEGREP_CONTENT_TEXT_MATCH
       IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     ].each do |token|
       path = File.join(impl_dir, "#{token}.yaml")
       body = File.read(path)
@@ -59,6 +61,8 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
       IMPL-TREEGREP_FILENAME_TEXT_MATCH
       IMPL-TREEGREP_CONTENT_TEXT_MATCH
       IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     ]
     tokens.each do |token|
       path = File.join(impl_dir, "#{token}.yaml")
@@ -68,6 +72,10 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
                    "#{token}: testability must be integration (no e2e_only surface) for S11")
       assert_includes body, "S11 E2E boundary:",
                       "#{token}: essence_pseudocode must document S11 E2E boundary (Phase H)"
+      assert_match(/^\s*e2e_only:\s+false\s*$/m, body,
+                   "#{token}: S11 Phase H — s11_phase_h.e2e_only must be false (no UI-only harness in repo)")
+      assert_match(/^\s*e2e_only_reason:\s/m, body,
+                   "#{token}: S11 Phase H — s11_phase_h.e2e_only_reason required ([PROC-IMPL_CODE_TEST_SYNC] Phase H)")
     end
   end
 end

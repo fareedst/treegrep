@@ -1,0 +1,56 @@
+REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH:
+  name: "Combined name and content search with AND"
+  category: "Functional"
+  priority: "P1"
+  status: "Implemented"
+  description: "When both the file-name query and the content query are active (non-empty after strip) and match_logic is :and, a file is included only if it satisfies both FilenameTextMatch basename rules and ContentTextMatch content hits. A file that matches only one dimension is excluded. More than two logical operands and match_logic :or are separate requirements. Callers must still run validate_search_run_queries! before traversal."
+  rationale:
+    why: "Users need to narrow results by both basename and body in one run."
+    problems_solved:
+      - "Ambiguous dual-query behavior without explicit AND"
+    benefits:
+      - "Predictable intersection semantics"
+  boundary_conditions:
+    - "Both queries active and match_logic :and applies intersection semantics"
+    - "match_logic is ignored when only one query is active"
+  out_of_scope:
+    - "More than two logical operands"
+    - "match_logic :or (separate REQ)"
+    - "CLI or UI binding"
+  satisfaction_criteria:
+    - criterion: "With both queries active and match_logic :and, a path matches only if basename and content both match"
+    - criterion: "A file matching only the name query or only the content query is excluded when both queries are active with :and"
+  example_acceptance:
+    given: "app.rb contains token and notes.txt contains token"
+    when: "File-name query .rb and content query token with match_logic and"
+    then: "app.rb is returned and notes.txt is not"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "AND example app.rb vs notes.txt"
+    - method: "Automated test"
+      coverage: "Name-only match without content match excluded"
+    - method: "Automated test"
+      coverage: "Content-only match without name match excluded"
+  traceability:
+    tests:
+      - "test_both_queries_inactive_raises_argument_error_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+      - "test_both_active_match_logic_xor_raises_unsupported_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+      - "test_and_logic_returns_app_rb_not_notes_txt_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+      - "test_and_excludes_file_matching_name_only_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+      - "test_and_excludes_file_matching_content_only_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+      - "test_name_only_with_match_logic_or_does_not_raise_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+  related_requirements:
+    depends_on:
+      - "REQ-TIED_SETUP"
+      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+    related_to:
+      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-21T20:00:00.000Z"
+      author: "AI Agent"
+      reason: "Prompt [19] AND combined search"

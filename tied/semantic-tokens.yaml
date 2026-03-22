@@ -1029,32 +1029,40 @@ REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
     - REQ-TREEGREP_CONTENT_TEXT_MATCH
     - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
     - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
   source_index: requirements.yaml
   detail_file: requirements/REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-21T18:35:00.000Z"
-      reason: S13 sync with requirements.yaml + tied_verify [PROC-AGENT_REQ_CHECKLIST] [PROC-TIED_VERIFICATION_GATED]
+      date: "2026-03-22T00:00:00.000Z"
+      reason: S04 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens cross_ref AND/OR REQs
 ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
   type: ARCH
   name: Search run contract for optional name and content queries
   status: Active
-  description: Orchestration validates at least one active query before traverse; name-only, content-only, or both (without AND/OR semantics here); both inactive → typed error. Composes SearchRoot with filename and content ARCH slices.
+  description: Orchestration validates at least one active query before traverse; single-query modes use filename or content ARCH only; dual-query AND/OR via SearchMatch and ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH / ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH.
   cross_references:
     - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     - ARCH-TREEGREP_FILENAME_TEXT_MATCH
     - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
     - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
   source_index: architecture-decisions.yaml
   detail_file: architecture-decisions/ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-23T00:00:00.000Z"
-      reason: S06.4 IMPL cross-ref [PROC-AGENT_REQ_CHECKLIST]
+      date: "2026-03-22T01:00:00.000Z"
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens AND/OR cross_refs
 IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
   type: IMPL
   name: Search run query validation and pipeline order
@@ -1105,3 +1113,111 @@ PROC-IMPL_CODE_TEST_SYNC:
     registered: "2026-03-24T00:00:00.000Z"
     last_updated: "2026-03-24T00:00:00.000Z"
     reason: S09.SYNC [PROC-TOKEN_AUDIT] register PROC cited in tests
+REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH:
+  type: REQ
+  name: Combined name and content search with AND
+  category: Functional
+  status: Implemented
+  description: When both queries active and match_logic is :and, require basename and content match; single-query modes ignore match_logic.
+  cross_references:
+    - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T20:00:00.000Z"
+      reason: Prompt [19] AND search
+ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH:
+  type: ARCH
+  name: Combined name and content AND match orchestration
+  status: Active
+  description: SearchMatch composes filename and content matchers for dual-query :and; single-query defers to NAME_OR_CONTENT REQ; :or is sibling ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH.
+  cross_references:
+    - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T01:00:00.000Z"
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST] AND ARCH registry parity
+IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH:
+  type: IMPL
+  name: SearchMatch AND dual-query path evaluation
+  status: Active
+  description: Treegrep::SearchMatch.path_matches_search_run? with UnsupportedMatchLogicError for dual-query non-:and.
+  cross_references:
+    - ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T20:00:00.000Z"
+      reason: Prompt [19] AND search
+REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
+  type: REQ
+  name: Combined name and content search with OR
+  category: Functional
+  status: Implemented
+  description: When both queries active and match_logic is :or, union of name and content matches; one path per file.
+  cross_references:
+    - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T22:00:00.000Z"
+      reason: Prompt [20] OR search
+ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
+  type: ARCH
+  name: Combined name and content OR match orchestration
+  status: Active
+  description: SearchMatch union when both queries active and match_logic :or; composes filename and content ARCH; validate-before-traverse remains ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.
+  cross_references:
+    - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-22T01:00:00.000Z"
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST] OR ARCH registry parity
+IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
+  type: IMPL
+  name: SearchMatch OR dual-query path evaluation
+  status: Active
+  description: path_matches_search_run? OR branch in lib/treegrep/search_match.rb.
+  cross_references:
+    - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-21T22:00:00.000Z"
+      reason: Prompt [20] OR search

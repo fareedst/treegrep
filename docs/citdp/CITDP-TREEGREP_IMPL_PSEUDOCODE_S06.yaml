@@ -1,0 +1,1091 @@
+# CITDP record — IMPL essence_pseudocode token comments, validation, and persistence (S06.x)
+# [PROC-CITDP] steps 4-5; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S07-S08
+record:
+  change_request_id: TREEGREP_IMPL_PSEUDOCODE_S06
+  title: |
+    TIED IMPL essence_pseudocode aligned to [PROC-IMPL_PSEUDOCODE_TOKENS]; S06.5 block comments;
+    S06.5a [PROC-PSEUDOCODE_VALIDATION]; S06.6 persist index/detail/semantic-tokens + SUB-YAML
+  status: in_progress
+  tied_context:
+    primary_requirements: []
+    primary_architecture: []
+    primary_implementation: []
+    tied_tokens_affected:
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+      - REQ-MODULE_VALIDATION
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Documentation-layer change: complete token-comment coverage and COMPOSITION notes on Treegrep IMPL detail YAML;
+      run application pseudo-code validation (manual + tied_validate_consistency); pretty-print and validate YAML via yq per file.
+    current_behavior_at_session_start: |
+      Some COMPOSITION sub-lines lacked explicit [IMPL]/[ARCH]/[REQ] headers; cross-IMPL CALL dependencies not always named in the calling block.
+    desired_behavior: |
+      Every essence_pseudocode block documents tokens and how; cross-IMPL dependencies and ordering/collision notes explicit;
+      tied_validate_consistency ok; implementation index + semantic-tokens remain aligned with detail_file paths.
+    unchanged_behavior: |
+      Ruby production behavior and Minitest suites unless LEAP discovers a mismatch (then IMPL-first update).
+    non_goals: |
+      New product features; edits under tied/methodology/**.
+    success_criteria: |
+      S07 risks recorded with tied_token_references and mitigations; CITDP YAML valid; yq -i -P on touched TIED paths.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: TIED project YAML (tied/implementation-decisions/*.yaml, indexes)
+        path: tied/
+        tied_tokens:
+          - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+          - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+          - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+          - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+          - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+        change_note: essence_pseudocode narrative and comments only unless LEAP forces code edits.
+    module_boundaries:
+      this_change: TIED detail + index YAML; no mandatory lib/ change from S06 alone.
+      does_not_touch: tied/methodology/**
+    coupling_assessment: |
+      Cross-refs among IMPL-TREEGREP_* must stay consistent; SearchMatch pipeline IMPLs depend on filename, content, and validate IMPLs.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-21"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+      - PROC-PSEUDOCODE_VALIDATION
+    risks:
+      - id: RISK-S07-TIED-001
+        summary: |
+          essence_pseudocode updated without [PROC-LEAP] — tests/code still green but authoritative logic in IMPL diverges from shipped behavior.
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - REQ-MODULE_VALIDATION
+          - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+          - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+          - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+        mitigation: |
+          After any pseudo-code edit, run three-way check (IMPL block ↔ test names/tokens ↔ lib/treegrep/*.rb); run tied_validate_consistency;
+          if code changed, update IMPL first or same work item per LEAP.
+      - id: RISK-S07-TIED-002
+        summary: |
+          Multi-file yq -i -P or merged stdin corrupts YAML indexes (extra --- documents).
+        severity: high
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+        mitigation: |
+          One absolute path per yq invocation ([PROC-YAML_EDIT_LOOP]); python3 yaml.safe_load smoke; yaml_index_validate + tied_validate_consistency.
+      - id: RISK-S07-TIED-003
+        summary: |
+          COMPOSITION ORDER/PRE/POST documented incorrectly — future integrators follow wrong call order vs SearchMatch or traverse pipeline.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+          - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        mitigation: |
+          Composition and contract tests (search_match_test, pipeline tests) remain source of truth for ordering; review COMPOSITION against lib/treegrep/search_match.rb and search_root.rb.
+      - id: RISK-S07-TIED-004
+        summary: |
+          tied_validate_consistency skipped — missing token comments or broken cross-refs reach main branch.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-MODULE_VALIDATION
+        mitigation: |
+          Gate merges on MCP tied_validate_consistency (include_pseudocode true); CI hook if/when added.
+      - id: RISK-S07-TIED-005
+        summary: |
+          Checklist template paths point at stdd clone; agent edits wrong repo tree.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - PROC-AGENT_REQ_CHECKLIST
+        mitigation: |
+          Use TIED_BASE_PATH / MCP tied_config_get_base_path; CITDP primary storage_path_primary = workspace treegrep paths (see sibling CITDP records).
+      - id: RISK-S07-TIED-006
+        summary: |
+          New IMPL detail file added without semantic-tokens.yaml registration — traceability and validation fail.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        mitigation: |
+          S06.6 tied_token_create_with_detail or yaml_index_insert + semantic-tokens update; tied_validate_consistency before merge.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-21"
+      step_completed: S08
+      note: 'S08 [PROC-AGENT_REQ_CHECKLIST]: impl_block_testability for all IMPL-TREEGREP_*; test_matrix 113 entries; TDD sequence; module_boundaries; e2e_only none.'
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-21"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - REQ-MODULE_VALIDATION
+    scope_note: 'Full Treegrep library: all IMPL-TREEGREP_* slices. test_matrix lists every Minitest method under test/treegrep/ (113 rows). Token comments: REQ suffix on method names plus class/file headers.'
+    impl_block_testability:
+      - impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+        blocks:
+          - block_ref: validate_process_cwd!
+            classification: unit
+            notes: 'search_root_test.rb: nil/non-directory process_cwd'
+          - block_ref: EFFECTIVE_SEARCH_ROOT
+            classification: unit
+            notes: Default vs explicit dispatch; empty/whitespace user root
+          - block_ref: ATTACH_SUMMARY_SEARCH_ROOT
+            classification: integration
+            notes: Composition with EFFECTIVE_SEARCH_ROOT + traverse
+      - impl_token: IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+        blocks:
+          - block_ref: RESOLVE_EXPLICIT_SEARCH_ROOT
+            classification: unit
+            notes: expand_path + realpath; wired from EFFECTIVE_SEARCH_ROOT
+          - block_ref: TRAVERSE_FOR_SEARCH
+            classification: integration
+            notes: Find.find + file? gate; composition collects paths
+      - impl_token: IMPL-TREEGREP_MISSING_SEARCH_ROOT
+        blocks:
+          - block_ref: ENOENT to InvalidSearchRootError
+            classification: unit
+            notes: search_root_test missing paths
+      - impl_token: IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+        blocks:
+          - block_ref: ASSERT_CANONICAL_IS_DIRECTORY
+            classification: unit
+            notes: File path as root; symlink to directory
+      - impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        blocks:
+          - block_ref: FILE_NAME_TEXT_KEEP
+            classification: unit
+            notes: Literal, case modes, smart_case, empty query
+          - block_ref: FILENAME_REGEXP_COMPILE
+            classification: unit
+            notes: filename_regexp!; InvalidFilenameRegexError
+          - block_ref: FILE_NAME_TEXT_KEEP_WITH_TRAVERSE
+            classification: integration
+            notes: filename_text_match_composition_test.rb
+      - impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        blocks:
+          - block_ref: CONTENT_FILTER_ACTIVE
+            classification: unit
+            notes: Inactive query; matches_in_file ArgumentError guard
+          - block_ref: MATCHES_IN_FILE
+            classification: unit
+            notes: Literal/regex, case modes, max bytes, binary sniff
+          - block_ref: CONTENT_REGEXP_COMPILE
+            classification: unit
+            notes: InvalidContentRegexError ordering vs byte cap
+          - block_ref: MATCHES_IN_FILE_WITH_TRAVERSE
+            classification: integration
+            notes: content_text_match_composition_test.rb
+      - impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        blocks:
+          - block_ref: NAME_QUERY_ACTIVE
+            classification: unit
+            notes: search_run_test.rb
+          - block_ref: CONTENT_QUERY_ACTIVE
+            classification: unit
+            notes: Delegation to ContentTextMatch
+          - block_ref: VALIDATE_SEARCH_RUN_QUERIES
+            classification: unit
+            notes: EmptySearchQueriesError
+          - block_ref: TRAVERSE_FOR_SEARCH_AFTER_VALIDATING_QUERIES
+            classification: integration
+            notes: search_run_search_root_composition_test.rb
+          - block_ref: TRAVERSE_FOR_SEARCH_AFTER_VALIDATING_QUERIES_CONTRACT
+            classification: integration
+            notes: search_run_validate_pipeline_contract_test.rb
+          - block_ref: COMPOSITION_FULL_RUN_PIPELINE
+            classification: integration
+            notes: name_or_content_query_pipeline_composition_test.rb
+      - impl_token: IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        blocks:
+          - block_ref: PATH_MATCHES_SEARCH_RUN
+            classification: integration
+            notes: 'search_match_test.rb: AND + defensive branches'
+      - impl_token: IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+        blocks:
+          - block_ref: PATH_MATCHES_SEARCH_RUN_OR_BRANCH
+            classification: integration
+            notes: 'search_match_test.rb: OR union semantics'
+    e2e_only_blocks: []
+    e2e_only_note: 'No Treegrep IMPL block is e2e_only: stdlib Ruby library; no UI/CLI harness in repo ([PROC-TEST_STRATEGY]). s11_phase_h_test.rb asserts YAML testability fields; not a product E2E.'
+    module_boundaries:
+      REQ-MODULE_VALIDATION:
+        summary: SearchRoot, SearchRun, FilenameTextMatch, ContentTextMatch, and SearchMatch validated as units before pipeline composition tests.
+        modules:
+          - name: Treegrep::SearchRoot
+            path: lib/treegrep/search_root.rb
+            criteria:
+              - 'Unit: tmpdir effective_root, missing path, directory assertion'
+              - 'Integration: attach + traverse ordering'
+          - name: Treegrep::SearchRun
+            path: lib/treegrep/search_run.rb
+            criteria:
+              - 'Unit: string predicates and validate without filesystem'
+              - 'Integration: validated traverse before Find.find'
+          - name: Treegrep::FilenameTextMatch
+            path: lib/treegrep/filename_text_match.rb
+            criteria:
+              - 'Unit: keep_path? branches and regexp errors'
+              - 'Integration: callback filter under traverse'
+          - name: Treegrep::ContentTextMatch
+            path: lib/treegrep/content_text_match.rb
+            criteria:
+              - 'Unit: matches_in_file, binary sniff, regex errors'
+              - 'Integration: traverse + content scan'
+          - name: Treegrep::SearchMatch
+            path: lib/treegrep/search_match.rb
+            criteria:
+              - 'Integration-focused: composes filename + content matchers; search_match_test uses tmpdir fixtures'
+    tdd_sequence_planned:
+      description: '[PROC-TIED_DEV_CYCLE] canonical order for future changes; main branch already executed this sequence for shipped slices.'
+      steps:
+        - order: 1
+          maps_to_checklist: S09.RED
+          content: Unit tests first (failing) per IMPL block.
+        - order: 2
+          maps_to_checklist: S09.GREEN
+          content: Unit code via TDD to green.
+        - order: 3
+          maps_to_checklist: S10
+          content: Composition tests first (bindings, pipelines, contracts).
+        - order: 4
+          maps_to_checklist: S10
+          content: Composition code via TDD.
+        - order: 5
+          maps_to_checklist: S11
+          content: E2E only when required; here N/A except S11 YAML guard.
+        - order: 6
+          maps_to_checklist: S12-S16
+          content: Validate, sync TIED, external docs, CITDP persist.
+    shipped_tests:
+      last_recorded_counts: 113 runs, 325 assertions, 0 failures (ruby -Ilib:test bulk load)
+      recorded_at: "2026-03-21"
+    test_matrix:
+      - test_name: test_nul_byte_file_skipped_default_policy_even_when_query_matches_later_line_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_binary_skip_test.rb
+        impl_block_ref: CONTENT_FILE_SNIFF_BINARY / MATCHES_IN_FILE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_include_binary_searches_file_with_nul_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_binary_skip_test.rb
+        impl_block_ref: CONTENT_FILE_SNIFF_BINARY / MATCHES_IN_FILE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_invalid_utf8_prefix_skipped_by_default_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_binary_skip_test.rb
+        impl_block_ref: CONTENT_FILE_SNIFF_BINARY / MATCHES_IN_FILE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_plain_utf8_text_not_skipped_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_binary_skip_test.rb
+        impl_block_ref: CONTENT_FILE_SNIFF_BINARY / MATCHES_IN_FILE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_regex_mode_respects_binary_skip_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_binary_skip_test.rb
+        impl_block_ref: CONTENT_FILE_SNIFF_BINARY / MATCHES_IN_FILE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_token_query_matches_Token_line_when_insensitive_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_case_insensitive_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_insensitive_hit_line_preserves_original_case_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_case_insensitive_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_token_query_does_not_match_Token_line_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_case_sensitive_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_Token_query_matches_Token_line_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_case_sensitive_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_matching_line_is_original_file_content_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_case_sensitive_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_default_case_sensitive_true_same_as_explicit_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_case_sensitive_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_non_letter_query_matched_literally_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_case_sensitive_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_traverse_user_id_query_returns_hit_with_path_line_REQ_TREEGREP_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_composition_test.rb
+        impl_block_ref: MATCHES_IN_FILE_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_traverse_empty_content_query_collects_all_paths_REQ_TREEGREP_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_composition_test.rb
+        impl_block_ref: MATCHES_IN_FILE_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_traverse_Token_line_token_query_no_hit_Token_query_hit_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_composition_test.rb
+        impl_block_ref: MATCHES_IN_FILE_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_traverse_Token_line_insensitive_token_query_finds_original_line_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_composition_test.rb
+        impl_block_ref: MATCHES_IN_FILE_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_traverse_Token_line_smart_token_vs_TOken_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_composition_test.rb
+        impl_block_ref: MATCHES_IN_FILE_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_traverse_skips_oversize_file_for_content_REQ_TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_composition_test.rb
+        impl_block_ref: MATCHES_IN_FILE_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_traverse_invalid_content_regex_raises_empty_hits_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_composition_test.rb
+        impl_block_ref: MATCHES_IN_FILE_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_traverse_content_regex_port_digit_finds_line_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_composition_test.rb
+        impl_block_ref: MATCHES_IN_FILE_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_traverse_skips_binary_body_hits_text_sibling_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_composition_test.rb
+        impl_block_ref: MATCHES_IN_FILE_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_open_paren_content_regexp_bang_raises_invalid_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_invalid_regex_test.rb
+        impl_block_ref: CONTENT_REGEXP_COMPILE / MATCHES_IN_FILE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_matches_in_file_regex_mode_invalid_pattern_raises_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_invalid_regex_test.rb
+        impl_block_ref: CONTENT_REGEXP_COMPILE / MATCHES_IN_FILE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_invalid_regex_raises_before_any_line_read_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_invalid_regex_test.rb
+        impl_block_ref: CONTENT_REGEXP_COMPILE / MATCHES_IN_FILE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_content_regexp_bang_valid_returns_regexp_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_invalid_regex_test.rb
+        impl_block_ref: CONTENT_REGEXP_COMPILE / MATCHES_IN_FILE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_content_regexp_bang_empty_raises_argument_error_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_invalid_regex_test.rb
+        impl_block_ref: CONTENT_REGEXP_COMPILE / MATCHES_IN_FILE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_invalid_regex_raises_even_when_file_over_max_bytes_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_invalid_regex_test.rb
+        impl_block_ref: CONTENT_REGEXP_COMPILE / MATCHES_IN_FILE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_port_digit_class_matches_line_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_regex_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_regex_matching_no_line_returns_empty_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_regex_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_dot_in_regex_matches_any_char_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_regex_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_regexp_keyword_uses_passed_regexp_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_regex_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_token_smart_matches_Token_line_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_smart_case_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_TOken_smart_does_not_match_Token_line_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_smart_case_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_tok3n_smart_matches_Tok3n_line_when_no_upper_in_query_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_smart_case_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_Tok3n_smart_requires_matching_case_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_smart_case_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_smart_case_true_ignores_case_sensitive_true_for_lowercase_query_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_smart_case_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_smart_case_true_ignores_case_sensitive_false_when_query_has_upper_REQ_TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_smart_case_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_user_id_query_matches_line_REQ_TREEGREP_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_no_match_returns_empty_REQ_TREEGREP_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_dot_in_query_is_literal_not_regex_REQ_TREEGREP_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_multiple_matching_lines_REQ_TREEGREP_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_content_filter_inactive_for_empty_and_whitespace_REQ_TREEGREP_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_matches_in_file_empty_query_raises_REQ_TREEGREP_CONTENT_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_matches_in_file_respects_max_file_bytes_REQ_TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_test.rb
+        impl_block_ref: MATCHES_IN_FILE / CONTENT_FILTER_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_report_query_matches_Report_txt_when_insensitive_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_case_insensitive_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_insensitive_still_reports_actual_basename_string_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_case_insensitive_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_report_lowercase_query_does_not_match_Report_txt_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_case_sensitive_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_Report_query_matches_Report_txt_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_case_sensitive_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_non_letter_query_matched_literally_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_case_sensitive_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_default_case_sensitive_true_matches_explicit_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_case_sensitive_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_traverse_with_report_query_returns_report_not_notes_REQ_TREEGREP_FILENAME_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_composition_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_traverse_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_composition_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_traverse_Report_txt_insensitive_query_report_returns_actual_path_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_composition_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_traverse_Report_txt_case_sensitive_report_vs_Report_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_composition_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_traverse_Report_txt_smart_report_vs_RePort_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_composition_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_traverse_app_rb_regex_collects_two_rb_not_notes_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_composition_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_traverse_invalid_filename_regex_raises_empty_collected_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_composition_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_traverse_empty_filename_query_collects_all_files_REQ_TREEGREP_FILENAME_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_composition_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP_WITH_TRAVERSE
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_open_bracket_filename_regexp_bang_raises_invalid_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_invalid_regex_test.rb
+        impl_block_ref: FILENAME_REGEXP_COMPILE
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_keep_path_regex_mode_invalid_pattern_raises_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_invalid_regex_test.rb
+        impl_block_ref: FILENAME_REGEXP_COMPILE
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_filename_regexp_bang_valid_returns_regexp_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_invalid_regex_test.rb
+        impl_block_ref: FILENAME_REGEXP_COMPILE
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_filename_regexp_bang_empty_raises_argument_error_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_invalid_regex_test.rb
+        impl_block_ref: FILENAME_REGEXP_COMPILE
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_app_rb_regex_matches_app_rb_and_app_test_rb_not_notes_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_regex_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_regex_does_not_use_parent_directory_segment_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_regex_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_regex_matching_nothing_returns_no_match_without_error_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_regex_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_report_smart_matches_Report_txt_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_smart_case_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_RePort_smart_does_not_match_Report_txt_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_smart_case_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_report1_smart_matches_Report1_txt_when_no_upper_in_query_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_smart_case_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_Report1_smart_requires_matching_case_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_smart_case_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_query_report_matches_report_txt_not_notes_md_REQ_TREEGREP_FILENAME_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_query_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_query_does_not_match_directory_segment_in_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_empty_string_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_whitespace_only_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
+        test_file: test/treegrep/filename_text_match_test.rb
+        impl_block_ref: FILE_NAME_TEXT_KEEP
+        primary_impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_name_only_returns_file_even_when_body_has_no_matching_content_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/name_or_content_query_pipeline_composition_test.rb
+        impl_block_ref: COMPOSITION_FULL_RUN_PIPELINE
+        primary_impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_content_only_returns_file_when_basename_would_not_match_name_pattern_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/name_or_content_query_pipeline_composition_test.rb
+        impl_block_ref: COMPOSITION_FULL_RUN_PIPELINE
+        primary_impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_neither_query_active_raises_empty_search_queries_error_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/name_or_content_query_pipeline_composition_test.rb
+        impl_block_ref: COMPOSITION_FULL_RUN_PIPELINE
+        primary_impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+        test_file: test/treegrep/s11_phase_h_test.rb
+        impl_block_ref: S11_PHASE_H_IMPL_YAML_GUARD
+        primary_impl_token: null
+        req_token: REQ-MODULE_VALIDATION
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+        test_file: test/treegrep/s11_phase_h_test.rb
+        impl_block_ref: S11_PHASE_H_IMPL_YAML_GUARD
+        primary_impl_token: null
+        req_token: REQ-MODULE_VALIDATION
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_both_queries_inactive_raises_argument_error_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        test_file: test/treegrep/search_match_test.rb
+        impl_block_ref: PATH_MATCHES_SEARCH_RUN
+        primary_impl_token: IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_both_active_match_logic_xor_raises_unsupported_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        test_file: test/treegrep/search_match_test.rb
+        impl_block_ref: PATH_MATCHES_SEARCH_RUN
+        primary_impl_token: IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_and_logic_returns_app_rb_not_notes_txt_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        test_file: test/treegrep/search_match_test.rb
+        impl_block_ref: PATH_MATCHES_SEARCH_RUN
+        primary_impl_token: IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_and_excludes_file_matching_name_only_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        test_file: test/treegrep/search_match_test.rb
+        impl_block_ref: PATH_MATCHES_SEARCH_RUN
+        primary_impl_token: IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_and_excludes_file_matching_content_only_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        test_file: test/treegrep/search_match_test.rb
+        impl_block_ref: PATH_MATCHES_SEARCH_RUN
+        primary_impl_token: IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_or_logic_returns_app_rb_and_notes_txt_REQ_TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+        test_file: test/treegrep/search_match_test.rb
+        impl_block_ref: PATH_MATCHES_SEARCH_RUN_OR_BRANCH
+        primary_impl_token: IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_or_file_matching_both_queries_appears_once_REQ_TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+        test_file: test/treegrep/search_match_test.rb
+        impl_block_ref: PATH_MATCHES_SEARCH_RUN_OR_BRANCH
+        primary_impl_token: IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_name_only_with_match_logic_or_does_not_raise_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        test_file: test/treegrep/search_match_test.rb
+        impl_block_ref: PATH_MATCHES_SEARCH_RUN
+        primary_impl_token: IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_pipeline_effective_search_root_then_attach_summary_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+        test_file: test/treegrep/search_root_composition_test.rb
+        impl_block_ref: EFFECTIVE_SEARCH_ROOT_THEN_ATTACH
+        primary_impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+        req_token: REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_pipeline_unresolvable_process_cwd_aborts_before_attach_and_traverse_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+        test_file: test/treegrep/search_root_composition_test.rb
+        impl_block_ref: EFFECTIVE_SEARCH_ROOT_ON_FAILURE
+        primary_impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+        req_token: REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_pipeline_nil_process_cwd_aborts_before_attach_and_traverse_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+        test_file: test/treegrep/search_root_composition_test.rb
+        impl_block_ref: EFFECTIVE_SEARCH_ROOT_ON_FAILURE
+        primary_impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+        req_token: REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_pipeline_file_as_process_cwd_aborts_before_attach_and_traverse_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+        test_file: test/treegrep/search_root_composition_test.rb
+        impl_block_ref: EFFECTIVE_SEARCH_ROOT_ON_FAILURE
+        primary_impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+        req_token: REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
+        test_file: test/treegrep/search_root_composition_test.rb
+        impl_block_ref: EFFECTIVE_SEARCH_ROOT_THEN_ATTACH
+        primary_impl_token: IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+        req_token: REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_pipeline_missing_explicit_root_aborts_before_traverse_REQ_TREEGREP_MISSING_SEARCH_ROOT
+        test_file: test/treegrep/search_root_composition_test.rb
+        impl_block_ref: RESOLVE_EXPLICIT_SEARCH_ROOT_MISSING
+        primary_impl_token: IMPL-TREEGREP_MISSING_SEARCH_ROOT
+        req_token: REQ-TREEGREP_MISSING_SEARCH_ROOT
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+        test_file: test/treegrep/search_root_composition_test.rb
+        impl_block_ref: ASSERT_CANONICAL_IS_DIRECTORY
+        primary_impl_token: IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+        req_token: REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_effective_search_root_empty_string_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+        test_file: test/treegrep/search_root_test.rb
+        impl_block_ref: EFFECTIVE_SEARCH_ROOT_DEFAULT_BRANCH
+        primary_impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+        req_token: REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_effective_search_root_whitespace_only_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+        test_file: test/treegrep/search_root_test.rb
+        impl_block_ref: EFFECTIVE_SEARCH_ROOT_DEFAULT_BRANCH
+        primary_impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+        req_token: REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_effective_search_root_nil_process_cwd_raises_invalid_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+        test_file: test/treegrep/search_root_test.rb
+        impl_block_ref: validate_process_cwd! / EFFECTIVE_SEARCH_ROOT
+        primary_impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+        req_token: REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_validate_process_cwd_non_directory_absolute_path_raises_invalid_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+        test_file: test/treegrep/search_root_test.rb
+        impl_block_ref: validate_process_cwd! / EFFECTIVE_SEARCH_ROOT
+        primary_impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+        req_token: REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_effective_search_root_unresolvable_process_cwd_raises_invalid_search_root_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+        test_file: test/treegrep/search_root_test.rb
+        impl_block_ref: validate_process_cwd! / EFFECTIVE_SEARCH_ROOT
+        primary_impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+        req_token: REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_effective_search_root_missing_absolute_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+        test_file: test/treegrep/search_root_test.rb
+        impl_block_ref: RESOLVE_EXPLICIT_SEARCH_ROOT / MISSING_PATH
+        primary_impl_token: IMPL-TREEGREP_MISSING_SEARCH_ROOT
+        req_token: REQ-TREEGREP_MISSING_SEARCH_ROOT
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_effective_search_root_missing_relative_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+        test_file: test/treegrep/search_root_test.rb
+        impl_block_ref: RESOLVE_EXPLICIT_SEARCH_ROOT / MISSING_PATH
+        primary_impl_token: IMPL-TREEGREP_MISSING_SEARCH_ROOT
+        req_token: REQ-TREEGREP_MISSING_SEARCH_ROOT
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_effective_search_root_file_path_requires_directory_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+        test_file: test/treegrep/search_root_test.rb
+        impl_block_ref: CANONICAL_DIRECTORY_PATH / ASSERT_CANONICAL_IS_DIRECTORY
+        primary_impl_token: IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+        req_token: REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_effective_search_root_symlink_to_directory_resolves_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+        test_file: test/treegrep/search_root_test.rb
+        impl_block_ref: CANONICAL_DIRECTORY_PATH / ASSERT_CANONICAL_IS_DIRECTORY
+        primary_impl_token: IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+        req_token: REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_validated_traverse_both_queries_inactive_raises_before_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/search_run_search_root_composition_test.rb
+        impl_block_ref: TRAVERSE_FOR_SEARCH_AFTER_VALIDATING_QUERIES
+        primary_impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_validated_traverse_name_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/search_run_search_root_composition_test.rb
+        impl_block_ref: TRAVERSE_FOR_SEARCH_AFTER_VALIDATING_QUERIES
+        primary_impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_validated_traverse_content_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/search_run_search_root_composition_test.rb
+        impl_block_ref: TRAVERSE_FOR_SEARCH_AFTER_VALIDATING_QUERIES
+        primary_impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration
+      - test_name: test_name_query_active_false_for_empty_and_whitespace_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/search_run_test.rb
+        impl_block_ref: NAME_QUERY_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_name_query_active_true_when_non_empty_after_strip_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/search_run_test.rb
+        impl_block_ref: NAME_QUERY_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_content_query_active_matches_content_filter_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/search_run_test.rb
+        impl_block_ref: CONTENT_QUERY_ACTIVE
+        primary_impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_validate_raises_when_both_queries_inactive_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/search_run_test.rb
+        impl_block_ref: VALIDATE_SEARCH_RUN_QUERIES
+        primary_impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_validate_no_raise_when_only_name_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/search_run_test.rb
+        impl_block_ref: VALIDATE_SEARCH_RUN_QUERIES
+        primary_impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_validate_no_raise_when_only_content_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/search_run_test.rb
+        impl_block_ref: VALIDATE_SEARCH_RUN_QUERIES
+        primary_impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: unit
+      - test_name: test_validate_search_run_queries_wired_into_search_root_before_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        test_file: test/treegrep/search_run_validate_pipeline_contract_test.rb
+        impl_block_ref: TRAVERSE_FOR_SEARCH_AFTER_VALIDATING_QUERIES_CONTRACT
+        primary_impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        token_comments: REQ token suffix on test method; IMPL/file-level comments in test class headers where present
+        testability: integration

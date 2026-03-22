@@ -864,9 +864,15 @@ ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
   status: Active
   cross_references:
     - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     - ARCH-TREEGREP_FILENAME_TEXT_MATCH
     - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
     - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
   rationale:
@@ -886,16 +892,20 @@ ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
         - Conflates module-level predicate with run-level policy
       rejected_reason: Keep primitives aligned with existing filename and content REQs; enforce run contract at orchestration boundary
   implementation_approach:
-    summary: 'Introduce a thin orchestration step (library function or documented pipeline) that runs after EFFECTIVE_SEARCH_ROOT succeeds and before TRAVERSE_FOR_SEARCH: compute name_active from non-empty strip-empty file-name query and content_active from the same predicate as ContentTextMatch.content_filter_active?. If neither is true, raise a typed error with a clear message (no traversal, no match collection). If only name_active, traverse and apply ARCH-TREEGREP_FILENAME_TEXT_MATCH only (no content reads for inclusion). If only content_active, traverse with empty file-name query semantics (no name exclusion) and apply ARCH-TREEGREP_CONTENT_TEXT_MATCH per path. If both active, traverse with name filter then content scan on kept paths; boolean AND/OR for combined results remains out of scope for this ARCH (separate REQs).'
+    summary: 'Treegrep::SearchRun validates at least one active query before traversal (EmptySearchQueriesError). Treegrep::SearchRoot#traverse_for_search_after_validating_queries runs validate then traverse_for_search ([IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]). Callers combine traversal with Treegrep::SearchMatch.path_matches_search_run? for dual-query runs: match_logic :and follows ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH / REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH; :or follows ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH / REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH. Single-query modes apply only ARCH-TREEGREP_FILENAME_TEXT_MATCH or ARCH-TREEGREP_CONTENT_TEXT_MATCH (no redundant dimension).'
     details:
-      - Orchestration may live in a new module under lib/treegrep/ or as a documented composition helper used by tests until a public API is introduced
-      - Reuse Treegrep::SearchRoot.traverse_for_search; do not change root resolution error mapping
-      - Invalid regex and binary-skip policies remain in existing content/filename ARCH slices
+      - 'Production: lib/treegrep/search_run.rb, lib/treegrep/search_root.rb, lib/treegrep/search_match.rb ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH], [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]).'
+      - Reuse Treegrep::SearchRoot.traverse_for_search; do not change root resolution error mapping.
+      - Invalid regex and binary-skip policies remain in existing content/filename ARCH slices.
   traceability:
     requirements:
       - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     implementation:
       - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     tests:
       - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
       - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
@@ -913,20 +923,34 @@ ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
   related_decisions:
     depends_on:
       - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     informs:
       - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     see_also:
       - ARCH-TREEGREP_FILENAME_TEXT_MATCH
       - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
       - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
       - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
-  decision: Validate at orchestration layer that at least one of file-name or content query is active before traversal; single-query modes use only the corresponding matcher; both inactive fails fast without listing the whole tree.
+  decision: Validate at orchestration layer that at least one of file-name or content query is active before traversal; single-query modes use only the corresponding matcher; both inactive fails fast without listing the whole tree; dual-query AND/OR union and intersection are specified in sibling ARCH/REQ pairs composed via Treegrep::SearchMatch.
   metadata:
     last_updated:
-      date: "2026-03-21T18:30:00.000Z"
+      date: "2026-03-22T01:00:00.000Z"
       author: AI Agent
-      reason: S13 TIED sync traceability.tests + informs [PROC-AGENT_REQ_CHECKLIST]
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST] index parity with ARCH detail
   detail_file: architecture-decisions/ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
+ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH:
+  name: Combined name and content AND match orchestration
+  status: Active
+  detail_file: architecture-decisions/ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH.yaml
+ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
+  name: Combined name and content OR match orchestration
+  status: Active
+  detail_file: architecture-decisions/ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH.yaml
