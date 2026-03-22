@@ -1,11 +1,48 @@
 ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
-  name: "Modified-time upper bound (architecture)"
-  status: "Active"
+  name: Modified-time upper bound (architecture)
+  status: Active
   cross_references:
     requirements:
-      - "REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND"
+      - REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
     implementation:
-      - "IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND"
-  rationale: "Symmetric gate with lower bound for closed intervals when both are set."
+      - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+  rationale:
+    why: Time-bounded search needs a symmetric upper gate alongside the lower bound and shared coercion so clients can express windows and cutoff dates without pushing logic into matchers.
+    problems_solved:
+      - Eligibility without embedding time checks in filename/content matchers
+      - Consistent closed-interval semantics with after_time when both bounds are set
+    benefits:
+      - Single traversal gate for mtime; composes with DATE_ONLY and RANGE decisions
   constraints:
-    - "Same coercion rules as lower bound (Time, Date, #to_time)"
+    - 'Same coercion rules as lower bound (Time, Date, #to_time)'
+  decision: 'Enforce optional modified-time upper bound inside Treegrep::SearchRoot traversal: when before_time is set and time_field is :modified, coerce an upper instant and exclude paths whose File.mtime is strictly after it; equality at the bound keeps the path eligible; matchers and content reads stay unaware.'
+  related_decisions:
+    see_also:
+      - ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - ARCH-TREEGREP_MODIFIED_TIME_RANGE
+      - ARCH-TREEGREP_DATE_ONLY_TIME_BOUND
+      - ARCH-TREEGREP_CREATED_TIME_BOUNDS
+  traceability:
+    tests:
+      - test/treegrep/search_root_modified_time_upper_bound_test.rb
+      - test/treegrep/search_run_search_root_composition_test.rb
+      - test/treegrep/s11_phase_h_test.rb
+  implementation_approach:
+    summary: Co-locate upper-bound computation with lower-bound and range validation in SearchRoot traversal; delegate instant coercion to DATE_ONLY helpers.
+    details:
+      - modified_time_upper_bound_time returns nil unless before_time and time_field :modified
+      - traverse_for_search file branch compares File.mtime to upper_bound with strict > for exclusion (closed upper)
+      - Composes with ARCH-TREEGREP_MODIFIED_TIME_RANGE for invalid interval detection before walk
+  alternatives_considered:
+    - name: Filter in SearchMatch or CLI after listing
+      pros:
+        - Simpler traversal
+      cons:
+        - Higher I/O and matcher work on ineligible files
+        - Breaks max_results early-stop semantics
+      rejected_reason: Traversal-time eligibility keeps cost predictable and aligns with lower-bound architecture
+  metadata:
+    last_updated:
+      date: "2026-03-23T16:30:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-TIED_DEV_CYCLE] — ARCH tests traceability matches REQ/IMPL and final suite

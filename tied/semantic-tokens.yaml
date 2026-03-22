@@ -1850,14 +1850,16 @@ REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   category: Functional
   status: Implemented
   description: See REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
-  cross_references: []
+  cross_references:
+    - ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
   source_index: requirements.yaml
   detail_file: requirements/REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T00:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S04 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens registry sync
 REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
   type: REQ
   name: Unreadable file strict failure
@@ -2584,9 +2586,9 @@ ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   detail_file: architecture-decisions/ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T01:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens registry sync
 ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
   type: ARCH
   name: 'Architecture: permission fail (strict)'
@@ -2780,13 +2782,14 @@ IMPL-TREEGREP_CREATED_TIME_BOUNDS:
     - ARCH-TREEGREP_CREATED_TIME_BOUNDS
     - IMPL-TREEGREP_MODIFIED_TIME_RANGE
     - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_CREATED_TIME_BOUNDS.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T12:00:00.000Z"
+      date: "2026-03-23T04:00:00.000Z"
       author: AI Agent
-      reason: S06.6 semantic-tokens description sync
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens registry sync
 IMPL-TREEGREP_DATE_ONLY_TIME_BOUND:
   type: IMPL
   name: Date-only bound interpretation (implementation)
@@ -2801,9 +2804,9 @@ IMPL-TREEGREP_DATE_ONLY_TIME_BOUND:
   detail_file: implementation-decisions/IMPL-TREEGREP_DATE_ONLY_TIME_BOUND.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T12:00:00.000Z"
+      date: "2026-03-23T04:00:00.000Z"
       author: AI Agent
-      reason: S06.6 semantic-tokens description sync
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens registry sync
 IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME:
   type: IMPL
   name: Exclude directory by exact basename (implementation)
@@ -3268,9 +3271,9 @@ IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
   detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T12:00:00.000Z"
+      date: "2026-03-23T04:00:00.000Z"
       author: AI Agent
-      reason: S06.6 semantic-tokens description sync
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens registry sync
 IMPL-TREEGREP_MODIFIED_TIME_RANGE:
   type: IMPL
   name: Modified-time closed range (implementation)
@@ -3281,13 +3284,14 @@ IMPL-TREEGREP_MODIFIED_TIME_RANGE:
     - ARCH-TREEGREP_MODIFIED_TIME_RANGE
     - IMPL-TREEGREP_CREATED_TIME_BOUNDS
     - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_RANGE.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T12:00:00.000Z"
+      date: "2026-03-23T04:00:00.000Z"
       author: AI Agent
-      reason: S06.6 semantic-tokens description sync
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens registry sync
 IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   type: IMPL
   name: Modified-time upper bound (implementation)
@@ -3302,9 +3306,9 @@ IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T12:00:00.000Z"
+      date: "2026-03-23T04:00:00.000Z"
       author: AI Agent
-      reason: S06.6 semantic-tokens description sync
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens registry sync
 IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
   type: IMPL
   name: Permission fail (strict) — :fail alias

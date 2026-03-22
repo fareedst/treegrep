@@ -1,0 +1,190 @@
+# SUB-PSEUDOCODE-VALIDATE — S06.5a [PROC-AGENT_REQ_CHECKLIST] / [PROC-PSEUDOCODE_VALIDATION]
+# Checklist: tied/docs/pseudocode-validation-checklist.yaml (application_pseudocode_validation_checklist)
+# Canonical workspace: treegrep/tied/docs/pseudocode-validation-checklist.yaml
+name: pseudocode_validate_treegrep_modified_time_bounds
+impl_tokens:
+  - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+  - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+  - IMPL-TREEGREP_MODIFIED_TIME_RANGE
+  - IMPL-TREEGREP_CREATED_TIME_BOUNDS
+  - IMPL-TREEGREP_DATE_ONLY_TIME_BOUND
+detail_paths:
+  - tied/implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND.yaml
+  - tied/implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND.yaml
+  - tied/implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_RANGE.yaml
+  - tied/implementation-decisions/IMPL-TREEGREP_CREATED_TIME_BOUNDS.yaml
+  - tied/implementation-decisions/IMPL-TREEGREP_DATE_ONLY_TIME_BOUND.yaml
+validated_at: "2026-03-23T03:30:00Z"
+method: manual
+s06_5a_session:
+  checklist_path: tied/docs/pseudocode-validation-checklist.yaml
+  writing_guide: tied/docs/pseudocode-writing-and-validation.md
+  note: SUB-PSEUDOCODE-VALIDATE re-run after S06.4 RANGE precondition and S06.5 token-comment passes on five IMPL detail files.
+recommended_order_applied:
+  - parsing
+  - schema
+  - symbol_resolution
+  - contract_validation
+  - dependency_graph
+  - behavioral_coverage
+  - traceability
+  - linting
+  - semantic_simulation
+  - generation_readiness
+  - reporting
+tailoring:
+  description: |
+    IMPL essence_pseudocode describes SearchRoot traversal contracts, DATA, ORDER, and cross-IMPL composition;
+    it does not embed separate unit-test or integration-test pseudo-code blocks. TEST-UNIT-* and TEST-INT-*
+    are N/A at the YAML pseudo layer per tied/docs/pseudocode-writing-and-validation.md § If no parser or tool exists;
+    phases and collaborators are evidenced by Minitest under test/treegrep/ and IMPL traceability.tests.
+  reference: tied/docs/pseudocode-writing-and-validation.md
+evidence_commands:
+  - ruby -Ilib:test test/treegrep/search_root_modified_time_upper_bound_test.rb
+  - ruby -Ilib:test test/treegrep/search_root_modified_time_lower_bound_test.rb
+  - ruby -Ilib:test test/treegrep/search_root_modified_time_range_test.rb
+  - ruby -Ilib:test test/treegrep/search_root_date_only_time_bound_test.rb
+  - ruby -Ilib:test test/treegrep/search_root_created_time_bounds_test.rb
+  - tied_validate_consistency (MCP, include_pseudocode true) — ok true 2026-03-23
+minimum_gating:
+  status: satisfied
+  notes: Required checklist items pass or waived per tailoring; no unresolved [REQ-*]/[IMPL-*] symbols in essence_pseudocode per MCP consistency (ref_issues empty for scoped IMPLs).
+findings:
+  - id: PARSE-001
+    category: parsing
+    severity: pass
+    location: essence_pseudocode in five IMPL detail YAMLs (tied/implementation-decisions/IMPL-TREEGREP_*)
+    note: No machine grammar parser; blocks are structured comment lines (function, How, IF, CALL, cross-IMPL tokens). Parent YAML parses.
+  - id: PARSE-002
+    category: parsing
+    severity: pass
+    location: same
+    note: Diagnostics use IMPL token + file path; line numbers from editor on multiline strings.
+  - id: SHAPE-001
+    category: schema
+    severity: pass
+    location: all five IMPLs
+    note: Summary + Contract/How blocks; traverse composition documents ORDER, PRE, POST, shared DATA per S06.4–S06.5.
+  - id: SHAPE-002
+    category: schema
+    severity: pass
+    location: all five IMPLs
+    note: Bound identifiers (lower_bound, upper_bound, t) used after declaration in composition narrative; coerce helpers precede traverse use.
+  - id: TEST-UNIT-001
+    category: unit_test_spec
+    severity: waived
+    waiver_id: TAILOR-NO-INLINE-TEST-BLOCKS
+    location: essence_pseudocode
+    justification: No embedded unit-test pseudo blocks; subjects map to Ruby methods in test/treegrep/search_root_*_test.rb.
+  - id: TEST-UNIT-002
+    severity: waived
+    waiver_id: TAILOR-NO-INLINE-TEST-BLOCKS
+    category: unit_test_spec
+    location: same
+    justification: Setup/act/assert in Minitest only.
+  - id: TEST-INT-001
+    category: integration_test_spec
+    severity: waived
+    waiver_id: TAILOR-NO-INLINE-TEST-BLOCKS
+    location: traverse composition; test/treegrep/search_run_search_root_composition_test.rb
+    justification: Collaborators (SearchRoot, tmpdir, kwargs) named in Ruby composition tests, not as inline test pseudo in YAML.
+  - id: TEST-INT-002
+    category: integration_test_spec
+    severity: waived
+    waiver_id: TAILOR-NO-INLINE-TEST-BLOCKS
+    location: same
+    justification: SearchRoot layer only; dependency direction matches ARCH (traversal before matchers).
+  - id: RESOLVE-001
+    category: symbol_resolution
+    severity: pass
+    location: cross-IMPL [IMPL-*] [ARCH-*] [REQ-*] refs in five IMPLs
+    note: Tokens exist in TIED indexes; tied_validate_consistency pseudocode section ok true.
+  - id: RESOLVE-002
+    category: symbol_resolution
+    severity: pass
+    location: all five IMPLs
+    note: No duplicate conflicting function names within one IMPL file.
+  - id: CONTRACT-001
+    category: contract_validation
+    severity: pass
+    location: Ruby tests vs CONTRACT lines (time bounds, coercion, range)
+    note: Tests pass tmpdir paths, Time/Date bounds, time_field :modified/:created consistent with INPUT narratives.
+  - id: CONTRACT-002
+    category: contract_validation
+    severity: pass
+    location: search_root_modified_time_range_test.rb; date_only_time_bound_test.rb; created_time_bounds_test.rb
+    note: InvalidModifiedTimeRangeError, InvalidTimeBoundError, CreatedTimeUnavailableError exercised where declared.
+  - id: CONTRACT-003
+    category: contract_validation
+    severity: pass
+    location: permission + mtime EACCES paths in lower-bound tests
+    note: Soft-skip vs re-raise aligned with permission IMPL pair referenced in LOWER pseudo-code.
+  - id: GRAPH-001
+    category: dependency_graph
+    severity: pass
+    location: LOWER traverse composition
+    note: Acyclic ORDER — CREATED probe → RANGE validate → Find → per-file t → compares; DATE_ONLY used at coerce time only.
+  - id: GRAPH-002
+    category: dependency_graph
+    severity: pass
+    location: LOWER / UPPER / CREATED
+    note: Cross-IMPL deps explicit in comments; no hidden collaborators.
+  - id: COVER-001
+    category: behavioral_coverage
+    severity: pass
+    location: evidence_commands (all green 2026-03-23)
+    note: Success paths for upper/lower/range/date-only/created bounds covered.
+  - id: COVER-002
+    category: behavioral_coverage
+    severity: pass
+    location: range, date_only, created, permission tests
+    note: Failure modes declared in pseudo (range invalid, bad string bound, birthtime unavailable, EACCES) have Ruby coverage.
+  - id: COVER-003
+    category: behavioral_coverage
+    severity: pass
+    required: false
+    location: upper_bound exact equality; old/new file date tests
+    note: Boundary cases present in upper/lower bound tests.
+  - id: TRACE-001
+    category: traceability
+    severity: pass
+    location: REQ-TREEGREP_MODIFIED_TIME_*; REQ-TREEGREP_DATE_ONLY_TIME_BOUND; REQ-TREEGREP_CREATED_TIME_BOUNDS
+    note: Test names / comments carry REQ tokens; IMPL traceability.tests lists align.
+  - id: TRACE-002
+    category: traceability
+    severity: pass
+    location: five IMPL tokens
+    note: Each IMPL maps to unit/integration tests in traceability or sibling test files; MCP consistency ok.
+  - id: TRACE-003
+    category: traceability
+    severity: pass
+    required: false
+    location: search_run_search_root_composition_test.rb
+    note: Validated traverse forwards time kwargs — architecture binding exercised.
+  - id: LINT-001
+    category: linting
+    severity: pass
+    required: false
+    location: five IMPLs
+    note: Verbs CALL, IF, THEN, PROPAGATE, RAISE used consistently.
+  - id: LINT-002
+    category: linting
+    severity: waived
+    required: false
+    waiver_id: TAILOR-NO-INLINE-TEST-BLOCKS
+    note: Fixture pseudo not in YAML; Ruby tests declare tmpdir/fixtures.
+  - id: SIM-001
+    category: semantic_simulation
+    severity: pass
+    required: false
+    note: Ordering narrative matches lib/treegrep/search_root.rb structure; S06.5 UPPER fragment explicitly aligns PRE (DATE_ONLY) with CREATED probe and RANGE before Find.
+  - id: GEN-001
+    category: generation_readiness
+    severity: info
+    required: false
+    note: Not driving codegen from pseudo; human-maintained Ruby.
+  - id: DIAG-001
+    category: reporting
+    severity: pass
+    location: this file + MCP tied_validate_consistency transcript
+    note: Findings include severity, id, location, note.

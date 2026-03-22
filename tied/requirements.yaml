@@ -1787,13 +1787,15 @@ REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   status: Implemented
   detail_file: requirements/REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND.yaml
   traceability:
-    code_annotations:
-      - REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+    tests:
+      - test/treegrep/search_root_modified_time_upper_bound_test.rb
+      - test/treegrep/search_run_search_root_composition_test.rb
+      - test/treegrep/s11_phase_h_test.rb
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-23T16:30:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-TIED_DEV_CYCLE] — index traceability.tests synced to detail
 REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
   name: Unreadable file strict failure
   category: Functional

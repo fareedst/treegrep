@@ -13,6 +13,7 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
     - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
     - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
     - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
   rationale:
     why: Implements ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH and REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH by centralizing run-level query validation without changing filename or content module empty-query semantics.
@@ -223,8 +224,8 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       # How: ON failure — collision ordering: EmptySearchQueriesError (this IMPL) before traverse; resolver InvalidSearchRootError before ATTACH/TRAVERSE; PATH_MATCHES_SEARCH_RUN UnsupportedMatchLogicError / ArgumentError when matcher preconditions fail; filename/content matcher errors PROPAGATE from delegated CALLs.
       ON failure: EmptySearchQueriesError — no traversal (resolver failures still InvalidSearchRootError per IMPL-TREEGREP_MISSING_SEARCH_ROOT / IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY / default-branch rules); PATH_MATCHES_SEARCH_RUN failures as above
 
-    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
-    # How: Phase G [PROC-IMPL_CODE_TEST_SYNC] — traverse_for_search_after_validating_queries calls validate_search_run_queries! then traverse_for_search with the same traverse keyword arguments the caller passed (after_time, before_time, time_field, permission_behavior, unreadable_skipped, git_*, exclude_*, depth, extensions, hidden, symlinks); thin forward — maps to SearchRoot.traverse_for_search_after_validating_queries.
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # How: Phase G [PROC-IMPL_CODE_TEST_SYNC] — traverse_for_search_after_validating_queries calls validate_search_run_queries! then traverse_for_search with the same traverse keyword arguments the caller passed (after_time, before_time, time_field, permission_behavior, unreadable_skipped, git_*, exclude_*, depth, extensions, hidden, symlinks); thin forward — maps to SearchRoot.traverse_for_search_after_validating_queries. Composition test captures kwargs and asserts after_time, before_time, time_field, permission_behavior, unreadable_skipped identity ([REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] before_time forward).
     PROCEDURE VALIDATED_TRAVERSE_THIN_WRAPPER:
       CALL SearchRun.validate_search_run_queries!(filename_query, content_query, filename_match_options:, content_match_options:)
       CALL traverse_for_search(effective_root, **same_traverse_kwargs_as_caller)
@@ -300,9 +301,9 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-22T18:00:00.000Z"
+      date: "2026-03-23T15:45:00.000Z"
       author: AI Agent
-      reason: S12 Phase I — VALIDATED_TRAVERSE_THIN_WRAPPER + composition kwarg test; suite 356/0; yaml_index_validate + tied_validate_consistency ok
+      reason: S12 Phase I [PROC-AGENT_REQ_CHECKLIST] — VALIDATED_TRAVERSE_THIN_WRAPPER + before_time forward; suite + tied_validate_consistency ok
   s12_phase_i:
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST

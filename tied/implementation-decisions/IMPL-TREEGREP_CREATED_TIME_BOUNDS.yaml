@@ -12,19 +12,30 @@ IMPL-TREEGREP_CREATED_TIME_BOUNDS:
     - 'traverse_for_search (time_field: :created with after_time/before_time; optional depth, extension, include_hidden kwargs per traversal IMPLs)'
   essence_pseudocode: |-
     # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS] Summary: When time_field :created and bounds set, probe birthtime support, use birthtime per file for bound checks, map unsupported FS errors to CreatedTimeUnavailableError; integrates with range validation and same traverse comparisons as mtime.
-    # Contract: INPUT: expanded_search_root, time_field, after_time, before_time, each file path; OUTPUT: birthtime-based eligibility when applicable; DATA: probe path. CONTROL: probe after bounds computed, before range validation and Find.
+    # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS] How: Contract — INPUT: expanded_search_root, time_field, after_time, before_time, each file path; OUTPUT: birthtime-based eligibility when applicable; DATA: probe path. CONTROL: probe after bounds computed, before range validation and Find.
     #
     # function ensure_created_time_supported_if_needed!(root, time_field, after_time, before_time)
-    #   # How: no-op unless time_field == :created and a bound present; else probe_write_birthtime_unlink_or_raise.
+    #   # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+    #   # How: no-op unless time_field == :created and a bound present; else write temp probe under root, CALL read_birthtime_for_bounds!(probe), unlink probe in ensure (same CreatedTimeUnavailableError mapping via helper). Ordering: runs before [IMPL-TREEGREP_MODIFIED_TIME_RANGE] validate per LOWER traverse PRE.
     #
-    # function probe_write_birthtime_unlink_or_raise(root)
-    #   # How: write temp file under root, read birthtime, unlink in ensure; on NotImplementedError/ENOTSUP/EOPNOTSUPP raise CreatedTimeUnavailableError.
+    # function read_birthtime_for_bounds!(path)
+    #   # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+    #   # How: File.birthtime(path); ON NotImplementedError/ENOTSUP/EOPNOTSUPP raise CreatedTimeUnavailableError — shared by probe and per-file :created bounds.
     #
     # function file_time_for_search_bounds!(path, time_field)
-    #   # How: :created → File.birthtime(path); else File.mtime(path); same birthtime-unavailable rescue mapping as probe.
+    #   # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+    #   # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]
+    #   # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND]
+    #   # How: :created → CALL read_birthtime_for_bounds!(path); :modified and other time_field → File.mtime(path); mtime errors PROPAGATE — do not map mtime failures to CreatedTimeUnavailableError (traverse applies permission-only rescue per [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] permission cross-refs).
     #
     # function traverse_for_search integration
     #   # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
     #   # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE]
     #   # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]
-    #   # How: Composition — uses lower/upper helpers from modified or created IMPLs already computed; ORDER: ensure_created then validate_modified_time_closed_range then walk; per-file t feeds same lower/upper compares as LOWER traverse (cross-IMPL shared code path).
+    #   # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND]
+    #   # How: Cross-IMPL composition — uses lower/upper helpers from modified or created IMPLs already computed; ORDER: ensure_created then validate_modified_time_closed_range then walk; per-file t feeds same lower/upper IF branches as LOWER traverse (shared code path; collision: one t per path for both compares).
+  metadata:
+    last_updated:
+      date: "2026-03-23T03:00:00.000Z"
+      author: AI Agent
+      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] probe block tokens; RANGE ordering note; permission cross-ref

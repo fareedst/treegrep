@@ -1,33 +1,43 @@
 REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
-  name: "Modified-time upper bound for search eligibility"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "traverse_for_search and traverse_for_search_after_validating_queries accept before_time with time_field :modified; filter uses File.mtime(path) <= coerced bound. Composes with after_time when both set."
+  name: Modified-time upper bound for search eligibility
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: traverse_for_search and traverse_for_search_after_validating_queries accept before_time with time_field :modified; filter uses File.mtime(path) <= coerced bound. Composes with after_time when both set.
   boundary_conditions:
-    - "Equality at upper bound includes the file"
-    - "time_field other than :modified does not enable this bound in this REQ"
+    - Equality at upper bound includes the file
+    - time_field other than :modified does not enable this bound in this REQ
   out_of_scope:
-    - "Relative natural-language times"
-    - "Non-mtime fields"
+    - Relative natural-language times
+    - Non-mtime fields
   satisfaction_criteria:
-    - criterion: "With before_time and time_field :modified, files with mtime strictly after bound are not passed to the file callback"
-    - criterion: "Files with mtime equal to or before bound are eligible (subject to other filters)"
+    - criterion: With before_time and time_field :modified, files with mtime strictly after bound are not passed to the file callback
+    - criterion: Files with mtime equal to or before bound are eligible (subject to other filters)
   example_acceptance:
-    given: "old.txt mtime before 2026-01-01 and new.txt after"
-    when: "before_time is 2026-01-01 and time_field is modified"
-    then: "old.txt may be yielded and new.txt is not"
+    given: old.txt mtime before 2026-01-01 and new.txt after
+    when: before_time is 2026-01-01 and time_field is modified
+    then: old.txt may be yielded and new.txt is not
   validation_criteria:
-    - method: "Automated test"
-      coverage: "old vs new; exact bound; non-modified time_field; validated traverse; window with after_time"
+    - method: Automated test
+      coverage: old vs new; exact bound; non-modified time_field; validated traverse; window with after_time
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
-      - "REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND"
-      - "REQ-TREEGREP_SEARCH_ROOT_DIRECTORY"
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
     related_to:
-      - "REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND"
-      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
-      - "REQ-TREEGREP_MODIFIED_TIME_RANGE"
-      - "REQ-TREEGREP_CREATED_TIME_BOUNDS"
-      - "REQ-TREEGREP_DATE_ONLY_TIME_BOUND"
+      - REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_MODIFIED_TIME_RANGE
+      - REQ-TREEGREP_CREATED_TIME_BOUNDS
+      - REQ-TREEGREP_DATE_ONLY_TIME_BOUND
+  traceability:
+    tests:
+      - test/treegrep/search_root_modified_time_upper_bound_test.rb
+      - test/treegrep/search_run_search_root_composition_test.rb
+      - test/treegrep/s11_phase_h_test.rb
+  metadata:
+    last_updated:
+      date: "2026-03-23T16:30:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-TIED_DEV_CYCLE] — traceability.tests include unit+composition (before_time forward)+Phase H; aligned with lib/treegrep/search_root.rb

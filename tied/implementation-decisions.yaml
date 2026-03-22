@@ -790,6 +790,8 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
     - IMPL-TREEGREP_CONTENT_TEXT_MATCH
     - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
     - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
   detail_file: implementation-decisions/IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
   testability: integration
   test_coverage_note: Unit search_run_test.rb; composition search_run_search_root_composition_test.rb + validate pipeline contract + name_or_content_query_pipeline_composition_test.rb (S10 supported_match_logics iterate) + S11 Phase H; no E2E-only.
@@ -850,6 +852,7 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - test_validated_traverse_both_queries_inactive_raises_before_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - test_validated_traverse_name_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - test_validated_traverse_content_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_forwards_time_and_permission_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - test_pipeline_each_supported_match_logic_dual_query_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
   related_decisions:
     depends_on: []
@@ -870,9 +873,9 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-22T20:00:00.000Z"
+      date: "2026-03-23T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-TIED_DEV_CYCLE] — s13_tied_code_test_sync refreshed; TIED ↔ code/tests
+      reason: S10 Phase G — kwarg-forward composition lists UPPER+LOWER; traceability.tests includes validated traverse kwargs test
 IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH:
   name: SearchMatch AND dual-query path evaluation
   status: Active
@@ -1033,9 +1036,9 @@ IMPL-TREEGREP_CREATED_TIME_BOUNDS:
   detail_file: implementation-decisions/IMPL-TREEGREP_CREATED_TIME_BOUNDS.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T12:00:00.000Z"
+      date: "2026-03-23T04:00:00.000Z"
       author: AI Agent
-      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] persist IMPL index after essence_pseudocode refresh
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] IMPL index persisted; detail + pseudocode authoritative post S06.5a
 IMPL-TREEGREP_DATE_ONLY_TIME_BOUND:
   name: Date-only bound interpretation (implementation)
   status: Active
@@ -1046,9 +1049,9 @@ IMPL-TREEGREP_DATE_ONLY_TIME_BOUND:
   detail_file: implementation-decisions/IMPL-TREEGREP_DATE_ONLY_TIME_BOUND.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T12:00:00.000Z"
+      date: "2026-03-23T04:00:00.000Z"
       author: AI Agent
-      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] persist IMPL index after essence_pseudocode refresh
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] IMPL index persisted; detail + pseudocode authoritative post S06.5a
 IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME:
   name: Exclude directory by exact basename (implementation)
   status: Active
@@ -1455,9 +1458,9 @@ IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
   detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T20:00:00.000Z"
+      date: "2026-03-23T04:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-TIED_DEV_CYCLE] — s13_tied_code_test_sync; TIED ↔ implementation sync
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] IMPL index persisted; detail + pseudocode authoritative post S06.5a
 IMPL-TREEGREP_MODIFIED_TIME_RANGE:
   name: Modified-time closed range (implementation)
   status: Active
@@ -1468,9 +1471,9 @@ IMPL-TREEGREP_MODIFIED_TIME_RANGE:
   detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_RANGE.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T12:00:00.000Z"
+      date: "2026-03-23T04:00:00.000Z"
       author: AI Agent
-      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] persist IMPL index after essence_pseudocode refresh
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] IMPL index persisted; detail + pseudocode authoritative post S06.5a
 IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   name: Modified-time upper bound (implementation)
   status: Active
@@ -1481,9 +1484,9 @@ IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T12:00:00.000Z"
+      date: "2026-03-23T16:30:00.000Z"
       author: AI Agent
-      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] persist IMPL index after essence_pseudocode refresh
+      reason: S13 [PROC-TIED_DEV_CYCLE] — IMPL index synced post detail s13_tied_code_test_sync
 IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
   name: Permission fail (strict) — :fail alias
   status: Active

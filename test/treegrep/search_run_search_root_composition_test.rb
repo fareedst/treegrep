@@ -92,14 +92,18 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
     end
   end
 
-  # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
-  # How: VALIDATED_TRAVERSE_THIN_WRAPPER — after validate_search_run_queries!, traverse_for_search receives the same after_time, time_field, permission_behavior, unreadable_skipped the caller passed.
+  # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]
+  # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND]
+  # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+  # How: VALIDATED_TRAVERSE_THIN_WRAPPER — after validate_search_run_queries!, traverse_for_search receives the same after_time, before_time, time_field, permission_behavior, unreadable_skipped the caller passed (Phase G trigger → unit called → kwargs → traverse).
   def test_validated_traverse_forwards_time_and_permission_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
       process_cwd = File.realpath(tmpdir)
       File.write(File.join(tmpdir, "needle.txt"), "x")
       effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
       after = Time.utc(2024, 6, 1, 12, 0, 0)
+      before = Time.utc(2025, 1, 1, 0, 0, 0)
       skipped = []
       captured = nil
       orig = Treegrep::SearchRoot.method(:traverse_for_search)
@@ -111,6 +115,7 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
         Treegrep::SearchRoot.traverse_for_search_after_validating_queries(
           effective, "needle", "",
           after_time: after,
+          before_time: before,
           time_field: :modified,
           permission_behavior: :warn_and_continue,
           unreadable_skipped: skipped
@@ -119,6 +124,7 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
         Treegrep::SearchRoot.define_singleton_method(:traverse_for_search, orig)
       end
       assert_equal after, captured[:after_time]
+      assert_equal before, captured[:before_time]
       assert_equal :modified, captured[:time_field]
       assert_equal :warn_and_continue, captured[:permission_behavior]
       assert_same skipped, captured[:unreadable_skipped]

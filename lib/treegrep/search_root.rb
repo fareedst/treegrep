@@ -695,29 +695,30 @@ module Treegrep
       probe = nil
       probe = File.join(expanded_search_root.to_s, ".treegrep_created_probe.#{$PID}.#{rand(1_000_000)}")
       File.write(probe, "")
-      File.birthtime(probe)
-    rescue NotImplementedError, Errno::ENOTSUP, Errno::EOPNOTSUPP => e
-      raise CreatedTimeUnavailableError,
-            "Created time is unavailable for this file system (#{e.class}: #{e.message})"
+      read_birthtime_for_bounds!(probe)
     ensure
       File.unlink(probe) if probe && File.exist?(probe)
     end
 
     # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
-    # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]
-    # How: Timestamp used for bound checks — mtime when time_field is :modified; birthtime when :created (re-raises CreatedTimeUnavailableError).
-    def file_time_for_search_bounds!(path, time_field)
-      case time_field
-      when :created
-        File.birthtime(path)
-      when :modified
-        File.mtime(path)
-      else
-        File.mtime(path)
-      end
+    # How: Shared birthtime read for probe and per-file :created bounds; map unsupported FS errors to CreatedTimeUnavailableError (same message as legacy probe path).
+    def read_birthtime_for_bounds!(path)
+      File.birthtime(path)
     rescue NotImplementedError, Errno::ENOTSUP, Errno::EOPNOTSUPP => e
       raise CreatedTimeUnavailableError,
             "Created time is unavailable for this file system (#{e.class}: #{e.message})"
+    end
+
+    # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+    # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]
+    # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND]
+    # How: :created → read_birthtime_for_bounds!; :modified (and other) → File.mtime; mtime errors propagate (traverse handles EACCES/EPERM only) so mtime ENOTSUP is not mislabeled as created-time unavailable ([REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] propagate non-permission stat failures).
+    def file_time_for_search_bounds!(path, time_field)
+      if time_field == :created
+        read_birthtime_for_bounds!(path)
+      else
+        File.mtime(path)
+      end
     end
 
     # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE]
@@ -1065,7 +1066,8 @@ module Treegrep
                          :normalized_max_depth!, :normalized_min_depth!,
                          :validate_search_depth_range!,
                          :normalized_exclude_dir_basenames, :normalized_exclude_dir_relative_paths,
-                         :relative_path_has_hidden_segment?, :resolve_explicit_search_root,
+                         :read_birthtime_for_bounds!, :relative_path_has_hidden_segment?,
+                         :resolve_explicit_search_root,
                          :validate_modified_time_closed_range!, :validate_process_cwd!,
                          :git_repository_toplevel!, :git_tracked_relative_paths_set!,
                          :git_untracked_relative_paths_set!, :git_staged_relative_paths_set!,

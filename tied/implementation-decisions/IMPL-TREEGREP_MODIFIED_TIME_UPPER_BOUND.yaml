@@ -1,6 +1,9 @@
 IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   name: Modified-time upper bound (implementation)
   status: Active
+  testability: integration
+  test_coverage_note: |
+    test/treegrep/search_root_modified_time_upper_bound_test.rb; S10 test/treegrep/search_run_search_root_composition_test.rb (VALIDATED_TRAVERSE_THIN_WRAPPER forwards before_time); Phase H test/treegrep/s11_phase_h_test.rb.
   cross_references:
     requirements:
       - REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
@@ -12,11 +15,76 @@ IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
     - 'traverse_for_search_after_validating_queries(effective_root, filename_query, content_query, exclude_dir_names: nil, exclude_dir_relative_paths: nil, exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, &block)'
   essence_pseudocode: |-
     # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] Summary: Optional mtime upper bound symmetric to lower; coercion uses DATE_ONLY :upper; same traverse branch as lower IMPL.
-    # Contract: INPUT: before_time, time_field, file path in traversal; OUTPUT: upper Time or nil; files with mtime above upper excluded. CONTROL: same traversal ordering as lower-bound IMPL.
+    # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] How: Contract — INPUT: before_time, time_field (helper); DATA in traverse: upper_bound, lower_bound, t, path. OUTPUT: modified_time_upper_bound_time returns upper Time or nil; traverse yields paths with t <= upper_bound when upper_bound set (equality included — closed upper).
+    # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] How: CONTROL — single SearchRoot module; synchronous walk. ORDER, permission ON EACCES/EPERM, and t acquisition (File.mtime vs birthtime via [IMPL-TREEGREP_CREATED_TIME_BOUNDS]) are normative in [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] traverse essence; lower/upper IF ordering matches that block.
+    # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] How: S11 E2E boundary: none (no native GUI); upper-bound traversal exercised from Minitest; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
     #
     # function modified_time_upper_bound_time(before_time, time_field)
-    #   # How: nil unless before_time and time_field == :modified; else coerce_time_bound(before_time, :upper) per [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND] [ARCH-TREEGREP_DATE_ONLY_TIME_BOUND] [REQ-TREEGREP_DATE_ONLY_TIME_BOUND].
-    #
-    # function traverse_for_search file branch
     #   # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND]
-    #   # How: Cross-IMPL dependency — upper comparison lives in shared traverse with [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]; see that block for ORDER, permission handling, and file_time_for_search_bounds!.
+    #   # How: nil unless before_time and time_field == :modified; else CALL coerce_time_bound(before_time, :upper) — cross-IMPL dependency on [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND] [ARCH-TREEGREP_DATE_ONLY_TIME_BOUND] [REQ-TREEGREP_DATE_ONLY_TIME_BOUND].
+    #
+    # function traverse_for_search file branch — upper gate (composed_with [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND]; shared t semantics with [IMPL-TREEGREP_CREATED_TIME_BOUNDS] when time_field :created)
+    #   # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+    #   # How: Composition / collision — shared DATA lower_bound, upper_bound, t, path with LOWER; PRE bounds coerced via [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND]; ORDER: same as LOWER (ensure_created probe if :created, then RANGE validate, then Find, then per-file t) before these compares; IF upper_bound AND t > upper_bound THEN next (closed upper); IF lower_bound AND t < lower_bound THEN next (LOWER fragment); POST yield only when interval and other gates pass. For :created, t is birthtime from CREATED IMPL consistent with probe.
+  s11_phase_h:
+    process_tokens:
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-AGENT_REQ_CHECKLIST
+    ui_only_behavior_identified: false
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; modified-time upper bound is library Ruby invocable from Minitest without UI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    composition_authoritative_for_bindings: true
+    composition_tests:
+      - test/treegrep/search_root_modified_time_upper_bound_test.rb
+      - test/treegrep/search_run_search_root_composition_test.rb
+    phase_h_tests:
+      - test/treegrep/s11_phase_h_test.rb
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+    requirements:
+      - REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+    tests:
+      - test_before_time_modified_keeps_old_excludes_new_REQ_TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - test_file_modified_exactly_at_upper_bound_is_included_REQ_TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - test_before_time_without_modified_time_field_does_not_filter_REQ_TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - test_modified_time_upper_bound_time_returns_nil_when_time_field_nil_REQ_TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - test_before_time_only_kwarg_omitted_time_field_does_not_apply_modified_upper_REQ_TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - test_traverse_after_validate_honors_modified_upper_bound_REQ_TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - test_modified_upper_traverse_propagates_mtime_enotsup_from_file_time_REQ_TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - test_after_and_before_modified_window_REQ_TREEGREP_MODIFIED_TIME_UPPER_BOUND
+    code_annotations:
+      - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+  code_locations:
+    files:
+      - path: lib/treegrep/search_root.rb
+        description: modified_time_upper_bound_time; traverse_for_search upper mtime gate; traverse_for_search_after_validating_queries kwarg forward ([PROC-IMPL_CODE_TEST_SYNC] S10).
+    functions:
+      - name: traverse_for_search
+        file: lib/treegrep/search_root.rb
+        description: Traverse file branch — upper mtime gate per essence_pseudocode
+      - name: modified_time_upper_bound_time
+        file: lib/treegrep/search_root.rb
+        description: before_time + :modified → coerced upper bound via DATE_ONLY delegation
+  metadata:
+    last_updated:
+      date: "2026-03-23T16:30:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-TIED_DEV_CYCLE] — s13_tied_code_test_sync; TIED ↔ code/tests ([PROC-LEAP])
+  s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+  s13_tied_code_test_sync:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-LEAP
+      - PROC-TIED_DEV_CYCLE
+    tied_verify:
+      req: REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      impl: IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      note: 'S13: detail traceability.tests match Minitest; composition validates traverse_for_search_after_validating_queries forwards before_time; s11_phase_h includes IMPL YAML contract'
+    consistency: tied_validate_consistency ok true after S13 ([PROC-TIED_DEV_CYCLE] steps 8-9)
