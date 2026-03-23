@@ -1,0 +1,184 @@
+# CITDP record — [55] Sort results; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 (S01–S16) verify-only session
+# [PROC-CITDP] step 8; primary storage: client project docs/citdp (same repo as tied/)
+record:
+  change_request_id: TREEGREP_SORT_RESULTS_55_AGENT_REQ_CHECKLIST
+  title: |
+    Execute [PROC-AGENT_REQ_CHECKLIST] v1.0.1 against treegrep for REQ-TREEGREP_SORT_RESULTS_* (path / modified / created).
+    Verification track: behavior already implemented in lib/treegrep/search_run.rb; no new production feature.
+    S12: IMPL detail metadata.last_updated refreshed for three sort IMPLs via MCP; yq -i -P per file.
+    S14: no README/CHANGELOG delta (no user-facing change).
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+      - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+      - ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    primary_implementation:
+      - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+      - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+    composition_implementation:
+      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    tied_tokens_affected:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+      - PROC-PSEUDOCODE_VALIDATION
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Align checklist session with existing [55] sort_results behavior: path / modified / created ascending;
+      tie-breaks; hard failure when sort_results is :created and birthtime unavailable.
+    current_behavior_at_session_start: |
+      Treegrep::SearchRun validates sort_results and applies sort_filename_listing_lines / apply_sort_results_to_match_records;
+      :created uses birthtime and raises SortResultsCreationTimeUnavailableError when unavailable.
+    desired_behavior: |
+      Same as REQ-TREEGREP_SORT_RESULTS_*_TEXT_MATCH and user spec [55]; no behavioral delta unless tests or TIED drift.
+    unchanged_behavior: |
+      All non-ordering search, traversal, git, permissions, and output schema behavior.
+    non_goals:
+      - Natural sort of numeric path segments
+      - Descending sort
+      - Best-effort partial sorting when creation time is missing
+    success_criteria: |
+      Full Minitest green; tied_validate_consistency include_pseudocode true ok true; CITDP YAML under docs/citdp with yq one path per file.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRun
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+          - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+          - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+        change_note: Verified only; no code edits this session.
+      - module: Treegrep::SearchRoot
+        path: lib/treegrep/search_root.rb
+        change_note: sort_results stripped in SearchRun before traverse; no SearchRoot edits.
+      - module: TIED IMPL detail
+        path: tied/implementation-decisions/IMPL-TREEGREP_SORT_RESULTS_*_TEXT_MATCH.yaml
+        change_note: S12 metadata.last_updated only (MCP yaml_detail_update).
+      - module: Minitest
+        path: test/treegrep/sort_results_*_search_test.rb; json_yaml_output_composition_test.rb
+        change_note: No new tests; full suite re-run S12.
+    module_boundaries:
+      this_change: Checklist verification; optional IMPL metadata stamp.
+      does_not_touch: tied/methodology/**
+    coupling_assessment: |
+      Three sort IMPLs share SearchRun helpers; JSON/YAML IMPLs cross-call APPLY_SORT_RESULTS_TO_MATCH_RECORDS.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+    risks:
+      - id: RISK-S07-BIRTHTIME-001
+        summary: :created sort fails when birthtime missing (platform/FS).
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+          - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+        mitigation: SortResultsCreationTimeUnavailableError; tests for NotImplementedError path.
+      - id: RISK-S07-STDD-PATH-001
+        summary: Checklist template paths (stdd) vs MCP TIED_BASE_PATH (treegrep).
+        severity: low
+        likelihood: high
+        tied_token_references:
+          - PROC-AGENT_REQ_CHECKLIST
+        mitigation: tied_config_get_base_path each session; edit treegrep/tied for project data.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-23T00:00:00.000Z"
+      step_completed: S15
+      note: |
+        CITDP persistence for sort_results verify-only checklist; primary treegrep/docs/citdp.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      Unit tests sort_results_*_search_test.rb; composition json_yaml_output_composition_test.rb and collect_filename_only_with_sort_results;
+      Phase H N/A for sort (no UI E2E).
+    impl_block_testability:
+      - block_ref: VALIDATE_SORT_RESULTS / APPLY_SORT_RESULTS / SORT_FILENAME_LISTING_LINES
+        maps_to_tests: sort_results_*_search_test.rb
+    e2e_only_blocks: []
+    e2e_only_note: |
+      Sort IMPL test_planning_s08 e2e_only applies false; S11 no browser E2E.
+    regression_suite:
+      command: |
+        ruby -Ilib:test -e 'Dir.glob("test/treegrep/*_test.rb").sort.each { |f| load f }'
+      note: |
+        419 runs, 1773 assertions, 0 failures, 0 errors (9 skips) at S12.
+  tdd_sequence_planned:
+    description: |
+      Verify track — S09.RED/GREEN waived (no new failing test); S09.REFACTOR skipped; S09.SYNC via tied_validate_consistency;
+      S10 composition verified; S11 E2E N/A; S12–S13 gates; S14 no doc delta; S15 CITDP.
+    steps:
+      - order: 1
+        maps_to_checklist: S09.RED
+        content: Waived — no new pseudo procedure to implement.
+      - order: 2
+        maps_to_checklist: S09.GREEN
+        content: Waived — no new production code.
+      - order: 3
+        maps_to_checklist: S12
+        content: Full suite; ruby -c search_run.rb; tied_validate_consistency ok true.
+  tdd_sequence_executed:
+    checklist_steps: S01–S15
+    s09_unit: Waived for new RED; existing tests green.
+    s10_composition: json_yaml_output_composition_test.rb + sort_results_* + session_summary sort_results.
+    s11_e2e: N/A — no UI-only behavior for sort_results.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      419 runs, 1773 assertions, 0 failures, 0 errors (9 skips).
+    lint: |
+      ruby -c lib/treegrep/search_run.rb — Syntax OK.
+    token_validation:
+      tools:
+        - yaml_index_validate (MCP)
+        - tied_validate_consistency (MCP, include_pseudocode true, include_detail_files true)
+      result: ok true
+    external_documentation: |
+      S14 — no README/CHANGELOG update (no user-facing ship in session).
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        Checklist paths reference stdd; active MCP and repo root are treegrep.
+      - |
+        S09.RED/S09.GREEN waived — verify-only; TDD satisfied by existing implementation.
+    tied_stack_updates_required:
+      - None — REQ/ARCH/IMPL content unchanged except IMPL metadata.last_updated on three sort IMPL detail files (S12).
+    record_status: |
+      Stored at docs/citdp/CITDP-TREEGREP_SORT_RESULTS_55_AGENT_REQ_CHECKLIST.yaml; SUB-YAML via yq -i -P one path.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_SORT_RESULTS_55_AGENT_REQ_CHECKLIST.yaml
+    policy_note: |
+      CITDP under docs/citdp outside tied/; not tied-yaml MCP index/detail. tied/docs/citdp-policy.md absent in snapshot — follow PROC-CITDP client-root rule.
+    sub_yaml: |
+      yq -i -P on this file only (one invocation).

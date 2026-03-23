@@ -59,3 +59,8 @@ IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH:
       applies: false
       note: Unit tests only
     impl_block_classification: []
+  metadata:
+    last_updated:
+      date: "2026-03-23"
+      author: AI Agent
+      reason: S12 [PROC-AGENT_REQ_CHECKLIST] final validation — full test suite pass, ruby -c search_run.rb, tied_validate_consistency ok
