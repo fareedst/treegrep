@@ -3,7 +3,7 @@ IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
   status: Active
   testability: integration
   test_coverage_note: |
-    test/treegrep/search_run_test.rb (validate_git_scope!); git_tracked_scope_test.rb / git_untracked_scope_test.rb; S10 search_run_search_root_composition_test.rb (TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE); Phase H s11_phase_h_test.rb.
+    test/treegrep/search_run_test.rb (validate_git_scope!); git_tracked_scope_test.rb / git_untracked_scope_test.rb; S10 search_run_search_root_composition_test.rb (TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE; :commit_range + STRIP(commit_range)→GIT_COMMIT_RANGE_RELATIVE_PATHS_SET); Phase H s11_phase_h_test.rb.
   cross_references:
     - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
     - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
@@ -219,16 +219,32 @@ IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
       - test_validate_git_scope_invalid_raises_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
       - test_validated_traverse_forwards_git_scope_and_commit_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_commit_range_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - test_traverse_for_search_passes_stripped_commit_range_to_git_commit_range_relative_paths_set_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
       - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
       - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
   metadata:
     last_updated:
       date: "2026-03-23T22:30:00.000Z"
       author: AI Agent
-      reason: 'S09.SYNC [PROC-AGENT_REQ_CHECKLIST]: TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE token line aligned with lib/treegrep/search_root.rb + composition helper ([PROC-IMPL_CODE_TEST_SYNC])'
+      reason: 'S12 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_CODE_TEST_SYNC] Phase I [PROC-CITDP] step 7 — full suite 411/0; ruby -c; tied_validate_consistency ok; hub three-way + S12 s12_phase_i; SUB-YAML stdd; supersedes S10 composition metadata'
   s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    full_test_suite:
+      command: ruby -Itest -e "Dir.glob('test/**/*_test.rb').sort.each { |f| load f }"
+      runs: 411
+      failures: 0
+    lint:
+      ruby: ruby -c on lib/**/*.rb and test/**/*.rb — Syntax OK
+    token_validation:
+      tied_validate_consistency: ok true
     three_way_alignment:
       verdict: Hub pseudocode VALIDATE_GIT_SCOPE, GIT_REPOSITORY_TOPLEVEL, GIT_TRACKED_RELATIVE_PATHS_SET, and TRAVERSE ordering align with search_run.rb and search_root.rb; tracked coverage in git_tracked_scope_test.rb and search_run_test.rb; composition and s11 as listed; e2e_only false with e2e_only_reason in s11_phase_h.
       e2e_only_blocks: none
     module_validation:
-      verdict: validate_git_scope! exercised in search_run_test.rb; :tracked traverse in git_tracked_scope_test.rb; TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE in search_run_search_root_composition_test.rb; Phase H YAML checks in s11_phase_h_test.rb ([REQ-MODULE_VALIDATION]).
+      verdict: validate_git_scope! exercised in search_run_test.rb; :tracked traverse in git_tracked_scope_test.rb; TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE in search_run_search_root_composition_test.rb (including :commit_range + STRIP(commit_range)→GIT_COMMIT_RANGE_RELATIVE_PATHS_SET); Phase H YAML checks in s11_phase_h_test.rb ([REQ-MODULE_VALIDATION]).

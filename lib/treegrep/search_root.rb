@@ -964,12 +964,12 @@ module Treegrep
       set
     end
 
-    # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
     # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]
-    # How: git log --pretty=format: --name-status at toplevel with user commit_range as rev-list argument ([REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]); commit_range must be non-empty (validated in SearchRun). Leading dash disambiguated with -- before the range token. Raises SearchRun::InvalidGitCommitRangeError when git log fails (invalid range). include_deleted and include_renamed forwarded to name-status aggregation ([REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH]).
+    # How: STRIP(commit_range) then BUILD cmd — PRE GIT_REPOSITORY_TOPLEVEL ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]); git log --pretty=format: --name-status at toplevel with cr as rev-list argument ([REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] FUNCTION GIT_COMMIT_RANGE_RELATIVE_PATHS_SET); commit_range must be non-empty (validated in SearchRun). Leading dash disambiguated with -- before the range token. Raises SearchRun::InvalidGitCommitRangeError when git log fails (invalid range). POST stdout → GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT ([REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH]).
     def git_commit_range_relative_paths_set!(search_root_expanded, commit_range, include_deleted: false, include_renamed: true)
       top = git_repository_toplevel!(search_root_expanded)
-      cr = commit_range.to_s
+      cr = commit_range.to_s.strip
       cmd = ["git", "-C", top, "log", "--pretty=format:", "--name-status"]
       cmd << "--" if cr.start_with?("-")
       cmd << cr

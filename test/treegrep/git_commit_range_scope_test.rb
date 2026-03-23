@@ -64,6 +64,30 @@ class GitCommitRangeScopeTest < Minitest::Test
     end
   end
 
+  # Procedure: GIT_COMMIT_RANGE_RELATIVE_PATHS_SET — BUILD cmd; IF commit_range string starts_with "-" THEN APPEND -- THEN APPEND range ([IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] essence_pseudocode).
+  # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
+  # Validates: OUTPUT/effect — git argv after `--name-status` is `--` then stripped rev when the range is a leading-dash rev (e.g. -3..HEAD) possibly surrounded by whitespace; STRIP must run before the leading-dash test so `--` disambiguates git options ([REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
+  def test_GIT_COMMIT_RANGE_RELATIVE_PATHS_SET_strips_commit_range_before_leading_dash_hyphen_disambiguation_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      init_repo!(tmpdir)
+      File.write(File.join(tmpdir, "x.rb"), "x\n")
+      assert system("git", "-C", tmpdir, "add", "x.rb"), "git add"
+      assert system("git", "-C", tmpdir, "commit", "-m", "init", "--no-verify", "-q"), "git commit"
+
+      effective = File.realpath(tmpdir)
+      captured_cmd = capture_git_log_argv_during do
+        Treegrep::SearchRoot.send(:git_commit_range_relative_paths_set!, effective, "  -3..HEAD  ")
+      end
+
+      assert captured_cmd, "expected stub to intercept git log --name-status"
+      idx = captured_cmd.index("--name-status")
+      assert idx, "expected argv to include --name-status: #{captured_cmd.inspect}"
+      assert_equal "--", captured_cmd[idx + 1],
+                   "GIT_COMMIT_RANGE_RELATIVE_PATHS_SET must STRIP before leading-dash check so argv is --name-status, --, -3..HEAD (IMPL pseudocode)"
+      assert_equal "-3..HEAD", captured_cmd[idx + 2]
+    end
+  end
+
   # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
   def test_commit_range_scope_invalid_range_raises_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
@@ -244,6 +268,33 @@ class GitCommitRangeScopeTest < Minitest::Test
         ) { |_p| flunk "should not yield" }
       end
       assert_match(/not a git repository/i, err.message)
+    end
+  end
+
+  private
+
+  # DEBUG: isolate Open3 stub for `git log --name-status` so real git (rev-parse / GIT_REPOSITORY_TOPLEVEL, etc.) still runs ([IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
+  def capture_git_log_argv_during
+    captured = nil
+    success_st = git_success_status_stub
+    orig = Open3.method(:capture3)
+    Open3.define_singleton_method(:capture3) do |env, *cmd|
+      if cmd.include?("log") && cmd.include?("--name-status")
+        captured = cmd
+        ["", "", success_st]
+      else
+        orig.call(env, *cmd)
+      end
+    end
+    yield
+    captured
+  ensure
+    Open3.define_singleton_method(:capture3, orig)
+  end
+
+  def git_success_status_stub
+    @git_success_status_stub ||= Object.new.tap do |o|
+      o.define_singleton_method(:success?) { true }
     end
   end
 end

@@ -1,0 +1,273 @@
+# CITDP record — REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH: git_scope :commit_range, GIT_COMMIT_RANGE_RELATIVE_PATHS_SET, STRIP + leading-dash --, TIED S06–S15
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+  title: |
+    Git :commit_range scope — validate_git_scope! requires non-empty stripped commit_range; SearchRoot builds eligibility union from git log --pretty=format: --name-status;
+    STRIP(commit_range) before leading-dash test so git receives "--" then "-3..HEAD"-style revs; MissingGitCommitRangeError / InvalidGitCommitRangeError;
+    unit+integration git_commit_range_scope_test.rb; S10 composition tests for validate_git_scope! delegation and stripped range passed to git_commit_range_relative_paths_set!;
+    IMPL/ARCH/REQ pseudo-code block comments (IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH cross-ref for PRE GIT_REPOSITORY_TOPLEVEL); Phase H s11_phase_h_test.rb registry;
+    S13 stdd/tied mirror from treegrep/tied; S14 README/CHANGELOG :commit_range subsection.
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    primary_implementation:
+      - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Close the :commit_range traversal slice: align SearchRoot git_commit_range_relative_paths_set! with STRIP + optional "--" before rev-list token;
+      expand Minitest and composition coverage; sync TIED IMPL essence_pseudocode token comments and indexes; Phase H; S12 validation; S13 external TIED mirror; S14 external docs.
+    current_behavior_at_session_start: |
+      :commit_range path-set loader passed commit_range.to_s without strip while validate_git_scope! used strip — whitespace or leading-dash edge cases could disagree;
+      README lacked a dedicated :commit_range paragraph; git_commit_range_scope_test.rb and composition tests for stripped range forwarding were incomplete or missing;
+      IMPL detail needed block-level TRACKED cross-ref and GIT_COMMIT_RANGE_RELATIVE_PATHS_SET narrative alignment.
+    desired_behavior: |
+      git_commit_range_relative_paths_set! uses cr = commit_range.to_s.strip; cmd inserts "--" when cr.start_with?("-"); traverse and validate_git_scope! agree on strip semantics;
+      Integration test for main..feature union; test for "  -3..HEAD  " argv; composition tests record [:commit_range, nil, range] and stripped string to inner loader;
+      tied_validate_consistency ok true; s11_phase_h_test includes IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH; README/CHANGELOG [Unreleased] updated.
+    unchanged_behavior: |
+      :specific_commit diff-tree path-set algorithm; other git_scope kinds; history_content_source :commit_snapshot remains unsupported for :commit_range; tied/methodology read-only.
+    non_goals: |
+      Snapshot content reads for commit ranges; full CLI search in bin/treegrep.
+    success_criteria: |
+      Full Minitest green; tied_validate_consistency (include_pseudocode true) ok true; CITDP file at checklist path SUB-YAML validated; README + CHANGELOG reflect :commit_range.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRun
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+        change_note: |
+          validate_git_scope! :commit_range branch; MissingGitCommitRangeError; strip on commit_range (pre-existing; must match SearchRoot loader).
+      - module: Treegrep::SearchRoot
+        path: lib/treegrep/search_root.rb
+        tied_tokens:
+          - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+        change_note: |
+          git_commit_range_relative_paths_set! — strip before -- insertion; inline token comments for STRIP / GIT_COMMIT_RANGE_RELATIVE_PATHS_SET / POST name-status aggregation.
+      - module: Minitest
+        path: test/treegrep/git_commit_range_scope_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+        change_note: |
+          Union path test main..feature; Open3-captured argv test for stripped -3..HEAD and -- disambiguation.
+      - module: Minitest composition
+        path: test/treegrep/search_run_search_root_composition_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+        change_note: |
+          test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_commit_range_*;
+          test_traverse_for_search_passes_stripped_commit_range_to_git_commit_range_relative_paths_set_*.
+      - module: Phase H guard
+        path: test/treegrep/s11_phase_h_test.rb
+        tied_tokens:
+          - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+        change_note: |
+          Registry and header comments; REQ/IMPL lists include commit-range tokens; not e2e_only.
+      - module: TIED project YAML
+        path: tied/
+        tied_tokens:
+          - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+          - ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+        change_note: |
+          IMPL detail essence_pseudocode, cross_references, traceability.tests, implementation-decisions.yaml index metadata (S11/S12/S13).
+      - module: External TIED mirror
+        path: /Users/fareed/Documents/dev/chatgpt/stdd/tied/
+        tied_tokens: []
+        change_note: |
+          rsync or cp from treegrep/tied project YAML; SUB-YAML on stdd paths; MCP validates workspace treegrep/tied only.
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: |
+          S14 — :commit_range subsection, See TIED list, Running tests git_commit_range_scope_test.rb; CHANGELOG Documentation/Added/Changed.
+    module_boundaries:
+      this_change: |
+        SearchRoot range loader + tests + TIED IMPL/REQ/ARCH + Phase H + stdd mirror + README/CHANGELOG.
+      does_not_touch: |
+        git cat-file snapshot pipeline for :commit_range; methodology YAML under tied/methodology/.
+    coupling_assessment: |
+      GIT_COMMIT_RANGE_RELATIVE_PATHS_SET shares GIT_REPOSITORY_TOPLEVEL with IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH; name-status aggregation shares exclude-deleted / include-renamed IMPLs with other commit scopes.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_EDIT_LOOP
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+    risks:
+      - id: RISK-S07-CITDP-GIT-COMMIT-RANGE-001
+        summary: |
+          yq -i -P with multiple file paths in one command merges YAML documents and corrupts TIED or CITDP files.
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - PROC-YAML_EDIT_LOOP
+        mitigation: |
+          One absolute path per yq invocation; re-run tied_validate_consistency after TIED edits.
+      - id: RISK-S07-CITDP-GIT-COMMIT-RANGE-002
+        summary: |
+          Git missing or flaky temp repos in CI for log --name-status.
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+        mitigation: |
+          skip unless git_available?; isolated git init in tmpdir.
+      - id: RISK-S07-CITDP-GIT-COMMIT-RANGE-003
+        summary: |
+          Mismatch between validate_git_scope! strip and loader strip could reintroduce option-vs-rev ambiguity for leading-dash ranges.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+        mitigation: |
+          Same cr = commit_range.to_s.strip in both paths; composition test asserts stripped arg to git_commit_range_relative_paths_set!; integration test for -3..HEAD.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-24T00:00:00.000Z"
+      step_completed: S15
+      note: |
+        S15 persistence for commit-range scope checklist closure; canonical TIED under treegrep/tied (TIED_BASE_PATH); CITDP outside tied/.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      Unit search_run_test (validate_git_scope :commit_range); integration git_commit_range_scope_test (union paths, argv capture for strip + --);
+      composition SearchRoot → SearchRun.validate_git_scope! and stripped inner call; Phase H YAML registry; full regression load test/**/*_test.rb before merge.
+    impl_block_testability:
+      - block: GIT_COMMIT_RANGE_RELATIVE_PATHS_SET / git_commit_range_relative_paths_set!
+        testability: integration
+      - block: TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE for :commit_range
+        testability: composition
+      - block: STRIP before leading-dash -- disambiguation
+        testability: integration
+    e2e_only_blocks: []
+    e2e_only_note: |
+      Phase H documents IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH as not e2e_only; no product browser E2E.
+    regression_suite:
+      command: |
+        ruby -Itest -e 'Dir.glob("test/**/*_test.rb").sort.each { |f| load f }'
+      note: |
+        Run from repo root with lib on load path per project convention; expect green before merge.
+  tdd_sequence_planned:
+    description: |
+      S09 RED on strip/-- behavior; GREEN implementation; S09.SYNC three-way token alignment; S10 composition for :commit_range kwargs; S11 Phase H IMPL registry; S12–S16 closure.
+    steps:
+      - order: 1
+        maps_to_checklist: S09.RED
+        content: |
+          Failing or missing assertion for argv -- before -3..HEAD when input has surrounding whitespace.
+      - order: 2
+        maps_to_checklist: S09.GREEN
+        content: |
+          git_commit_range_relative_paths_set! strip + conditional --; align comments with IMPL pseudo-code.
+      - order: 3
+        maps_to_checklist: S09.SYNC
+        content: |
+          Token comment lines on tests; IMPL block comments for REQ/ARCH/IMPL sets.
+      - order: 4
+        maps_to_checklist: S10
+        content: |
+          Composition tests for validate_git_scope! and stripped range forwarding.
+      - order: 5
+        maps_to_checklist: S11
+        content: |
+          s11_phase_h_test registry + IMPL YAML s11_phase_h fields.
+      - order: 6
+        maps_to_checklist: S12–S16
+        content: |
+          Full suite; tied_validate_consistency; S13 stdd sync; S14 README/CHANGELOG; S15 CITDP.
+  tdd_sequence_executed:
+    checklist_steps: S09–S11
+    s09_unit: |
+      git_commit_range_scope_test.rb — union main..feature; GIT_COMMIT_RANGE_RELATIVE_PATHS_SET strip + -- for "  -3..HEAD  ";
+      search_run_test.rb validate_git_scope :commit_range (pre-existing coverage supplemented as needed).
+    s10_composition: |
+      search_run_search_root_composition_test.rb — commit_range delegation and stripped commit_range to git_commit_range_relative_paths_set!.
+    s11_e2e: |
+      Phase H YAML and registry only; no dedicated UI E2E harness.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      Full Minitest load green on branch closing the change request.
+    lint: |
+      ruby -c on changed lib and test files; yq -i -P one path per changed TIED YAML; yq -i -P on this CITDP file only (single path per invocation).
+    token_validation:
+      tools:
+        - yaml_index_validate (MCP tied-yaml)
+        - tied_validate_consistency (MCP tied-yaml, include_pseudocode true)
+      result: ok true
+    external_documentation: |
+      README :commit_range subsection; CHANGELOG Unreleased entries; Running tests lists git_commit_range_scope_test.rb.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-24"
+    readme: |
+      Git subprocesses — REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH in See TIED list; paragraph for :commit_range (strip, git log, --, errors, include_deleted/include_renamed, composition).
+    changelog: |
+      Unreleased Documentation / Added / Changed for README, git_commit_range_scope_test.rb, composition tests, git_commit_range_relative_paths_set! strip, TIED IMPL/Phase H, s11_phase_h_test.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-24"
+    summary: |
+      Project TIED YAML mirrored from treegrep/tied to stdd/tied (indexes + detail dirs); SUB-YAML on stdd; MCP tied_validate_consistency on workspace tied/ ok true.
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        IMPL detail file for IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH was previously corrupted by accidental multi-file yq merge; repaired to a single YAML document before consistency validation.
+      - |
+        SearchRoot loader initially used commit_range.to_s without strip — LEAP updated implementation to strip before start_with?("-") to match SearchRun.validate_git_scope! and REQ GIT_COMMIT_RANGE_RELATIVE_PATHS_SET.
+      - |
+        TIED MCP tied_config_get_base_path resolves to treegrep/tied; stdd/tied updates use filesystem copy after MCP mutations.
+    tied_stack_updates_required:
+      - None at closure; REQ/ARCH/IMPL aligned through S12–S13 for this slice.
+    record_status: |
+      CITDP written for TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH; SUB-YAML (yq -i -P) passed on checklist absolute path.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_checklist_required: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH.yaml
+    policy_note: |
+      citdp-policy.md not present in treegrep repo; CITDP stored under docs/citdp per [PROC-CITDP] step 8; not tied-yaml MCP index data.
+    sub_yaml: |
+      CALL SUB-YAML — yq -i -P /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH.yaml (exactly one path per invocation).

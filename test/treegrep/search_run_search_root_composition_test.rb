@@ -13,7 +13,7 @@ require_relative "../../lib/treegrep/search_match"
 # - VALIDATED_TRAVERSE_THIN_WRAPPER forwards include_hidden unchanged ([IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH])
 # - EACH_MATCHING_PATH_WITH_PERMISSION forwards include_extensions / exclude_extensions into traverse_for_search (same IMPL trio)
 # - traverse_for_search → SearchRun.validate_permission_behavior! at entry (TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE)
-# - traverse_for_search → SearchRun.validate_git_scope! at entry (TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE; [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [PROC-IMPL_CODE_TEST_SYNC] Phase G)
+# - traverse_for_search → SearchRun.validate_git_scope! at entry (TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE; [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [PROC-IMPL_CODE_TEST_SYNC] Phase G)
 # - traverse_for_search → search_find_each → directory_child_names_or_nil (LIST_DIRECTORY_ERRORS / DIRECTORY_CHILD_NAMES_OR_NIL; [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT])
 # - traverse_for_search → ensure_created_time_supported_if_needed! before closed-range validate and Find (TRAVERSE_FOR_SEARCH_ENSURE_CREATED)
 # - each_matching_path_after_validating_queries → SearchRun.match_transport_for_each_matching_path → traverse_for_search(permission_behavior: perm, unreadable_skipped: skipped) (EACH_MATCHING_PATH_WITH_PERMISSION)
@@ -381,6 +381,66 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
         Treegrep::SearchRun.define_singleton_method(:validate_git_scope!, orig)
       end
       assert_equal [[:specific_commit, ref, nil]], seen
+    end
+  end
+
+  # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]
+  # How: TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE — traverse_for_search forwards git_scope :commit_range, nil commit_ref, and commit_range string
+  #      to SearchRun.validate_git_scope! (same entry as specific_commit; Phase G trigger → kwargs; no UI).
+  def test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_commit_range_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      effective = File.realpath(tmpdir)
+      range = "main..feature"
+      seen = []
+      orig = Treegrep::SearchRun.method(:validate_git_scope!)
+      Treegrep::SearchRun.define_singleton_method(:validate_git_scope!) do |gs, commit_ref: nil, commit_range: nil|
+        seen << [gs, commit_ref, commit_range]
+        orig.call(gs, commit_ref: commit_ref, commit_range: commit_range)
+      end
+      begin
+        assert_raises(Treegrep::SearchRoot::NotAGitRepositoryError) do
+          Treegrep::SearchRoot.traverse_for_search(
+            effective,
+            git_scope: :commit_range,
+            commit_range: range
+          ) { |_| }
+        end
+      ensure
+        Treegrep::SearchRun.define_singleton_method(:validate_git_scope!, orig)
+      end
+      assert_equal [[:commit_range, nil, range]], seen
+    end
+  end
+
+  # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]
+  # How: TRAVERSE_FOR_SEARCH — after TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE, :commit_range branch calls GIT_COMMIT_RANGE_RELATIVE_PATHS_SET(root, STRIP(commit_range), ...) ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] PROCEDURE TRAVERSE_FOR_SEARCH); assert stub sees stripped commit_range (Phase G; no UI).
+  def test_traverse_for_search_passes_stripped_commit_range_to_git_commit_range_relative_paths_set_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    skip "git not available" unless git_available_for_composition?
+
+    Dir.mktmpdir do |tmpdir|
+      init_git_repo_for_composition!(tmpdir)
+      File.write(File.join(tmpdir, "x.rb"), "x\n")
+      assert system("git", "-C", tmpdir, "add", "x.rb"), "git add"
+      assert system("git", "-C", tmpdir, "commit", "-m", "init", "--no-verify", "-q"), "git commit"
+
+      effective = File.realpath(tmpdir)
+      captured = :not_called
+      orig = Treegrep::SearchRoot.method(:git_commit_range_relative_paths_set!)
+      Treegrep::SearchRoot.define_singleton_method(:git_commit_range_relative_paths_set!) do |search_root_expanded, commit_range, include_deleted: false, include_renamed: true|
+        captured = commit_range
+        orig.call(search_root_expanded, commit_range, include_deleted: include_deleted, include_renamed: include_renamed)
+      end
+      begin
+        Treegrep::SearchRoot.traverse_for_search(
+          effective,
+          git_scope: :commit_range,
+          commit_range: "  HEAD~0..HEAD  "
+        ) { |_| }
+      ensure
+        Treegrep::SearchRoot.define_singleton_method(:git_commit_range_relative_paths_set!, orig)
+      end
+
+      assert_equal "HEAD~0..HEAD", captured
     end
   end
 
