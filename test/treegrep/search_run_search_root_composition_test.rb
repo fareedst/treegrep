@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
+require "open3"
 require "minitest/autorun"
 require_relative "../../lib/treegrep/search_root"
+require_relative "../../lib/treegrep/search_match"
 
 # Composition bindings (Phase G [PROC-IMPL_CODE_TEST_SYNC]):
 # - count_matching_paths_after_validating_queries → each_matching_path_after_validating_queries with identical **kwargs (COUNT_MATCHING_TO_EACH_MATCHING_KWARGS_FORWARD; [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH])
@@ -14,6 +16,7 @@ require_relative "../../lib/treegrep/search_root"
 # - traverse_for_search → search_find_each → directory_child_names_or_nil (LIST_DIRECTORY_ERRORS / DIRECTORY_CHILD_NAMES_OR_NIL; [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT])
 # - traverse_for_search → ensure_created_time_supported_if_needed! before closed-range validate and Find (TRAVERSE_FOR_SEARCH_ENSURE_CREATED)
 # - each_matching_path_after_validating_queries → SearchRun.match_transport_for_each_matching_path → traverse_for_search(permission_behavior: perm, unreadable_skipped: skipped) (EACH_MATCHING_PATH_WITH_PERMISSION)
+# - EACH_MATCHING_BINDING_HISTORY_TRANSPORT: match_transport return tuple → path_matches_search_run?(history_content_source: history_content_for_match, commit_snapshot_ref: snapshot_ref, content_git_anchor_root: effective_root) ([IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH])
 # - after EACH_MATCHING_PATH_WITH_PERMISSION, same unreadable_skipped Array may be passed to SearchRun.format_text_search_output(unreadable_skipped:) with listing_lines from yields (plain-text pipeline binding FORMAT_TEXT_SEARCH_OUTPUT → FORMAT_UNREADABLE_FILE_WARNINGS)
 # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
 # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
@@ -519,5 +522,63 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
       assert_equal :silent_skip, tr_kw.first[:permission_behavior]
       assert_nil tr_kw.first[:unreadable_skipped]
     end
+  end
+
+  # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
+  # How: EACH_MATCHING_BINDING_HISTORY_TRANSPORT — git repo with one commit; each_matching_path_after_validating_queries calls real match_transport; stub PATH_MATCHES_SEARCH_RUN to record kwargs; assert history_content_source :commit_snapshot, commit_snapshot_ref == HEAD, content_git_anchor_root == effective_root (Phase G; no UI).
+  def test_each_matching_path_wires_history_snapshot_from_match_transport_to_path_matches_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+    skip "git not available" unless git_available_for_composition?
+
+    Dir.mktmpdir do |tmpdir|
+      init_git_repo_for_composition!(tmpdir)
+      File.write(File.join(tmpdir, "hello.txt"), "needle\n")
+      assert system("git", "-C", tmpdir, "add", "hello.txt"), "git add"
+      assert system("git", "-C", tmpdir, "commit", "-m", "first", "--no-verify", "-q"), "git commit"
+      head = `git -C #{tmpdir} rev-parse HEAD`.strip
+
+      effective = File.realpath(tmpdir)
+      pm_calls = []
+      orig_pm = Treegrep::SearchMatch.method(:path_matches_search_run?)
+      Treegrep::SearchMatch.define_singleton_method(:path_matches_search_run?) do |path, filename_query, content_query, match_logic: :and, filename_match_options: {}, content_match_options: {},
+                                                                                 permission_behavior: :fail_fast, unreadable_skipped: nil, history_content_source: nil,
+                                                                                 commit_snapshot_ref: nil, content_git_anchor_root: nil|
+        pm_calls << {
+          history_content_source: history_content_source,
+          commit_snapshot_ref: commit_snapshot_ref,
+          content_git_anchor_root: content_git_anchor_root,
+          permission_behavior: permission_behavior,
+          unreadable_skipped: unreadable_skipped
+        }
+        false
+      end
+      begin
+        Treegrep::SearchRoot.each_matching_path_after_validating_queries(
+          effective, "hello", "needle",
+          git_scope: :specific_commit,
+          commit_ref: head,
+          history_content_source: :commit_snapshot
+        ) { |_| }
+      ensure
+        Treegrep::SearchMatch.define_singleton_method(:path_matches_search_run?, orig_pm)
+      end
+
+      refute_empty pm_calls, "expected at least one path_matches call during traverse"
+      hit = pm_calls.find { |h| h[:history_content_source] == :commit_snapshot }
+      refute_nil hit, "expected :commit_snapshot in history_content_source"
+      assert_equal head, hit[:commit_snapshot_ref]
+      assert_equal effective.to_s, hit[:content_git_anchor_root].to_s
+      assert_equal :fail_fast, hit[:permission_behavior]
+    end
+  end
+
+  def git_available_for_composition?
+    _o, _e, st = Open3.capture3("git", "--version")
+    st.success?
+  end
+
+  def init_git_repo_for_composition!(root)
+    assert system({ "GIT_TERMINAL_PROMPT" => "0" }, "git", "-C", root, "init", "-q"), "git init failed"
+    assert system("git", "-C", root, "config", "user.email", "test@example.com"), "git config email"
+    assert system("git", "-C", root, "config", "user.name", "test"), "git config name"
   end
 end

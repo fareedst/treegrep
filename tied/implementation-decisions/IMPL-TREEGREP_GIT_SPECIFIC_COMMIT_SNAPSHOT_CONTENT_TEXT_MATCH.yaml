@@ -1,7 +1,7 @@
 IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH:
   name: Specific-commit snapshot content (implementation)
   status: Active
-  testability: unit
+  testability: integration
   module: Treegrep::SearchRun, Treegrep::SearchRoot, Treegrep::SearchMatch, Treegrep::ContentTextMatch
   cross_references:
     - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
@@ -26,8 +26,10 @@ IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH:
     # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]
     # Summary: VALIDATE_HISTORY_CONTENT_SOURCE allows :commit_snapshot only for :specific_commit; GIT_FILE_BLOB_AT_COMMIT; MATCHES_IN_BLOB ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]). :commit_range + :commit_snapshot is UnsupportedSearchRunOptionError per IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH.
 
-    # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]
-    # How: If source is :commit_snapshot and git_scope is :specific_commit — proceed; if :commit_range — RAISE UnsupportedSearchRunOptionError ([REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]); else RAISE InvalidSearchRunOptionError ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]).
+    # S11 E2E boundary: none — git cat-file / blob content paths are subprocess + filesystem testable in Minitest; no OS dialog or GUI ([PROC-IMPL_CODE_TEST_SYNC] Phase H).
+
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]
+    # How: nil or :working_tree_only → :working_tree_only; :commit_snapshot with :specific_commit → :commit_snapshot ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]); :commit_snapshot with :commit_range → UnsupportedSearchRunOptionError ([REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]); other :commit_snapshot git_scope → InvalidSearchRunOptionError ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]). Pass git_scope from validate_git_scope! when validating commit-based scopes ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]).
         FUNCTION VALIDATE_HISTORY_CONTENT_SOURCE(source, git_scope) -> Symbol:
           ...
 
@@ -40,3 +42,47 @@ IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH:
     # How: MATCHES_IN_STRING_BODY — same gates as file body over UTF-8-normalized lines ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]).
         FUNCTION MATCHES_IN_BLOB(blob, content_query, options):
           ...
+  s11_phase_h:
+    e2e_only: false
+    e2e_only_reason: N/A — no UI-only platform surface; snapshot validation and blob match logic are unit + composition ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+  traceability:
+    tests:
+      - test_validate_history_content_source_commit_snapshot_only_with_specific_commit_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - test_validate_history_content_source_commit_snapshot_rejects_non_commit_scopes_VALIDATE_HISTORY_CONTENT_SOURCE_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - test_each_matching_path_wires_history_snapshot_from_match_transport_to_path_matches_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+  code_locations:
+    files:
+      - path: lib/treegrep/search_run.rb
+        description: validate_history_content_source! :commit_snapshot branch; match_transport snapshot_ref ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH])
+      - path: lib/treegrep/search_root.rb
+        description: git_file_blob_at_commit! — GIT_FILE_BLOB_AT_COMMIT ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH])
+      - path: lib/treegrep/search_match.rb
+        description: content_hits_for_path commit_snapshot branch ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH])
+      - path: lib/treegrep/content_text_match.rb
+        description: matches_in_blob / matches_in_string_body ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH])
+  metadata:
+    last_updated:
+      date: "2026-03-23T12:00:00.000Z"
+      author: AI Agent
+      reason: S12 Phase I [PROC-AGENT_REQ_CHECKLIST] — traceability.tests, code_locations, s12_phase_i
+  s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    full_test_suite:
+      command: ruby -Itest -e "Dir.glob('test/**/*_test.rb').sort.each { |f| load f }"
+      runs: 399
+      failures: 0
+    lint:
+      ruby: ruby -c — Syntax OK
+    token_validation:
+      tied_validate_consistency: ok true
+    three_way_alignment:
+      verdict: GIT_FILE_BLOB_AT_COMMIT / MATCHES_IN_BLOB blocks align IMPL, search_run.rb, search_root.rb, search_match.rb, content_text_match.rb, search_run_test.rb
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      note: ContentTextMatch blob scan unit-tested; SearchRoot git cat-file path covered by git_specific_commit_scope_test.rb and related; snapshot validator unit-tested in search_run_test.rb.

@@ -11,13 +11,14 @@ IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH:
     - ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
     - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
     - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
   module: Treegrep::SearchRun
   public_api:
     - 'SearchRun.validate_git_scope!(git_scope, commit_ref: nil, commit_range: nil) — :commit_range requires non-empty commit_range'
     - SearchRun::MissingGitCommitRangeError
     - SearchRun::InvalidGitCommitRangeError
     - 'SearchRoot.traverse_for_search(..., git_scope: :commit_range, commit_range:, include_deleted: nil)'
-    - 'SearchRoot.git_commit_range_relative_paths_set!(root, commit_range, include_deleted: false)'
+    - 'SearchRoot.git_commit_range_relative_paths_set!(root, commit_range, include_deleted: false, include_renamed: true)'
   rationale:
     why: Keyword commit_range mirrors commit_ref; git log lists all paths touched in the range.
     benefits:
@@ -30,39 +31,38 @@ IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH:
       - lib/treegrep/search_root.rb — git_commit_range_relative_paths_set!, git_commit_paths_set_from_name_status_output, traverse/each_matching_path commit_range and include_deleted kwargs
   essence_pseudocode: |
     # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
-    # Summary: VALIDATE_GIT_SCOPE requires commit_range for :commit_range; GIT_COMMIT_RANGE_RELATIVE_PATHS_SET lists paths via git log --name-status and GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT; TRAVERSE_FOR_SEARCH gates membership ([REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
-
-    # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
-    # How: If git_scope is :commit_range and STRIP(commit_range) is empty — RAISE MissingGitCommitRangeError ([REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
-    FUNCTION VALIDATE_GIT_SCOPE(git_scope, commit_ref, commit_range):
-      ... existing branches ...
-      IF git_scope IS :commit_range THEN
-        IF STRIP(commit_range) IS EMPTY THEN RAISE MissingGitCommitRangeError END IF
-        RETURN :commit_range
-      END IF
+    # Summary: :commit_range — git log --name-status over rev range; GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT(include_deleted, include_renamed); InvalidGitCommitRangeError on log failure ([REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
 
     # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
-    # How: GIT_REPOSITORY_TOPLEVEL then git log --pretty=format: --name-status at top with user range; stderr on failure — RAISE InvalidGitCommitRangeError; GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]).
-    FUNCTION GIT_COMMIT_RANGE_RELATIVE_PATHS_SET(search_root_expanded, commit_range, include_deleted) -> (Set, toplevel_path):
+    # How: Empty STRIP(commit_range) → MissingGitCommitRangeError; full VALIDATE_GIT_SCOPE in hub IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH ([REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
+    BRANCH commit_range_validation:
+      IF git_scope IS :commit_range AND STRIP(commit_range) IS EMPTY THEN RAISE MissingGitCommitRangeError END IF
+
+    # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
+    # How: git -C top log --pretty=format: --name-status [-- commit_range_token] when range starts with "-"; non-success → InvalidGitCommitRangeError ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]).
+    FUNCTION GIT_COMMIT_RANGE_RELATIVE_PATHS_SET(search_root_expanded, commit_range, include_deleted, include_renamed) -> (Set, toplevel_path):
       top := GIT_REPOSITORY_TOPLEVEL(search_root_expanded)
-      CALL git log --pretty=format: --name-status (with -- before range if leading dash)
-      RETURN (GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT(out, include_deleted), top)
+      BUILD cmd := git -C top log --pretty=format: --name-status
+      IF commit_range string starts_with "-" THEN APPEND -- THEN APPEND range ELSE APPEND range END IF
+      CALL cmd
+      RAISE InvalidGitCommitRangeError ON git exit non-success
+      set := GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT(stdout, include_deleted, include_renamed)  # CALL IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      RETURN (set, top)
 
     # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
-    # How: Same path mapping as other Git scopes ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
-    FUNCTION GIT_PATH_RELATIVE_TO_TOPLEVEL(path, toplevel) -> string or nil:
-      ...
+    # How: Same as hub GIT_PATH_RELATIVE_TO_TOPLEVEL ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
+    FUNCTION GIT_PATH_RELATIVE_TO_TOPLEVEL(path, toplevel_expanded) -> string or nil:
+      (expand path and toplevel; relative_path_from; cleanpath; reject .. prefix; forward slashes; ArgumentError → nil)
 
     # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
-    # How: If commit_range_set — skip unless rel_git in set; then depth, extension, hidden, time per shared traverse composition ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
-    PROCEDURE TRAVERSE_FOR_SEARCH(..., git_scope: nil, commit_ref: nil, commit_range: nil, include_deleted: nil):
-      git_scope_n := VALIDATE_GIT_SCOPE(git_scope, commit_ref, commit_range)
-      IF git_scope_n IS :specific_commit OR git_scope_n IS :commit_range THEN include_deleted_flag := VALIDATE_INCLUDE_DELETED(include_deleted) ELSE include_deleted_flag := false END IF
+    # How: Hub TRAVERSE_FOR_SEARCH passes include_renamed_flag; fragment shows commit_range_set gate only ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
+    PROCEDURE TRAVERSE_FOR_SEARCH_commit_range_fragment(git_scope_n, root, commit_range, include_deleted_flag, include_renamed_flag):
       IF git_scope_n IS :commit_range THEN
-        (commit_range_set, git_toplevel) := GIT_COMMIT_RANGE_RELATIVE_PATHS_SET(root, STRIP(commit_range), include_deleted_flag)
+        (commit_range_set, git_toplevel) := GIT_COMMIT_RANGE_RELATIVE_PATHS_SET(root, STRIP(commit_range), include_deleted_flag, include_renamed_flag)
       END IF
       FOR each file path FROM walk:
-        IF file AND commit_range_set:
+        IF commit_range_set IS NOT nil THEN
           rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)
           CONTINUE IF rel_git IS nil OR NOT commit_range_set.contains(rel_git)
-        ...
+        END IF
+        APPLY subsequent traverse gates per hub

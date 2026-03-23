@@ -1,31 +1,54 @@
 IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
-  name: "Git staged-and-modified scope (implementation)"
-  status: "Active"
-  testability: "unit"
+  name: Git staged-and-modified scope (implementation)
+  status: Active
+  testability: unit
   cross_references:
-    - "ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
-    - "REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
-    - "ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
-    - "REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
-    - "IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
-    - "ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
-    - "REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
-    - "IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
-    - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
-    - "IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS"
-  module: "Treegrep::SearchRun"
+    - ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+  module: Treegrep::SearchRun
   public_api:
-    - "SearchRun.validate_git_scope!(git_scope) — :staged_and_modified branch"
-    - "SearchRoot.traverse_for_search(..., git_scope: :staged_and_modified)"
-    - "SearchRoot.git_staged_and_modified_relative_paths_set!(root)"
+    - SearchRun.validate_git_scope!(git_scope) — :staged_and_modified branch
+    - 'SearchRoot.traverse_for_search(..., git_scope: :staged_and_modified)'
+    - SearchRoot.git_staged_and_modified_relative_paths_set!(root)
   rationale:
-    why: "Reuse git_staged_relative_paths_set! and git_modified_unstaged_relative_paths_set! then union Sets for a single traversal gate."
+    why: Reuse git_staged_relative_paths_set! and git_modified_unstaged_relative_paths_set! then union Sets for a single traversal gate.
     benefits:
-      - "No duplicate path yields"
-      - "Aligns with REQ-TREEGREP_GIT_STAGED and REQ-TREEGREP_GIT_MODIFIED_UNSTAGED definitions"
+      - No duplicate path yields
+      - Aligns with REQ-TREEGREP_GIT_STAGED and REQ-TREEGREP_GIT_MODIFIED_UNSTAGED definitions
   implementation_approach:
-    summary: "validate_git_scope! returns :staged_and_modified. git_staged_and_modified_relative_paths_set! unions staged and WT-vs-index Sets. traverse_for_search uses staged_and_modified_set membership gate."
+    summary: validate_git_scope! returns :staged_and_modified. git_staged_and_modified_relative_paths_set! unions staged and WT-vs-index Sets. traverse_for_search uses staged_and_modified_set membership gate.
     details:
-      - "lib/treegrep/search_run.rb — validate_git_scope!, error message"
-      - "lib/treegrep/search_root.rb — git_staged_and_modified_relative_paths_set!, staged_and_modified_set gate"
-  essence_pseudocode: "# [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]\n# Summary: GIT_STAGED_AND_MODIFIED_RELATIVE_PATHS_SET = union of staged and modified-unstaged Sets; TRAVERSE_FOR_SEARCH gate requires membership ([REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]).\n\n# [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]\n# How: Compose GIT_STAGED_RELATIVE_PATHS_SET and GIT_MODIFIED_UNSTAGED_RELATIVE_PATHS_SET then set-union ([REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]).\nFUNCTION GIT_STAGED_AND_MODIFIED_RELATIVE_PATHS_SET(search_root_expanded) -> (Set, toplevel_path):\n  (staged_set, top) := GIT_STAGED_RELATIVE_PATHS_SET(search_root_expanded)\n  (wt_set, _) := GIT_MODIFIED_UNSTAGED_RELATIVE_PATHS_SET(search_root_expanded)\n  RETURN (staged_set UNION wt_set, top)\n\n# [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]\n# How: Same path mapping as other Git scopes ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).\nFUNCTION GIT_PATH_RELATIVE_TO_TOPLEVEL(path, toplevel) -> string or nil:\n  ...\n\n# [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]\n# How: If staged_and_modified_set — skip unless rel_git in set; then depth, extension, hidden, time ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS]).\nPROCEDURE TRAVERSE_FOR_SEARCH(..., git_scope: nil):\n  IF VALIDATE_GIT_SCOPE(git_scope) IS :staged_and_modified THEN\n    (staged_and_modified_set, git_toplevel) := GIT_STAGED_AND_MODIFIED_RELATIVE_PATHS_SET(root)\n  END IF\n  FOR each file path FROM walk:\n    IF staged_and_modified_set:\n      rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)\n      CONTINUE IF rel_git IS nil OR NOT staged_and_modified_set.contains(rel_git)\n    ...\n"
+      - lib/treegrep/search_run.rb — validate_git_scope!, error message
+      - lib/treegrep/search_root.rb — git_staged_and_modified_relative_paths_set!, staged_and_modified_set gate
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]
+    # Summary: Union staged_set and modified_unstaged_set; second GIT call uses same repo — toplevel from first call; any subprocess failure raises from callee ([REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]).
+
+    # [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]
+    # How: Order — staged first (defines top), then modified_unstaged; ignore duplicate toplevel from second call ([REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]).
+    FUNCTION GIT_STAGED_AND_MODIFIED_RELATIVE_PATHS_SET(search_root_expanded) -> (Set, toplevel_path):
+      (staged_set, top) := GIT_STAGED_RELATIVE_PATHS_SET(search_root_expanded)  # CALL IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      (wt_set, _) := GIT_MODIFIED_UNSTAGED_RELATIVE_PATHS_SET(search_root_expanded)  # CALL IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      RETURN (staged_set UNION wt_set, top)
+
+    # How: Same as hub GIT_PATH_RELATIVE_TO_TOPLEVEL ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
+    FUNCTION GIT_PATH_RELATIVE_TO_TOPLEVEL(path, toplevel_expanded) -> string or nil:
+      (same as hub IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH)
+
+    # How: Hub ELSIF selects union set; gate then non-git filters ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS]).
+    PROCEDURE TRAVERSE_FOR_SEARCH_staged_and_modified_fragment:
+      IF git_scope_n IS :staged_and_modified THEN (staged_and_modified_set, git_toplevel) := GIT_STAGED_AND_MODIFIED_RELATIVE_PATHS_SET(root) END IF
+      FOR each file path FROM walk:
+        IF staged_and_modified_set IS NOT nil THEN
+          rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)
+          CONTINUE IF rel_git IS nil OR NOT staged_and_modified_set.contains(rel_git)
+        END IF
+        APPLY subsequent gates per hub ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS])

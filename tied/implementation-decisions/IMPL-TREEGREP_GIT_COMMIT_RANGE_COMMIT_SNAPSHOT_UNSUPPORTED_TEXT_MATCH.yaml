@@ -1,7 +1,7 @@
 IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH:
   name: Commit-range + commit_snapshot unsupported (implementation)
   status: Active
-  testability: unit
+  testability: integration
   module: Treegrep::SearchRun
   cross_references:
     - ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
@@ -19,5 +19,46 @@ IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH:
     # [IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]
     # Summary: VALIDATE_HISTORY_CONTENT_SOURCE raises UnsupportedSearchRunOptionError for :commit_snapshot when git_scope is :commit_range ([REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]).
 
+    # S11 E2E boundary: none — typed option error is pure Ruby validation; unit-tested in search_run_test.rb; not e2e_only ([PROC-IMPL_CODE_TEST_SYNC] Phase H).
+
     # [IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]
-    # How: If source is :commit_snapshot and git_scope is :commit_range — RAISE UnsupportedSearchRunOptionError with explicit not-supported message ([REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]); :specific_commit continues to return :commit_snapshot per IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH.
+    # How: Branch inside VALIDATE_HISTORY_CONTENT_SOURCE (shared entry with IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH); if source is :commit_snapshot and git_scope is :commit_range — RAISE UnsupportedSearchRunOptionError ([REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]); :specific_commit returns :commit_snapshot per IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH (ordering: range check before generic invalid).
+    FUNCTION VALIDATE_HISTORY_CONTENT_SOURCE_commit_snapshot_vs_range(source, git_scope) -> Symbol:
+      IF source IS :commit_snapshot AND git_scope IS :commit_range THEN RAISE UnsupportedSearchRunOptionError END IF
+      DELEGATE remaining branches to IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH / IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+  s11_phase_h:
+    e2e_only: false
+    e2e_only_reason: N/A — no UI-only platform surface; unsupported-option branch is unit-testable ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+  traceability:
+    tests:
+      - test_validate_history_content_source_commit_snapshot_only_with_specific_commit_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - test_validate_history_content_source_commit_snapshot_rejects_non_commit_scopes_VALIDATE_HISTORY_CONTENT_SOURCE_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+  code_locations:
+    files:
+      - path: lib/treegrep/search_run.rb
+        description: validate_history_content_source! — :commit_snapshot + :commit_range → UnsupportedSearchRunOptionError ([REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH])
+  metadata:
+    last_updated:
+      date: "2026-03-23T12:00:00.000Z"
+      author: AI Agent
+      reason: S12 Phase I [PROC-AGENT_REQ_CHECKLIST] — traceability.tests, code_locations, s12_phase_i
+  s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    full_test_suite:
+      runs: 399
+      failures: 0
+    lint:
+      ruby: ruby -c — Syntax OK
+    token_validation:
+      tied_validate_consistency: ok true
+    three_way_alignment:
+      verdict: Unsupported branch aligns IMPL essence_pseudocode, validate_history_content_source! in search_run.rb, search_run_test.rb
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      note: Exception path validated in SearchRun unit tests only; no separate module.

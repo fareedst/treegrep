@@ -1,48 +1,163 @@
 IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
-  name: "Git tracked scope (implementation)"
-  status: "Active"
-  testability: "unit"
+  name: Git tracked scope (implementation)
+  status: Active
+  testability: unit
   cross_references:
-    - "ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
-    - "REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
-    - "ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH"
-    - "REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH"
-    - "IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH"
-    - "ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
-    - "REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
-    - "IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
-    - "ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
-    - "REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
-    - "IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
-    - "ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
-    - "REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
-    - "IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
-    - "ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
-    - "REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
-    - "IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
-    - "ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH"
-    - "REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH"
-    - "IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH"
-    - "ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH"
-    - "REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH"
-    - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH"
-  module: "Treegrep::SearchRun"
+    - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+  module: Treegrep::SearchRun
   public_api:
-    - "SearchRun.validate_git_scope!(git_scope, commit_ref: nil, commit_range: nil)"
-    - "SearchRun::InvalidGitScopeError"
-    - "SearchRun::MissingGitCommitRefError"
-    - "SearchRun::InvalidGitCommitRefError"
-    - "SearchRun::MissingGitCommitRangeError"
-    - "SearchRun::InvalidGitCommitRangeError"
-    - "SearchRun.validate_include_deleted!(include_deleted) — true/false/nil; used for :specific_commit and :commit_range only ([IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH])"
+    - 'SearchRun.validate_git_scope!(git_scope, commit_ref: nil, commit_range: nil)'
+    - SearchRun::InvalidGitScopeError
+    - SearchRun::MissingGitCommitRefError
+    - SearchRun::InvalidGitCommitRefError
+    - SearchRun::MissingGitCommitRangeError
+    - SearchRun::InvalidGitCommitRangeError
+    - SearchRun.validate_include_deleted!(include_deleted) — used for :specific_commit and :commit_range only ([IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH])
+    - SearchRun.validate_include_renamed!(include_renamed) — used for :specific_commit and :commit_range only ([IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH])
   rationale:
-    why: "Centralize git_scope validation in SearchRun; keep Git I/O and path mapping in SearchRoot next to traversal."
+    why: Centralize git_scope validation in SearchRun; keep Git I/O and path mapping in SearchRoot next to traversal.
     benefits:
-      - "Typed errors"
-      - "Composes with existing traverse kwargs"
+      - Typed errors
+      - Composes with existing traverse kwargs
   implementation_approach:
-    summary: "validate_git_scope!(git_scope, commit_ref: nil, commit_range: nil) returns nil for nil/:all, :tracked, :untracked ([REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]), :staged ([REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]), :modified_unstaged ([REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]), :staged_and_modified ([REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]), :specific_commit with non-empty commit_ref ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]), :commit_range with non-empty commit_range ([REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]), else InvalidGitScopeError or missing/invalid ref or range errors. validate_include_deleted! applies only when scope is :specific_commit or :commit_range ([IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]). traverse_for_search calls it; when :tracked, git_tracked_relative_paths_set! uses git_repository_toplevel! then git ls-files -z into a Set; when :untracked, git_untracked_relative_paths_set! uses ls-files --others --exclude-standard -z ([IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]); when :staged, git_staged_relative_paths_set! uses git diff --cached --name-only -z ([IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]); when :modified_unstaged, git_modified_unstaged_relative_paths_set! uses git diff --name-only -z ([IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]); when :staged_and_modified, git_staged_and_modified_relative_paths_set! unions those two Sets ([IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]); when :specific_commit, git_specific_commit_relative_paths_set! with include_deleted ([IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]); when :commit_range, git_commit_range_relative_paths_set! with include_deleted ([IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]). git_path_relative_to_toplevel maps each file path to repo-relative forward-slash form. each_matching_path_after_validating_queries and traverse_for_search_after_validating_queries forward git_scope, commit_ref, commit_range, and include_deleted."
+    summary: validate_git_scope! normalizes git_scope; validate_include_deleted! and validate_include_renamed! apply only for :specific_commit / :commit_range. traverse_for_search loads one path Set per scope via SearchRoot helpers; git_path_relative_to_toplevel gates each file after symlink-file skip; then depth, extension, hidden, time, permission gates ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
     details:
-      - "lib/treegrep/search_run.rb — validate_git_scope!, validate_include_deleted!, InvalidGitScopeError, MissingGitCommitRefError, InvalidGitCommitRefError, MissingGitCommitRangeError, InvalidGitCommitRangeError"
-      - "lib/treegrep/search_root.rb — NotAGitRepositoryError, git_repository_toplevel!, git_tracked_relative_paths_set!, git_untracked_relative_paths_set!, git_staged_relative_paths_set!, git_modified_unstaged_relative_paths_set!, git_staged_and_modified_relative_paths_set!, git_commit_paths_set_from_name_status_output, git_commit_range_relative_paths_set!, git_specific_commit_relative_paths_set!, git_path_relative_to_toplevel, traverse_for_search Git-scope gates, commit_ref, commit_range, include_deleted kwargs"
-  essence_pseudocode: "# [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]\n# Summary: VALIDATE_GIT_SCOPE in SearchRun; TRAVERSE_FOR_SEARCH loads tracked Set at toplevel when scope is :tracked; file gate skips non-tracked paths before depth/extension/hidden/time ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).\n\n# [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]\n# How: nil and :all → no Git filter; :tracked, :untracked, :staged, :modified_unstaged, :staged_and_modified, :specific_commit (with non-empty commit_ref), :commit_range (with non-empty commit_range) → normalized; else InvalidGitScopeError — maps to SearchRun.validate_git_scope! ([REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).\nFUNCTION VALIDATE_GIT_SCOPE(git_scope, commit_ref, commit_range):\n  IF git_scope IS nil OR :all THEN RETURN nil END IF\n  IF git_scope IS :tracked THEN RETURN :tracked END IF\n  IF git_scope IS :untracked THEN RETURN :untracked END IF\n  IF git_scope IS :staged THEN RETURN :staged END IF\n  IF git_scope IS :modified_unstaged THEN RETURN :modified_unstaged END IF\n  IF git_scope IS :staged_and_modified THEN RETURN :staged_and_modified END IF\n  IF git_scope IS :specific_commit THEN\n    RAISE MissingGitCommitRefError IF STRIP(commit_ref) IS EMPTY\n    RETURN :specific_commit\n  END IF\n  IF git_scope IS :commit_range THEN\n    RAISE MissingGitCommitRangeError IF STRIP(commit_range) IS EMPTY\n    RETURN :commit_range\n  END IF\n  RAISE InvalidGitScopeError\n\n# [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]\n# How: nil/false → false; true → true; else InvalidSearchRunOptionError — maps to SearchRun.validate_include_deleted!; only invoked from TRAVERSE when scope is :specific_commit or :commit_range.\nFUNCTION VALIDATE_INCLUDE_DELETED(include_deleted):\n  IF include_deleted IS nil OR false THEN RETURN false END IF\n  IF include_deleted IS true THEN RETURN true END IF\n  RAISE InvalidSearchRunOptionError\n\n# [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]\n# [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]\n# How: git_repository_toplevel! — Open3 git -C root rev-parse --show-toplevel; NotAGitRepositoryError on failure.\nFUNCTION GIT_REPOSITORY_TOPLEVEL(search_root_expanded) -> toplevel_path:\n  CALL git rev-parse --show-toplevel from search_root\n  RAISE NotAGitRepositoryError ON failure\n  RETURN expanded toplevel\n\n# [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]\n# How: GIT_REPOSITORY_TOPLEVEL then git -C toplevel ls-files -z; split \\0 into Set — maps to git_tracked_relative_paths_set!.\nFUNCTION GIT_TRACKED_RELATIVE_PATHS_SET(search_root_expanded) -> (Set, toplevel_path):\n  top := GIT_REPOSITORY_TOPLEVEL(search_root_expanded)\n  CALL git ls-files -z at top\n  RETURN (set of relative paths, top)\n\n# [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]\n# How: expand_path; Pathname#relative_path_from toplevel; reject .. prefix; forward slashes — maps to git_path_relative_to_toplevel.\nFUNCTION GIT_PATH_RELATIVE_TO_TOPLEVEL(path, toplevel) -> string or nil:\n  ...\n\n# [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]\n# How: After symlink file skip, if tracked_set non-nil, compute rel_git; next unless set includes rel_git; then existing min_depth, include_extensions, hidden, time gates — composition with subsequent traverse gates (further traverse kwargs per SearchRoot; see sibling IMPLs for depth, extensions, hidden, time).\nPROCEDURE TRAVERSE_FOR_SEARCH(..., git_scope: nil, commit_ref: nil, commit_range: nil, include_deleted: nil):\n  git_scope_n := VALIDATE_GIT_SCOPE(git_scope, commit_ref, commit_range)\n  IF git_scope_n IS :specific_commit OR git_scope_n IS :commit_range THEN include_deleted_flag := VALIDATE_INCLUDE_DELETED(include_deleted) ELSE include_deleted_flag := false END IF\n  IF git_scope_n IS :tracked THEN (tracked_set, git_toplevel) := GIT_TRACKED_RELATIVE_PATHS_SET(root) END IF\n  # [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]\n  # How: GIT_UNTRACKED_RELATIVE_PATHS_SET — see IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH.\n  IF git_scope_n IS :untracked THEN (untracked_set, git_toplevel) := GIT_UNTRACKED_RELATIVE_PATHS_SET(root) END IF\n  # [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]\n  IF git_scope_n IS :staged THEN (staged_set, git_toplevel) := GIT_STAGED_RELATIVE_PATHS_SET(root) END IF\n  # [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]\n  IF git_scope_n IS :modified_unstaged THEN (modified_unstaged_set, git_toplevel) := GIT_MODIFIED_UNSTAGED_RELATIVE_PATHS_SET(root) END IF\n  # [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]\n  IF git_scope_n IS :staged_and_modified THEN (staged_and_modified_set, git_toplevel) := GIT_STAGED_AND_MODIFIED_RELATIVE_PATHS_SET(root) END IF\n  # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]\n  IF git_scope_n IS :specific_commit THEN (specific_commit_set, git_toplevel) := GIT_SPECIFIC_COMMIT_RELATIVE_PATHS_SET(root, STRIP(commit_ref), include_deleted_flag) END IF\n  # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]\n  IF git_scope_n IS :commit_range THEN (commit_range_set, git_toplevel) := GIT_COMMIT_RANGE_RELATIVE_PATHS_SET(root, STRIP(commit_range), include_deleted_flag) END IF\n  FOR each file path FROM walk:\n    IF file AND tracked_set:\n      rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)\n      CONTINUE IF rel_git IS nil OR NOT tracked_set.contains(rel_git)\n    IF file AND untracked_set:\n      rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)\n      CONTINUE IF rel_git IS nil OR NOT untracked_set.contains(rel_git)\n    IF file AND staged_set:\n      rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)\n      CONTINUE IF rel_git IS nil OR NOT staged_set.contains(rel_git)\n    IF file AND modified_unstaged_set:\n      rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)\n      CONTINUE IF rel_git IS nil OR NOT modified_unstaged_set.contains(rel_git)\n    IF file AND staged_and_modified_set:\n      rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)\n      CONTINUE IF rel_git IS nil OR NOT staged_and_modified_set.contains(rel_git)\n    IF file AND specific_commit_set:\n      rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)\n      CONTINUE IF rel_git IS nil OR NOT specific_commit_set.contains(rel_git)\n    IF file AND commit_range_set:\n      rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)\n      CONTINUE IF rel_git IS nil OR NOT commit_range_set.contains(rel_git)\n    ... existing file gates ...\n    CALL match_callback(path)\n"
+      - lib/treegrep/search_run.rb — validate_git_scope!, validate_include_deleted!, validate_include_renamed!, error classes
+      - lib/treegrep/search_root.rb — git_* set builders, git_path_relative_to_toplevel, traverse_for_search Git gates and kwargs
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]
+    # Summary: Hub for VALIDATE_GIT_SCOPE, shared GIT_REPOSITORY_TOPLEVEL / GIT_PATH_RELATIVE_TO_TOPLEVEL, TRAVERSE_FOR_SEARCH Git gate ordering (elsif: at most one scope set); subprocess failures raise typed errors ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
+    # Composition: SearchRoot.traverse_for_search — after VALIDATE_GIT_SCOPE at most one scope *set is non-nil (mutually exclusive elsif); git_toplevel from that load; per-file git gate runs before depth/extension/hidden/time/permission ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS]). Shared data: rel_git string from GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel); pre: symlink file skip when follow_symlinks false; post: match_callback only if all gates pass.
+    # Cross-IMPL: Fragment IMPLs (untracked, staged, …) document scope-specific set builders; this hub owns the single TRAVERSE ordering and VALIDATE_GIT_SCOPE. VALIDATE_INCLUDE_DELETED / VALIDATE_INCLUDE_RENAMED mirror IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH and IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH — keep identical ([PROC-IMPL_CODE_TEST_SYNC]).
+    # How: Contract — INPUT git_scope, commit_ref, commit_range, include_*, effective_root, traverse kwargs, walk paths; OUTPUT normalized git_scope_n or RAISE; one (Set, toplevel_path) from scope builders; rel_git or nil; DATA exactly one *set after load; CONTROL git elsif then non-git gates.
+    # Contract:
+    # INPUT: git_scope, commit_ref, commit_range, include_deleted, include_renamed, effective_root, traverse kwargs, walk paths
+    # OUTPUT: normalized git_scope_n symbol or RAISE; (Set, toplevel_path) from scope builders; rel_git forward-slash string or nil
+    # DATA: tracked_set OR untracked_set OR … OR commit_range_set — exactly one non-nil after load (mutually exclusive elsif); git_toplevel from that load
+    # CONTROL: Git file gate uses elsif chain matching SearchRoot; after Git gate, depth/extension/hidden/time/permission (sibling IMPLs)
+
+    # How: Canonical VALIDATE_GIT_SCOPE — sibling IMPLs reference this block; do not duplicate branches ([REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
+    FUNCTION VALIDATE_GIT_SCOPE(git_scope, commit_ref, commit_range):
+      IF git_scope IS nil OR :all THEN RETURN nil END IF
+      IF git_scope IS :tracked THEN RETURN :tracked END IF
+      IF git_scope IS :untracked THEN RETURN :untracked END IF
+      IF git_scope IS :staged THEN RETURN :staged END IF
+      IF git_scope IS :modified_unstaged THEN RETURN :modified_unstaged END IF
+      IF git_scope IS :staged_and_modified THEN RETURN :staged_and_modified END IF
+      IF git_scope IS :specific_commit THEN
+        RAISE MissingGitCommitRefError IF STRIP(commit_ref) IS EMPTY
+        RETURN :specific_commit
+      END IF
+      IF git_scope IS :commit_range THEN
+        RAISE MissingGitCommitRangeError IF STRIP(commit_range) IS EMPTY
+        RETURN :commit_range
+      END IF
+      RAISE InvalidGitScopeError
+
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]
+    # How: Duplicate of IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH VALIDATE_INCLUDE_DELETED — must stay in sync ([PROC-IMPL_CODE_TEST_SYNC]).
+    FUNCTION VALIDATE_INCLUDE_DELETED(include_deleted):
+      IF include_deleted IS nil OR false THEN RETURN false END IF
+      IF include_deleted IS true THEN RETURN true END IF
+      RAISE InvalidSearchRunOptionError
+
+    # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH]
+    # How: Duplicate of IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH VALIDATE_INCLUDE_RENAMED — must stay in sync ([PROC-IMPL_CODE_TEST_SYNC]).
+    FUNCTION VALIDATE_INCLUDE_RENAMED(include_renamed):
+      IF include_renamed IS nil OR true THEN RETURN true END IF
+      IF include_renamed IS false THEN RETURN false END IF
+      RAISE InvalidSearchRunOptionError
+
+    # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]
+    # How: Shared GIT_REPOSITORY_TOPLEVEL — Open3 git -C search_root rev-parse --show-toplevel; empty or non-success → NotAGitRepositoryError; fragment IMPLs reference same algorithm ([IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]).
+    FUNCTION GIT_REPOSITORY_TOPLEVEL(search_root_expanded) -> toplevel_path:
+      CALL git -C search_root_expanded rev-parse --show-toplevel
+      RAISE NotAGitRepositoryError ON non-success OR empty stdout
+      RETURN File.expand_path(stdout stripped)
+
+    # How: ls-files -z at toplevel; non-success → NotAGitRepositoryError (e.g. git ls-files failed); split NUL into Set ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
+    FUNCTION GIT_TRACKED_RELATIVE_PATHS_SET(search_root_expanded) -> (Set, toplevel_path):
+      top := GIT_REPOSITORY_TOPLEVEL(search_root_expanded)
+      CALL git -C top ls-files -z
+      RAISE NotAGitRepositoryError ON git exit non-success
+      RETURN (split output by NUL to Set omitting empties, top)
+
+    # How: Expand path and toplevel; Pathname relative_path_from; cleanpath; if relative starts with ".." RETURN nil; normalize backslashes to "/"; ON ArgumentError RETURN nil ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
+    FUNCTION GIT_PATH_RELATIVE_TO_TOPLEVEL(path, toplevel_expanded) -> string or nil:
+      p := expand_path(path); top := expand_path(toplevel_expanded)
+      rel := pathname_relative_path_from(p, top).cleanpath as string
+      IF rel starts_with ".." THEN RETURN nil END IF
+      RETURN rel with backslashes replaced by "/"
+      ON ArgumentError RETURN nil
+
+    # How: After symlink file skip when follow_symlinks false: at most one scope set is non-nil — use ELSIF chain matching SearchRoot; CALL GIT_UNTRACKED_RELATIVE_PATHS_SET / GIT_STAGED_* / … only via the branch that matches git_scope_n (cross-IMPL fragments documented per scope IMPL).
+    PROCEDURE TRAVERSE_FOR_SEARCH(..., git_scope: nil, commit_ref: nil, commit_range: nil, include_deleted: nil, include_renamed: nil):
+      git_scope_n := VALIDATE_GIT_SCOPE(git_scope, commit_ref, commit_range)
+      IF git_scope_n IS :specific_commit OR git_scope_n IS :commit_range THEN
+        include_deleted_flag := VALIDATE_INCLUDE_DELETED(include_deleted)
+        include_renamed_flag := VALIDATE_INCLUDE_RENAMED(include_renamed)
+      ELSE
+        include_deleted_flag := false
+        include_renamed_flag := false
+      END IF
+      IF git_scope_n IS :tracked THEN (tracked_set, git_toplevel) := GIT_TRACKED_RELATIVE_PATHS_SET(root)
+      ELSE IF git_scope_n IS :untracked THEN (untracked_set, git_toplevel) := GIT_UNTRACKED_RELATIVE_PATHS_SET(root)
+      ELSE IF git_scope_n IS :staged THEN (staged_set, git_toplevel) := GIT_STAGED_RELATIVE_PATHS_SET(root)
+      ELSE IF git_scope_n IS :modified_unstaged THEN (modified_unstaged_set, git_toplevel) := GIT_MODIFIED_UNSTAGED_RELATIVE_PATHS_SET(root)
+      ELSE IF git_scope_n IS :staged_and_modified THEN (staged_and_modified_set, git_toplevel) := GIT_STAGED_AND_MODIFIED_RELATIVE_PATHS_SET(root)
+      ELSE IF git_scope_n IS :specific_commit THEN (specific_commit_set, git_toplevel) := GIT_SPECIFIC_COMMIT_RELATIVE_PATHS_SET(root, STRIP(commit_ref), include_deleted_flag, include_renamed_flag)
+      ELSE IF git_scope_n IS :commit_range THEN (commit_range_set, git_toplevel) := GIT_COMMIT_RANGE_RELATIVE_PATHS_SET(root, STRIP(commit_range), include_deleted_flag, include_renamed_flag)
+      END IF
+      FOR each path FROM depth_first_walk(effective_root):
+        IF directory THEN prune dirs per exclude/hidden rules END IF
+        IF NOT regular file THEN CONTINUE END IF
+        IF NOT follow_symlinks AND path is symlink file THEN CONTINUE END IF
+        IF tracked_set IS NOT nil THEN
+          rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)
+          CONTINUE IF rel_git IS nil OR NOT tracked_set.contains(rel_git)
+        ELSE IF untracked_set IS NOT nil THEN
+          rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)
+          CONTINUE IF rel_git IS nil OR NOT untracked_set.contains(rel_git)
+        ELSE IF staged_set IS NOT nil THEN
+          rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)
+          CONTINUE IF rel_git IS nil OR NOT staged_set.contains(rel_git)
+        ELSE IF modified_unstaged_set IS NOT nil THEN
+          rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)
+          CONTINUE IF rel_git IS nil OR NOT modified_unstaged_set.contains(rel_git)
+        ELSE IF staged_and_modified_set IS NOT nil THEN
+          rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)
+          CONTINUE IF rel_git IS nil OR NOT staged_and_modified_set.contains(rel_git)
+        ELSE IF specific_commit_set IS NOT nil THEN
+          rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)
+          CONTINUE IF rel_git IS nil OR NOT specific_commit_set.contains(rel_git)
+        ELSE IF commit_range_set IS NOT nil THEN
+          rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)
+          CONTINUE IF rel_git IS nil OR NOT commit_range_set.contains(rel_git)
+        END IF
+        APPLY min_depth, max_depth, include_extensions, exclude_extensions, hidden, time_bounds, permission_behavior per sibling IMPLs
+        CALL match_callback(path)

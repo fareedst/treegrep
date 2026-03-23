@@ -1,26 +1,55 @@
 IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
-  name: "Git staged scope (implementation)"
-  status: "Active"
-  testability: "unit"
+  name: Git staged scope (implementation)
+  status: Active
+  testability: unit
   cross_references:
-    - "ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
-    - "REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
-    - "ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
-    - "REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
-    - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
-    - "IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS"
-  module: "Treegrep::SearchRun"
+    - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+  module: Treegrep::SearchRun
   public_api:
-    - "SearchRun.validate_git_scope!(git_scope) — :staged branch"
-    - "SearchRoot.traverse_for_search(..., git_scope: :staged)"
+    - SearchRun.validate_git_scope!(git_scope) — :staged branch
+    - 'SearchRoot.traverse_for_search(..., git_scope: :staged)'
   rationale:
-    why: "Reuse git diff --cached for authoritative staged path set."
+    why: Reuse git diff --cached for authoritative staged path set.
     benefits:
-      - "Matches git status semantics for staged files"
-      - "No diff body parsing"
+      - Matches git status semantics for staged files
+      - No diff body parsing
   implementation_approach:
-    summary: "validate_git_scope! returns :staged. git_staged_relative_paths_set! uses git_repository_toplevel! then git diff --cached --name-only -z. traverse_for_search file branch requires rel_git in staged_set."
+    summary: validate_git_scope! returns :staged. git_staged_relative_paths_set! uses git_repository_toplevel! then git diff --cached --name-only -z. traverse_for_search file branch requires rel_git in staged_set.
     details:
-      - "lib/treegrep/search_run.rb — validate_git_scope!, error message"
-      - "lib/treegrep/search_root.rb — git_staged_relative_paths_set!, staged_set gate"
-  essence_pseudocode: "# [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]\n# Summary: GIT_STAGED_RELATIVE_PATHS_SET from git diff --cached --name-only; TRAVERSE_FOR_SEARCH requires membership before other gates ([REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]).\n\n# [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]\n# How: GIT_REPOSITORY_TOPLEVEL then git -C top diff --cached --name-only -z → Set ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).\nFUNCTION GIT_STAGED_RELATIVE_PATHS_SET(search_root_expanded) -> (Set, toplevel_path):\n  top := GIT_REPOSITORY_TOPLEVEL(search_root_expanded)\n  CALL git -C top diff --cached --name-only -z\n  RETURN (set of relative paths, top)\n\n# [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]\n# How: Same path mapping as other Git scopes ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).\nFUNCTION GIT_PATH_RELATIVE_TO_TOPLEVEL(path, toplevel) -> string or nil:\n  ...\n\n# [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]\n# How: If staged_set — skip unless rel_git in set; then depth, extension, hidden, time ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS]).\nPROCEDURE TRAVERSE_FOR_SEARCH(..., git_scope: nil):\n  IF VALIDATE_GIT_SCOPE(git_scope) IS :staged THEN\n    (staged_set, git_toplevel) := GIT_STAGED_RELATIVE_PATHS_SET(root)\n  END IF\n  FOR each file path FROM walk:\n    IF staged_set:\n      rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)\n      CONTINUE IF rel_git IS nil OR NOT staged_set.contains(rel_git)\n    ...\n"
+      - lib/treegrep/search_run.rb — validate_git_scope!, error message
+      - lib/treegrep/search_root.rb — git_staged_relative_paths_set!, staged_set gate
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]
+    # Summary: GIT_STAGED_RELATIVE_PATHS_SET from diff --cached --name-only -z; RAISE NotAGitRepositoryError on git failure; gate before other traverse filters ([REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]).
+
+    # [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]
+    # How: Canonical GIT_REPOSITORY_TOPLEVEL — hub IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
+    FUNCTION GIT_REPOSITORY_TOPLEVEL(search_root_expanded) -> toplevel_path:
+      (see hub IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH)
+
+    # How: diff --cached --name-only -z at repo toplevel; non-success → NotAGitRepositoryError; NUL-split to Set ([REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]).
+    FUNCTION GIT_STAGED_RELATIVE_PATHS_SET(search_root_expanded) -> (Set, toplevel_path):
+      top := GIT_REPOSITORY_TOPLEVEL(search_root_expanded)
+      CALL git -C top diff --cached --name-only -z
+      RAISE NotAGitRepositoryError ON git exit non-success
+      RETURN (split NUL to Set omitting empties, top)
+
+    # [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]
+    # How: Same as hub GIT_PATH_RELATIVE_TO_TOPLEVEL ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
+    FUNCTION GIT_PATH_RELATIVE_TO_TOPLEVEL(path, toplevel_expanded) -> string or nil:
+      (expand path and toplevel; relative_path_from; cleanpath; reject .. prefix; forward slashes; ArgumentError → nil)
+
+    # How: Hub ELSIF selects staged_set; gate rel_git ∈ staged_set then depth/extension/hidden/time ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS]).
+    PROCEDURE TRAVERSE_FOR_SEARCH_staged_fragment:
+      IF git_scope_n IS :staged THEN (staged_set, git_toplevel) := GIT_STAGED_RELATIVE_PATHS_SET(root) END IF
+      FOR each file path FROM walk:
+        IF staged_set IS NOT nil THEN
+          rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)
+          CONTINUE IF rel_git IS nil OR NOT staged_set.contains(rel_git)
+        END IF
+        APPLY subsequent gates per hub ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS])
