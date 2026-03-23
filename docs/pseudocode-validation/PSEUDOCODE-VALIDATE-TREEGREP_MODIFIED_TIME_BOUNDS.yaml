@@ -14,13 +14,13 @@ detail_paths:
   - tied/implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_RANGE.yaml
   - tied/implementation-decisions/IMPL-TREEGREP_CREATED_TIME_BOUNDS.yaml
   - tied/implementation-decisions/IMPL-TREEGREP_DATE_ONLY_TIME_BOUND.yaml
-validated_at: "2026-03-22T23:45:00Z"
+validated_at: "2026-03-23T18:00:00Z"
 method: manual
 sub_pseudocode_validate:
-  invoked_at: "2026-03-22T23:45:00Z"
+  invoked_at: "2026-03-23T18:00:00Z"
   proc_token: PROC-PSEUDOCODE_VALIDATION
   checklist: tied/docs/pseudocode-validation-checklist.yaml
-  tied_validate_consistency: ok true (MCP, include_pseudocode true, 2026-03-22 S06.5a)
+  tied_validate_consistency: ok true (MCP, include_pseudocode true, 2026-03-23 SUB-PSEUDOCODE-VALIDATE)
   evidence_tests_all_green: true
 s06_5a_session:
   checklist_path: tied/docs/pseudocode-validation-checklist.yaml
@@ -54,10 +54,12 @@ evidence_commands:
   - ruby -Ilib:test test/treegrep/search_root_modified_time_range_test.rb
   - ruby -Ilib:test test/treegrep/search_root_date_only_time_bound_test.rb
   - ruby -Ilib:test test/treegrep/search_root_created_time_bounds_test.rb
-  - tied_validate_consistency (MCP, include_pseudocode true) — ok true 2026-03-22 S06.5a
+  - tied_validate_consistency (MCP, include_pseudocode true) — ok true 2026-03-23 SUB-PSEUDOCODE-VALIDATE
 minimum_gating:
   status: satisfied
-  notes: Required checklist items pass or waived per tailoring; no unresolved [REQ-*]/[IMPL-*] symbols in essence_pseudocode per MCP consistency (ref_issues empty for scoped IMPLs).
+  notes: |
+    Required checklist items pass or waived per tailoring (TEST-UNIT/TEST-INT N/A for inline YAML test blocks);
+    no unresolved [REQ-*]/[IMPL-*] symbols in essence_pseudocode per MCP tied_validate_consistency (ok true).
 findings:
   - id: PARSE-001
     category: parsing
@@ -141,7 +143,7 @@ findings:
   - id: COVER-001
     category: behavioral_coverage
     severity: pass
-    location: evidence_commands (all green; SUB-PSEUDOCODE-VALIDATE re-run 2026-03-23T17:00:00Z)
+    location: evidence_commands (all green; SUB-PSEUDOCODE-VALIDATE re-run 2026-03-23T18:00:00Z)
     note: Success paths for upper/lower/range/date-only/created bounds covered.
   - id: COVER-002
     category: behavioral_coverage
