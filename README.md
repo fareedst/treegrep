@@ -189,6 +189,13 @@ If `process_cwd` names an **existing path that is not a directory** (for example
 
 `attach_summary_search_root` stores the display string under `run_summary["effective_search_root"]` (a `Hash`-like object is expected).
 
+### Session summary content (`build_session_summary_content`)
+
+`Treegrep::SearchRun.build_session_summary_content` builds a string-keyed `Hash` of effective search settings for merging into JSON/YAML run summaries (see TIED **`REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH`**).
+
+- **`filename_match_options`** and **`content_match_options`** must be **`nil`**, omitted, or a **`Hash`**. The internal serializer **`Treegrep::SearchRun.session_summary_serialize_options_map(opts)`** accepts only **`nil`** (empty map) or a **`Hash`**; any other **`opts`** raises **`TypeError`**. Symbol keys become strings; **`Regexp`** values become **`#source`** strings; booleans pass through.
+- Normal call sites pass **`{}`** or omit these kwargs; passing a non-hash truthy value (for example an empty **`String`**) is invalid and now fails fast instead of being treated as an empty map.
+
 ### Directory exclusion during traversal
 
 `traverse_for_search` and callers that forward the same keywords — including `traverse_for_search_after_validating_queries`, `each_matching_path_after_validating_queries`, and `count_matching_paths_after_validating_queries` — support optional directory pruning before file callbacks:
@@ -278,6 +285,7 @@ ruby -Ilib:test test/treegrep/search_root_include_extensions_test.rb
 ruby -Ilib:test test/treegrep/search_root_exclude_extensions_test.rb
 ruby -Ilib:test test/treegrep/search_root_hidden_files_test.rb
 ruby -Ilib:test test/treegrep/session_summary_pipeline_composition_test.rb
+ruby -Ilib:test test/treegrep/session_summary_content_test.rb
 ruby -Ilib:test test/treegrep/search_run_validate_pipeline_contract_test.rb
 ruby -Ilib:test test/treegrep/search_match_test.rb
 ruby -Ilib:test test/treegrep/search_match_composition_test.rb

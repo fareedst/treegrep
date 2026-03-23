@@ -616,7 +616,8 @@ module Treegrep
     end
 
     # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
-    # How: Caller merges into run_summary after a successful search; omits unset optional sections; warning_count only if > 0 ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
+    # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+    # How: Caller merges into run_summary after a successful search; omits unset optional sections; warning_count only if > 0 ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]). permission_behavior :silent_skip — never emit warning_count (no reporting of skipped paths [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]).
     # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
     # How: COMPOSITION_PIPELINE_SESSION_SUMMARY — after SearchRoot.each_matching_path_after_validating_queries, pass the same filename_query, content_query, match_logic, and matcher option hashes; match_count must equal collected path count ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
     def build_session_summary_content(effective_root, filename_query, content_query, match_count:, warning_count: nil, **kwargs)
@@ -651,7 +652,13 @@ module Treegrep
       history_content_source = kw[:history_content_source]
 
       perm = validate_permission_behavior!(permission_behavior)
-      warns = warning_count.nil? ? Array(unreadable_skipped).size : Integer(warning_count)
+      warns = if perm == :silent_skip
+                0
+              elsif warning_count.nil?
+                Array(unreadable_skipped).size
+              else
+                Integer(warning_count)
+              end
 
       out = {
         "effective_search_root" => effective_root.to_s,
@@ -733,9 +740,11 @@ module Treegrep
     end
 
     # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
-    # How: SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP — string keys via transform_keys; values via transform_values (Symbol→string; booleans; Regexp→source; else pass-through) ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
+    # How: SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP — opts must be nil or a Hash (Map CONTRACT); non-Hash raises TypeError; string keys via transform_keys; values via transform_values (Symbol→string; booleans; Regexp→source; else pass-through) ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
     def session_summary_serialize_options_map(opts)
-      return {} if opts.nil? || opts.empty?
+      return {} if opts.nil?
+      raise TypeError, "options map must be a Hash or nil" unless opts.is_a?(Hash)
+      return {} if opts.empty?
 
       opts.transform_keys(&:to_s).transform_values do |v|
         case v

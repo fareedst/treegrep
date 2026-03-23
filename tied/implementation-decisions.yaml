@@ -1008,20 +1008,24 @@ IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
   cross_references:
     - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
     - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
     - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
     - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
   detail_file: implementation-decisions/IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T18:40:00.000Z"
+      date: "2026-03-24"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] IMPL index sync — REQ/ARCH indexes + detail traceability.tests aligned ([PROC-TIED_DEV_CYCLE] 8-9)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] — index traceability + code_locations for SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP TypeError contract ([PROC-TIED_DEV_CYCLE])
   public_api:
     - SearchRun.build_session_summary_content
     - SearchRun.session_summary_serialize_options_map
   implementation_approach:
-    summary: build_session_summary_content copies kwargs, pulls sort_results/absolute_paths/output_mode for output_options, validates permission_behavior via validate_permission_behavior!, computes warns from warning_count or unreadable_skipped size, builds nested Hash with string keys; omits empty optional sections ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
+    summary: build_session_summary_content copies kwargs, pulls sort_results/absolute_paths/output_mode for output_options, validates permission_behavior via validate_permission_behavior! (chains FAIL alias then WARN validator [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]), computes warns from warning_count or unreadable_skipped size except perm silent_skip forces warns=0 ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]), builds nested Hash with string keys; omits empty optional sections.
     details:
       - lib/treegrep/search_run.rb — build_session_summary_content; session_summary_serialize_options_map; validate_permission_behavior!; name_query_active?; content_query_active?
       - REQ-MODULE_VALIDATION — unit session_summary_content_test.rb + composition session_summary_pipeline_composition_test.rb ([PROC-AGENT_REQ_CHECKLIST] S12).
@@ -1031,11 +1035,13 @@ IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
       - test_summary_omits_unset_optional_sections_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_warning_count_when_warnings_present_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_warning_count_from_unreadable_skipped_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_silent_skip_omits_warning_count_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
       - test_summary_path_filters_and_time_bounds_when_set_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_output_options_sort_absolute_output_mode_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_invalid_permission_behavior_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_non_integer_warning_count_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_filename_match_options_regexp_value_serializes_to_source_string_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP_raises_type_error_when_opts_not_hash_or_nil_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_pipeline_name_only_then_summary_aligns_flags_count_and_options_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_pipeline_dual_query_match_logic_forwarded_into_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_pipeline_exclude_dir_relative_path_regexes_align_paths_and_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
@@ -1053,7 +1059,7 @@ IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
         description: BUILD_SESSION_SUMMARY_CONTENT ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH])
       - name: session_summary_serialize_options_map
         file: lib/treegrep/search_run.rb
-        description: SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP
+        description: SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP — nil or Hash only; TypeError on non-Hash opts ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH])
   related_decisions:
     depends_on: []
     composed_with:

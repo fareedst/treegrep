@@ -108,6 +108,25 @@ class SessionSummaryContentTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
+  # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+  # How: silent_skip — summary must not report warning_count even if unreadable_skipped is mistakenly populated ([REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]).
+  def test_summary_silent_skip_omits_warning_count_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      effective = Treegrep::SearchRoot.effective_search_root("", File.realpath(tmpdir))
+      sum = Treegrep::SearchRun.build_session_summary_content(
+        effective, "a", "x",
+        match_count: 1,
+        permission_behavior: :silent_skip,
+        unreadable_skipped: ["/tmp/should_not_report"],
+        filename_match_options: { regex: false, smart_case: false },
+        content_match_options: { regex: false, smart_case: false }
+      )
+      assert_equal "silent_skip", sum["permission_behavior"]
+      refute sum.key?("warning_count")
+    end
+  end
+
+  # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
   # How: Step 3 failure path — invalid permission_behavior raises InvalidPermissionBehaviorError ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
   def test_summary_invalid_permission_behavior_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
@@ -136,6 +155,15 @@ class SessionSummaryContentTest < Minitest::Test
           filename_match_options: { regex: false, smart_case: false }
         )
       end
+    end
+  end
+
+  # --- Group: SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP (FUNCTION in IMPL essence_pseudocode) ---
+  # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
+  # How: INPUT is a Map (Hash) or nil per CONTRACT; non-Map opts must not be treated as an empty Map — callers must get TypeError, not silent {} ([PROC-IMPL_CODE_TEST_SYNC] S09.RED).
+  def test_SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP_raises_type_error_when_opts_not_hash_or_nil_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    assert_raises(TypeError) do
+      Treegrep::SearchRun.session_summary_serialize_options_map("")
     end
   end
 

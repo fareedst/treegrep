@@ -1,21 +1,21 @@
 IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
-  name: "Permission fail (strict) — :fail alias"
-  status: "Active"
-  testability: "integration"
-  test_coverage_note: "Shared with IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH strict path; chmod tests may skip on root."
+  name: Permission fail (strict) — :fail alias
+  status: Active
+  testability: integration
+  test_coverage_note: Shared with IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH strict path; chmod tests may skip on root.
   cross_references:
-    - "REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
-    - "ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
-    - "IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
-    - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
-    - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
-    - "IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT"
+    - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    - ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
   rationale:
-    why: "Expose spec name :fail without duplicating strict logic."
+    why: Expose spec name :fail without duplicating strict logic.
     problems_solved:
-      - "API mismatch between spec and :fail_fast identifier"
+      - API mismatch between spec and :fail_fast identifier
     benefits:
-      - "Single canonical :fail_fast after validation"
+      - Single canonical :fail_fast after validation
   implementation_approach:
     summary: |
       Treegrep::SearchRun.normalize_permission_behavior maps :fail → :fail_fast.
@@ -23,10 +23,75 @@ IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
       read_permission_failure_soft? uses normalize_permission_behavior so :fail is never soft.
       Downstream traverse and matches_in_file behavior unchanged from pre-alias strict mode.
     details:
-      - "lib/treegrep/search_run.rb"
+      - lib/treegrep/search_run.rb
+  code_locations:
+    files:
+      - path: lib/treegrep/search_run.rb
+        description: normalize_permission_behavior (:fail → :fail_fast); validate_permission_behavior!; read_permission_failure_soft? ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH])
+    functions:
+      - name: normalize_permission_behavior
+        file: lib/treegrep/search_run.rb
+        description: NORMALIZE_PERMISSION_FAIL_ALIAS ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH])
+  traceability:
+    tests:
+      - test_normalize_permission_behavior_fail_to_fail_fast_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - test_permission_fail_raises_when_secret_encountered_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - test_permission_fail_stops_after_first_unreadable_after_a_yield_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - test_permission_fail_only_readable_succeeds_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
   essence_pseudocode: |
     # [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
     # Summary: NORMALIZE_PERMISSION_BEHAVIOR maps :fail to fail_fast so the first EACCES/EPERM still RAISEs and enumeration stops ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]).
+    # How: S11 E2E boundary: none — library Ruby + Minitest only; :fail alias has no native GUI surface; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
 
-    # [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
-    # How: INPUT :fail → OUTPUT same canonical symbol as :fail_fast — maps to SearchRun.normalize_permission_behavior / validate_permission_behavior!.
+    # [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+    # How: CONTRACT — thin alias IMPL; CONTROL ensures :fail normalizes before READ_PERMISSION_FAILURE_SOFT? ([IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]); full validator body is FUNCTION VALIDATE_PERMISSION_BEHAVIOR in [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH].
+    CONTRACT NORMALIZE_PERMISSION_FAIL_ALIAS:
+      INPUT: permission_behavior (Symbol or nil from caller API; may be :fail)
+      OUTPUT: Canonical strict policy symbol :fail_fast when input is :fail; otherwise pass-through to same normalization as WARN IMPL
+      CONTROL: :fail MUST normalize before any READ_PERMISSION_FAILURE_SOFT? check so alias never enables soft skip ([IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH])
+
+    # [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # How: Maps to SearchRun.normalize_permission_behavior — :fail → :fail_fast branch then remaining branches in SearchRun (shared with FUNCTION VALIDATE_PERMISSION_BEHAVIOR [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]); validate_permission_behavior! accepts :fail and returns :fail_fast.
+    FUNCTION NORMALIZE_PERMISSION_FAIL_ALIAS(permission_behavior) -> symbol:
+      IF permission_behavior IS fail THEN RETURN fail_fast END IF
+      ELSE apply remaining normalize_permission_behavior branches in SearchRun ([IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH])
+    END FUNCTION
+  s11_phase_h:
+    process_tokens:
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-AGENT_REQ_CHECKLIST
+    ui_only_behavior_identified: false
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; :fail → :fail_fast normalization is library Ruby in SearchRun, exercised from Minitest ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    composition_authoritative_for_bindings: true
+    composition_tests:
+      - test/treegrep/permission_warn_continue_test.rb
+    phase_h_tests:
+      - test/treegrep/s11_phase_h_test.rb
+  s12_phase_i:
+    full_test_suite:
+      method: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      runs: 395
+      assertions: 1498
+      failures: 0
+      skips: 9
+      recorded_at: "2026-03-24"
+    lint:
+      ruby: ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep — Syntax OK; no project .rubocop.yml
+      tied_yaml: SUB-YAML yq -i -P on tied/implementation-decisions/IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH.yaml ([PROC-YAML_EDIT_LOOP])
+    token_validation:
+      tied_validate_consistency: ok true — MCP tied_validate_consistency include_pseudocode true ([PROC-TOKEN_VALIDATION])
+    three_way_alignment:
+      verdict: NORMALIZE_PERMISSION_FAIL_ALIAS token set aligns across essence_pseudocode, permission_warn_continue_test.rb + s11_phase_h_test.rb, and SearchRun.normalize_permission_behavior / validate_permission_behavior! in search_run.rb; e2e_only false with named N/A platform constraint in s11_phase_h ([PROC-IMPL_CODE_TEST_SYNC] Phase I).
+      e2e_only_blocks: none; s11_phase_h documents e2e_only false and e2e_only_reason
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      note: Permission :fail alias — unit/integration in permission_warn_continue_test.rb (strict traverse + normalize); shared SearchRun with WARN/SILENT; Phase H YAML audit includes this IMPL; no UI-only surface.
+  metadata:
+    last_updated:
+      date: "2026-03-24"
+      author: AI Agent
+      reason: S12 [PROC-AGENT_REQ_CHECKLIST] Phase I — code_locations, traceability.tests, s12_phase_i; S11 Phase H parity retained ([PROC-IMPL_CODE_TEST_SYNC])

@@ -40,12 +40,11 @@ IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH:
     # Summary: SILENT_SKIP uses the same soft-read rescues as WARN for EACCES/EPERM but never APPENDs to unreadable_skipped; FORMAT_UNREADABLE_FILE_WARNINGS stays absent when the collector is empty.
     # How: S11 E2E boundary: none — library Ruby + Minitest only; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
 
-    # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
-    # How: Contract — INPUT: permission_behavior, path, content_query/options as in WARN flow, optional unreadable_skipped collector. OUTPUT: soft modes skip without raising; unreadable_sentinel for content soft read; no APPEND unless warn_and_continue. DATA: same unreadable_sentinel as [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]. CONTROL: synchronous.
-    # How: Composition / collision — composed_with [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]; FORMAT_UNREADABLE_FILE_WARNINGS, EACH_MATCHING_PATH_WITH_PERMISSION, and TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE are normative in WARN essence; this IMPL documents silent_skip deltas and READ_PERMISSION_FAILURE_SOFT? only.
-
     # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
-    # How: validate_permission_behavior! accepts silent_skip alongside fail_fast and warn_and_continue; else InvalidPermissionBehaviorError — shared SearchRun.validate_permission_behavior! implements both REQs.
+    # How: CONTRACT + composition — INPUT/OUTPUT/DATA/CONTROL mirror WARN flow for soft reads; OUTPUT never APPENDs on silent_skip; DATA shares unreadable_sentinel with [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]. ORDER: WARN essence owns FORMAT_UNREADABLE_FILE_WARNINGS, EACH_MATCHING_PATH_WITH_PERMISSION, TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE; this IMPL documents silent_skip deltas, READ_PERMISSION_FAILURE_SOFT?, and TRAVERSE_FILE_TIME_GATE_WITH_SILENT_SKIP naming only ([PROC-IMPL_PSEUDOCODE_TOKENS]).
+
+    # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
+    # How: Documentary slice of shared SearchRun.validate_permission_behavior! — production chains CALL NORMALIZE_PERMISSION_FAIL_ALIAS ([IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]) then accepts silent_skip alongside fail_fast and warn_and_continue; else InvalidPermissionBehaviorError.
     FUNCTION VALIDATE_PERMISSION_BEHAVIOR_WITH_SILENT(permission_behavior) -> symbol:
       IF permission_behavior IS absent OR nil THEN RETURN fail_fast END IF
       IF permission_behavior IS fail_fast OR warn_and_continue OR silent_skip THEN RETURN permission_behavior END IF
@@ -107,7 +106,7 @@ IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH:
     last_updated:
       date: "2026-03-23"
       author: AI Agent
-      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] APPLY step composition note to mtime gates
+      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] — merged CONTRACT/composition block; explicit WARN cross-IMPL ordering ([PROC-LEAP])
   traceability:
     requirements:
       - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
