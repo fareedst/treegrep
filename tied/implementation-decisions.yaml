@@ -1,4 +1,3 @@
----
 IMPL-TIED_FILES:
   name: TIED File Creation
   status: Active
@@ -54,14 +53,14 @@ IMPL-TIED_FILES:
   detail_file: implementation-decisions/IMPL-TIED_FILES.yaml
   metadata:
     created:
-      date: 2025-12-18 00:00:00.000000000 Z
+      date: 2025-12-18T00:00:00.000Z
       author: AI Agent
     last_updated:
-      date: 2026-02-06 00:00:00.000000000 Z
+      date: 2026-02-06T00:00:00.000Z
       author: AI Agent
       reason: Restructured to v1.5.0 schema with machine-parseable fields
     last_validated:
-      date: 2026-02-06 00:00:00.000000000 Z
+      date: 2026-02-06T00:00:00.000Z
       validator: AI Agent
       result: pass
 IMPL-MODULE_VALIDATION:
@@ -120,14 +119,14 @@ IMPL-MODULE_VALIDATION:
   detail_file: implementation-decisions/IMPL-MODULE_VALIDATION.yaml
   metadata:
     created:
-      date: 2025-12-18 00:00:00.000000000 Z
+      date: 2025-12-18T00:00:00.000Z
       author: AI Agent
     last_updated:
-      date: 2026-02-06 00:00:00.000000000 Z
+      date: 2026-02-06T00:00:00.000Z
       author: AI Agent
       reason: Restructured to v1.5.0 schema with machine-parseable fields
     last_validated:
-      date: 2026-02-06 00:00:00.000000000 Z
+      date: 2026-02-06T00:00:00.000Z
       validator: AI Agent
       result: pass
 IMPL-MCP_FEEDBACK_TOOLS:
@@ -193,14 +192,14 @@ IMPL-MCP_FEEDBACK_TOOLS:
   detail_file: implementation-decisions/IMPL-MCP_FEEDBACK_TOOLS.yaml
   metadata:
     created:
-      date: 2026-03-03 00:00:00.000000000 Z
+      date: 2026-03-03T00:00:00.000Z
       author: AI Agent
     last_updated:
-      date: 2026-03-03 00:00:00.000000000 Z
+      date: 2026-03-03T00:00:00.000Z
       author: AI Agent
       reason: Initial creation
     last_validated:
-      date: 2026-03-03 00:00:00.000000000 Z
+      date: 2026-03-03T00:00:00.000Z
       validator: AI Agent
       result: pass
 IMPL-TREEGREP_DEFAULT_SEARCH_ROOT:
@@ -1439,9 +1438,9 @@ IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T16:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync with final tests/code ([PROC-TIED_DEV_CYCLE] 8-9)
 IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
   name: Git tracked scope (implementation)
   status: Active

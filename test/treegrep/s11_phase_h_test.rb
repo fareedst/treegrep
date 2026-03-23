@@ -28,6 +28,10 @@ require "minitest/autorun"
 # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]) — git_untracked_scope_test.rb, git_tracked_scope_test.rb, search_run_test.rb,
 # S10 test_traverse_for_search_delegates_git_scope_kwargs_* and test_validated_traverse_forwards_git_scope_* in
 # search_run_search_root_composition_test.rb; Open3 + tmp git repos — not e2e_only.
+# Git :staged scope ([REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] /
+# [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]) — git_staged_scope_test.rb, search_run_test.rb (validate_git_scope! :staged),
+# S10 test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_staged_* in search_run_search_root_composition_test.rb;
+# git diff --cached subprocess + temp repos — not e2e_only (no UI-only surface).
 # Include/exclude file extension gates ([REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS] /
 # IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS) are covered by
 # search_root_include_extensions_test.rb, search_root_exclude_extensions_test.rb, and S10 extension-kwarg /

@@ -294,6 +294,7 @@ ruby -Ilib:test test/treegrep/content_text_match_composition_test.rb
 ruby -Ilib:test test/treegrep/search_run_test.rb
 ruby -Ilib:test test/treegrep/git_tracked_scope_test.rb
 ruby -Ilib:test test/treegrep/git_untracked_scope_test.rb
+ruby -Ilib:test test/treegrep/git_staged_scope_test.rb
 ruby -Ilib:test test/treegrep/count_only_search_test.rb
 ruby -Ilib:test test/treegrep/max_results_search_test.rb
 ruby -Ilib:test test/treegrep/permission_warn_continue_test.rb

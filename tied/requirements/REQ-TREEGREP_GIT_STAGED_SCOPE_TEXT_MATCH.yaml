@@ -1,56 +1,58 @@
 REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
-  name: "Git staged files search scope"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "When git_scope is :staged, only files that have staged changes (differences between the Git index and HEAD, as reported by git diff --cached --name-only) are eligible as traversal match candidates. A file with both staged and unstaged modifications remains eligible. When the effective search root is not inside a Git working tree, the run fails with the same not-a-git-repository style errors as other Git scopes. Extension, depth, hidden, time, exclude-dir, and permission behaviors still apply after the staged gate. Showing or formatting the staged diff is out of scope."
+  name: Git staged files search scope
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When git_scope is :staged, only files that have staged changes (differences between the Git index and HEAD, as reported by git diff --cached --name-only) are eligible as traversal match candidates. A file with both staged and unstaged modifications remains eligible. When the effective search root is not inside a Git working tree, the run fails with the same not-a-git-repository style errors as other Git scopes. Extension, depth, hidden, time, exclude-dir, and permission behaviors still apply after the staged gate. Showing or formatting the staged diff is out of scope.
   boundary_conditions:
-    - "A file with staged and unstaged changes is still eligible"
-    - "Nothing staged yields an empty eligible set for that scope"
+    - A file with staged and unstaged changes is still eligible
+    - Nothing staged yields an empty eligible set for that scope
   out_of_scope:
-    - "Rendering or returning staged patch text"
-    - "Nested repositories as separate Git projects"
-    - "Commit-range scopes"
+    - Rendering or returning staged patch text
+    - Nested repositories as separate Git projects
+    - Commit-range scopes
   satisfaction_criteria:
-    - criterion: "With :staged, a file with only staged changes is eligible and a tracked file with no staged changes is not"
-    - criterion: "With :staged, a file with both staged and unstaged edits remains eligible"
+    - criterion: With :staged, a file with only staged changes is eligible and a tracked file with no staged changes is not
+    - criterion: With :staged, a file with both staged and unstaged edits remains eligible
   example_acceptance:
-    given: "a.rb has staged changes and b.rb does not"
-    when: "a search runs with git_scope :staged"
-    then: "a.rb remains eligible and b.rb does not"
+    given: a.rb has staged changes and b.rb does not
+    when: a search runs with git_scope :staged
+    then: a.rb remains eligible and b.rb does not
   validation_criteria:
-    - method: "Automated test"
-      coverage: "git_staged_scope_test.rb; SearchRun.validate_git_scope! in search_run_test.rb"
+    - method: Automated test
+      coverage: test/treegrep/git_staged_scope_test.rb; test/treegrep/search_run_search_root_composition_test.rb (S10 validate_git_scope! delegation :staged); test/treegrep/search_run_test.rb (validate_git_scope! :staged); test/treegrep/s11_phase_h_test.rb (Phase H :staged policy, not e2e_only)
   traceability:
     architecture:
-      - "ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
+      - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
     implementation:
-      - "IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
+      - IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
     tests:
-      - "test_staged_scope_only_staged_files_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
-      - "test_staged_scope_eligible_when_also_has_unstaged_changes_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
-      - "test_staged_scope_non_git_root_raises_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
-      - "test_validate_git_scope_staged_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
+      - test_staged_scope_only_staged_files_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - test_staged_scope_eligible_when_also_has_unstaged_changes_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - test_staged_scope_nothing_staged_yields_no_paths_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - test_staged_scope_non_git_root_raises_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_staged_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_staged_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
     code_annotations:
-      - "REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
-      - "ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
-      - "IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
+      - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "REQ-TREEGREP_SEARCH_ROOT_DIRECTORY"
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
     related_to:
-      - "REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
-      - "REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH"
-      - "REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
-      - "REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
-      - "REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
-      - "REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH"
-      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-21T00:00:00.000Z"
-      author: "AI Agent"
-      reason: "[48] Staged Git files scope"
+      date: "2026-03-23T16:00:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync — full REQ traceability + validation coverage match code/tests ([PROC-TIED_DEV_CYCLE] 8-9)

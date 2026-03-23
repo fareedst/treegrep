@@ -66,6 +66,25 @@ class GitStagedScopeTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]
+  # How: GIT_STAGED_RELATIVE_PATHS_SET — empty Set when index matches HEAD (git diff --cached --name-only); TRAVERSE_FOR_SEARCH_staged_fragment yields no paths (REQ boundary_conditions).
+  # Procedure mapping: GIT_STAGED_RELATIVE_PATHS_SET / TRAVERSE_FOR_SEARCH_staged_fragment
+  def test_staged_scope_nothing_staged_yields_no_paths_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      init_repo!(tmpdir)
+      File.write(File.join(tmpdir, "clean.rb"), "v1\n")
+      assert system("git", "-C", tmpdir, "add", "clean.rb"), "git add"
+      assert system("git", "-C", tmpdir, "commit", "-m", "init", "--no-verify", "-q"), "git commit"
+      # Working tree and index match HEAD — staged set empty; OUTPUT effect: no match_callback paths
+      effective = File.realpath(tmpdir)
+      paths = []
+      Treegrep::SearchRoot.traverse_for_search(effective, git_scope: :staged) do |p|
+        paths << p
+      end
+      assert_empty paths, "expected no eligible paths when nothing is staged (empty GIT_STAGED_RELATIVE_PATHS_SET)"
+    end
+  end
+
+  # [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]
   def test_staged_scope_non_git_root_raises_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
       effective = File.realpath(tmpdir)
