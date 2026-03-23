@@ -1,0 +1,316 @@
+# CITDP record — REQ-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY (aggregate prompt slice)
+# [PROC-CITDP] step 4; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S07
+record:
+  change_request_id: TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY
+  title: |
+    Commit-based Git scope — path eligibility (diff-tree / git log name-status), include_deleted / include_renamed,
+    supplemental missing-worktree paths, working-tree vs commit_snapshot content; unsupported commit_snapshot for commit_range.
+  status: in_progress
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY
+    primary_architecture:
+      - ARCH-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY
+    primary_implementation:
+      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY
+      - ARCH-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY
+      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    tied_tokens_new: []
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+    risks:
+      - id: RISK-S07-GIT-COMMIT-AGG-001
+        summary: |
+          Duplicate name-status aggregation logic (GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT) in multiple IMPL pseudo-code
+          and Ruby helpers drifts after a change to one copy only.
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+          - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+        mitigation: |
+          Keep pseudo-code blocks explicitly cross-referenced ([PROC-IMPL_CODE_TEST_SYNC]); run unit tests for exclude-deleted,
+          include-renamed, and traverse composition; LEAP updates all copies when behavior changes.
+      - id: RISK-S07-GIT-COMMIT-AGG-002
+        summary: |
+          Hub traverse ordering (validate_git_scope!, path sets, membership gate, depth/extension/hidden/time/permission)
+          diverges between IMPL narrative and search_root.rb, causing silent wrong results.
+        severity: high
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY
+          - ARCH-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY
+          - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+        mitigation: |
+          S09.SYNC three-way checks; search_run_search_root_composition_test.rb for delegation; full Minitest regression;
+          tied_validate_consistency on IMPL updates.
+      - id: RISK-S07-GIT-COMMIT-AGG-003
+        summary: |
+          commit_snapshot validated for :commit_range or wrong branch order — user sees wrong error or wrong content source.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+          - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+        mitigation: |
+          SearchRun.validate_history_content_source! unit tests (commit_range + commit_snapshot raises UnsupportedSearchRunOptionError);
+          ordering documented in IMPL essence_pseudocode; composition tests for snapshot ref wiring.
+      - id: RISK-S07-GIT-COMMIT-AGG-004
+        summary: |
+          Supplemental EACH_COMMIT_SCOPE_PATH_MISSING_FROM_WORKTREE yields duplicate or inconsistent results vs main walk
+          (e.g. time bounds, extension gates).
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+        mitigation: |
+          IMPL documents ORDER/POST/collision with hub walk; tests for include_deleted / include_renamed supplemental paths;
+          skip supplemental when mtime bounds active per pseudo-code.
+      - id: RISK-S07-GIT-COMMIT-AGG-005
+        summary: |
+          Git subprocess or ref resolution fails in CI or shallow clones (rev-parse, diff-tree, log, cat-file) — flaky tests or user errors.
+        severity: medium
+        likelihood: medium
+        tied_token_references:
+          - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+          - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+        mitigation: |
+          Typed errors (MissingGitCommitRefError, InvalidGitCommitRefError, InvalidGitCommitRangeError); temp repos in tests;
+          GIT_TERMINAL_PROMPT=0; document non-git-root behavior.
+      - id: RISK-S07-GIT-COMMIT-AGG-006
+        summary: |
+          External TIED mirror (e.g. stdd/tied) drifts from workspace tied/ after copy or yq misuse.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - PROC-YAML_EDIT_LOOP
+        mitigation: |
+          One path per yq -i -P; rsync or explicit copy from authoritative tree; re-run tied_validate_consistency on primary tree.
+      - id: RISK-S07-GIT-COMMIT-AGG-007
+        summary: |
+          Very large git log --name-status or diff-tree output — memory or runtime pressure on huge ranges/commits.
+        severity: low
+        likelihood: medium
+        tied_token_references:
+          - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+          - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+        mitigation: |
+          Document as known scaling limit; same as prior breadth-first path-set approach; future work could stream parse.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-TIED_DEV_CYCLE
+    scope_note: |
+      Aggregate slice [REQ-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY]; tests already exist for implemented behavior.
+      S08 classifies IMPL blocks and maps to tests for future changes and regression.
+    e2e_only_blocks: []
+    e2e_only_note: |
+      All nine IMPLs are library Ruby + Minitest (temp git repos, Open3). s11_phase_h.e2e_only false where defined;
+      IMPLs with testability unit (exclude_deleted, include_renamed, include_deleted path) document behavior in essence_pseudocode
+      without separate s11_phase_h — Phase H guard still applies via IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH and s11_phase_h_test.rb registry.
+    module_boundaries:
+      thin_entry_points: |
+        bin/treegrep remains help-only for search; library entry SearchRun + SearchRoot + SearchMatch per [REQ-MODULE_VALIDATION].
+      modules:
+        - name: Treegrep::SearchRun
+          responsibility: validate_git_scope!, validate_include_deleted!, validate_include_renamed!, validate_history_content_source!, typed errors
+          validation: Unit tests in search_run_test.rb; no filesystem in validators beyond option checks
+        - name: Treegrep::SearchRoot
+          responsibility: Git path sets (tracked, specific commit, range), traverse_for_search, supplemental missing paths, git_file_blob_at_commit!
+          validation: Integration tests with tmp repos (git_specific_commit_scope_test.rb, git_commit_range_scope_test.rb, etc.)
+        - name: Treegrep::SearchMatch
+          responsibility: path_matches_search_run?, content_hits_for_path — history_content_source / snapshot ref
+          validation: Unit + composition with SearchRoot lazy require
+        - name: Treegrep::ContentTextMatch
+          responsibility: matches_in_file, matches_in_blob (shared)
+          validation: Unit tests; cross-IMPL with IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    impl_block_testability:
+      - block: VALIDATE_GIT_SCOPE / validate_git_scope!
+        impl: IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+        testability: integration
+        req_tokens:
+          - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+          - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+          - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+        notes: Exercised via search_run_test.rb and composition TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE
+      - block: GIT_SPECIFIC_COMMIT_RELATIVE_PATHS_SET / git_specific_commit_relative_paths_set!
+        impl: IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+        testability: integration
+        req_tokens:
+          - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+        notes: git_specific_commit_scope_test.rb — diff-tree, include_deleted, include_renamed
+      - block: GIT_COMMIT_RANGE_RELATIVE_PATHS_SET / git_commit_range_relative_paths_set!
+        impl: IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+        testability: integration
+        req_tokens:
+          - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+        notes: git_commit_range_scope_test.rb — log --name-status, strip range, leading dash
+      - block: GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT
+        impl: IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+        testability: unit
+        req_tokens:
+          - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+        notes: Covered via SearchRoot helper tests and scope tests; duplicate loop in include_renamed IMPL — same test surface
+      - block: VALIDATE_INCLUDE_DELETED / VALIDATE_INCLUDE_RENAMED
+        impl: IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+        testability: unit
+        req_tokens:
+          - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+          - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+        notes: search_run_test.rb option validation
+      - block: EACH_COMMIT_SCOPE_PATH_MISSING_FROM_WORKTREE
+        impl: IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+        testability: unit
+        req_tokens:
+          - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+        notes: search_root / traverse tests for supplemental yields; ContentTextMatch matches_in_file guard
+      - block: VALIDATE_HISTORY_CONTENT_SOURCE / CONTENT_HITS_FOR_PATH
+        impl: IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+        testability: integration
+        req_tokens:
+          - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+          - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+        notes: search_run_test.rb; search_run_search_root_composition_test.rb match_transport wiring
+      - block: GIT_FILE_BLOB_AT_COMMIT / MATCHES_IN_BLOB
+        impl: IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+        testability: integration
+        req_tokens:
+          - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+        notes: git cat-file path + ContentTextMatch blob scan
+      - block: commit_snapshot vs commit_range unsupported branch
+        impl: IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+        testability: integration
+        req_tokens:
+          - REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+        notes: search_run_test.rb raises UnsupportedSearchRunOptionError
+      - block: TRAVERSE_FOR_SEARCH (git membership elsif)
+        impl: IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+        testability: integration
+        req_tokens:
+          - REQ-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY
+        notes: git_tracked_scope_test.rb; scope-specific tests delegate through same hub
+    test_matrix:
+      - test_name: test_validate_git_scope_*
+        file: test/treegrep/search_run_test.rb
+        impl_block_ref: VALIDATE_GIT_SCOPE
+        impl_token: IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+        req_token: REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+        token_comments_in_tests: true
+        testability: integration
+      - test_name: test_*specific_commit*
+        file: test/treegrep/git_specific_commit_scope_test.rb
+        impl_block_ref: GIT_SPECIFIC_COMMIT_RELATIVE_PATHS_SET; TRAVERSE gate
+        impl_token: IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+        req_token: REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+        token_comments_in_tests: true
+        testability: integration
+      - test_name: test_*commit_range*
+        file: test/treegrep/git_commit_range_scope_test.rb
+        impl_block_ref: GIT_COMMIT_RANGE_RELATIVE_PATHS_SET
+        impl_token: IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+        req_token: REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+        token_comments_in_tests: true
+        testability: integration
+      - test_name: test_validate_history_content_source_*
+        file: test/treegrep/search_run_test.rb
+        impl_block_ref: VALIDATE_HISTORY_CONTENT_SOURCE
+        impl_token: IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+        token_comments_in_tests: true
+        testability: integration
+      - test_name: test_traverse_for_search_delegates_git_scope_kwargs_*
+        file: test/treegrep/search_run_search_root_composition_test.rb
+        impl_block_ref: TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE
+        impl_token: IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+        req_token: REQ-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY
+        token_comments_in_tests: true
+        testability: integration
+      - test_name: test_s11_treegrep_impls_are_not_e2e_only_*
+        file: test/treegrep/s11_phase_h_test.rb
+        impl_block_ref: s11_phase_h essence_pseudocode E2E boundary
+        impl_token: multiple IMPL-TREEGREP_GIT_*
+        req_token: REQ-MODULE_VALIDATION
+        token_comments_in_tests: true
+        testability: integration
+    tdd_sequence_planned:
+      description: |
+        Mandatory order per tied/docs/implementation-order.md and [PROC-TIED_DEV_CYCLE]: unit TDD → composition → E2E only if justified.
+        This slice is largely implemented; sequence applies to future edits and LEAP corrections.
+      steps:
+        - order: 1
+          phase: Unit tests first
+          maps_to: S09.RED
+          content: Failing tests for SearchRun validators and pure helpers (name-status parse, include_* flags) per IMPL block
+        - order: 2
+          phase: Unit code via TDD
+          maps_to: S09.GREEN
+          content: search_run.rb, search_root helpers, content_text_match guards — satisfy tests; token comments in code
+        - order: 3
+          phase: Composition tests first
+          maps_to: S10
+          content: search_run_search_root_composition_test.rb — validate_git_scope delegation; each_matching history kwargs
+        - order: 4
+          phase: Composition code via TDD
+          maps_to: S10
+          content: Wire traverse_for_search kwargs; match_transport; no new behavior without failing composition test
+        - order: 5
+          phase: E2E
+          maps_to: S11
+          content: Not required for this slice — no UI harness; s11_phase_h documents e2e_only false
+        - order: 6
+          phase: Validate and sync
+          maps_to: S12-S16
+          content: tied_validate_consistency; LEAP if code diverged from IMPL; CITDP update; README/CHANGELOG if user-facing
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-24"
+      step_completed: S08
+      note: |
+        S08 test matrix + TDD plan; aggregate REQ; fragment IMPL YAML remains authoritative for per-IMPL traceability.tests.

@@ -1,0 +1,60 @@
+REQ-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY:
+  name: Commit-based Git scope path and content eligibility (aggregate)
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'Aggregate requirement (prompt order 53): commit-based git_scope values define which paths are eligible and whether content matching reads from the working tree or a single-commit snapshot. Satisfied jointly by granular REQs listed in related_requirements; this record provides a single REQ token for traceability to the prompt slice. Rules: when include_deleted is false, paths deleted in the selected commit or range are not eligible; when true, deleted paths touched in that scope are eligible for path-based matching; when include_renamed is true, rename/copy paths touched in that scope are eligible; when history_content_source is working_tree_only, content reads use the current working tree and a path not present as a regular file cannot content-match; when history_content_source is commit_snapshot with git_scope specific_commit, content reads use that commit snapshot; when history_content_source is commit_snapshot with git_scope commit_range, the run fails with UnsupportedSearchRunOptionError.'
+  satisfaction_criteria:
+    - criterion: Granular REQs in related_requirements.depends_on are Implemented and together cover the aggregate rules above
+  validation_criteria:
+    - method: Automated test
+      coverage: git_specific_commit_scope_test.rb; git_commit_range_scope_test.rb; search_run_test.rb; search_run_search_root_composition_test.rb
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    tests:
+      - test/treegrep/git_specific_commit_scope_test.rb
+      - test/treegrep/git_commit_range_scope_test.rb
+      - test/treegrep/search_run_test.rb
+      - test/treegrep/search_run_search_root_composition_test.rb
+    code_annotations:
+      - REQ-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY
+      - ARCH-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    related_to: []
+    supersedes: []
+  metadata:
+    last_updated:
+      date: "2026-03-23T14:25:00.000Z"
+      author: AI Agent
+      reason: '[PROC-AGENT_REQ_CHECKLIST] S05 link aggregate ARCH'

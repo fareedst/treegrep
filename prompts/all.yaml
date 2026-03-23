@@ -743,182 +743,116 @@
   out_of_scope: "Summarizing which commit in the range touched each file"
 
 - order: 53
-  feature_name: "Deleted files excluded from commit-based scopes by default"
-  goal: "Commit-based scopes ignore deleted files unless explicitly included."
+  feature_name: "Commit-based scope path and content eligibility"
+  goal: "Commit-based scopes define which paths are eligible and whether content is read from the working tree or a commit snapshot."
   rules:
     - "When include_deleted is false, files deleted in the selected commit or range are not eligible."
+    - "When include_deleted is true, deleted paths touched by the selected commit or range are eligible for path-based matching."
+    - "When include_renamed is true, renamed paths touched by the selected commit or range are eligible."
+    - "When history_content_source is working_tree_only, content matching reads from the current working tree."
+    - "A path not present in the working tree cannot produce a content match."
+    - "When history_content_source is commit_snapshot with git_scope specific_commit, content matching reads from the specified commit snapshot."
+    - "When history_content_source is commit_snapshot with git_scope commit_range, the run fails with an unsupported-option error."
   examples:
     - given: "commit abc123 deleted old.rb"
       when: "a search is run with git_scope specific_commit, commit_ref abc123, and include_deleted false"
       then: "old.rb is not eligible"
-  boundary_conditions:
-    - "A file deleted and re-added as a different path is evaluated by the paths present in the selected scope."
-  out_of_scope: "Reporting deletion-only records as matches"
-
-- order: 54
-  feature_name: "Deleted files included in commit-based scopes"
-  goal: "Commit-based scopes can include deleted paths in the eligible set."
-  rules:
-    - "When include_deleted is true, deleted paths touched by the selected commit or range are eligible for path-based matching."
-  examples:
     - given: "commit abc123 deleted old.rb"
       when: "a file-name search for 'old' is run with git_scope specific_commit, commit_ref abc123, and include_deleted true"
       then: "old.rb is returned as a path-based match"
-  boundary_conditions:
-    - "A deleted path is not eligible for working-tree content matching because it is not present in the working tree."
-  out_of_scope: "Reading deleted file content from history"
-
-- order: 55
-  feature_name: "Renamed files included in commit-based scopes by default"
-  goal: "Commit-based scopes treat renamed paths as eligible by default."
-  rules:
-    - "When include_renamed is true, renamed paths touched by the selected commit or range are eligible."
-  examples:
     - given: "commit abc123 renamed old.rb to new.rb"
       when: "a search is run with git_scope specific_commit, commit_ref abc123, and include_renamed true"
       then: "the renamed path information is eligible for matching"
-  boundary_conditions:
-    - "A rename with no content change is still eligible."
-  out_of_scope: "Showing old and new names in separate result fields"
-
-- order: 56
-  feature_name: "Working-tree content in commit-based scopes"
-  goal: "A commit-based scope can use Git only to choose which working-tree files are searched."
-  rules:
-    - "When history_content_source is working_tree_only, content matching reads from the current working tree."
-    - "A path not present in the working tree cannot produce a content match."
-  examples:
     - given: "commit abc123 touched app.rb and app.rb currently contains 'token'"
       when: "a content search for 'token' is run with git_scope specific_commit, commit_ref abc123, and history_content_source working_tree_only"
       then: "app.rb may match by current content"
     - given: "commit abc123 touched deleted.rb and deleted.rb is absent from the working tree"
       when: "a content search is run with history_content_source working_tree_only"
       then: "deleted.rb cannot match by content"
-  boundary_conditions:
-    - "Path-based matching may still include deleted paths when include_deleted is true."
-  out_of_scope: "Searching historical snapshots"
-
-- order: 57
-  feature_name: "Commit snapshot content for specific commit"
-  goal: "A specific-commit scope can match content from that commit's snapshot."
-  rules:
-    - "When history_content_source is commit_snapshot with git_scope specific_commit, content matching reads from the specified commit snapshot."
-  examples:
     - given: "app.rb contained 'old_token' in commit abc123 and does not contain it now"
       when: "a content search for 'old_token' is run with git_scope specific_commit, commit_ref abc123, and history_content_source commit_snapshot"
       then: "app.rb is returned as a content match"
-  boundary_conditions:
-    - "A deleted file in the commit can match by content only if the selected commit snapshot contains file content for that path."
-  out_of_scope: "Commit-range snapshot semantics"
-
-- order: 58
-  feature_name: "Commit snapshot content not available for commit range"
-  goal: "The behavior for historical content across a commit range is explicitly rejected until defined."
-  rules:
-    - "When history_content_source is commit_snapshot with git_scope commit_range, the run fails with an unsupported-option error."
-  examples:
     - given: "a valid commit range main..feature"
       when: "a content search is run with history_content_source commit_snapshot"
       then: "the run fails with an unsupported-option error"
   boundary_conditions:
+    - "A file deleted and re-added as a different path is evaluated by the paths present in the selected scope."
+    - "A deleted path is not eligible for working-tree content matching because it is not present in the working tree."
+    - "A rename with no content change is still eligible."
+    - "Path-based matching may still include deleted paths when include_deleted is true."
+    - "A deleted file in the commit can match by content only if the selected commit snapshot contains file content for that path."
     - "Path-based matching in commit_range remains available."
-  out_of_scope: "Any historical-content aggregation across multiple commits"
+  out_of_scope:
+    - "Reporting deletion-only records as matches"
+    - "Reading deleted file content from history"
+    - "Showing old and new names in separate result fields"
+    - "Searching historical snapshots"
+    - "Commit-range snapshot semantics"
+    - "Any historical-content aggregation across multiple commits"
 
-- order: 59
-  feature_name: "Text output for file-name matches"
-  goal: "Text output lists matching paths for file-name matches."
+- order: 54
+  feature_name: "Search output modes"
+  goal: "A search can return results in text, JSON, or YAML output formats."
   rules:
     - "In text output mode, a file-name-only match is shown as a path."
+    - "In text output mode, each content match includes the file path, line number, and matching line."
+    - "In json output mode, the output is valid JSON."
+    - "In json output mode, the JSON contains the effective search summary and the matches."
+    - "In yaml output mode, the output is valid YAML."
+    - "In yaml output mode, the YAML contains the effective search summary and the matches."
   examples:
     - given: "app.rb matches a file-name query"
       when: "the search is run in text output mode"
       then: "the output lists app.rb as a matching path"
-  boundary_conditions:
-    - "The same matching path is not listed twice."
-  out_of_scope: "Column alignment rules"
-
-- order: 60
-  feature_name: "Text output for content matches"
-  goal: "Text output shows path, line number, and matching line for content matches."
-  rules:
-    - "In text output mode, each content match includes the file path, line number, and matching line."
-  examples:
     - given: "app.rb contains 'token' on line 8"
       when: "a content search for 'token' is run in text output mode"
       then: "the output shows app.rb, line 8, and the matching line"
-  boundary_conditions:
-    - "Multiple matching lines in one file are each shown."
-  out_of_scope: "Colorized terminal output"
-
-- order: 61
-  feature_name: "JSON output mode"
-  goal: "A search can return structured JSON output."
-  rules:
-    - "In json output mode, the output is valid JSON."
-    - "The JSON contains the effective search summary and the matches."
-  examples:
     - given: "one file-name match exists"
       when: "the search is run with output_mode json"
       then: "the output is valid JSON containing one match entry and the effective root path"
-  boundary_conditions:
-    - "Zero matches still produce valid JSON."
-  out_of_scope: "Schema version negotiation"
-
-- order: 62
-  feature_name: "YAML output mode"
-  goal: "A search can return structured YAML output."
-  rules:
-    - "In yaml output mode, the output is valid YAML."
-    - "The YAML contains the effective search summary and the matches."
-  examples:
     - given: "one content match exists"
       when: "the search is run with output_mode yaml"
       then: "the output is valid YAML containing the match and the applied filters"
   boundary_conditions:
+    - "The same matching path is not listed twice."
+    - "Multiple matching lines in one file are each shown."
+    - "Zero matches still produce valid JSON."
     - "Zero matches still produce valid YAML."
-  out_of_scope: "Preserving a specific key order beyond what tests assert"
+  out_of_scope:
+    - "Column alignment rules"
+    - "Colorized terminal output"
+    - "Schema version negotiation"
+    - "Preserving a specific key order beyond what tests assert"
 
-- order: 63
-  feature_name: "Sort results by path"
-  goal: "Matches can be returned in path order."
+- order: 55
+  feature_name: "Sort results"
+  goal: "Matches can be returned in a requested sort order."
   rules:
     - "When sort_results is path, matches are sorted by path ascending."
+    - "When sort_results is modified, matches are sorted by modified time ascending."
+    - "When sort_results is created, matches are sorted by creation time ascending."
+    - "For modified-time and creation-time ties, results may fall back to path order."
+    - "If sort_results is created and reliable creation time is unavailable for any candidate file, the run fails with a clear error."
   examples:
     - given: "b.txt and a.txt both match"
       when: "the search is run with sort_results path"
       then: "a.txt appears before b.txt"
-  boundary_conditions:
-    - "Files with identical paths cannot occur in a single result set."
-  out_of_scope: "Natural sort of numeric path segments"
-
-- order: 64
-  feature_name: "Sort results by modified time"
-  goal: "Matches can be returned in modified-time order."
-  rules:
-    - "When sort_results is modified, matches are sorted by modified time ascending."
-  examples:
     - given: "a.txt was modified before b.txt and both match"
       when: "the search is run with sort_results modified"
       then: "a.txt appears before b.txt"
-  boundary_conditions:
-    - "Ties may fall back to path order."
-  out_of_scope: "Descending sort"
-
-- order: 65
-  feature_name: "Sort results by created time"
-  goal: "Matches can be returned in creation-time order when available."
-  rules:
-    - "When sort_results is created, matches are sorted by creation time ascending."
-    - "If reliable creation time is unavailable for any candidate file, the run fails with a clear error."
-  examples:
     - given: "a.txt was created before b.txt and both match"
       when: "the search is run with sort_results created"
       then: "a.txt appears before b.txt"
   boundary_conditions:
-    - "Ties may fall back to path order."
-  out_of_scope: "Best-effort partial sorting when creation time is missing"
+    - "Files with identical paths cannot occur in a single result set."
+    - "Modified-time and creation-time ties may fall back to path order."
+    - "Creation-time sorting is only supported when reliable creation time is available for every candidate file."
+  out_of_scope:
+    - "Natural sort of numeric path segments"
+    - "Descending sort"
+    - "Best-effort partial sorting when creation time is missing"
 
-- order: 66
+- order: 56
   feature_name: "Absolute path output"
   goal: "Matches can be shown as absolute paths."
   rules:
@@ -931,7 +865,7 @@
     - "Line numbers and matching lines remain unchanged."
   out_of_scope: "Converting paths to realpaths"
 
-- order: 67
+- order: 57
   feature_name: "Session summary content"
   goal: "Every successful run reports the effective search settings."
   rules:
@@ -946,7 +880,7 @@
     - "Unset optional filters are omitted or shown as inactive consistently."
   out_of_scope: "Performance timing in the summary"
 
-- order: 68
+- order: 58
   feature_name: "Concise usage help"
   goal: "The tool exposes a user-visible help summary."
   rules:

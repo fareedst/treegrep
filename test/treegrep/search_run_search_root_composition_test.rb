@@ -14,6 +14,7 @@ require_relative "../../lib/treegrep/search_match"
 # - EACH_MATCHING_PATH_WITH_PERMISSION forwards include_extensions / exclude_extensions into traverse_for_search (same IMPL trio)
 # - traverse_for_search → SearchRun.validate_permission_behavior! at entry (TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE)
 # - traverse_for_search → SearchRun.validate_git_scope! at entry (TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE; [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [PROC-IMPL_CODE_TEST_SYNC] Phase G)
+# - traverse_for_search → each_commit_scope_path_missing_from_worktree with lower_bound/upper_bound (TRAVERSE_FOR_SEARCH_POST_COMMIT_MISSING_PATHS; [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [PROC-IMPL_CODE_TEST_SYNC] Phase G)
 # - traverse_for_search → search_find_each → directory_child_names_or_nil (LIST_DIRECTORY_ERRORS / DIRECTORY_CHILD_NAMES_OR_NIL; [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT])
 # - traverse_for_search → ensure_created_time_supported_if_needed! before closed-range validate and Find (TRAVERSE_FOR_SEARCH_ENSURE_CREATED)
 # - each_matching_path_after_validating_queries → SearchRun.match_transport_for_each_matching_path → traverse_for_search(permission_behavior: perm, unreadable_skipped: skipped) (EACH_MATCHING_PATH_WITH_PERMISSION)
@@ -441,6 +442,56 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
       end
 
       assert_equal "HEAD~0..HEAD", captured
+    end
+  end
+
+  # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]
+  # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]
+  # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND]
+  # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
+  # How: Phase G — TRAVERSE_FOR_SEARCH_POST_COMMIT_MISSING_PATHS: stub each_commit_scope_path_missing_from_worktree to record
+  #      lower_bound and upper_bound; traverse_for_search(:specific_commit, include_deleted: true, after_time, before_time, time_field: :modified)
+  #      must pass the same normalized bounds as modified_time_lower_bound_time / modified_time_upper_bound_time (trigger → callee → args; no UI).
+  def test_traverse_for_search_passes_modified_time_bounds_to_each_commit_scope_path_missing_from_worktree_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    skip "git not available" unless git_available_for_composition?
+
+    Dir.mktmpdir do |tmpdir|
+      init_git_repo_for_composition!(tmpdir)
+      File.write(File.join(tmpdir, "x.rb"), "x\n")
+      assert system("git", "-C", tmpdir, "add", "x.rb"), "git add"
+      assert system("git", "-C", tmpdir, "commit", "-m", "init", "--no-verify", "-q"), "git commit"
+      head = `git -C #{tmpdir} rev-parse HEAD`.strip
+
+      effective = File.realpath(tmpdir)
+      after = Time.utc(2020, 1, 1, 12, 0, 0)
+      before = Time.utc(2030, 1, 1, 12, 0, 0)
+      exp_lb = Treegrep::SearchRoot.send(:modified_time_lower_bound_time, after, :modified)
+      exp_ub = Treegrep::SearchRoot.send(:modified_time_upper_bound_time, before, :modified)
+
+      captured_lb = :not_called
+      captured_ub = :not_called
+      im = Treegrep::SearchRoot.method(:each_commit_scope_path_missing_from_worktree)
+      Treegrep::SearchRoot.define_singleton_method(:each_commit_scope_path_missing_from_worktree) do |csp, gt, root, emit, foll, min_d, max_d, inc_e, exc_e, inc_h, lb, ub, &block|
+        captured_lb = lb
+        captured_ub = ub
+        im.call(csp, gt, root, emit, foll, min_d, max_d, inc_e, exc_e, inc_h, lb, ub, &block)
+      end
+      begin
+        Treegrep::SearchRoot.traverse_for_search(
+          effective,
+          git_scope: :specific_commit,
+          commit_ref: head,
+          include_deleted: true,
+          after_time: after,
+          before_time: before,
+          time_field: :modified
+        ) { |_| }
+      ensure
+        Treegrep::SearchRoot.define_singleton_method(:each_commit_scope_path_missing_from_worktree, im)
+      end
+
+      assert_equal exp_lb, captured_lb
+      assert_equal exp_ub, captured_ub
     end
   end
 

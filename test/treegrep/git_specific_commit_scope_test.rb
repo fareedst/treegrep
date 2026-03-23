@@ -26,6 +26,22 @@ class GitSpecificCommitScopeTest < Minitest::Test
     assert system("git", "-C", root, "config", "user.name", "test"), "git config name"
   end
 
+  # Fixture: commit c1 adds keep.rb; c2 adds old.rb; c3 deletes old.rb. HEAD is the deletion commit (diff-tree lists deleted old.rb).
+  # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
+  # [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]
+  def repo_keep_addold_deleteold_at_head!(root, old_content: "o\n")
+    init_repo!(root)
+    File.write(File.join(root, "keep.rb"), "k\n")
+    assert system("git", "-C", root, "add", "keep.rb"), "git add keep"
+    assert system("git", "-C", root, "commit", "-m", "c1", "--no-verify", "-q"), "git c1"
+    File.write(File.join(root, "old.rb"), old_content)
+    assert system("git", "-C", root, "add", "old.rb"), "git add old"
+    assert system("git", "-C", root, "commit", "-m", "c2", "--no-verify", "-q"), "git c2"
+    assert system("git", "-C", root, "rm", "-q", "old.rb"), "git rm"
+    assert system("git", "-C", root, "commit", "-m", "del", "--no-verify", "-q"), "git del"
+    `git -C #{root} rev-parse HEAD`.strip
+  end
+
   # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
   def test_specific_commit_scope_only_paths_touched_in_that_commit_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
@@ -124,17 +140,7 @@ class GitSpecificCommitScopeTest < Minitest::Test
   # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
   def test_specific_commit_scope_deletion_commit_includes_deleted_when_include_deleted_true_REQ_TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
-      init_repo!(tmpdir)
-      File.write(File.join(tmpdir, "keep.rb"), "k\n")
-      assert system("git", "-C", tmpdir, "add", "keep.rb"), "git add keep"
-      assert system("git", "-C", tmpdir, "commit", "-m", "c1", "--no-verify", "-q"), "git c1"
-      File.write(File.join(tmpdir, "old.rb"), "o\n")
-      assert system("git", "-C", tmpdir, "add", "old.rb"), "git add old"
-      assert system("git", "-C", tmpdir, "commit", "-m", "c2", "--no-verify", "-q"), "git c2"
-      assert system("git", "-C", tmpdir, "rm", "-q", "old.rb"), "git rm"
-      assert system("git", "-C", tmpdir, "commit", "-m", "del", "--no-verify", "-q"), "git del"
-      del_oid = `git -C #{tmpdir} rev-parse HEAD`.strip
-
+      del_oid = repo_keep_addold_deleteold_at_head!(tmpdir)
       effective = File.realpath(tmpdir)
       paths = []
       Treegrep::SearchRoot.traverse_for_search(
@@ -147,21 +153,33 @@ class GitSpecificCommitScopeTest < Minitest::Test
     end
   end
 
+  # Procedure: EACH_COMMIT_SCOPE_PATH_MISSING_FROM_WORKTREE — OUTPUT/effect: no supplemental yields when lower_bound OR upper_bound (search_root.rb next if lower_bound || upper_bound).
+  # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]
+  # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
+  # How: S09.SYNC — assert callback never receives deleted basename when after_time + time_field :modified (mtime bounds active); deletion-only commit has no in-walk files so paths stay empty ([PROC-IMPL_CODE_TEST_SYNC] Phase F).
+  def test_each_commit_scope_path_missing_from_worktree_skips_supplemental_when_after_time_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      del_oid = repo_keep_addold_deleteold_at_head!(tmpdir)
+      effective = File.realpath(tmpdir)
+      paths = []
+      Treegrep::SearchRoot.traverse_for_search(
+        effective,
+        git_scope: :specific_commit,
+        commit_ref: del_oid,
+        include_deleted: true,
+        after_time: "1990-01-01",
+        time_field: :modified
+      ) { |p| paths << File.basename(p) }
+
+      assert_empty paths
+    end
+  end
+
   # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]
   # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
   def test_specific_commit_include_deleted_filename_match_deleted_path_at_tip_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
-      init_repo!(tmpdir)
-      File.write(File.join(tmpdir, "keep.rb"), "k\n")
-      assert system("git", "-C", tmpdir, "add", "keep.rb"), "git add keep"
-      assert system("git", "-C", tmpdir, "commit", "-m", "c1", "--no-verify", "-q"), "git c1"
-      File.write(File.join(tmpdir, "old.rb"), "o\n")
-      assert system("git", "-C", tmpdir, "add", "old.rb"), "git add old"
-      assert system("git", "-C", tmpdir, "commit", "-m", "c2", "--no-verify", "-q"), "git c2"
-      assert system("git", "-C", tmpdir, "rm", "-q", "old.rb"), "git rm"
-      assert system("git", "-C", tmpdir, "commit", "-m", "del", "--no-verify", "-q"), "git del"
-      del_oid = `git -C #{tmpdir} rev-parse HEAD`.strip
-
+      del_oid = repo_keep_addold_deleteold_at_head!(tmpdir)
       effective = File.realpath(tmpdir)
       hits = []
       Treegrep::SearchRoot.each_matching_path_after_validating_queries(
@@ -180,17 +198,7 @@ class GitSpecificCommitScopeTest < Minitest::Test
   # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]
   def test_specific_commit_include_deleted_content_and_name_and_excludes_deleted_for_content_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
-      init_repo!(tmpdir)
-      File.write(File.join(tmpdir, "keep.rb"), "k\n")
-      assert system("git", "-C", tmpdir, "add", "keep.rb"), "git add keep"
-      assert system("git", "-C", tmpdir, "commit", "-m", "c1", "--no-verify", "-q"), "git c1"
-      File.write(File.join(tmpdir, "old.rb"), "secret\n")
-      assert system("git", "-C", tmpdir, "add", "old.rb"), "git add old"
-      assert system("git", "-C", tmpdir, "commit", "-m", "c2", "--no-verify", "-q"), "git c2"
-      assert system("git", "-C", tmpdir, "rm", "-q", "old.rb"), "git rm"
-      assert system("git", "-C", tmpdir, "commit", "-m", "del", "--no-verify", "-q"), "git del"
-      del_oid = `git -C #{tmpdir} rev-parse HEAD`.strip
-
+      del_oid = repo_keep_addold_deleteold_at_head!(tmpdir, old_content: "secret\n")
       effective = File.realpath(tmpdir)
       hits = []
       Treegrep::SearchRoot.each_matching_path_after_validating_queries(

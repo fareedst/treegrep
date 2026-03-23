@@ -309,6 +309,10 @@ module Treegrep
 
       commit_paths_set = specific_commit_set || commit_range_set
       emit_missing = include_deleted_flag || include_renamed_flag
+      # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]
+      # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]
+      # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND]
+      # How: Phase G composition — TRAVERSE_FOR_SEARCH_POST_COMMIT_MISSING_PATHS: pass normalized lower_bound/upper_bound into EACH_COMMIT_SCOPE_PATH_MISSING_FROM_WORKTREE (same values as main-walk time gate; [PROC-IMPL_CODE_TEST_SYNC] Phase G).
       each_commit_scope_path_missing_from_worktree(
         commit_paths_set, git_toplevel, root, emit_missing, follow_symlinks,
         min_depth_gate, max_depth_gate, include_ext_suffixes, exclude_ext_suffixes,

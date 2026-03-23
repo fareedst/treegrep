@@ -1,0 +1,253 @@
+# CITDP record — REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH: EACH_COMMIT_SCOPE_PATH_MISSING_FROM_WORKTREE,
+#   TRAVERSE_FOR_SEARCH_POST_COMMIT_MISSING_PATHS time-bound forwarding, TIED S09–S15, README/CHANGELOG, stdd mirror
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+  title: |
+    Git commit scopes — supplemental absolute paths for repo-relative names missing from the worktree (include_deleted / include_renamed) must skip all supplemental
+    yields when modified/created time bounds are active (no on-disk mtime for missing paths); traverse_for_search forwards normalized lower_bound/upper_bound into
+    each_commit_scope_path_missing_from_worktree (Phase G composition); unit + integration + s11 Phase H + s12 Phase I on IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH;
+    README time-bounds bullet; CHANGELOG [Unreleased]; rsync treegrep/tied → stdd/tied (S13).
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    primary_implementation:
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - REQ-MODULE_VALIDATION
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Document and verify behavior: AFTER search_find_each, EACH_COMMIT_SCOPE_PATH_MISSING_FROM_WORKTREE yields eligible missing paths unless lower_bound OR upper_bound;
+      hub passes same bounds as TRAVERSE_FILE_TIME_GATE; three-way alignment IMPL ↔ tests ↔ code; TIED closure through S15.
+    current_behavior_at_session_start: |
+      Runtime behavior (next if lower_bound || upper_bound in each_commit_scope_path_missing_from_worktree) largely correct; IMPL lacked full Phase G composition label,
+      s11_phase_h / s12_phase_i / code_locations; no composition test for bound forwarding; s11_phase_h_test registry omitted this IMPL; README did not state supplemental skip under time gates.
+    desired_behavior: |
+      Failing→passing tests for mtime-bound skip and composition kwargs; IMPL essence_pseudocode TRAVERSE_FOR_SEARCH_POST_COMMIT_MISSING_PATHS + S11 E2E boundary;
+      testability integration; traceability.tests including s11 guards; stdd mirror; README bullet; CHANGELOG; tied_validate_consistency ok true.
+    unchanged_behavior: |
+      Main walk time gates; git diff-tree path set construction; exclude_deleted/include_renamed validation; tied/methodology read-only.
+    non_goals: |
+      New CLI flags; changing File.mtime semantics for walked files; E2E browser harness.
+    success_criteria: |
+      Full Minitest green (413/0); ruby -c on touched lib; tied_validate_consistency ok true; CITDP SUB-YAML; README + CHANGELOG [Unreleased] updated.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRoot
+        path: lib/treegrep/search_root.rb
+        tied_tokens:
+          - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+          - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+          - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+        change_note: |
+          TRAVERSE_FOR_SEARCH_POST_COMMIT_MISSING_PATHS block comments; each_commit_scope_path_missing_from_worktree lower_bound/upper_bound skip.
+      - module: Treegrep::ContentTextMatch
+        path: lib/treegrep/content_text_match.rb
+        tied_tokens:
+          - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        change_note: |
+          matches_in_file non-file → [] (pseudo-code block in IMPL; no behavioral change required in this thread beyond alignment).
+      - module: Minitest
+        path: test/treegrep/git_specific_commit_scope_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+        change_note: |
+          test_each_commit_scope_path_missing_from_worktree_skips_supplemental_when_after_time_*; fixture helper token comments.
+      - module: Minitest composition
+        path: test/treegrep/search_run_search_root_composition_test.rb
+        tied_tokens:
+          - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+        change_note: |
+          test_traverse_for_search_passes_modified_time_bounds_to_each_commit_scope_path_missing_from_worktree_*; file header Phase G line.
+      - module: Phase H guard
+        path: test/treegrep/s11_phase_h_test.rb
+        tied_tokens:
+          - REQ-MODULE_VALIDATION
+          - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+        change_note: |
+          IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH on registry lists; include-deleted narrative in header and How.
+      - module: TIED project YAML
+        path: tied/
+        tied_tokens:
+          - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+          - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+        change_note: |
+          IMPL detail s11_phase_h, s12_phase_i, code_locations, traceability; implementation index testability integration.
+      - module: External TIED mirror
+        path: /Users/fareed/Documents/dev/chatgpt/stdd/tied/
+        tied_tokens: []
+        change_note: |
+          rsync treegrep/tied → stdd/tied; per-file yq; implementation index IMPL token metadata aligned.
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: |
+          S14 README time-bounds Git bullet; CHANGELOG Documentation + Added for tests and TIED.
+    module_boundaries:
+      this_change: |
+        Supplemental iterator + traverse post-pass binding + tests + IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH + Phase H guard + docs + stdd mirror.
+      does_not_touch: |
+        SearchRun.validate_git_scope! table except via cross-refs; methodology YAML.
+    coupling_assessment: |
+      Hub IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH traverse; modified-time bound helpers; IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH path sets feed supplemental iterator.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_EDIT_LOOP
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+    risks:
+      - id: RISK-S07-CITDP-INCLUDE-DEL-PATH-001
+        summary: |
+          yq -i -P with multiple YAML paths in one invocation merges documents and corrupts a TIED detail file (observed on IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH).
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - PROC-YAML_EDIT_LOOP
+        mitigation: |
+          One absolute path per yq invocation; head -n N truncate or git restore if corrupted; tied_validate_consistency.
+      - id: RISK-S07-CITDP-INCLUDE-DEL-PATH-002
+        summary: |
+          Git unavailable in CI — skipped tests.
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+        mitigation: |
+          Minitest skip when git missing; temp repos in tests.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-24"
+      step_completed: S15
+      note: |
+        S15 CITDP persistence; primary mirror under stdd/docs/citdp per checklist; duplicate record under treegrep/docs/citdp for project docs.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      Unit/integration — git_specific_commit_scope_test.rb; composition — search_run_search_root_composition_test.rb TRAVERSE_FOR_SEARCH_POST_COMMIT_MISSING_PATHS;
+      Phase H — s11_phase_h_test.rb; full regression.
+    impl_block_testability:
+      - block: EACH_COMMIT_SCOPE_PATH_MISSING_FROM_WORKTREE
+        testability: integration
+      - block: TRAVERSE_FOR_SEARCH_POST_COMMIT_MISSING_PATHS
+        testability: composition
+      - block: MATCHES_IN_FILE eligibility
+        testability: unit
+    e2e_only_blocks: []
+    e2e_only_note: |
+      s11_phase_h e2e_only false; N/A — no native GUI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    regression_suite:
+      command: |
+        ruby -Itest -e 'Dir.glob("test/**/*_test.rb").sort.each { |f| load f }'
+      note: |
+        413 runs, 1730 assertions, 0 failures, 0 errors, 9 skips at S12 closure.
+  tdd_sequence_planned:
+    description: |
+      S09 RED/GREEN/REFACTOR on mtime skip; S09.SYNC three-way; S10 composition bounds forward; S11 Phase H IMPL; S12 validation; S13 stdd rsync; S14 docs; S15 CITDP.
+    steps:
+      - order: 1
+        maps_to_checklist: S09.RED
+        content: Failing test for supplemental skip under after_time + time_field modified.
+      - order: 2
+        maps_to_checklist: S09.GREEN
+        content: assert_empty paths; refine fixture helper.
+      - order: 3
+        maps_to_checklist: S09.SYNC
+        content: Token comments aligned IMPL/ARCH/REQ; IMPL traceability.tests.
+      - order: 4
+        maps_to_checklist: S10
+        content: Stub each_commit_scope_path_missing_from_worktree; assert forwarded lower_bound/upper_bound.
+      - order: 5
+        maps_to_checklist: S11
+        content: IMPL s11_phase_h + S11 E2E boundary line; s11_phase_h_test registry.
+      - order: 6
+        maps_to_checklist: S12–S16
+        content: s12_phase_i; S13 rsync; S14 README/CHANGELOG; S15 CITDP; S16 if applicable.
+  tdd_sequence_executed:
+    checklist_steps: S09–S11
+    s09_unit: |
+      git_specific_commit_scope_test.rb — supplemental skip when mtime bounds active.
+    s10_composition: |
+      search_run_search_root_composition_test.rb — test_traverse_for_search_passes_modified_time_bounds_to_each_commit_scope_path_missing_from_worktree_*.
+    s11_e2e: |
+      Phase H YAML only — s11_phase_h_test.rb lists IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH; no browser harness.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      413 runs, 1730 assertions, 0 failures, 0 errors, 9 skips.
+    lint: |
+      ruby -c on lib/treegrep/search_root.rb, lib/treegrep/content_text_match.rb, and key tests; yq -i -P once per changed TIED YAML path (single path per invocation); yq on CITDP file.
+    token_validation:
+      tools:
+        - tied_validate_consistency (MCP tied-yaml, include_detail_files true, include_pseudocode true)
+      result: ok true
+    external_documentation: |
+      README — Time bounds bullet for Git supplemental paths; CHANGELOG [Unreleased] Documentation + Added.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-24"
+    readme: |
+      Git commit scopes bullet under Time bounds and permission behavior — supplemental yields skipped when time filters active; REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH.
+    changelog: |
+      Unreleased Documentation + Added for README, tests, TIED IMPL slice, stdd mirror.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-24"
+    summary: |
+      rsync /Users/fareed/Documents/dev/ruby/treegrep/tied/ to /Users/fareed/Documents/dev/chatgpt/stdd/tied/; per-file yq on stdd tied yaml; IMPL index testability integration for INCLUDE_DELETED_PATH IMPL.
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        Checklist referenced stdd/tied for MCP writes; workspace TIED_BASE_PATH remained treegrep/tied for tied-yaml MCP.
+      - |
+        Accidental multi-document merge into IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH.yaml from yq with two paths — repaired by truncating to first YAML document and re-running yq on one path only.
+      - |
+        No REQ/ARCH scope change: behavior matched documented intent; work centered on tests, TIED metadata, composition test, docs, and mirror.
+    tied_stack_updates_required: []
+    record_status: |
+      CITDP persisted for TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH; SUB-YAML passed on stdd and treegrep paths.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH.yaml
+    storage_path_project_mirror: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH.yaml
+    policy_note: |
+      CITDP lives outside tied/; not tied-yaml MCP index data. citdp-policy.md not vendored in treegrep; follow PROC-CITDP step 8.
+    sub_yaml: |
+      CALL SUB-YAML — yq -i -P <absolute CITDP path> one invocation per file (stdd primary, then treegrep mirror).
