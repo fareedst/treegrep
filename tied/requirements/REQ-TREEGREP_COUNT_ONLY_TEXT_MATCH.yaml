@@ -27,19 +27,13 @@ REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH:
     - method: Automated test
       coverage: SearchRoot.count_matching_paths_after_validating_queries; SearchRun.format_text_search_output
   traceability:
-    architecture:
-      - ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH
-    implementation:
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     tests:
       - test_count_only_output_three_no_paths_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
       - test_count_only_zero_matches_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
       - test_count_matches_each_matching_enumeration_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - test_count_matching_paths_forwards_max_results_to_each_matching_after_validating_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
       - test_format_count_only_one_match_grammar_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
-    code_annotations:
-      - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
-      - ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_format_count_only_three_matches_plural_word_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
   related_requirements:
     depends_on:
       - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
@@ -51,6 +45,6 @@ REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH:
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-22T12:00:00.000Z"
+      date: "2026-03-23T18:45:00.000Z"
       author: AI Agent
-      reason: '[40] Count-only mode'
+      reason: S10 [PROC-AGENT_REQ_CHECKLIST] composition test COUNT_MATCHING_TO_EACH_MATCHING_KWARGS_FORWARD

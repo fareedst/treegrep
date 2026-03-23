@@ -6,6 +6,8 @@ IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH:
   cross_references:
     - ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
     - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH
+    - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
     - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
     - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
@@ -13,26 +15,128 @@ IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH:
     - SearchRun.uniq_text_listing_lines(lines)
     - SearchRun.collect_filename_only_text_listing_lines(effective_root, filename_query, content_query, **kwargs)
     - SearchRun.collect_filename_only_match_records(effective_root, filename_query, content_query, **kwargs)
-    - SearchRun.format_text_search_output — joins listing_lines when count_only false
+    - SearchRun.format_text_search_output — contract in IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH essence FUNCTION FORMAT_TEXT_SEARCH_OUTPUT
   implementation_approach:
-    summary: each_matching_path_after_validating_queries collects path.to_s; uniq_text_listing_lines dedupes; format_text_search_output newline-joins for text listing mode.
+    summary: each_matching_path_after_validating_queries collects display paths; uniq_text_listing_lines dedupes; sort_filename_listing_lines optional; plain-text count line uses SearchRun.format_text_search_output from IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH ([ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH]).
     details:
       - lib/treegrep/search_run.rb
+  test_planning_s08:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    checklist_step: S08
+    refreshed_at: '2026-03-23'
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+    e2e_only:
+      applies: false
+      note: No e2e_only blocks — library Ruby + Minitest; FORMAT_TEXT_SEARCH_OUTPUT canonical in IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH ([REQ-MODULE_VALIDATION]).
+    impl_block_classification:
+      - block_ref: UNIQ_TEXT_LISTING_LINES
+        essence_construct: FUNCTION UNIQ_TEXT_LISTING_LINES
+        maps_to_code: Treegrep::SearchRun.uniq_text_listing_lines
+        testability: unit
+        e2e_only: false
+      - block_ref: COLLECT_FILENAME_ONLY_TEXT_LISTING_LINES
+        essence_construct: FUNCTION COLLECT_FILENAME_ONLY_TEXT_LISTING_LINES
+        maps_to_code: Treegrep::SearchRun.collect_filename_only_text_listing_lines
+        testability: integration
+        e2e_only: false
+      - block_ref: FORMAT_TEXT_SEARCH_OUTPUT_DELEGATION
+        essence_construct: NOTE — CALL FORMAT_TEXT_SEARCH_OUTPUT in IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        maps_to_code: SearchRun.format_text_search_output(count_only:, match_count:, listing_lines:) — single implementation
+        testability: unit
+        e2e_only: false
+    test_matrix:
+      - planned_test_name: test_filename_only_text_output_lists_matching_path_REQ_TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+        impl_block_ref: COLLECT_FILENAME_ONLY_TEXT_LISTING_LINES
+        req_tokens:
+          - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]'
+        testability: integration
+      - planned_test_name: test_uniq_text_listing_lines_drops_duplicate_strings_REQ_TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+        impl_block_ref: UNIQ_TEXT_LISTING_LINES
+        req_tokens:
+          - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]'
+        testability: unit
+      - planned_test_name: test_collect_filename_only_raises_when_content_query_active_REQ_TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+        impl_block_ref: COLLECT_FILENAME_ONLY_TEXT_LISTING_LINES
+        req_tokens:
+          - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]'
+        testability: unit
+    tdd_sequence:
+      - order: 1
+        title: Unit tests first
+        detail: RED for UNIQ_TEXT_LISTING_LINES and COLLECT_FILENAME_ONLY precondition (ArgumentError when content active) in text_output_filename_match_test.rb.
+      - order: 2
+        title: Unit code via TDD
+        detail: Implement SearchRun helpers per IMPL essence_pseudocode.
+      - order: 3
+        title: Composition tests first
+        detail: Tmpdir + effective_search_root + collect_filename_only_text_listing_lines integration; sort_results_* tests exercise kwargs forward.
+      - order: 4
+        title: Composition code via TDD
+        detail: Wire collect to each_matching_path_after_validating_queries; no duplicate FORMAT body.
+      - order: 5
+        title: E2E
+        detail: N/A — no UI/CLI ([PROC-TEST_STRATEGY]).
+      - order: 6
+        title: Validate and sync
+        detail: Full suite; tied_validate_consistency; traceability.tests on index.
+    module_boundaries:
+      reference: REQ-MODULE_VALIDATION
+      modules:
+        - name: Treegrep::SearchRun (filename text output)
+          responsibility: Dedupe and collect filename-only display path lines; delegate count/list formatting to FORMAT_TEXT_SEARCH_OUTPUT in pipeline IMPL.
+          boundary_with: Treegrep::SearchRoot (enumeration); IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH (predicates, FORMAT)
+          validation_criteria:
+            - Unit tests for UNIQ and ArgumentError branch without full tree when precondition fails.
+            - Integration tests with tmpdir prove path collection matches filename query.
   essence_pseudocode: |
     # [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]
-    # Summary: FILENAME_ONLY text listing — path strings from EACH_MATCHING_PATH; UNIQ preserve order; FORMAT_TEXT_SEARCH_OUTPUT joins when not count_only ([REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]).
+    # Summary: Filename-only path lines — UNIQ + optional sort; display strings via MATCH_PATH_FOR_OUTPUT; enumeration via EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES ([REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]).
+    # Cross-IMPL / composition: [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] plain-text count line — CALL FORMAT_TEXT_SEARCH_OUTPUT defined only in [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]. Pipeline predicates NAME_QUERY_ACTIVE / CONTENT_QUERY_ACTIVE — [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]. Traversal + match gate — [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] + [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] / [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] inside EACH_MATCHING_PATH yields.
 
     # [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]
-    # How: UNIQ_TEXT_LISTING_LINES — skip seen string keys; preserve first-seen order ([REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] duplicate path boundary).
+    # Contract: INPUT lines (sequence); OUTPUT Array of String with duplicate path strings removed; first occurrence order preserved ([REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]).
     FUNCTION UNIQ_TEXT_LISTING_LINES(lines) -> Array of String:
-      ...
+      # How: Walk input once — skip keys already in seen map; preserves first-seen order for dedupe boundary.
+      LET seen := empty map String -> boolean
+      LET out := empty list of String
+      FOR EACH item IN Array(lines) DO
+        LET k := STRING(item)
+        IF seen CONTAINS k THEN CONTINUE
+        SET seen[k] := true
+        APPEND k TO out
+      END FOR
+      RETURN out
+    END FUNCTION
 
     # [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
-    # How: Unless NAME_QUERY_ACTIVE and not CONTENT_QUERY_ACTIVE — RAISE ArgumentError; else CALL EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES collecting path.to_s then UNIQ_TEXT_LISTING_LINES ([REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]).
+    # Contract: INPUT effective_root, filename_query, content_query, kwargs (may include sort_results, absolute_paths, traverse and git keys forwarded to EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES); OUTPUT Array of display path strings.
+    # ON error: WHEN NOT (NAME_QUERY_ACTIVE(filename_query) AND NOT CONTENT_QUERY_ACTIVE(content_query)) — RAISE ArgumentError with filename-only precondition message.
     FUNCTION COLLECT_FILENAME_ONLY_TEXT_LISTING_LINES(effective_root, filename_query, content_query, kwargs) -> Array of String:
-      ...
+      IF NOT (NAME_QUERY_ACTIVE(filename_query) AND NOT CONTENT_QUERY_ACTIVE(content_query)) THEN
+        RAISE ArgumentError WITH message requiring active filename query and inactive content query
+      END IF
+      LET kw := COPY(kwargs)
+      LET sort_results := VALIDATE_SORT_RESULTS(kw.remove(:sort_results))
+      LET absolute_paths := VALIDATE_ABSOLUTE_PATHS(kw.remove(:absolute_paths))
+      LET lines := empty list of String
+      # Cross-IMPL: EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES — SearchRoot + SearchRun pipeline ([IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]); yields only paths passing PATH_MATCHES_SEARCH_RUN ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]).
+      FOR EACH path IN EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES(effective_root, filename_query, content_query, kw) DO
+        # How: DISPLAY_PATH — [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] when absolute_paths true (or equivalent match_path_for_output contract).
+        APPEND MATCH_PATH_FOR_OUTPUT(path, effective_root, absolute_paths) TO lines
+      END FOR
+      LET lines := UNIQ_TEXT_LISTING_LINES(lines)
+      # How: Optional reorder — [IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH] (or created/modified) per sort_results kw.
+      RETURN SORT_FILENAME_LISTING_LINES(lines, sort_results)
+    END FUNCTION
 
     # [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]
-    # How: count_only false — join listing_lines with newlines ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] non-count branch; [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] path lines).
-    FUNCTION FORMAT_TEXT_SEARCH_OUTPUT(count_only, match_count, listing_lines) -> String:
-      ...
+    # How: No duplicate FORMAT body — orchestration calls FUNCTION FORMAT_TEXT_SEARCH_OUTPUT in [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] after COLLECT_FILENAME_ONLY_TEXT_LISTING_LINES listing_lines or after COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES match_count ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]).
+    # Cross-IMPL dependency: IMPL-A (this file) → IMPL-B FORMAT_TEXT_SEARCH_OUTPUT — ordering: compute paths or count first, then format; shared DATA: match_count or listing_lines, never both required when count_only true.
+    NOTE: FUNCTION FORMAT_TEXT_SEARCH_OUTPUT — single canonical definition in IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH essence_pseudocode.

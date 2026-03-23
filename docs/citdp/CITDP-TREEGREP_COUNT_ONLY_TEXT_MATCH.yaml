@@ -1,0 +1,328 @@
+# CITDP record — count-only plain-text search output and cardinality API
+# [PROC-CITDP] step 8 persist; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S02–S08 analysis + S09–S16 closure (S15 persist)
+record:
+  change_request_id: TREEGREP_COUNT_ONLY_TEXT_MATCH
+  title: |
+    Count-only plain-text output (no paths or content lines); SearchRoot.count_matching_paths_after_validating_queries;
+    SearchRun.format_text_search_output(count_only: true); max_results/permission kwargs parity; IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH detail;
+    TIED REQ/ARCH/IMPL + README/CHANGELOG (S14); SUB-YAML validation (S15).
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH
+    primary_implementation:
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH
+      - ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH
+      - IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH
+    tied_tokens_new:
+      - IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Callers set count_only true to emit only matching-path cardinality in plain text; listing formatters must not leak paths or hit lines into that output.
+      Cardinality uses the same validated traverse + per-path match gate as path listing.
+    desired_behavior: |
+      SearchRoot.count_matching_paths_after_validating_queries increments once per yielded path from each_matching_path_after_validating_queries (same kwargs as listing, including max_results).
+      SearchRun.format_text_search_output with count_only true uses match_count only; listing_lines must not appear in output.
+    unchanged_behavior: |
+      count_only false listing formats; JSON/YAML count schemas remain separate REQs; matcher semantics unchanged.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRoot
+        path: lib/treegrep/search_root.rb
+        tied_tokens:
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+          - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+        change_note: count_matching_paths_after_validating_queries wraps enumeration callback.
+      - module: Treegrep::SearchRun
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+          - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+          - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+        change_note: format_text_search_output branch on count_only; text-output IMPLs delegate FORMAT to pipeline IMPL via NOTE.
+    coupling_assessment: |
+      High dependency on shared traverse + PATH_MATCHES_SEARCH_RUN path; medium coupling to REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH for early-stop parity.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+    source_detail: requirements/REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH.yaml
+    risks:
+      - id: RISK-S07-COUNT-001
+        summary: |
+          Cardinality diverges from listing enumeration — count_matching_paths_after_validating_queries and each_matching_path_after_validating_queries
+          disagree after a refactor to one path only.
+        severity: high
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        mitigation: |
+          Single enumeration implementation in SearchRoot; test_count_matches_each_matching_enumeration_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH;
+          IMPL essence_pseudocode COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES documents CALL EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES.
+      - id: RISK-S07-COUNT-002
+        summary: |
+          count_only true still exposes path or content fragments — caller passes listing_lines into format_text_search_output or future code joins listing by mistake.
+        severity: high
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+          - ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+          - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+          - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+        mitigation: |
+          FORMAT_TEXT_SEARCH_OUTPUT ignores listing_lines when count_only true; test_count_only_output_three_no_paths_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+          asserts decoy paths absent; cross-IMPL NOTE keeps single FORMAT definition in IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.
+      - id: RISK-S07-COUNT-003
+        summary: |
+          max_results or other traverse kwargs applied inconsistently — count stops early differently than a full listing run.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH
+          - ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH
+          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        mitigation: |
+          Same kwargs forwarded to each_matching_path_after_validating_queries; pseudocode cross-IMPL comment on COUNT_MATCHING;
+          composition tests for validated traverse kwargs pattern.
+      - id: RISK-S07-COUNT-004
+        summary: |
+          Singular/plural or numeric formatting wrong for edge cases (0, 1, large N) or locale — English-only "match/matches" hardcoded.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        mitigation: |
+          Tests for 0, 1, and multi-match; REQ out_of_scope documents non-i18n; future REQ if localization required.
+      - id: RISK-S07-COUNT-005
+        summary: |
+          Invalid match_count type raises at format time — unexpected caller passes non-coercible value when count_only true.
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        mitigation: |
+          Internal API between SearchRoot/SearchRun and tests; Ruby Integer() behavior documented in FUNCTION FORMAT_TEXT_SEARCH_OUTPUT ON error;
+          optional dedicated test if public API widens.
+      - id: RISK-S07-COUNT-006
+        summary: |
+          Duplicate or divergent FORMAT_TEXT_SEARCH_OUTPUT implementations in text-output IMPLs — traceability breaks and behavior forks.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+          - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        mitigation: |
+          Canonical FUNCTION only in IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH essence_pseudocode; NOTE blocks in filename/content IMPLs;
+          tied_validate_consistency + code review on collect_* paths.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      IMPL detail test_planning_s08 on IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH, IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH,
+      IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH holds block classification, test matrix, TDD sequence, and module boundaries for count-only + text output slice.
+    impl_block_testability:
+      - impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        blocks:
+          - block_ref: COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES
+            classification: integration
+            notes: count_only_search_test.rb — tmpdir + count vs each_matching_path parity; same kwargs as listing ([REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH]).
+          - block_ref: FORMAT_TEXT_SEARCH_OUTPUT
+            classification: unit
+            notes: count_only_search_test.rb — singular/plural and decoy listing_lines ignored when count_only true; pure string formatting in SearchRun.
+          - block_ref: VALIDATED_TRAVERSE_THIN_WRAPPER
+            classification: integration
+            notes: search_run_search_root_composition_test.rb — validate before traverse; unchanged by count-only but shared pipeline.
+      - impl_token: IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+        blocks:
+          - block_ref: UNIQ_TEXT_LISTING_LINES
+            classification: unit
+          - block_ref: COLLECT_FILENAME_ONLY_TEXT_LISTING_LINES
+            classification: integration
+      - impl_token: IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+        blocks:
+          - block_ref: MATCH_TRANSPORT_FOR_EACH_MATCHING_PATH
+            classification: unit
+          - block_ref: COLLECT_CONTENT_MATCH_TEXT_LISTING_LINES
+            classification: integration
+          - block_ref: FORMAT_CONTENT_MATCH_TEXT_LINE
+            classification: unit
+    e2e_only_blocks: []
+    e2e_only_note: No e2e_only — no bin/UI; [PROC-TEST_STRATEGY] integration + unit only.
+    module_boundaries:
+      REQ-MODULE_VALIDATION:
+        summary: |
+          SearchRun formatting and predicates unit-testable without FS; SearchRoot cardinality and collect_* paths require tmpdir integration tests;
+          text-output IMPLs delegate FORMAT_TEXT_SEARCH_OUTPUT to pipeline IMPL — single source of truth.
+        modules:
+          - name: Treegrep::SearchRun
+            path: lib/treegrep/search_run.rb
+            criteria:
+              - format_text_search_output branches covered without leaking paths when count_only true.
+          - name: Treegrep::SearchRoot
+            path: lib/treegrep/search_root.rb
+            criteria:
+              - count_matching_paths_after_validating_queries matches enumeration cardinality under same traverse kwargs.
+    tdd_sequence_planned:
+      description: |
+        [PROC-TIED_DEV_CYCLE] aligned with tied/docs/implementation-order.md — unit first (FORMAT + predicates), integration (count + collect), no product E2E; then validate/sync.
+      steps:
+        - order: 1
+          maps_to_checklist: S09.RED
+          content: Failing unit/integration tests for count-only output and cardinality (count_only_search_test.rb).
+        - order: 2
+          maps_to_checklist: S09.GREEN
+          content: Implement or adjust SearchRoot#count_matching_paths_after_validating_queries and SearchRun#format_text_search_output to green.
+        - order: 3
+          maps_to_checklist: S10
+          content: Composition — kwargs parity with each_matching_path; text_output_* collect tests if regressions.
+        - order: 4
+          maps_to_checklist: S10
+          content: No new binding layer — library methods only.
+        - order: 5
+          maps_to_checklist: S11
+          content: N/A product E2E; Phase H YAML guard unchanged.
+        - order: 6
+          maps_to_checklist: S12–S16
+          content: Full suite; tied_validate_consistency; tied_verify; TIED traceability sync.
+    shipped_tests:
+      unit_and_integration_files:
+        - test/treegrep/count_only_search_test.rb
+        - test/treegrep/text_output_filename_match_test.rb
+        - test/treegrep/text_output_content_match_test.rb
+        - test/treegrep/search_run_test.rb
+        - test/treegrep/search_run_search_root_composition_test.rb
+      note: Run project test suite after IMPL or code changes; counts not re-benchmarked in this S08 record.
+    test_matrix:
+      - test_name: test_count_only_output_three_no_paths_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+        test_file: test/treegrep/count_only_search_test.rb
+        impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT
+        req_token: REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+        testability: integration
+      - test_name: test_count_matches_each_matching_enumeration_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+        test_file: test/treegrep/count_only_search_test.rb
+        impl_block_ref: COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES
+        req_token: REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+        testability: integration
+      - test_name: test_format_count_only_one_match_grammar_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+        test_file: test/treegrep/count_only_search_test.rb
+        impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT
+        req_token: REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+        testability: unit
+      - test_name: test_format_count_only_three_matches_plural_word_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+        test_file: test/treegrep/count_only_search_test.rb
+        impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT
+        req_token: REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+        testability: unit
+      - test_name: test_count_matching_paths_forwards_max_results_to_each_matching_after_validating_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+        test_file: test/treegrep/search_run_search_root_composition_test.rb
+        impl_block_ref: COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES
+        req_token: REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+        testability: integration
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+      - PROC-YAML_DB_OPERATIONS
+    last_updated:
+      date: "2026-03-23T12:00:00.000Z"
+      step_completed: S15
+      note: |
+        Analysis S02–S08 captured earlier in this file; S09–S14 executed in workspace session; S15 persist + SUB-YAML on CITDP paths only.
+  tdd_sequence_executed:
+    checklist_steps: S09–S11
+    s09_red_green_refactor_sync: |
+      RED/GREEN — count_only_search_test.rb (cardinality vs each_matching, format_text_search_output count_only branch, singular/plural "match/matches").
+      REFACTOR — SearchRoot#count_matching_paths_after_validating_queries forwards **kwargs to each_matching_path_after_validating_queries; private format_count_only_match_line in SearchRun.
+      SYNC — IMPL essence_pseudocode + REQ/ARCH traceability; repair multi-document YAML corruption on tied/requirements.yaml and tied/architecture-decisions.yaml; single-document trim on
+      IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH detail; add IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH detail + implementation-decisions.yaml + semantic-tokens detail_file (orphan_detail closure).
+    s10_composition: |
+      search_run_search_root_composition_test.rb — test_count_matching_paths_forwards_max_results_to_each_matching_after_validating_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH asserts max_results and
+      permission_behavior forward from count_matching_paths_after_validating_queries into each_matching_path_after_validating_queries.
+    s11_e2e: |
+      s11_phase_h_test.rb and IMPL pipeline Phase H lists updated for count-only narrative and IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH; no bin/UI E2E (library-only).
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      386 runs, 1457 assertions, 0 failures, 0 errors, 9 skips (closure run from repository root).
+    lint: |
+      ruby -c on touched lib/test paths as needed; yq -i -P once per changed TIED YAML path during S13; yq -i -P once per CITDP absolute path at S15 (one path per yq invocation).
+    token_validation:
+      tools:
+        - yaml_index_validate (MCP tied-yaml)
+        - tied_validate_consistency (MCP tied-yaml, include_pseudocode true)
+        - tied_verify (verification-gated status update where applicable)
+      result: ok true after S13 sync session
+    external_documentation: |
+      S14 — README "Count-only cardinality and plain-text summary"; Running tests lists count_only_search_test.rb and max_results_search_test.rb; CHANGELOG [Unreleased] Added + Documentation bullets.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-23"
+    readme: |
+      New subsection documents count_matching_paths_after_validating_queries, format_text_search_output(count_only:, match_count:, listing_lines:), and TIED token pointers; test commands extended.
+    changelog: |
+      [Unreleased] documents API, tests, composition forwarding test, IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH + TIED YAML repairs.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-23"
+    summary: |
+      MCP yaml_detail_update / yaml_index_update on pipeline + max-results IMPLs; tied_verify for REQ/IMPL statuses; SUB-YAML (yq -i -P) per tied path; tied_validate_consistency ok true.
+      TIED base path: treegrep/tied (not checklist template stdd/tied).
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        Checklist and some prompts reference /Users/fareed/Documents/dev/chatgpt/stdd/tied/; implementation and MCP used /Users/fareed/Documents/dev/ruby/treegrep/tied per project policy.
+      - |
+        Original S08 matrix did not name the composition test method explicitly; S10 added test_count_matching_paths_forwards_max_results_to_each_matching_after_validating_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH.
+      - |
+        tied_validate_consistency reported orphan_detail for IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH until a new IMPL detail file and semantic-tokens detail_file were added — beyond the initial "tied_tokens_new: []" snapshot.
+    tied_stack_updates_required:
+      - |
+        IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH detail YAML + index row + semantic-tokens detail_file; requirements/architecture index YAML repaired to single document; IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        detail deduplicated to one YAML stream.
+    record_status: |
+      CITDP complete; analysis and closure recorded for REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH slice; SUB-YAML passed on primary and checklist-mirror CITDP paths (separate yq invocations).
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_COUNT_ONLY_TEXT_MATCH.yaml
+    storage_path_checklist_example: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_COUNT_ONLY_TEXT_MATCH.yaml
+    policy_note: |
+      tied/docs/citdp-policy.md is absent in this repository; CITDP files live under docs/citdp/ outside tied/ and are not tied-yaml MCP index data. Mirror copy satisfies checklist absolute-path example when stdd tree exists on host.
+    sub_yaml: |
+      CALL SUB-YAML — yq -i -P on each CITDP absolute path alone (one path per shell invocation); do not pass multiple YAML paths to one yq -i command ([PROC-YAML_EDIT_LOOP]).

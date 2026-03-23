@@ -428,6 +428,7 @@ module Treegrep
     # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]
     # [IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH] [ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH]
     # How: Same traversal and caps as EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES but returns Integer count only ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]); max_results still stops counting early ([REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH]).
+    # How: Phase G [PROC-IMPL_CODE_TEST_SYNC] — COUNT_MATCHING_TO_EACH_MATCHING_KWARGS_FORWARD: **kwargs forwarded unchanged to each_matching_path_after_validating_queries (search_run_search_root_composition_test.rb).
     def count_matching_paths_after_validating_queries(effective_root, filename_query, content_query, **kwargs)
       n = 0
       each_matching_path_after_validating_queries(

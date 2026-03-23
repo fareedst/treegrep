@@ -1,0 +1,79 @@
+IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH:
+  name: Maximum search result count (implementation)
+  status: Active
+  testability: integration
+  test_coverage_note: |
+    test/treegrep/max_results_search_test.rb; S10 search_run_search_root_composition_test.rb (COUNT_MATCHING forwards max_results);
+    IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH orchestrates each_matching_path_after_validating_queries; Phase H s11_phase_h_test.rb.
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH
+    architecture:
+      - ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  module: Treegrep::SearchRun
+  public_api:
+    - SearchRun.validate_max_results!(max_results)
+  code_locations:
+    files:
+      - path: lib/treegrep/search_run.rb
+        description: validate_max_results! — InvalidMaxResultsError when max_results invalid before traverse
+      - path: lib/treegrep/search_root.rb
+        description: each_matching_path_after_validating_queries — increment n per PATH_MATCHES yield; break when max_results reached
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH] [ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH]
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+    # Summary: Cap matching-path yields — validate_max_results! before traverse; each_matching_path_after_validating_queries breaks after N yields ([REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH]).
+    # How: S11 E2E boundary: none — library Ruby + Minitest; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
+
+    # [IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH] [ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH]
+    # How: nil or positive Integer; zero/negative/non-Integer → InvalidMaxResultsError before I/O.
+    PROCEDURE VALIDATE_MAX_RESULTS(max_results):
+      IF max_results IS nil THEN RETURN
+      END IF
+      IF NOT (max_results IS Integer AND max_results > 0) THEN
+        RAISE InvalidMaxResultsError
+      END IF
+    END PROCEDURE
+
+    # [IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH] [ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH]
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+    # How: Full definition lives in IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH essence FUNCTION EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES — CALL VALIDATE_MAX_RESULTS; LET n := 0; on each yield n := n + 1; IF max_results AND n >= max_results THEN break ([REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH]).
+    NOTE: EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES max_results branch — canonical in IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH; this IMPL owns validate contract and REQ pairing.
+  s11_phase_h:
+    process_tokens:
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-AGENT_REQ_CHECKLIST
+    ui_only_behavior_identified: false
+    e2e_only: false
+    e2e_only_reason: N/A — no native GUI or window server; max_results is a numeric cap in library traversal ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    composition_authoritative_for_bindings: true
+    composition_tests:
+      - test/treegrep/max_results_search_test.rb
+      - test/treegrep/search_run_search_root_composition_test.rb
+    phase_h_tests:
+      - test/treegrep/s11_phase_h_test.rb
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH
+    requirements:
+      - REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH
+    tests:
+      - test_max_results_three_stops_after_three_paths_REQ_TREEGREP_MAX_RESULTS_TEXT_MATCH
+      - test_max_results_nil_collects_all_matches_REQ_TREEGREP_MAX_RESULTS_TEXT_MATCH
+      - test_max_results_zero_raises_invalid_REQ_TREEGREP_MAX_RESULTS_TEXT_MATCH
+      - test_max_results_negative_raises_invalid_REQ_TREEGREP_MAX_RESULTS_TEXT_MATCH
+      - test_max_results_non_integer_raises_invalid_REQ_TREEGREP_MAX_RESULTS_TEXT_MATCH
+      - test_validate_max_results_unit_REQ_TREEGREP_MAX_RESULTS_TEXT_MATCH
+      - test_count_matching_paths_forwards_max_results_to_each_matching_after_validating_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+    code_annotations:
+      - IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH
+      - ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH
+      - REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-24T12:00:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] partner IMPL sync; index+semantic-tokens detail_file aligned to code ([PROC-TIED_DEV_CYCLE] 8-9)

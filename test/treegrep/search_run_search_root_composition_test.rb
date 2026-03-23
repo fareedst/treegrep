@@ -4,6 +4,7 @@ require "minitest/autorun"
 require_relative "../../lib/treegrep/search_root"
 
 # Composition bindings (Phase G [PROC-IMPL_CODE_TEST_SYNC]):
+# - count_matching_paths_after_validating_queries → each_matching_path_after_validating_queries with identical **kwargs (COUNT_MATCHING_TO_EACH_MATCHING_KWARGS_FORWARD; [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH])
 # - traverse_for_search_after_validating_queries → SearchRun.validate_search_run_queries! → traverse_for_search (VALIDATED_TRAVERSE_THIN_WRAPPER)
 # - VALIDATED_TRAVERSE_THIN_WRAPPER forwards min_depth / max_depth unchanged ([IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH])
 # - VALIDATED_TRAVERSE_THIN_WRAPPER forwards include_extensions / exclude_extensions unchanged ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH])
@@ -377,6 +378,35 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
       assert_equal :warn_and_continue, tr_kw.first[:permission_behavior]
       assert tr_kw.first[:unreadable_skipped].is_a?(Array)
       assert_empty tr_kw.first[:unreadable_skipped]
+    end
+  end
+
+  # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]
+  # [IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH] [ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH]
+  # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
+  # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+  # How: COUNT_MATCHING_TO_EACH_MATCHING_KWARGS_FORWARD — count_matching_paths_after_validating_queries invokes each_matching_path_after_validating_queries with the same max_results (and other kwargs) the caller passed; Phase G trigger → callee kwargs capture; no UI.
+  def test_count_matching_paths_forwards_max_results_to_each_matching_after_validating_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "a.txt"), "x")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      captured = nil
+      orig = Treegrep::SearchRoot.method(:each_matching_path_after_validating_queries)
+      Treegrep::SearchRoot.define_singleton_method(:each_matching_path_after_validating_queries) do |eff, fn, cq, **kw, &block|
+        captured = kw.dup
+        orig.call(eff, fn, cq, **kw, &block)
+      end
+      begin
+        n = Treegrep::SearchRoot.count_matching_paths_after_validating_queries(
+          effective, ".txt", "", max_results: 7, permission_behavior: :silent_skip
+        )
+        assert_operator n, :>=, 0
+      ensure
+        Treegrep::SearchRoot.define_singleton_method(:each_matching_path_after_validating_queries, orig)
+      end
+      assert_equal 7, captured[:max_results]
+      assert_equal :silent_skip, captured[:permission_behavior]
     end
   end
 

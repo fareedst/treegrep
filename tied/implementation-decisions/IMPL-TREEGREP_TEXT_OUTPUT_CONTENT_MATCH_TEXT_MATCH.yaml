@@ -6,6 +6,8 @@ IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH:
   cross_references:
     - ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
     - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    - ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH
+    - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
     - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
     - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
@@ -15,28 +17,168 @@ IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH:
     - SearchRun.collect_content_match_hit_records(effective_root, filename_query, content_query, **kwargs)
     - SearchRun.collect_content_match_text_listing_lines(effective_root, filename_query, content_query, **kwargs)
     - SearchMatch.content_hits_for_search_run_path(...)
-    - SearchRun.format_text_search_output — joins listing_lines when count_only false
+    - SearchRun.format_text_search_output — contract in IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH essence FUNCTION FORMAT_TEXT_SEARCH_OUTPUT
   implementation_approach:
     summary: match_transport_for_each_matching_path centralizes git/history/snapshot and permission context for each_matching_path_after_validating_queries and content listing; collect_content_match_text_listing_lines enumerates matching paths then expands Array hits to path:line:text rows; invert_match skips line emission.
     details:
       - lib/treegrep/search_run.rb
       - lib/treegrep/search_match.rb
       - lib/treegrep/search_root.rb
+  test_planning_s08:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    checklist_step: S08
+    refreshed_at: '2026-03-23'
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+    e2e_only:
+      applies: false
+      note: No e2e_only blocks — Minitest drives SearchRun/SearchMatch/SearchRoot; FORMAT_TEXT_SEARCH_OUTPUT canonical in IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH ([REQ-MODULE_VALIDATION]).
+    impl_block_classification:
+      - block_ref: MATCH_TRANSPORT_FOR_EACH_MATCHING_PATH
+        essence_construct: FUNCTION MATCH_TRANSPORT_FOR_EACH_MATCHING_PATH
+        maps_to_code: Treegrep::SearchRun.match_transport_for_each_matching_path
+        testability: unit
+        e2e_only: false
+      - block_ref: FORMAT_CONTENT_MATCH_TEXT_LINE
+        essence_construct: FUNCTION FORMAT_CONTENT_MATCH_TEXT_LINE
+        maps_to_code: Treegrep::SearchRun.format_content_match_text_line
+        testability: unit
+        e2e_only: false
+      - block_ref: COLLECT_CONTENT_MATCH_TEXT_LISTING_LINES
+        essence_construct: FUNCTION COLLECT_CONTENT_MATCH_TEXT_LISTING_LINES
+        maps_to_code: Treegrep::SearchRun.collect_content_match_text_listing_lines
+        testability: integration
+        e2e_only: false
+      - block_ref: FORMAT_TEXT_SEARCH_OUTPUT_DELEGATION
+        essence_construct: NOTE — CALL FORMAT_TEXT_SEARCH_OUTPUT in IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        maps_to_code: SearchRun.format_text_search_output — single implementation for count_only plain text
+        testability: unit
+        e2e_only: false
+    test_matrix:
+      - planned_test_name: test_content_text_output_shows_path_line_and_text_REQ_TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+        impl_block_ref: COLLECT_CONTENT_MATCH_TEXT_LISTING_LINES
+        req_tokens:
+          - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]'
+        testability: integration
+      - planned_test_name: test_multiple_content_hits_in_one_file_each_shown_REQ_TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+        impl_block_ref: COLLECT_CONTENT_MATCH_TEXT_LISTING_LINES
+        req_tokens:
+          - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]'
+        testability: integration
+      - planned_test_name: test_collect_content_raises_when_content_query_inactive_REQ_TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+        impl_block_ref: COLLECT_CONTENT_MATCH_TEXT_LISTING_LINES
+        req_tokens:
+          - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]'
+        testability: unit
+      - planned_test_name: test_format_content_match_text_line_REQ_TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+        impl_block_ref: FORMAT_CONTENT_MATCH_TEXT_LINE
+        req_tokens:
+          - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]'
+        testability: unit
+    tdd_sequence:
+      - order: 1
+        title: Unit tests first
+        detail: RED for FORMAT_CONTENT_MATCH_TEXT_LINE, COLLECT precondition (inactive content query), MATCH_TRANSPORT validators via search_run_test.rb / text_output_content_match_test.rb as applicable.
+      - order: 2
+        title: Unit code via TDD
+        detail: Implement SearchRun/SearchMatch helpers per essence_pseudocode.
+      - order: 3
+        title: Composition tests first
+        detail: Tmpdir listing lines; search_match_composition_test.rb for content_hits wiring; git/sort tests as needed.
+      - order: 4
+        title: Composition code via TDD
+        detail: Wire MATCH_TRANSPORT tuple before EACH_MATCHING_PATH loop; delegate count-only FORMAT to pipeline IMPL.
+      - order: 5
+        title: E2E
+        detail: N/A ([PROC-TEST_STRATEGY]).
+      - order: 6
+        title: Validate and sync
+        detail: Full suite; tied_validate_consistency; index traceability.tests.
+    module_boundaries:
+      reference: REQ-MODULE_VALIDATION
+      modules:
+        - name: Treegrep::SearchRun (content text output)
+          responsibility: Match transport tuple, collect path:line:text rows, format line helper; no duplicate FORMAT_TEXT_SEARCH_OUTPUT body.
+          boundary_with: Treegrep::SearchMatch (content_hits_for_search_run_path); Treegrep::SearchRoot (enumeration); IMPL-TREEGREP_CONTENT_TEXT_MATCH (scan semantics)
+          validation_criteria:
+            - Unit tests for format line and inactive-content ArgumentError.
+            - Integration tests expand multiple hits per file; composition tests for SearchMatch bridge.
+        - name: Treegrep::SearchMatch
+          responsibility: content_hits_for_search_run_path — delegates to content matcher and git snapshot rules per cross-refs.
+          validation_criteria:
+            - search_match_composition_test.rb and content tests remain green when this IMPL changes.
   essence_pseudocode: |
     # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
-    # Summary: MATCH_TRANSPORT then EACH_MATCHING_PATH; CONTENT_HITS per path; FORMAT_CONTENT_MATCH_TEXT_LINE per hit ([REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]).
+    # Summary: MATCH_TRANSPORT_FOR_EACH_MATCHING_PATH then EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES + CONTENT_HITS_FOR_SEARCH_RUN_PATH per path; FORMAT_CONTENT_MATCH_TEXT_LINE per hit; optional record sort ([REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]).
+    # Cross-IMPL / composition: [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] — validate + traverse + PATH_MATCHES yields; [IMPL-TREEGREP_CONTENT_TEXT_MATCH] — line scan / blob hits inside CONTENT_HITS; [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] — CALL FORMAT_TEXT_SEARCH_OUTPUT only in [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]. Ordering: MATCH_TRANSPORT before enumerate paths so snapshot_ref and history_content_for_match align with each_matching_path and content_hits ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]).
 
-    # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
-    # How: VALIDATE_GIT_SCOPE, VALIDATE_HISTORY_CONTENT_SOURCE when commit scope, SNAPSHOT_REF, VALIDATE_PERMISSION_BEHAVIOR, unreadable_skipped default for warn_and_continue — shared with EACH_MATCHING_PATH ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]).
+    # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]
+    # Contract: INPUT git_scope, commit_ref, commit_range, history_content_source, permission_behavior, unreadable_skipped; OUTPUT Tuple (history_content_for_match, snapshot_ref, normalized_permission_behavior, unreadable_skipped_collector).
+    # ON error: VALIDATE_GIT_SCOPE / VALIDATE_HISTORY_CONTENT_SOURCE / VALIDATE_PERMISSION_BEHAVIOR RAISE on invalid inputs per SearchRun validators; WHEN permission_behavior is warn_and_continue AND unreadable_skipped is absent — USE new empty mutable list.
     FUNCTION MATCH_TRANSPORT_FOR_EACH_MATCHING_PATH(git_scope, commit_ref, commit_range, history_content_source, permission_behavior, unreadable_skipped) -> Tuple:
-      ...
+      LET git_scope_n := VALIDATE_GIT_SCOPE(git_scope, commit_ref, commit_range)
+      LET history_content_for_match := IF git_scope_n IN (:specific_commit, :commit_range) THEN VALIDATE_HISTORY_CONTENT_SOURCE(history_content_source, git_scope: git_scope_n) ELSE null END IF
+      LET snapshot_ref := IF history_content_for_match == :commit_snapshot THEN STRIP_NON_EMPTY(commit_ref) ELSE null END IF
+      LET perm := VALIDATE_PERMISSION_BEHAVIOR(permission_behavior)
+      LET skipped := unreadable_skipped
+      # How: Same collector default as EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES — [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] pipeline; [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] unreadable_skipped population.
+      IF perm == :warn_and_continue AND skipped IS null THEN
+        LET skipped := new empty list
+      END IF
+      RETURN (history_content_for_match, snapshot_ref, perm, skipped)
+    END FUNCTION
 
-    # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
-    # How: Unless CONTENT_QUERY_ACTIVE — RAISE ArgumentError; FOR EACH path from EACH_MATCHING_PATH — CALL CONTENT_HITS_FOR_SEARCH_RUN_PATH; IF hits is Array AND NOT invert_match — FOR EACH hit APPEND path:line_number:line ([REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]).
+    # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
+    # Contract: INPUT effective_root, filename_query, content_query, kwargs; OUTPUT Array of String lines path:line_number:line_text.
+    # ON error: WHEN NOT CONTENT_QUERY_ACTIVE(content_query) — RAISE ArgumentError; other failures PROPAGATE from MATCH_TRANSPORT, EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES, CONTENT_HITS_FOR_SEARCH_RUN_PATH, or matcher internals.
     FUNCTION COLLECT_CONTENT_MATCH_TEXT_LISTING_LINES(effective_root, filename_query, content_query, kwargs) -> Array of String:
-      ...
+      IF NOT CONTENT_QUERY_ACTIVE(content_query) THEN
+        RAISE ArgumentError WITH message requiring active content query
+      END IF
+      LET kw := COPY(kwargs)
+      LET sort_results := VALIDATE_SORT_RESULTS(kw.remove(:sort_results))
+      LET absolute_paths := VALIDATE_ABSOLUTE_PATHS(kw.remove(:absolute_paths))
+      LET fn := kw.remove(:filename_match_options) OR {}
+      LET co := kw.remove(:content_match_options) OR {}
+      LET ml := kw.remove(:match_logic) OR :and
+      LET perm := VALIDATE_PERMISSION_BEHAVIOR(kw.fetch(:permission_behavior, :fail_fast))
+      SET kw[:permission_behavior] := perm
+      IF perm == :warn_and_continue AND kw[:unreadable_skipped] IS null THEN
+        SET kw[:unreadable_skipped] := new empty list
+      END IF
+      # Cross-IMPL: CALL MATCH_TRANSPORT_FOR_EACH_MATCHING_PATH (this IMPL) before loop — tuple must match each_matching_path + content_hits kwargs ([IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] Phase G parity).
+      LET history_content_for_match, snapshot_ref, _, _ := MATCH_TRANSPORT_FOR_EACH_MATCHING_PATH(kw[:git_scope], kw[:commit_ref], kw[:commit_range], kw[:history_content_source], perm, kw[:unreadable_skipped])
+      LET records := empty list of content hit records
+      # Cross-IMPL: EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES — [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]; PATH_MATCHES_SEARCH_RUN already applied on yields.
+      FOR EACH path IN EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES(effective_root, filename_query, content_query, filename_match_options: fn, content_match_options: co, match_logic: ml, **kw) DO
+        # Cross-IMPL: CONTENT_HITS_FOR_SEARCH_RUN_PATH — [IMPL-TREEGREP_CONTENT_TEXT_MATCH] + SearchMatch; git snapshot uses snapshot_ref from tuple above ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] when applicable).
+        LET hits := CONTENT_HITS_FOR_SEARCH_RUN_PATH(path, content_query, co, perm, history_content_source: history_content_for_match, commit_snapshot_ref: snapshot_ref, content_git_anchor_root: effective_root)
+        IF hits IS NOT Array THEN CONTINUE
+        IF co.invert_match THEN CONTINUE
+        LET disp := MATCH_PATH_FOR_OUTPUT(path, effective_root, absolute_paths)
+        FOR EACH h IN hits DO
+          APPEND { path: disp, line_number: h.line_number, line: h.line, kind: "content" } TO records
+        END FOR
+      END FOR
+      LET records := APPLY_SORT_RESULTS_TO_MATCH_RECORDS(records, sort_results)
+      RETURN MAP each record IN records TO FORMAT_CONTENT_MATCH_TEXT_LINE(record.path, record.line_number, record.line)
+    END FUNCTION
 
     # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
-    # How: String join path, line_number, line_text with colon separators ([REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]).
+    # Contract: INPUT path String, line_number Integer, line_text String; OUTPUT single String.
     FUNCTION FORMAT_CONTENT_MATCH_TEXT_LINE(path, line_number, line_text) -> String:
-      ...
+      # How: Fixed colon separators — one line per hit ([REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]).
+      RETURN CONCAT(path, ":", STRING(line_number), ":", line_text)
+    END FUNCTION
+
+    # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]
+    # How: Count-only plain text — CALL FORMAT_TEXT_SEARCH_OUTPUT in [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]; listing mode — pass COLLECT_CONTENT_MATCH_TEXT_LISTING_LINES output as listing_lines when count_only false ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]).
+    # Cross-IMPL dependency: IMPL-A (this file) → IMPL-B FORMAT — ordering: enumerate + expand hits first, then join via FORMAT_TEXT_SEARCH_OUTPUT or emit count from COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES in [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]; shared DATA: same queries/kwargs as search run.
+    NOTE: FUNCTION FORMAT_TEXT_SEARCH_OUTPUT — single canonical definition in IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH essence_pseudocode.

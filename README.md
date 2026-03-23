@@ -73,6 +73,20 @@ Treegrep::SearchRoot.traverse_for_search_after_validating_queries(
 
 If both `filename_query` and `content_query` are empty or whitespace-only, `traverse_for_search_after_validating_queries` raises `EmptySearchQueriesError` before any file enumeration.
 
+### Count-only cardinality and plain-text summary
+
+When you need **how many** paths would match under the same validated pipeline as **`each_matching_path_after_validating_queries`** (without collecting paths into an array), use:
+
+- **`Treegrep::SearchRoot.count_matching_paths_after_validating_queries(effective_root, filename_query, content_query, **kwargs)`** — returns a non-negative **`Integer`**. It delegates to **`each_matching_path_after_validating_queries`** with the **same** keyword arguments (including **`max_results`**, **`permission_behavior`**, traversal filters, Git scope kwargs, and matcher option maps), so the count respects the same early-stop and match gates as a listing run.
+
+For **plain-text, count-only** lines (no paths, no content hit lines), format the integer for display with:
+
+- **`Treegrep::SearchRun.format_text_search_output(count_only:, match_count:, listing_lines: nil)`**
+  - When **`count_only:`** is **true**, the result is a **single** line: **`"0 matches"`**, **`"1 match"`**, or **`"N matches"`** for other **`N`** (English singular/plural). **`listing_lines`** is **ignored** in this branch.
+  - When **`count_only:`** is **false**, the result is **`Array(listing_lines).join("\n")`** (typical path-per-line or `path:line:text` listings from your collector).
+
+Composition tests assert **`max_results`** and **`permission_behavior`** are forwarded from **`count_matching_paths_after_validating_queries`** into **`each_matching_path_after_validating_queries`**. See TIED **`REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH`**, **`REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH`**, and related **`ARCH-*` / `IMPL-*`** under `tied/`.
+
 ### Depth bounds (`min_depth` / `max_depth`)
 
 `traverse_for_search` and `traverse_for_search_after_validating_queries` accept optional **`min_depth`** and **`max_depth`** (each `nil` or a non-negative `Integer`). Depth is the number of path segments in the file’s path relative to the **expanded** search root (a file directly under the root is depth `0`). Files shallower than `min_depth` or strictly deeper than `max_depth` are skipped before your callback runs.
@@ -240,6 +254,8 @@ ruby -Ilib:test test/treegrep/content_text_match_case_insensitive_test.rb
 ruby -Ilib:test test/treegrep/content_text_match_smart_case_test.rb
 ruby -Ilib:test test/treegrep/content_text_match_composition_test.rb
 ruby -Ilib:test test/treegrep/search_run_test.rb
+ruby -Ilib:test test/treegrep/count_only_search_test.rb
+ruby -Ilib:test test/treegrep/max_results_search_test.rb
 ruby -Ilib:test test/treegrep/search_run_search_root_composition_test.rb
 ruby -Ilib:test test/treegrep/search_root_modified_time_lower_bound_test.rb
 ruby -Ilib:test test/treegrep/search_root_modified_time_upper_bound_test.rb

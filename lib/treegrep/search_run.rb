@@ -764,12 +764,19 @@ module Treegrep
     # How: When count_only, text output is only the match count line — listing_lines ignored ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]); when false, join listing_lines (path-per-line for filename-only [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]; path:line:text for content hits [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]).
     def format_text_search_output(count_only:, match_count:, listing_lines: nil)
       if count_only
-        n = Integer(match_count)
-        word = n == 1 ? "match" : "matches"
-        "#{n} #{word}"
+        format_count_only_match_line(match_count)
       else
         Array(listing_lines).join("\n")
       end
     end
+
+    # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]
+    # How: Integer(match_count) then "#{n} #{noun}" with noun = match|matches (FORMAT_TEXT_SEARCH_OUTPUT count_only branch; same grammar as format_unreadable_file_warnings).
+    def format_count_only_match_line(match_count)
+      n = Integer(match_count)
+      noun = n == 1 ? "match" : "matches"
+      "#{n} #{noun}"
+    end
+    private :format_count_only_match_line
   end
 end

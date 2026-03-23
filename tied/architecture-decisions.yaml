@@ -1095,15 +1095,22 @@ ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH:
       - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
     implementation:
       - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    tests:
+      - test_count_only_output_three_no_paths_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - test_count_only_zero_matches_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - test_count_matches_each_matching_enumeration_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - test_count_matching_paths_forwards_max_results_to_each_matching_after_validating_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - test_format_count_only_one_match_grammar_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - test_format_count_only_three_matches_plural_word_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
     code_annotations:
       - ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH
       - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
       - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T18:45:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S10 [PROC-AGENT_REQ_CHECKLIST] composition test COUNT_MATCHING kwargs forward
 ARCH-TREEGREP_CREATED_TIME_BOUNDS:
   name: Created-time bounds (architecture)
   status: Active

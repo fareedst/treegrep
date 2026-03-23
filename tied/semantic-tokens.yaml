@@ -1386,9 +1386,9 @@ REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH:
   detail_file: requirements/REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T20:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S04 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens registry verified
 REQ-TREEGREP_CREATED_TIME_BOUNDS:
   type: REQ
   name: Created-time lower and upper bounds
@@ -2116,9 +2116,9 @@ ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH:
   detail_file: architecture-decisions/ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T21:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens ARCH verified
 ARCH-TREEGREP_CREATED_TIME_BOUNDS:
   type: ARCH
   name: Created-time bounds (architecture)
@@ -3556,3 +3556,19 @@ IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH:
       date: "2026-03-22T09:21:07.000Z"
       author: AI Agent
       reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH:
+  type: IMPL
+  name: Maximum search result count (implementation)
+  status: Active
+  description: max_results early-stop in traverse and cardinality; paired with ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH and REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH ([PROC-AGENT_REQ_CHECKLIST] S09.SYNC).
+  cross_references:
+    - ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH
+    - REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-23T14:00:00.000Z"
+      author: AI Agent
+      reason: S09.SYNC [PROC-TOKEN_AUDIT] register token referenced by count_only alignment
