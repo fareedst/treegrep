@@ -1,11 +1,17 @@
 ARCH-TREEGREP_CREATED_TIME_BOUNDS:
-  name: "Created-time bounds (architecture)"
-  status: "Active"
+  name: Created-time bounds (architecture)
+  status: Active
   cross_references:
     requirements:
-      - "REQ-TREEGREP_CREATED_TIME_BOUNDS"
+      - REQ-TREEGREP_CREATED_TIME_BOUNDS
     implementation:
-      - "IMPL-TREEGREP_CREATED_TIME_BOUNDS"
-  rationale: "Fail fast when the OS/FS cannot supply birthtime; avoid silent fallback to mtime (unreliable for created semantics)."
+      - IMPL-TREEGREP_CREATED_TIME_BOUNDS
+  rationale: Fail fast when the OS/FS cannot supply birthtime; avoid silent fallback to mtime (unreliable for created semantics).
   constraints:
-    - "Platform birthtime resolution and availability vary"
+    - Platform birthtime resolution and availability vary
+    - 'Probe lifecycle under search root: on success, remove probe and surface unlink I/O if any; on semantic or I/O failure from probe body, cleanup must not replace the primary failure mode visible to the caller ([IMPL-TREEGREP_CREATED_TIME_BOUNDS])'
+  metadata:
+    last_updated:
+      date: "2026-03-23T03:00:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] ARCH constraints aligned to implemented probe cleanup semantics

@@ -1,34 +1,39 @@
 REQ-TREEGREP_CREATED_TIME_BOUNDS:
-  name: "Created-time lower and upper bounds"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "created_time_lower_bound_time / created_time_upper_bound_time reuse coerce_modified_time_bound; traverse uses file_time_for_search_bounds! (:created → File.birthtime). ensure_created_time_supported_if_needed! writes a probe file under the search root and calls File.birthtime before Find when any created bound is active."
+  name: Created-time lower and upper bounds
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: created_time_lower_bound_time / created_time_upper_bound_time reuse coerce_time_bound; traverse uses file_time_for_search_bounds! (:created → File.birthtime). ensure_created_time_supported_if_needed! writes a probe file under the search root and calls File.birthtime before Find when any created bound is active.
   boundary_conditions:
-    - "Birth time exactly equal to a bound is included (>= lower, <= upper)"
-    - "Probe is removed in ensure"
+    - Birth time exactly equal to a bound is included (>= lower, <= upper)
+    - 'Probe file: after successful birthtime read it is removed (unlink I/O errors propagate on that path); after a failed write/read, cleanup unlink is best-effort so primary errors (e.g. CreatedTimeUnavailableError) are not masked by cleanup errno'
   out_of_scope:
-    - "Inferring creation time from inode metadata other than birthtime"
+    - Inferring creation time from inode metadata other than birthtime
   satisfaction_criteria:
-    - criterion: "time_field :created with bounds filters on birthtime"
-    - criterion: "Unsupported birthtime API or errno raises CreatedTimeUnavailableError with unavailable wording"
+    - criterion: time_field :created with bounds filters on birthtime
+    - criterion: Unsupported birthtime API or errno raises CreatedTimeUnavailableError with unavailable wording
   example_acceptance:
-    given: "File system reports creation times"
-    when: "time_field created and after_time set"
-    then: "Only files created at or after that time are eligible"
+    given: File system reports creation times
+    when: time_field created and after_time set
+    then: Only files created at or after that time are eligible
   validation_criteria:
-    - method: "Automated test"
-      coverage: "filtering; exact bounds; NotImplementedError stub; created invalid range; validated traverse"
+    - method: Automated test
+      coverage: filtering; exact bounds; NotImplementedError stub; probe File.write failure propagates; cleanup unlink must not mask CreatedTimeUnavailableError; invalid :created range; validated traverse; S10 TRAVERSE_FOR_SEARCH_ENSURE_CREATED composition; S11 Phase H IMPL YAML guard (test/treegrep/s11_phase_h_test.rb)
   related_requirements:
     depends_on:
-      - "REQ-TIED_SETUP"
-      - "REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND"
-      - "REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND"
-      - "REQ-TREEGREP_MODIFIED_TIME_RANGE"
-      - "REQ-TREEGREP_SEARCH_ROOT_DIRECTORY"
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - REQ-TREEGREP_MODIFIED_TIME_RANGE
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
     related_to:
-      - "REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND"
-      - "REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND"
-      - "REQ-TREEGREP_MODIFIED_TIME_RANGE"
-      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
-      - "REQ-TREEGREP_DATE_ONLY_TIME_BOUND"
+      - REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - REQ-TREEGREP_MODIFIED_TIME_RANGE
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_DATE_ONLY_TIME_BOUND
+  metadata:
+    last_updated:
+      date: "2026-03-23T03:00:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] REQ detail sync — probe removal / best-effort cleanup + automated coverage matches tests

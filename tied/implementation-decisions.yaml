@@ -1036,9 +1036,9 @@ IMPL-TREEGREP_CREATED_TIME_BOUNDS:
   detail_file: implementation-decisions/IMPL-TREEGREP_CREATED_TIME_BOUNDS.yaml
   metadata:
     last_updated:
-      date: "2026-03-23T04:00:00.000Z"
+      date: "2026-03-23T03:00:00.000Z"
       author: AI Agent
-      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] IMPL index persisted; detail + pseudocode authoritative post S06.5a
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] s13_tied_code_test_sync closure
 IMPL-TREEGREP_DATE_ONLY_TIME_BOUND:
   name: Date-only bound interpretation (implementation)
   status: Active
@@ -1523,9 +1523,9 @@ IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-23"
+      date: "2026-03-22"
       author: AI Agent
-      reason: S13 [PROC-TIED_DEV_CYCLE] — implementation index synced to detail, code, and tests ([PROC-AGENT_REQ_CHECKLIST] S13)
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] IMPL index persisted; detail authoritative post S06.5a
 IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
   name: Permission warn-and-continue for unreadable files
   status: Active
@@ -1548,9 +1548,9 @@ IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-23"
+      date: "2026-03-22"
       author: AI Agent
-      reason: S13 [PROC-TIED_DEV_CYCLE] — implementation index synced to detail, code, and tests ([PROC-AGENT_REQ_CHECKLIST] S13)
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] IMPL index persisted; detail authoritative post S06.5a
 IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
   name: Creation-time sort for search results (implementation)
   status: Active

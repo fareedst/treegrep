@@ -189,6 +189,10 @@ module Treegrep
       validate_search_depth_range!(min_depth_gate, max_depth_gate)
       include_ext_suffixes = normalized_include_extension_suffixes(include_extensions)
       exclude_ext_suffixes = normalized_exclude_extension_suffixes(exclude_extensions)
+      # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+      # How: Phase G composition — TRAVERSE_FOR_SEARCH_ENSURE_CREATED: CALL ensure_created_time_supported_if_needed!
+      #      with expanded root and caller after_time/before_time/time_field after bound normalization, before
+      #      closed-range validate and Find ([PROC-IMPL_CODE_TEST_SYNC]).
       ensure_created_time_supported_if_needed!(root, time_field, after_time, before_time)
       validate_modified_time_closed_range!(lower_bound, upper_bound)
       tracked_set = nil
@@ -692,16 +696,35 @@ module Treegrep
 
     # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
     # How: When time_field is :created and a bound is active, probe File.birthtime under root before Find; failure → CreatedTimeUnavailableError.
+    #      Probe removal: on successful read, File.unlink PROPAGATES I/O errors. After any raised error from write/read, unlink is best-effort
+    #      (SystemCallError swallowed) so cleanup does not mask the primary exception ([REQ-TREEGREP_CREATED_TIME_BOUNDS] unavailable wording).
     def ensure_created_time_supported_if_needed!(expanded_search_root, time_field, after_time, before_time)
       return unless time_field == :created
       return if after_time.nil? && before_time.nil?
 
-      probe = nil
       probe = File.join(expanded_search_root.to_s, ".treegrep_created_probe.#{$PID}.#{rand(1_000_000)}")
-      File.write(probe, "")
-      read_birthtime_for_bounds!(probe)
-    ensure
-      File.unlink(probe) if probe && File.exist?(probe)
+      begin
+        File.write(probe, "")
+        read_birthtime_for_bounds!(probe)
+      rescue StandardError => primary
+        unlink_created_time_probe!(probe, propagate_unlink_errors: false)
+        raise primary
+      else
+        unlink_created_time_probe!(probe, propagate_unlink_errors: true)
+      end
+    end
+
+    # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+    # How: Remove probe file when present. propagate_unlink_errors false → swallow SystemCallError (cleanup after
+    #      primary failure must not mask semantic errors). true → PROPAGATE unlink I/O (success path).
+    def unlink_created_time_probe!(probe, propagate_unlink_errors:)
+      return unless probe && File.exist?(probe)
+
+      File.unlink(probe)
+    rescue SystemCallError
+      raise if propagate_unlink_errors
+
+      nil
     end
 
     # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
@@ -1078,6 +1101,7 @@ module Treegrep
                          :git_modified_unstaged_relative_paths_set!, :git_staged_and_modified_relative_paths_set!,
                          :git_commit_paths_set_from_name_status_output,
                          :git_commit_range_relative_paths_set!, :git_specific_commit_relative_paths_set!,
-                         :git_path_relative_to_toplevel, :each_commit_scope_path_missing_from_worktree
+                         :git_path_relative_to_toplevel, :each_commit_scope_path_missing_from_worktree,
+                         :unlink_created_time_probe!
   end
 end

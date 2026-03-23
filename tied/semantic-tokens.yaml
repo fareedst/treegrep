@@ -3355,9 +3355,9 @@ IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2025-03-22"
+      date: "2026-03-22"
       author: AI Agent
-      reason: S06.6 restore full semantic-tokens cross_refs after merge.
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens registry sync post S06.5a
 IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
   type: IMPL
   name: Permission warn-and-continue for unreadable files
@@ -3382,9 +3382,9 @@ IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2025-03-22"
+      date: "2026-03-22"
       author: AI Agent
-      reason: S06.6 restore full semantic-tokens cross_refs after merge.
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens registry sync post S06.5a
 IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
   type: IMPL
   name: Creation-time sort for search results (implementation)

@@ -6,6 +6,7 @@ require_relative "../../lib/treegrep/search_root"
 # Composition bindings (Phase G [PROC-IMPL_CODE_TEST_SYNC]):
 # - traverse_for_search_after_validating_queries → SearchRun.validate_search_run_queries! → traverse_for_search (VALIDATED_TRAVERSE_THIN_WRAPPER)
 # - traverse_for_search → SearchRun.validate_permission_behavior! at entry (TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE)
+# - traverse_for_search → ensure_created_time_supported_if_needed! before closed-range validate and Find (TRAVERSE_FOR_SEARCH_ENSURE_CREATED)
 # - each_matching_path_after_validating_queries → SearchRun.match_transport_for_each_matching_path → traverse_for_search(permission_behavior: perm, unreadable_skipped: skipped) (EACH_MATCHING_PATH_WITH_PERMISSION)
 # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
 # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
@@ -70,6 +71,70 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
         collected << path if path.end_with?("data.txt")
       end
       assert_equal 1, collected.size
+    end
+  end
+
+  # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+  # How: TRAVERSE_FOR_SEARCH_ENSURE_CREATED — traverse_for_search invokes ensure_created_time_supported_if_needed! with
+  #      File.expand_path(effective_root), time_field, after_time, before_time after depth/extension normalization;
+  #      assert trigger → unit called → arguments (Phase G; no UI).
+  def test_traverse_for_search_delegates_to_ensure_created_with_root_and_time_kwargs_REQ_TREEGREP_CREATED_TIME_BOUNDS
+    Dir.mktmpdir do |tmpdir|
+      effective = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "x.txt"), "x")
+      after = Time.utc(2020, 1, 1, 12, 0, 0)
+      before = Time.utc(2021, 6, 1, 0, 0, 0)
+      expanded = File.expand_path(effective.to_s)
+      captured = nil
+      sc = Treegrep::SearchRoot.singleton_class
+      im = sc.instance_method(:ensure_created_time_supported_if_needed!)
+      sc.define_method(:ensure_created_time_supported_if_needed!) do |*args|
+        captured = args
+        im.bind_call(Treegrep::SearchRoot, *args)
+      end
+      begin
+        Treegrep::SearchRoot.traverse_for_search(
+          effective,
+          after_time: after,
+          before_time: before,
+          time_field: :created
+        ) { |_| }
+      ensure
+        sc.define_method(:ensure_created_time_supported_if_needed!, im)
+      end
+      assert_equal [expanded, :created, after, before], captured
+    end
+  end
+
+  # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+  # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # How: VALIDATED_TRAVERSE_THIN_WRAPPER — inner traverse_for_search receives time_field :created and the same after_time/before_time as the validated entrypoint (Phase G; no UI).
+  def test_validated_traverse_forwards_created_time_kwargs_REQ_TREEGREP_CREATED_TIME_BOUNDS
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "needle.txt"), "x")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      after = Time.utc(2024, 6, 1, 12, 0, 0)
+      before = Time.utc(2025, 1, 1, 0, 0, 0)
+      captured = nil
+      orig = Treegrep::SearchRoot.method(:traverse_for_search)
+      Treegrep::SearchRoot.define_singleton_method(:traverse_for_search) do |effective_root, **kwargs, &block|
+        captured = kwargs.dup
+        orig.call(effective_root, **kwargs, &block)
+      end
+      begin
+        Treegrep::SearchRoot.traverse_for_search_after_validating_queries(
+          effective, "needle", "",
+          after_time: after,
+          before_time: before,
+          time_field: :created
+        ) { |_| }
+      ensure
+        Treegrep::SearchRoot.define_singleton_method(:traverse_for_search, orig)
+      end
+      assert_equal after, captured[:after_time]
+      assert_equal before, captured[:before_time]
+      assert_equal :created, captured[:time_field]
     end
   end
 

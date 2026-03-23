@@ -1102,9 +1102,9 @@ ARCH-TREEGREP_CREATED_TIME_BOUNDS:
       - IMPL-TREEGREP_CREATED_TIME_BOUNDS
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T03:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] detail sync — probe lifecycle constraint
 ARCH-TREEGREP_DATE_ONLY_TIME_BOUND:
   name: Date-only bound interpretation (architecture)
   status: Active

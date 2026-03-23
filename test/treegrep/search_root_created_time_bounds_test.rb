@@ -89,6 +89,58 @@ class SearchRootCreatedTimeBoundsTest < Minitest::Test
     end
   end
 
+  # Test group: ensure_created_time_supported_if_needed! — probe File.write I/O
+  # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+  # How: ensure_created_time_supported_if_needed! — ON probe File.write failure PROPAGATE (not CreatedTimeUnavailableError).
+  #      OUTPUT/effect: traverse aborts with the same system error; file callback must not run.
+  def test_ensure_created_time_supported_if_needed_probe_file_write_enospc_propagates_REQ_TREEGREP_CREATED_TIME_BOUNDS
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      orig_write = File.method(:write)
+      File.stub(:write, lambda { |path, *rest|
+        raise Errno::ENOSPC, "No space left on device" if path.to_s.include?(".treegrep_created_probe.")
+
+        orig_write.call(path, *rest)
+      }) do
+        err = assert_raises(Errno::ENOSPC) do
+          Treegrep::SearchRoot.traverse_for_search(
+            effective,
+            after_time: Time.utc(2020, 1, 1),
+            time_field: :created
+          ) { |_p| flunk "traverse file callback must not run when probe write fails" }
+        end
+        assert_match(/No space left on device/i, err.message)
+      end
+    end
+  end
+
+  # Test group: ensure_created_time_supported_if_needed! — probe cleanup vs primary semantic error
+  # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+  # How: ensure_created_time_supported_if_needed! — after write/read raises (here CreatedTimeUnavailableError),
+  #      probe cleanup unlink is best-effort (cleanup SystemCallError swallowed per IMPL); primary error must
+  #      remain visible (REQ unavailable wording). OUTPUT/effect: CreatedTimeUnavailableError, not outer
+  #      Errno::EACCES from cleanup; traverse file callback must not run.
+  def test_ensure_created_time_supported_if_needed_probe_unlink_eacces_does_not_mask_created_unavailable_REQ_TREEGREP_CREATED_TIME_BOUNDS
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "x.txt"), "x")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      File.stub(:birthtime, ->(*) { raise NotImplementedError, "no birthtime" }) do
+        File.stub(:unlink, ->(*) { raise Errno::EACCES, "unlink denied" }) do
+          err = assert_raises(Treegrep::SearchRoot::CreatedTimeUnavailableError) do
+            Treegrep::SearchRoot.traverse_for_search(
+              effective,
+              after_time: Time.utc(2020, 1, 1),
+              time_field: :created
+            ) { |_p| flunk "traverse file callback must not run when probe birthtime unsupported" }
+          end
+          assert_match(/created time is unavailable/i, err.message)
+        end
+      end
+    end
+  end
+
   # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
   # How: REQ example 2 — birthtime unsupported → clear error before traverse.
   def test_created_time_unavailable_raises_REQ_TREEGREP_CREATED_TIME_BOUNDS

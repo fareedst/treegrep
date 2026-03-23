@@ -14,18 +14,21 @@ detail_paths:
   - tied/implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_RANGE.yaml
   - tied/implementation-decisions/IMPL-TREEGREP_CREATED_TIME_BOUNDS.yaml
   - tied/implementation-decisions/IMPL-TREEGREP_DATE_ONLY_TIME_BOUND.yaml
-validated_at: "2026-03-23T17:00:00Z"
+validated_at: "2026-03-22T22:30:00Z"
 method: manual
 sub_pseudocode_validate:
-  invoked_at: "2026-03-23T17:00:00Z"
+  invoked_at: "2026-03-22T22:30:00Z"
   proc_token: PROC-PSEUDOCODE_VALIDATION
   checklist: tied/docs/pseudocode-validation-checklist.yaml
-  tied_validate_consistency: ok true (MCP, include_pseudocode true)
+  tied_validate_consistency: ok true (MCP, include_pseudocode true, 2026-03-22)
   evidence_tests_all_green: true
 s06_5a_session:
   checklist_path: tied/docs/pseudocode-validation-checklist.yaml
   writing_guide: tied/docs/pseudocode-writing-and-validation.md
-  note: SUB-PSEUDOCODE-VALIDATE re-run after S06.4 RANGE precondition and S06.5 token-comment passes on five IMPL detail files.
+  note: |
+    S06.5a SUB-PSEUDOCODE-VALIDATE after S06.4 (CREATED probe I/O PROPAGATE; REQ coerce_time_bound wording)
+    and S06.5 (traverse integration composed_with RANGE + shared DATA; permission IMPLs updated separately
+    in docs/pseudocode-validation/PSEUDOCODE-VALIDATE-TREEGREP_PERMISSION_WARN_SILENT.yaml).
 recommended_order_applied:
   - parsing
   - schema
@@ -51,7 +54,7 @@ evidence_commands:
   - ruby -Ilib:test test/treegrep/search_root_modified_time_range_test.rb
   - ruby -Ilib:test test/treegrep/search_root_date_only_time_bound_test.rb
   - ruby -Ilib:test test/treegrep/search_root_created_time_bounds_test.rb
-  - tied_validate_consistency (MCP, include_pseudocode true) — ok true 2026-03-23
+  - tied_validate_consistency (MCP, include_pseudocode true) — ok true 2026-03-22
 minimum_gating:
   status: satisfied
   notes: Required checklist items pass or waived per tailoring; no unresolved [REQ-*]/[IMPL-*] symbols in essence_pseudocode per MCP consistency (ref_issues empty for scoped IMPLs).

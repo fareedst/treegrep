@@ -1,6 +1,9 @@
 IMPL-TREEGREP_CREATED_TIME_BOUNDS:
   name: Created-time bounds (implementation)
   status: Active
+  testability: integration
+  test_coverage_note: |
+    test/treegrep/search_root_created_time_bounds_test.rb; S10 test/treegrep/search_run_search_root_composition_test.rb (TRAVERSE_FOR_SEARCH_ENSURE_CREATED + validated kwarg forward); Phase H test/treegrep/s11_phase_h_test.rb.
   cross_references:
     requirements:
       - REQ-TREEGREP_CREATED_TIME_BOUNDS
@@ -13,10 +16,11 @@ IMPL-TREEGREP_CREATED_TIME_BOUNDS:
   essence_pseudocode: |-
     # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS] Summary: When time_field :created and bounds set, probe birthtime support, use birthtime per file for bound checks, map unsupported FS errors to CreatedTimeUnavailableError; integrates with range validation and same traverse comparisons as mtime.
     # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS] How: Contract — INPUT: expanded_search_root, time_field, after_time, before_time, each file path; OUTPUT: birthtime-based eligibility when applicable; DATA: probe path. CONTROL: probe after bounds computed, before range validation and Find.
+    # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS] How: S11 E2E boundary: none (no native GUI, window server, or OS dialog); birthtime probe, :created traverse gates, and TRAVERSE_FOR_SEARCH_ENSURE_CREATED binding are library Ruby invocable from Minitest; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
     #
     # function ensure_created_time_supported_if_needed!(root, time_field, after_time, before_time)
     #   # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
-    #   # How: no-op unless time_field == :created and a bound present; else write temp probe under root, CALL read_birthtime_for_bounds!(probe), unlink probe in ensure (same CreatedTimeUnavailableError mapping via helper). Ordering: runs before [IMPL-TREEGREP_MODIFIED_TIME_RANGE] validate per LOWER traverse PRE.
+    #   # How: no-op unless time_field == :created and a bound present; else write temp probe under root, CALL read_birthtime_for_bounds!(probe). ON probe File.write failure PROPAGATE. After successful read: unlink probe; ON that unlink failure PROPAGATE (raw I/O, not CreatedTimeUnavailableError). After any exception from write/read: unlink probe best-effort (swallow SystemCallError on cleanup) then re-raise primary so semantic errors (e.g. CreatedTimeUnavailableError) are not masked. Ordering: runs before closed-range validation in traverse_for_search (full RANGE/LOWER/UPPER composition in traverse integration block below).
     #
     # function read_birthtime_for_bounds!(path)
     #   # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
@@ -33,9 +37,98 @@ IMPL-TREEGREP_CREATED_TIME_BOUNDS:
     #   # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE]
     #   # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]
     #   # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND]
-    #   # How: Cross-IMPL composition — uses lower/upper helpers from modified or created IMPLs already computed; ORDER: ensure_created then validate_modified_time_closed_range then walk; per-file t feeds same lower/upper IF branches as LOWER traverse (shared code path; collision: one t per path for both compares).
+    #   # How: Cross-IMPL composition — uses lower/upper helpers from modified or created IMPLs already computed; ORDER: TRAVERSE_FOR_SEARCH_ENSURE_CREATED (CALL ensure_created_time_supported_if_needed! with expanded root + caller time kwargs) then validate_modified_time_closed_range then walk; per-file t feeds same lower/upper IF branches as LOWER traverse (shared code path; collision: one t per path for both compares). composed_with [IMPL-TREEGREP_MODIFIED_TIME_RANGE] PRE after probe; shared DATA lower_bound, upper_bound, t with [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND]. Phase G composition test: search_run_search_root_composition_test.rb ([PROC-IMPL_CODE_TEST_SYNC]).
+  s11_phase_h:
+    process_tokens:
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-AGENT_REQ_CHECKLIST
+    ui_only_behavior_identified: false
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; created-time probe and birthtime traversal are library Ruby invocable from Minitest without UI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    composition_authoritative_for_bindings: true
+    composition_tests:
+      - test/treegrep/search_root_created_time_bounds_test.rb
+      - test/treegrep/search_run_search_root_composition_test.rb
+    phase_h_tests:
+      - test/treegrep/s11_phase_h_test.rb
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_CREATED_TIME_BOUNDS
+    requirements:
+      - REQ-TREEGREP_CREATED_TIME_BOUNDS
+    tests:
+      - test_created_after_time_keeps_recent_file_REQ_TREEGREP_CREATED_TIME_BOUNDS
+      - test_created_after_time_excludes_older_birth_REQ_TREEGREP_CREATED_TIME_BOUNDS
+      - test_created_exactly_at_after_time_included_REQ_TREEGREP_CREATED_TIME_BOUNDS
+      - test_created_exactly_at_before_time_included_REQ_TREEGREP_CREATED_TIME_BOUNDS
+      - test_ensure_created_time_supported_if_needed_probe_file_write_enospc_propagates_REQ_TREEGREP_CREATED_TIME_BOUNDS
+      - test_ensure_created_time_supported_if_needed_probe_unlink_eacces_does_not_mask_created_unavailable_REQ_TREEGREP_CREATED_TIME_BOUNDS
+      - test_created_time_unavailable_raises_REQ_TREEGREP_CREATED_TIME_BOUNDS
+      - test_created_invalid_range_raises_REQ_TREEGREP_CREATED_TIME_BOUNDS
+      - test_traverse_after_validate_created_after_time_REQ_TREEGREP_CREATED_TIME_BOUNDS
+      - test_traverse_for_search_delegates_to_ensure_created_with_root_and_time_kwargs_REQ_TREEGREP_CREATED_TIME_BOUNDS
+      - test_validated_traverse_forwards_created_time_kwargs_REQ_TREEGREP_CREATED_TIME_BOUNDS
+    code_annotations:
+      - IMPL-TREEGREP_CREATED_TIME_BOUNDS
+  code_locations:
+    files:
+      - path: lib/treegrep/search_root.rb
+        description: ensure_created_time_supported_if_needed!, unlink_created_time_probe!, read_birthtime_for_bounds!, file_time_for_search_bounds!; traverse_for_search TRAVERSE_FOR_SEARCH_ENSURE_CREATED; traverse_for_search_after_validating_queries kwarg forward ([PROC-IMPL_CODE_TEST_SYNC] S10/S11).
+    functions:
+      - name: ensure_created_time_supported_if_needed!
+        file: lib/treegrep/search_root.rb
+        description: Probe birthtime support before Find when :created bounds active
+      - name: unlink_created_time_probe!
+        file: lib/treegrep/search_root.rb
+        description: Probe file removal — propagate_unlink_errors per success vs failure path
+      - name: read_birthtime_for_bounds!
+        file: lib/treegrep/search_root.rb
+        description: Shared birthtime read; map unsupported FS errors to CreatedTimeUnavailableError
+      - name: file_time_for_search_bounds!
+        file: lib/treegrep/search_root.rb
+        description: :created → birthtime; else mtime (PROPAGATE mtime errors)
+      - name: traverse_for_search
+        file: lib/treegrep/search_root.rb
+        description: Calls ensure_created before closed-range validate and Find
   metadata:
     last_updated:
       date: "2026-03-23T03:00:00.000Z"
       author: AI Agent
-      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] probe block tokens; RANGE ordering note; permission cross-ref
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED↔code/tests sync closure
+  s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    full_test_suite:
+      command: ruby -Ilib:test -e 'Dir["test/**/*_test.rb"].each { |f| load f }'
+      runs: 366
+      assertions: 1304
+      failures: 0
+    lint:
+      ruby: ruby -c on lib/treegrep/*.rb and bin/treegrep — Syntax OK; no project .rubocop.yml ([PROC-TIED_DEV_CYCLE] inner loop)
+    token_validation:
+      tied_validate_consistency: ok true (S12)
+      yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
+    three_way_alignment:
+      impl_token: IMPL-TREEGREP_CREATED_TIME_BOUNDS
+      verdict: ensure_created / unlink_created / read_birthtime / file_time_for_search_bounds + traverse TRAVERSE_FOR_SEARCH_ENSURE_CREATED align essence_pseudocode, lib/treegrep/search_root.rb comments, search_root_created_time_bounds_test.rb + search_run_search_root_composition_test.rb
+      e2e_only_blocks: none; s11_phase_h.e2e_only false with quoted e2e_only_reason
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      treegrep_search_root_created_time: Unit — search_root_created_time_bounds_test.rb (tmpdir fixtures, File.write/birthtime/unlink stubs, ENOSPC/EACCES cleanup masking, invalid range, validated traverse)
+      composition: search_run_search_root_composition_test.rb — TRAVERSE_FOR_SEARCH_ENSURE_CREATED args + validated :created kwargs forward (S10)
+      integration_note: SearchRoot single module; composes with IMPL-TREEGREP_MODIFIED_TIME_RANGE and LOWER/UPPER on same traverse path per traverse integration pseudo
+  s13_tied_code_test_sync:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-LEAP
+      - PROC-TIED_DEV_CYCLE
+    tied_verify:
+      req: REQ-TREEGREP_CREATED_TIME_BOUNDS
+      impl: IMPL-TREEGREP_CREATED_TIME_BOUNDS
+      note: S13 complete — REQ boundary/validation_criteria and ARCH constraints match ensure_created_time_supported_if_needed! + unlink_created_time_probe!; traceability.tests align Minitest; no LEAP delta
+    block_comments_in_code: lib/treegrep/search_root.rb — ensure_created_time_supported_if_needed!, unlink_created_time_probe!, traverse_for_search TRAVERSE_FOR_SEARCH_ENSURE_CREATED How
+    consistency: tied_validate_consistency ok true post-S13 ([PROC-TIED_DEV_CYCLE] steps 8-9)
