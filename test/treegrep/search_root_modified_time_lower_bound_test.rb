@@ -31,16 +31,10 @@ class SearchRootModifiedTimeLowerBoundTest < Minitest::Test
     File.singleton_class.send(:define_method, :mtime, real_mtime)
   end
 
-  # Group: traverse_for_search file branch (mtime gates) — permission ON EACCES/EPERM
-  # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]
-  # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND]
-  # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
-  # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE]
-  # [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND] [ARCH-TREEGREP_DATE_ONLY_TIME_BOUND] [REQ-TREEGREP_DATE_ONLY_TIME_BOUND]
-  # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
-  # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
-  # How: Exercises lower mtime gate + warn_and_continue on mtime EACCES; same traverse composes upper/created/range/coercion/permission per IMPL essence_pseudocode.
-  def test_modified_lower_bound_warn_continue_skips_unreadable_mtime_REQ_TREEGREP_MODIFIED_TIME_LOWER_BOUND
+  # Shared fixture: lower bound active; zzz_good.txt eligible; aaa_secret.txt old mtime; File.mtime EACCES on secret only.
+  # Token set aligned with TRAVERSE_FILE_TIME_GATE / TRAVERSE_FILE_TIME_GATE_WITH_SILENT_SKIP (SILENT IMPL essence_pseudocode).
+  # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+  def with_lower_bound_traverse_under_mtime_eacces_on_secret
     Dir.mktmpdir do |tmpdir|
       process_cwd = File.realpath(tmpdir)
       good = File.join(tmpdir, "zzz_good.txt")
@@ -50,24 +44,54 @@ class SearchRootModifiedTimeLowerBoundTest < Minitest::Test
       t_ok = Time.utc(2027, 1, 1, 0, 0, 0)
       File.utime(t_ok, t_ok, good)
       File.utime(Time.utc(2020, 1, 1), Time.utc(2020, 1, 1), secret)
-
       with_file_mtime_denied_for_basename("aaa_secret.txt") do
-        effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
-        skipped = []
-        paths = []
-        Treegrep::SearchRoot.traverse_for_search(
-          effective,
-          after_time: Time.utc(2026, 1, 1),
-          time_field: :modified,
-          permission_behavior: :warn_and_continue,
-          unreadable_skipped: skipped
-        ) do |p|
-          paths << p if p.end_with?(".txt")
-        end
-        assert_equal 1, paths.size
-        assert paths.first.end_with?("zzz_good.txt")
-        assert(skipped.any? { |p| File.basename(p.to_s) == "aaa_secret.txt" })
+        yield Treegrep::SearchRoot.effective_search_root("", process_cwd)
       end
+    end
+  end
+
+  # Group: PROCEDURE TRAVERSE_FILE_TIME_GATE — time metadata EACCES + :warn_and_continue (APPEND unreadable_skipped)
+  # Token set/order matches [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] essence_pseudocode TRAVERSE_FILE_TIME_GATE block comment (same members as SILENT traverse block).
+  # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+  # How: Exercises lower mtime gate + warn_and_continue on mtime EACCES; APPEND secret path to unreadable_skipped per pseudo OUTPUT.
+  def test_modified_lower_bound_warn_continue_skips_unreadable_mtime_REQ_TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    with_lower_bound_traverse_under_mtime_eacces_on_secret do |effective|
+      skipped = []
+      paths = []
+      Treegrep::SearchRoot.traverse_for_search(
+        effective,
+        after_time: Time.utc(2026, 1, 1),
+        time_field: :modified,
+        permission_behavior: :warn_and_continue,
+        unreadable_skipped: skipped
+      ) do |p|
+        paths << p if p.end_with?(".txt")
+      end
+      assert_equal 1, paths.size
+      assert paths.first.end_with?("zzz_good.txt")
+      assert(skipped.any? { |p| File.basename(p.to_s) == "aaa_secret.txt" })
+    end
+  end
+
+  # Group: PROCEDURE TRAVERSE_FILE_TIME_GATE_WITH_SILENT_SKIP — time metadata EACCES + :silent_skip
+  # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+  # How: Pseudo OUTPUT — on EACCES reading mtime with permission_behavior :silent_skip, SKIP file without APPEND to unreadable_skipped; eligible files still yield (closed lower bound unchanged).
+  def test_traverse_file_time_gate_silent_skip_skips_unreadable_mtime_without_appending_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    with_lower_bound_traverse_under_mtime_eacces_on_secret do |effective|
+      skipped = []
+      paths = []
+      Treegrep::SearchRoot.traverse_for_search(
+        effective,
+        after_time: Time.utc(2026, 1, 1),
+        time_field: :modified,
+        permission_behavior: :silent_skip,
+        unreadable_skipped: skipped
+      ) do |p|
+        paths << p if p.end_with?(".txt")
+      end
+      assert_equal 1, paths.size, "OUTPUT: only readable mtime file yields"
+      assert paths.first.end_with?("zzz_good.txt")
+      assert skipped.empty?, "OUTPUT: silent_skip must not APPEND on time-metadata EACCES (unreadable_skipped stays empty)"
     end
   end
 

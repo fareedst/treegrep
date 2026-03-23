@@ -76,9 +76,9 @@ IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
         description: after_time + :modified → coerced lower bound via DATE_ONLY delegation
   metadata:
     last_updated:
-      date: "2026-03-22T21:00:00.000Z"
+      date: "2026-03-23T00:55:00.000Z"
       author: AI Agent
-      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] contract + cross-IMPL calls + branch block
+      reason: S12 [PROC-AGENT_REQ_CHECKLIST] Phase I — full suite 362/1283, ruby -c lint, tied_validate_consistency ok; s12_phase_i metrics refresh
   s12_phase_i:
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST
@@ -87,8 +87,8 @@ IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
       - REQ-MODULE_VALIDATION
     full_test_suite:
       command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
-      runs: 356
-      assertions: 1241
+      runs: 362
+      assertions: 1283
       failures: 0
     lint:
       ruby: ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep — Syntax OK; no project .rubocop.yml

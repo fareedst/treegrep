@@ -1,55 +1,58 @@
 REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
-  name: "Unreadable file warn-and-continue"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "When permission_behavior is warn_and_continue, unreadable files do not stop the search; skipped paths are available for warning text. Default fail_fast propagates EACCES/EPERM from reads or time metadata. No warning when nothing was skipped. Elevated-permission retry is out of scope."
+  name: Unreadable file warn-and-continue
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: When permission_behavior is warn_and_continue, unreadable files do not stop the search; skipped paths are available for warning text. Default fail_fast propagates EACCES/EPERM from reads or time metadata. No warning when nothing was skipped. Elevated-permission retry is out of scope.
   rationale:
-    why: "Searches should complete over trees that include unreadable entries."
+    why: Searches should complete over trees that include unreadable entries.
     problems_solved:
-      - "Whole-run failure on a single unreadable file"
+      - Whole-run failure on a single unreadable file
     benefits:
-      - "Partial results plus explicit skip reporting"
+      - Partial results plus explicit skip reporting
   boundary_conditions:
-    - "No unreadable paths encountered yields no warning line from format_unreadable_file_warnings"
+    - No unreadable paths encountered yields no warning line from format_unreadable_file_warnings
   out_of_scope:
-    - "Retrying with elevated permissions"
+    - Retrying with elevated permissions
   satisfaction_criteria:
-    - criterion: "With warn_and_continue, matches from readable files are returned while unreadable files are skipped and listed for warnings"
-    - criterion: "With fail_fast or default, permission errors from content I/O still propagate"
+    - criterion: With warn_and_continue, matches from readable files are returned while unreadable files are skipped and listed for warnings
+    - criterion: With fail_fast or default, permission errors from content I/O still propagate
   example_acceptance:
-    given: "good.txt readable and secret.txt unreadable"
-    when: "Search runs with permission_behavior warn_and_continue"
-    then: "Matches from good.txt are returned and a warning reports secret.txt was skipped"
+    given: good.txt readable and secret.txt unreadable
+    when: Search runs with permission_behavior warn_and_continue
+    then: Matches from good.txt are returned and a warning reports secret.txt was skipped
   validation_criteria:
-    - method: "Automated test"
-      coverage: "permission_warn_continue_test.rb; ContentTextMatch.matches_in_file; SearchRoot.each_matching_path_after_validating_queries; SearchRun.validate_permission_behavior!; SearchRun.format_unreadable_file_warnings"
+    - method: Automated test
+      coverage: permission_warn_continue_test.rb; ContentTextMatch.matches_in_file; SearchRoot.each_matching_path_after_validating_queries / traverse_for_search; SearchRun.validate_permission_behavior! / match_transport_for_each_matching_path; SearchRun.format_unreadable_file_warnings; search_run_search_root_composition_test.rb; search_root_modified_time_lower_bound_test.rb (mtime EACCES warn branch)
   traceability:
     architecture:
-      - "ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
+      - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
     implementation:
-      - "IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
+      - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
     tests:
-      - "test_fail_fast_raises_on_unreadable_content_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
-      - "test_warn_and_continue_yields_good_and_collects_secret_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
-      - "test_no_unreadable_no_warning_line_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
-      - "test_invalid_permission_behavior_raises_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
-      - "test_matches_in_file_unreadable_symbol_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
+      - test_fail_fast_raises_on_unreadable_content_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_warn_and_continue_yields_good_and_collects_secret_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_no_unreadable_no_warning_line_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_invalid_permission_behavior_raises_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_matches_in_file_unreadable_symbol_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_traverse_for_search_delegates_permission_behavior_to_search_run_validate_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_each_matching_path_forwards_match_transport_perm_and_skipped_to_traverse_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_modified_lower_bound_warn_continue_skips_unreadable_mtime_REQ_TREEGREP_MODIFIED_TIME_LOWER_BOUND
     code_annotations:
-      - "REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
-      - "ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
-      - "IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
+      - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
   related_requirements:
     depends_on:
-      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
-      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
-      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     related_to:
-      - "REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
-      - "REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
+      - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-22T06:45:00.000Z"
-      author: "AI Agent"
-      reason: "[43] Unreadable file warning"
+      date: "2026-03-23"
+      author: AI Agent
+      reason: S13 [PROC-TIED_DEV_CYCLE] — traceability.tests + validation coverage aligned to code/tests ([PROC-AGENT_REQ_CHECKLIST] S13)

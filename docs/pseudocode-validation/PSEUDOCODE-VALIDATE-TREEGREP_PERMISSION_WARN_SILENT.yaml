@@ -1,0 +1,158 @@
+# SUB-PSEUDOCODE-VALIDATE — S06.5a [PROC-AGENT_REQ_CHECKLIST] / [PROC-PSEUDOCODE_VALIDATION]
+# Checklist: tied/docs/pseudocode-validation-checklist.yaml (application_pseudocode_validation_checklist)
+# Canonical workspace: treegrep/tied/docs/pseudocode-validation-checklist.yaml
+name: pseudocode_validate_treegrep_permission_warn_silent
+impl_tokens:
+  - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+  - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+detail_paths:
+  - tied/implementation-decisions/IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH.yaml
+  - tied/implementation-decisions/IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH.yaml
+validated_at: "2025-03-22T18:30:00Z"
+method: manual
+sub_pseudocode_validate:
+  invoked_at: "2025-03-22T18:30:00Z"
+  proc_token: PROC-PSEUDOCODE_VALIDATION
+  checklist: tied/docs/pseudocode-validation-checklist.yaml
+  tied_validate_consistency: ok true (MCP, include_pseudocode true, 2025-03-22)
+  evidence_tests_all_green: true
+s06_5a_session:
+  checklist_path: tied/docs/pseudocode-validation-checklist.yaml
+  writing_guide: tied/docs/pseudocode-writing-and-validation.md
+  note: |
+    SUB-PSEUDOCODE-VALIDATE after S06.4–S06.5 on permission WARN/SILENT IMPL pair.
+    Phase H regression fixed — essence_pseudocode must contain literal substring "S11 E2E boundary:"
+    (test/treegrep/s11_phase_h_test.rb); em-dash-only form failed; restored colon form.
+recommended_order_applied:
+  - parsing
+  - schema
+  - symbol_resolution
+  - contract_validation
+  - dependency_graph
+  - behavioral_coverage
+  - traceability
+  - linting
+  - semantic_simulation
+  - generation_readiness
+  - reporting
+tailoring:
+  description: |
+    IMPL essence_pseudocode uses structured comment blocks (FUNCTION/PROCEDURE, TRY/CATCH, CALL).
+    TEST-UNIT-* / TEST-INT-* waived — no inline test pseudo; Minitest + IMPL traceability.tests + s11_phase_h.
+  reference: tied/docs/pseudocode-writing-and-validation.md
+evidence_commands:
+  - ruby -Ilib:test test/treegrep/permission_warn_continue_test.rb
+  - ruby -Ilib:test test/treegrep/search_run_search_root_composition_test.rb
+  - ruby -Ilib:test test/treegrep/s11_phase_h_test.rb
+  - tied_validate_consistency (MCP, include_pseudocode true) — ok true 2025-03-22
+minimum_gating:
+  status: satisfied
+  notes: |
+    Required checklist items pass or waived per tailoring; tied_validate_consistency pseudocode ref_issues empty;
+    s11_phase_h_test.rb passes (176 assertions) including Phase H YAML field checks.
+findings:
+  - id: PARSE-001
+    category: parsing
+    severity: pass
+    location: essence_pseudocode in two IMPL detail YAMLs under tied/implementation-decisions/
+    note: No machine grammar parser; blocks are comment-led Algol-style; parent YAML parses; yq -i -P applied.
+  - id: PARSE-002
+    category: parsing
+    severity: pass
+    location: same
+    note: Diagnostics via IMPL token + file path + editor line numbers on multiline essence_pseudocode.
+  - id: SHAPE-001
+    category: schema
+    severity: pass
+    location: WARN and SILENT IMPLs
+    note: Summary, Contract, Composition, FUNCTION/PROCEDURE blocks; S11 E2E boundary line present for Phase H.
+  - id: SHAPE-002
+    category: schema
+    severity: pass
+    location: same
+    note: permission_behavior, unreadable_skipped, unreadable_sentinel referenced consistently after Contract.
+  - id: TEST-UNIT-001
+    category: unit_test_spec
+    severity: waived
+    waiver_id: TAILOR-NO-INLINE-TEST-BLOCKS
+    location: essence_pseudocode
+    justification: No embedded unit-test pseudo; Ruby tests in permission_warn_continue_test.rb etc.
+  - id: TEST-UNIT-002
+    category: unit_test_spec
+    severity: waived
+    waiver_id: TAILOR-NO-INLINE-TEST-BLOCKS
+    location: same
+    justification: Minitest-only act/assert.
+  - id: TEST-INT-001
+    category: integration_test_spec
+    severity: waived
+    waiver_id: TAILOR-NO-INLINE-TEST-BLOCKS
+    location: search_run_search_root_composition_test.rb; permission_warn_continue_test.rb
+    justification: Composition and permission flows evidenced in Ruby, not inline YAML test pseudo.
+  - id: TEST-INT-002
+    category: integration_test_spec
+    severity: waived
+    waiver_id: TAILOR-NO-INLINE-TEST-BLOCKS
+    location: same
+    justification: SearchRun ↔ SearchRoot binding matches PROCEDURE TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE narrative.
+  - id: RESOLVE-001
+    category: symbol_resolution
+    severity: pass
+    location: cross-IMPL [IMPL-*] [ARCH-*] [REQ-*] in WARN/SILENT essence_pseudocode
+    note: Tokens resolve in TIED indexes; MCP tied_validate_consistency ok true.
+  - id: RESOLVE-002
+    category: symbol_resolution
+    severity: pass
+    location: both IMPLs
+    note: Procedure names distinct per IMPL; dual TRAVERSE_FILE_TIME_GATE names cross-referenced explicitly.
+  - id: CONTRACT-001
+    category: contract_validation
+    severity: pass
+    location: permission_warn_continue_test.rb vs VALIDATE / soft read / traverse rescues
+    note: fail_fast, warn_and_continue, silent_skip behaviors align with FUNCTION/PROCEDURE blocks.
+  - id: CONTRACT-002
+    category: contract_validation
+    severity: pass
+    location: search_run_search_root_composition_test.rb
+    note: validate_permission_behavior! delegation matches TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE.
+  - id: GRAPH-001
+    category: dependency_graph
+    severity: pass
+    location: WARN ↔ SILENT ↔ CONTENT ↔ EXPLICIT_SEARCH_ROOT ↔ modified-time traverse
+    note: Acyclic CALL/ORDER; READ_PERMISSION_FAILURE_SOFT? owned in SILENT, invoked from WARN MATCHES block.
+  - id: COVER-001
+    category: behavioral_coverage
+    severity: pass
+    location: evidence_commands (all green after S11 E2E boundary substring fix)
+    note: permission suite 13 runs 0 failures (8 skips chmod); composition 5 runs; s11 2 runs 176 assertions.
+  - id: TRACE-001
+    category: traceability
+    severity: pass
+    location: IMPL traceability.tests and s11_phase_h on WARN IMPL
+    note: REQ tokens in test names; Phase H fields present (testability integration, e2e_only false).
+  - id: TRACE-002
+    category: traceability
+    severity: pass
+    location: SILENT IMPL
+    note: cross_references list WARN/CONTENT/NAME_OR_CONTENT; pseudocode names SILENT ARCH/REQ on each block.
+  - id: LINT-001
+    category: linting
+    severity: pass
+    required: false
+    location: both IMPLs
+    note: Consistent FUNCTION/PROCEDURE/TRY/CATCH vocabulary per pseudocode-writing guide.
+  - id: SIM-001
+    category: semantic_simulation
+    severity: pass
+    required: false
+    note: Traverse time gate ordering aligns with SearchRoot comments and modified-time LOWER/UPPER/CREATED collision notes.
+  - id: GEN-001
+    category: generation_readiness
+    severity: info
+    required: false
+    note: Human-maintained Ruby; pseudo is specification, not codegen input.
+  - id: DIAG-001
+    category: reporting
+    severity: pass
+    location: this file + MCP tied_validate_consistency
+    note: Findings recorded with id, category, severity, location, note; gating satisfied.

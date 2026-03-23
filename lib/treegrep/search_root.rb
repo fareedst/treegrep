@@ -274,6 +274,8 @@ module Treegrep
             file_rel = canonical_relative_file_path_from_search_root(path, root)
             next if file_rel && relative_path_has_hidden_segment?(file_rel)
           end
+          # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+          # How: TRAVERSE_FILE_TIME_GATE / TRAVERSE_FILE_TIME_GATE_WITH_SILENT_SKIP — file_time_for_search_bounds! then lower/upper compares; on EACCES/EPERM soft modes skip file; APPEND unreadable_skipped only when perm == :warn_and_continue ([IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]).
           if lower_bound || upper_bound
             t = begin
               file_time_for_search_bounds!(path, time_field)
@@ -376,6 +378,8 @@ module Treegrep
       Treegrep::SearchRun.validate_search_run_queries!(filename_query, content_query,
                                                        filename_match_options: filename_match_options,
                                                        content_match_options: content_match_options)
+      # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+      # How: Phase G — EACH_MATCHING_PATH_WITH_PERMISSION: match_transport_for_each_matching_path(git + permission kwargs) → perm, skipped; same values passed to traverse_for_search and path_matches_search_run? ([PROC-IMPL_CODE_TEST_SYNC]).
       history_content_for_match, snapshot_ref, perm, skipped =
         Treegrep::SearchRun.match_transport_for_each_matching_path(
           git_scope: git_scope, commit_ref: commit_ref, commit_range: commit_range,

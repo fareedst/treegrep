@@ -1,0 +1,298 @@
+# CITDP record — Permission silent mtime gate + match_transport composition + S09.SYNC–S15 closure
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_PERMISSION_SILENT_MATCH_TRANSPORT
+  title: |
+    Align :silent_skip with mtime metadata EACCES/EPERM (no unreadable_skipped append); add composition tests for
+    each_matching_path_after_validating_queries → match_transport_for_each_matching_path → traverse_for_search;
+    three-way token alignment for TRAVERSE_FILE_TIME_GATE blocks; SILENT IMPL s11_phase_h / code_locations / s12_phase_i / s13;
+    REQ permission traceability sync; README/CHANGELOG; implementation index metadata refresh.
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+    primary_implementation:
+      - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Close gaps between IMPL pseudo, tests, and code for permission + modified-time traversal: silent_skip must not append on
+      time-metadata soft failure; warn path must append only for warn_and_continue; composition layer must record SearchRun.match_transport
+      handoff to traverse_for_search; TIED REQ lists must name new tests.
+    current_behavior_at_session_start: |
+      traverse_for_search implemented soft skip for mtime EACCES; silent_skip test and explicit three-way comments incomplete;
+      IMPL-TREEGREP_PERMISSION_SILENT_SKIP lacked s11_phase_h / s12 / s13 structure; no composition test for match_transport binding;
+      REQ index traceability.tests omitted composition and mtime silent cases.
+    desired_behavior: |
+      Unit + composition tests green; identical token sets on TRAVERSE_FILE_TIME_GATE pseudo blocks vs matching test groups vs search_root.rb
+      rescue comment; search_run_search_root_composition_test.rb proves match_transport kwargs and perm/skipped forward; SILENT IMPL YAML
+      matches WARN lifecycle fields; s11_phase_h_test.rb guards SILENT IMPL; tied_validate_consistency ok true; README/CHANGELOG describe
+      silent vs warn and match_transport wiring.
+    unchanged_behavior: |
+      :fail_fast semantics; chmod-heavy permission tests where stubs used for CI; tied/methodology/** read-only ([PROC-TIED_METHODOLOGY_READONLY]).
+    non_goals: |
+      New UI/E2E harness; changing bin/treegrep beyond existing help-only contract; RuboCop gate (project has none).
+    success_criteria: |
+      Full Minitest suite 0 failures; ruby -c on lib/test/bin; yq -i -P per changed YAML path; tied_validate_consistency ok true;
+      CITDP file stored under docs/citdp/ and validated alone.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRoot
+        path: lib/treegrep/search_root.rb
+        tied_tokens:
+          - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+          - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+          - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+          - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        change_note: |
+          Block comments on time-metadata rescue and on match_transport call site (each_matching_path_after_validating_queries).
+      - module: Treegrep::SearchRun
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+          - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+        change_note: match_transport_for_each_matching_path — allocation of unreadable_skipped [] only for warn_and_continue.
+      - module: Minitest
+        path: test/treegrep/
+        tied_tokens: []
+        change_note: |
+          search_root_modified_time_lower_bound_test.rb — silent_skip + shared helper; search_run_search_root_composition_test.rb —
+          match_transport + traverse capture tests; s11_phase_h_test.rb — IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH in guard lists.
+      - module: TIED project YAML
+        path: tied/
+        tied_tokens:
+          - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+          - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+          - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+          - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+          - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+          - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+        change_note: |
+          REQ detail + index traceability; IMPL essence How for EACH_MATCHING_PATH_WITH_PERMISSION; SILENT s11/s12/s13; WARN s12/s13;
+          implementation index metadata (S13); UPPER s12_phase_i completion.
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: User-facing silent vs warn for mtime metadata; match_transport composition note.
+    module_boundaries:
+      this_change: SearchRoot/SearchRun traversal and pipeline composition; permission + modified-time TIED slices; tests; docs.
+      does_not_touch: Git scope internals; output formatters beyond session summary cross-refs already present.
+    coupling_assessment: |
+      WARN and SILENT IMPLs share validate_permission_behavior! and traverse path — pseudo blocks must list paired tokens;
+      match_transport couples git/permission transport with traverse_for_search keyword map.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_EDIT_LOOP
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+    risks:
+      - id: RISK-S07-PERM-MT-001
+        summary: |
+          MCP yaml_detail_update with partial traceability object replaced WARN IMPL traceability and dropped requirements/architecture —
+          consistency risk until restored.
+        severity: high
+        likelihood: low
+        tied_token_references:
+          - PROC-YAML_DB_OPERATIONS
+          - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        mitigation: |
+          Restore traceability.requirements/architecture/code_annotations via file edit; avoid partial traceability merges; prefer full objects or StrReplace.
+      - id: RISK-S07-PERM-MT-002
+        summary: |
+          yq -i -P with multiple paths merges YAML documents — corrupts TIED detail files.
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - PROC-YAML_EDIT_LOOP
+        mitigation: |
+          One absolute path per yq invocation; psych load smoke after edits.
+      - id: RISK-S07-PERM-MT-003
+        summary: |
+          Checklist template paths cite stdd/tied while MCP TIED_BASE_PATH resolves to treegrep/tied — wrong-tree edits if agent misreads path.
+        severity: medium
+        likelihood: medium
+        tied_token_references:
+          - PROC-AGENT_REQ_CHECKLIST
+        mitigation: |
+          Confirm workspace root; use treegrep/tied for all mutations in this repo.
+      - id: RISK-S07-PERM-MT-004
+        summary: |
+          Three-way token order differs between WARN vs SILENT pseudo headers while sharing one code block — reviewers may confuse set vs order.
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - PROC-IMPL_PSEUDOCODE_TOKENS
+        mitigation: |
+          Comments state “same token set”; tests use procedure-specific order matching each IMPL block.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-23T01:10:00.000Z"
+      step_completed: S15
+      note: |
+        S15 CITDP persistence for permission + mtime + match_transport arc; primary treegrep/docs/citdp.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      Unit — mtime EACCES stub for warn vs silent (search_root_modified_time_lower_bound_test.rb). Composition — traverse delegation,
+      validated traverse kwarg identity, each_matching_path match_transport→traverse (search_run_search_root_composition_test.rb).
+      Phase H — s11_phase_h_test.rb YAML field contract including SILENT IMPL.
+    impl_block_testability:
+      - block_ref: TRAVERSE_FILE_TIME_GATE / TRAVERSE_FILE_TIME_GATE_WITH_SILENT_SKIP
+        maps_to_tests: search_root_modified_time_lower_bound_test.rb
+      - block_ref: TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE
+        maps_to_tests: search_run_search_root_composition_test.rb
+      - block_ref: VALIDATED_TRAVERSE_THIN_WRAPPER
+        maps_to_tests: search_run_search_root_composition_test.rb
+      - block_ref: EACH_MATCHING_PATH_WITH_PERMISSION (match_transport)
+        maps_to_tests: search_run_search_root_composition_test.rb
+    e2e_only_blocks: []
+    e2e_only_note: |
+      No UI harness; s11_phase_h e2e_only false; Phase H satisfied by s11_phase_h_test.rb + composition + unit tests.
+    regression_suite:
+      command: |
+        ruby -I lib -e 'Dir["test/**/*_test.rb"].sort.each { |f| load f }'
+      note: |
+        Session gate — 362 runs, 1283 assertions, 0 failures, 9 skips.
+  tdd_sequence_planned:
+    description: |
+      S09 RED→GREEN→REFACTOR for mtime permission paths; S09.SYNC three-way alignment; S10 composition for match_transport;
+      S11 SILENT IMPL Phase H fields + guard test; S12 full validation + SILENT s12 + UPPER s12 completion; S13 REQ/IMPL/index sync;
+      S14 README/CHANGELOG; S15 CITDP.
+    steps:
+      - order: 1
+        maps_to_checklist: S09.RED
+        content: RED tests for warn_and_continue and silent_skip mtime EACCES paths.
+      - order: 2
+        maps_to_checklist: S09.GREEN
+        content: Production behavior verified; minimal or no code change where already correct.
+      - order: 3
+        maps_to_checklist: S09.REFACTOR
+        content: Shared test helper for mtime stub fixture.
+      - order: 4
+        maps_to_checklist: S09.SYNC
+        content: Align token comments across IMPL pseudo, tests, search_root.rb for shared traverse gate.
+      - order: 5
+        maps_to_checklist: S10
+        content: Failing-then-passing composition tests for match_transport perm/skipped forward.
+      - order: 6
+        maps_to_checklist: S11
+        content: SILENT IMPL s11_phase_h; extend s11_phase_h_test.rb token list.
+      - order: 7
+        maps_to_checklist: S12
+        content: Full suite, ruby -c, tied_validate_consistency, IMPL s12_phase_i refresh.
+      - order: 8
+        maps_to_checklist: S13
+        content: REQ traceability.tests + IMPL s13_tied_code_test_sync; implementation index metadata.
+      - order: 9
+        maps_to_checklist: S14
+        content: README silent vs warn; match_transport note; CHANGELOG Unreleased.
+      - order: 10
+        maps_to_checklist: S15
+        content: Persist this CITDP YAML; SUB-YAML yq alone.
+  tdd_sequence_executed:
+    checklist_steps: S09–S15
+    s09_unit: |
+      search_root_modified_time_lower_bound_test.rb — warn vs silent mtime EACCES; inclusive lower bound cases.
+    s10_composition: |
+      search_run_search_root_composition_test.rb — validate_permission_behavior! delegation; kwarg forward; match_transport→traverse
+      for warn (mutable []) vs silent (nil skipped).
+    s11_e2e: |
+      Phase H only — s11_phase_h_test.rb asserts IMPL YAML fields; no browser E2E.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      362 runs, 1283 assertions, 0 failures, 0 errors (9 skips).
+    lint: |
+      ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep — Syntax OK; yq -i -P one path per invocation on changed TIED and CITDP files.
+    token_validation:
+      tools:
+        - yaml_index_validate (MCP tied-yaml)
+        - tied_validate_consistency (MCP tied-yaml, include_pseudocode true)
+      result: ok true
+    external_documentation: |
+      README — time/permission + match_transport paragraphs; CHANGELOG [Unreleased] — Added/Changed for tests, TIED, README.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-23"
+    readme: |
+      :silent_skip does not append on mtime metadata EACCES/EPERM; each_matching_path match_transport composition described under query validation.
+    changelog: |
+      Added silent mtime + match_transport + s11 SILENT guard bullets; Changed README + TIED permission REQ/IMPL sync.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-23"
+    summary: |
+      REQ detail + requirements index traceability for permission REQs; IMPL s13 blocks for WARN/SILENT; implementation index metadata
+      for permission and modified-time IMPLs; SUB-YAML on touched paths.
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        MCP yaml_detail_update on WARN IMPL replaced shallow traceability — requirements/architecture dropped until manually restored.
+      - |
+        Template checklist paths referenced stdd; all TIED mutations applied under treegrep/tied.
+    tied_stack_updates_required:
+      - None at closure — IMPL pseudo extended for EACH_MATCHING_PATH rather than new IMPL token.
+    record_status: |
+      CITDP persisted at /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_PERMISSION_SILENT_MATCH_TRANSPORT.yaml.
+      Mirror to /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/ only if a separate stdd checkout is maintained.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_PERMISSION_SILENT_MATCH_TRANSPORT.yaml
+    storage_path_checklist_mirror: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_PERMISSION_SILENT_MATCH_TRANSPORT.yaml
+    policy_note: |
+      tied/docs/citdp-policy.md not present in this repo; CITDP lives outside tied/ and is not loaded by tied-yaml MCP index tools.
+    sub_yaml: |
+      CALL SUB-YAML — yq -i -P /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_PERMISSION_SILENT_MATCH_TRANSPORT.yaml

@@ -14,8 +14,14 @@ detail_paths:
   - tied/implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_RANGE.yaml
   - tied/implementation-decisions/IMPL-TREEGREP_CREATED_TIME_BOUNDS.yaml
   - tied/implementation-decisions/IMPL-TREEGREP_DATE_ONLY_TIME_BOUND.yaml
-validated_at: "2026-03-23T03:30:00Z"
+validated_at: "2026-03-23T17:00:00Z"
 method: manual
+sub_pseudocode_validate:
+  invoked_at: "2026-03-23T17:00:00Z"
+  proc_token: PROC-PSEUDOCODE_VALIDATION
+  checklist: tied/docs/pseudocode-validation-checklist.yaml
+  tied_validate_consistency: ok true (MCP, include_pseudocode true)
+  evidence_tests_all_green: true
 s06_5a_session:
   checklist_path: tied/docs/pseudocode-validation-checklist.yaml
   writing_guide: tied/docs/pseudocode-writing-and-validation.md
@@ -132,7 +138,7 @@ findings:
   - id: COVER-001
     category: behavioral_coverage
     severity: pass
-    location: evidence_commands (all green 2026-03-23)
+    location: evidence_commands (all green; SUB-PSEUDOCODE-VALIDATE re-run 2026-03-23T17:00:00Z)
     note: Success paths for upper/lower/range/date-only/created bounds covered.
   - id: COVER-002
     category: behavioral_coverage

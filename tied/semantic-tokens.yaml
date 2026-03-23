@@ -1835,15 +1835,19 @@ REQ-TREEGREP_MODIFIED_TIME_RANGE:
   name: Modified-time closed range
   category: Functional
   status: Implemented
-  description: See REQ-TREEGREP_MODIFIED_TIME_RANGE detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
-  cross_references: []
+  description: 'Modified-time closed range: both after_time and before_time with time_field :modified; invalid coerced order fails with InvalidModifiedTimeRangeError.'
+  cross_references:
+    - ARCH-TREEGREP_MODIFIED_TIME_RANGE
+    - IMPL-TREEGREP_MODIFIED_TIME_RANGE
+    - REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
   source_index: requirements.yaml
   detail_file: requirements/REQ-TREEGREP_MODIFIED_TIME_RANGE.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2025-03-22"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S04 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens traceability cross_refs.
 REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   type: REQ
   name: Modified-time upper bound for search eligibility
@@ -2563,17 +2567,19 @@ ARCH-TREEGREP_MODIFIED_TIME_RANGE:
   type: ARCH
   name: Modified-time closed range (architecture)
   status: Active
-  description: See ARCH-TREEGREP_MODIFIED_TIME_RANGE detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  description: 'Closed modified-time window: validate coerced lower <= upper before walk; InvalidModifiedTimeRangeError on conflict.'
   cross_references:
     - REQ-TREEGREP_MODIFIED_TIME_RANGE
     - IMPL-TREEGREP_MODIFIED_TIME_RANGE
+    - ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND
   source_index: architecture-decisions.yaml
   detail_file: architecture-decisions/ARCH-TREEGREP_MODIFIED_TIME_RANGE.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2025-03-22"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens ARCH description.
 ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   type: ARCH
   name: Modified-time upper bound (architecture)
@@ -3332,7 +3338,7 @@ IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH:
   type: IMPL
   name: Permission silent skip implementation
   status: Active
-  description: See IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  description: Permission silent_skip; READ_PERMISSION_FAILURE_SOFT?; traverse/content deltas paired with WARN IMPL.
   cross_references:
     - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
     - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
@@ -3342,18 +3348,21 @@ IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH:
     - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
     - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
     - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+    - IMPL-TREEGREP_CREATED_TIME_BOUNDS
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2025-03-22"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S06.6 restore full semantic-tokens cross_refs after merge.
 IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
   type: IMPL
   name: Permission warn-and-continue for unreadable files
   status: Active
-  description: See IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  description: Permission warn/continue + shared soft-read with SILENT; traverse time gate composes with modified-time IMPLs.
   cross_references:
     - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
     - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
@@ -3366,13 +3375,16 @@ IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
     - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
     - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
     - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+    - IMPL-TREEGREP_CREATED_TIME_BOUNDS
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2025-03-22"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S06.6 restore full semantic-tokens cross_refs after merge.
 IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
   type: IMPL
   name: Creation-time sort for search results (implementation)

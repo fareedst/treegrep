@@ -1,28 +1,168 @@
 IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH:
-  name: "Permission silent skip implementation"
-  status: "Active"
-  testability: "integration"
-  test_coverage_note: "Shared test file permission_warn_continue_test.rb; chmod cases may skip on root."
+  name: Permission silent skip implementation
+  status: Active
+  testability: integration
+  test_coverage_note: |
+    test/treegrep/permission_warn_continue_test.rb; test/treegrep/search_root_modified_time_lower_bound_test.rb
+    (test_traverse_file_time_gate_silent_skip_skips_unreadable_mtime_without_appending — TRAVERSE_FILE_TIME_GATE_WITH_SILENT_SKIP + mtime EACCES).
+    Chmod-based cases may skip on root.
   cross_references:
-    - "REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
-    - "ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
-    - "IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
-    - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
-    - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
-    - "IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT"
-    - "IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
-    - "IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
+    - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+    - IMPL-TREEGREP_CREATED_TIME_BOUNDS
   rationale:
-    why: "Minimal delta on warn_and_continue behavior by branching on permission_behavior when recording."
+    why: Minimal delta on warn_and_continue behavior by branching on permission_behavior when recording.
     problems_solved:
-      - "Duplicate rescue stacks"
+      - Duplicate rescue stacks
     benefits:
-      - "One soft-read predicate and one :unreadable sentinel"
+      - One soft-read predicate and one :unreadable sentinel
   implementation_approach:
-    summary: "SearchRun — validate_permission_behavior! includes :silent_skip; read_permission_failure_soft? true for warn_and_continue and silent_skip.\nContentTextMatch.matches_in_file — rescue uses read_permission_failure_soft?.\nSearchMatch.record_unreadable_skip_and_false! — unreadable_skipped << path only when permission_behavior == :warn_and_continue.\nSearchRoot.traverse_for_search — time metadata rescue uses read_permission_failure_soft?; append only when warn_and_continue.\n"
+    summary: |
+      SearchRun — validate_permission_behavior! includes :silent_skip; read_permission_failure_soft? true for warn_and_continue and silent_skip.
+      ContentTextMatch.matches_in_file — rescue uses read_permission_failure_soft?.
+      SearchMatch.record_unreadable_skip_and_false! — unreadable_skipped << path only when permission_behavior == :warn_and_continue.
+      SearchRoot.traverse_for_search — time metadata rescue uses read_permission_failure_soft?; append only when warn_and_continue.
     details:
-      - "lib/treegrep/search_run.rb"
-      - "lib/treegrep/content_text_match.rb"
-      - "lib/treegrep/search_match.rb"
-      - "lib/treegrep/search_root.rb"
-  essence_pseudocode: "# [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]\n# Summary: SILENT_SKIP continues on soft read failures like WARN_AND_CONTINUE but never APPENDs to unreadable_skipped; FORMAT_UNREADABLE_FILE_WARNINGS remains absent for callers with empty collector.\n\n# [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]\n# How: Extend VALIDATE_PERMISSION_BEHAVIOR to accept silent_skip — maps to SearchRun.validate_permission_behavior!.\n# [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]\n# How: READ_PERMISSION_FAILURE_SOFT? true for warn_and_continue and silent_skip — maps to SearchRun.read_permission_failure_soft?.\n\n# [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]\n# How: On unreadable_sentinel, APPEND path only if permission_behavior is warn_and_continue — maps to SearchMatch.record_unreadable_skip_and_false!.\n"
+      - lib/treegrep/search_run.rb
+      - lib/treegrep/content_text_match.rb
+      - lib/treegrep/search_match.rb
+      - lib/treegrep/search_root.rb
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+    # Summary: SILENT_SKIP uses the same soft-read rescues as WARN for EACCES/EPERM but never APPENDs to unreadable_skipped; FORMAT_UNREADABLE_FILE_WARNINGS stays absent when the collector is empty.
+    # How: S11 E2E boundary: none — library Ruby + Minitest only; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
+
+    # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+    # How: Contract — INPUT: permission_behavior, path, content_query/options as in WARN flow, optional unreadable_skipped collector. OUTPUT: soft modes skip without raising; unreadable_sentinel for content soft read; no APPEND unless warn_and_continue. DATA: same unreadable_sentinel as [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]. CONTROL: synchronous.
+    # How: Composition / collision — composed_with [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]; FORMAT_UNREADABLE_FILE_WARNINGS, EACH_MATCHING_PATH_WITH_PERMISSION, and TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE are normative in WARN essence; this IMPL documents silent_skip deltas and READ_PERMISSION_FAILURE_SOFT? only.
+
+    # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # How: validate_permission_behavior! accepts silent_skip alongside fail_fast and warn_and_continue; else InvalidPermissionBehaviorError — shared SearchRun.validate_permission_behavior! implements both REQs.
+    FUNCTION VALIDATE_PERMISSION_BEHAVIOR_WITH_SILENT(permission_behavior) -> symbol:
+      IF permission_behavior IS absent OR nil THEN RETURN fail_fast END IF
+      IF permission_behavior IS fail_fast OR warn_and_continue OR silent_skip THEN RETURN permission_behavior END IF
+      RAISE InvalidPermissionBehaviorError
+    END FUNCTION
+
+    # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+    # How: READ_PERMISSION_FAILURE_SOFT? true for warn_and_continue and silent_skip — maps to SearchRun.read_permission_failure_soft?.
+    FUNCTION READ_PERMISSION_FAILURE_SOFT?(permission_behavior) -> boolean:
+      RETURN true IF permission_behavior IS warn_and_continue OR silent_skip
+      RETURN false
+    END FUNCTION
+
+    # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # How: Cross-IMPL — CALL READ_PERMISSION_FAILURE_SOFT? ([IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]); on EACCES/EPERM during content read, IF soft THEN RETURN unreadable_sentinel ELSE PROPAGATE — maps to ContentTextMatch.matches_in_file rescue.
+    FUNCTION MATCHES_IN_FILE_SOFT_READ(path, content_query, options, permission_behavior) -> list or absent or unreadable_sentinel:
+      TRY RETURN MATCHES_IN_FILE_BODY(...)
+      CATCH EACCES OR EPERM:
+        IF READ_PERMISSION_FAILURE_SOFT?(permission_behavior) THEN RETURN unreadable_sentinel END IF
+        RAISE
+      END TRY
+    END FUNCTION
+
+    # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]
+    # How: On unreadable_sentinel APPEND path ONLY IF warn_and_continue; IF silent_skip omit APPEND — maps to SearchMatch.record_unreadable_skip_and_false!.
+    PROCEDURE RECORD_SKIP_OR_CONTINUE_AFTER_CONTENT_SENTINEL(path, permission_behavior, unreadable_skipped):
+      IF permission_behavior IS warn_and_continue THEN APPEND path TO unreadable_skipped END IF
+      RETURN false for path match continuation
+    END PROCEDURE
+
+    # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+    # How: Time metadata TRY/CATCH — IF warn_and_continue APPEND path and SKIP file; IF silent_skip SKIP file without APPEND; ELSE RAISE — maps to SearchRoot.traverse_for_search time-metadata branch. Composition — ORDER: same traverse file branch as [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND]; CALL FILE_TIME_FOR_SEARCH_BOUNDS via [IMPL-TREEGREP_CREATED_TIME_BOUNDS] before lower/upper compares; shared DATA path, unreadable_skipped, permission_behavior; PRE: permission_behavior validated in TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE ([IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]).
+    PROCEDURE TRAVERSE_FILE_TIME_GATE_WITH_SILENT_SKIP(path, permission_behavior, unreadable_skipped):
+      TRY LET t := FILE_TIME_FOR_SEARCH_BOUNDS(path)
+      CATCH EACCES OR EPERM:
+        IF permission_behavior IS warn_and_continue THEN APPEND path TO unreadable_skipped; SKIP TO next file END IF
+        IF permission_behavior IS silent_skip THEN SKIP TO next file END IF
+        RAISE
+      END TRY
+      APPLY lower/upper bounds to t
+    END PROCEDURE
+  s11_phase_h:
+    process_tokens:
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-AGENT_REQ_CHECKLIST
+    ui_only_behavior_identified: false
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; silent_skip paths (content + time metadata + match_transport) are library Ruby invocable from Minitest without UI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    composition_authoritative_for_bindings: true
+    composition_tests:
+      - test/treegrep/search_run_search_root_composition_test.rb
+      - test/treegrep/search_root_modified_time_lower_bound_test.rb
+      - test/treegrep/permission_warn_continue_test.rb
+    phase_h_tests:
+      - test/treegrep/s11_phase_h_test.rb
+  metadata:
+    last_updated:
+      date: "2026-03-23"
+      author: AI Agent
+      reason: S12 [PROC-AGENT_REQ_CHECKLIST] Phase I — code_locations + s12_phase_i + s13_tied_code_test_sync; suite 362/1283, ruby -c, tied_validate_consistency ok
+  traceability:
+    requirements:
+      - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    architecture:
+      - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    tests:
+      - test_traverse_file_time_gate_silent_skip_skips_unreadable_mtime_without_appending_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - test_each_matching_path_silent_skip_passes_nil_skipped_through_match_transport_to_traverse_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+    code_annotations:
+      - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+  code_locations:
+    files:
+      - path: lib/treegrep/search_run.rb
+        description: validate_permission_behavior! :silent_skip; read_permission_failure_soft?; match_transport_for_each_matching_path leaves unreadable_skipped nil for silent_skip
+      - path: lib/treegrep/search_root.rb
+        description: traverse_for_search time-metadata rescue — no append when silent_skip; each_matching_path — match_transport → traverse with nil skipped
+      - path: lib/treegrep/search_match.rb
+        description: record_unreadable_skip_and_false! — silent_skip omits APPEND
+      - path: lib/treegrep/content_text_match.rb
+        description: matches_in_file EACCES/EPERM soft read
+  s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    full_test_suite:
+      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      runs: 362
+      assertions: 1283
+      failures: 0
+    lint:
+      ruby: ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep — Syntax OK; no project .rubocop.yml
+    token_validation:
+      tied_validate_consistency: ok true (S12)
+      yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
+    three_way_alignment:
+      impl_token: IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      verdict: READ_PERMISSION_FAILURE_SOFT?, RECORD_SKIP_OR_CONTINUE_AFTER_CONTENT_SENTINEL, TRAVERSE_FILE_TIME_GATE_WITH_SILENT_SKIP align essence_pseudocode, lib comments, permission_warn_continue_test.rb + search_root_modified_time_lower_bound_test.rb + search_run_search_root_composition_test.rb
+      e2e_only_blocks: none; s11_phase_h.e2e_only false with quoted e2e_only_reason
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      treegrep_search_run: validate_permission_behavior! :silent_skip + match_transport — unit + composition (nil skipped forward)
+      treegrep_search_root: traverse_for_search + each_matching_path — silent mtime EACCES + composition silent_skip test
+      treegrep_search_match: unreadable_sentinel without append — permission_warn_continue_test.rb
+      treegrep_content_text_match: soft read — permission_warn_continue_test.rb
+  s13_tied_code_test_sync:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-LEAP
+      - PROC-TIED_DEV_CYCLE
+    tied_verify:
+      req: REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      impl: IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      note: 'S13: REQ index/detail traceability.tests include mtime silent_skip + composition nil-skipped; implementation index metadata synced; paired WARN IMPL for shared SearchRun/SearchRoot'
+    block_comments_in_code: lib/treegrep/search_root.rb — TRAVERSE_FILE_TIME_GATE_WITH_SILENT_SKIP token block; lib/treegrep/search_run.rb — read_permission_failure_soft?
+    consistency: tied_validate_consistency ok true after S13 ([PROC-TIED_DEV_CYCLE] steps 8-9)

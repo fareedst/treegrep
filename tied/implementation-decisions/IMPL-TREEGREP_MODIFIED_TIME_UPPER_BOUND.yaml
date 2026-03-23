@@ -69,15 +69,33 @@ IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
         description: before_time + :modified → coerced upper bound via DATE_ONLY delegation
   metadata:
     last_updated:
-      date: "2026-03-23T16:30:00.000Z"
+      date: "2026-03-23T00:55:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-TIED_DEV_CYCLE] — s13_tied_code_test_sync; TIED ↔ code/tests ([PROC-LEAP])
+      reason: S12 [PROC-AGENT_REQ_CHECKLIST] Phase I — full s12_phase_i (suite, lint, token validation, three-way, module_validation); metrics 362/1283
   s12_phase_i:
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST
       - PROC-IMPL_CODE_TEST_SYNC
       - PROC-TOKEN_VALIDATION
       - REQ-MODULE_VALIDATION
+    full_test_suite:
+      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      runs: 362
+      assertions: 1283
+      failures: 0
+    lint:
+      ruby: ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep — Syntax OK; no project .rubocop.yml
+    token_validation:
+      tied_validate_consistency: ok true (S12)
+      yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
+    three_way_alignment:
+      impl_token: IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      verdict: upper mtime gate tokens align IMPL essence, lib/treegrep/search_root.rb traverse comments, test/treegrep/search_root_modified_time_upper_bound_test.rb
+      e2e_only_blocks: none; s11_phase_h.e2e_only false with quoted e2e_only_reason
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      treegrep_search_root: Unit — search_root_modified_time_upper_bound_test.rb (tmpdir, bound windows, ENOTSUP propagation)
+      composition: search_run_search_root_composition_test.rb — validated traverse forwards before_time/time_field (S10 binding with IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH)
   s13_tied_code_test_sync:
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST

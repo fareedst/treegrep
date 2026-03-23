@@ -1458,9 +1458,9 @@ IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
   detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND.yaml
   metadata:
     last_updated:
-      date: "2026-03-23T04:00:00.000Z"
+      date: "2026-03-23T01:00:00.000Z"
       author: AI Agent
-      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] IMPL index persisted; detail + pseudocode authoritative post S06.5a
+      reason: S13 [PROC-TIED_DEV_CYCLE] — index synced after S12 detail refresh (suite 362/1283) ([PROC-AGENT_REQ_CHECKLIST] S13)
 IMPL-TREEGREP_MODIFIED_TIME_RANGE:
   name: Modified-time closed range (implementation)
   status: Active
@@ -1484,9 +1484,9 @@ IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   detail_file: implementation-decisions/IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND.yaml
   metadata:
     last_updated:
-      date: "2026-03-23T16:30:00.000Z"
+      date: "2026-03-23T01:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-TIED_DEV_CYCLE] — IMPL index synced post detail s13_tied_code_test_sync
+      reason: S13 [PROC-TIED_DEV_CYCLE] — index synced after S12 full s12_phase_i + detail ([PROC-AGENT_REQ_CHECKLIST] S13)
 IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
   name: Permission fail (strict) — :fail alias
   status: Active
@@ -1517,12 +1517,15 @@ IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH:
     - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
     - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
     - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+    - IMPL-TREEGREP_CREATED_TIME_BOUNDS
   detail_file: implementation-decisions/IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-TIED_DEV_CYCLE] — implementation index synced to detail, code, and tests ([PROC-AGENT_REQ_CHECKLIST] S13)
 IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
   name: Permission warn-and-continue for unreadable files
   status: Active
@@ -1539,12 +1542,15 @@ IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
     - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
     - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
     - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+    - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+    - IMPL-TREEGREP_CREATED_TIME_BOUNDS
   detail_file: implementation-decisions/IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T20:00:00.000Z"
+      date: "2026-03-23"
       author: AI Agent
-      reason: S13 [PROC-TIED_DEV_CYCLE] — s13_tied_code_test_sync block; TIED ↔ code/tests sync
+      reason: S13 [PROC-TIED_DEV_CYCLE] — implementation index synced to detail, code, and tests ([PROC-AGENT_REQ_CHECKLIST] S13)
 IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
   name: Creation-time sort for search results (implementation)
   status: Active

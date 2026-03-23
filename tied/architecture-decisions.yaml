@@ -1684,9 +1684,9 @@ ARCH-TREEGREP_MODIFIED_TIME_RANGE:
       - IMPL-TREEGREP_MODIFIED_TIME_RANGE
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2025-03-22"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST] after ARCH detail expansion.
 ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   name: Modified-time upper bound (architecture)
   status: Active

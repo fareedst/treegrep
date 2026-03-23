@@ -1777,9 +1777,9 @@ REQ-TREEGREP_MODIFIED_TIME_RANGE:
       - REQ-TREEGREP_MODIFIED_TIME_RANGE
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2025-03-22"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S04 [PROC-AGENT_REQ_CHECKLIST] index sync after REQ detail update.
 REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
   name: Modified-time upper bound for search eligibility
   category: Functional
@@ -1839,15 +1839,17 @@ REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH:
       - test_matches_in_file_silent_skip_unreadable_symbol_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
       - test_validate_permission_behavior_accepts_silent_skip_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
       - test_invalid_permission_behavior_raises_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_traverse_file_time_gate_silent_skip_skips_unreadable_mtime_without_appending_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - test_each_matching_path_silent_skip_passes_nil_skipped_through_match_transport_to_traverse_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
     code_annotations:
       - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
       - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
       - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-23"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-TIED_DEV_CYCLE] — requirements index traceability.tests synced to detail ([PROC-AGENT_REQ_CHECKLIST] S13)
 REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
   name: Unreadable file warn-and-continue
   category: Functional
@@ -1865,15 +1867,18 @@ REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
       - test_no_unreadable_no_warning_line_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - test_invalid_permission_behavior_raises_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - test_matches_in_file_unreadable_symbol_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_traverse_for_search_delegates_permission_behavior_to_search_run_validate_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_each_matching_path_forwards_match_transport_perm_and_skipped_to_traverse_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_modified_lower_bound_warn_continue_skips_unreadable_mtime_REQ_TREEGREP_MODIFIED_TIME_LOWER_BOUND
     code_annotations:
       - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-23"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-TIED_DEV_CYCLE] — requirements index traceability.tests synced to detail ([PROC-AGENT_REQ_CHECKLIST] S13)
 REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
   name: Sort search results by file creation time
   category: Functional

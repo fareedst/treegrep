@@ -6,6 +6,7 @@ require_relative "../../lib/treegrep/search_root"
 # Composition bindings (Phase G [PROC-IMPL_CODE_TEST_SYNC]):
 # - traverse_for_search_after_validating_queries → SearchRun.validate_search_run_queries! → traverse_for_search (VALIDATED_TRAVERSE_THIN_WRAPPER)
 # - traverse_for_search → SearchRun.validate_permission_behavior! at entry (TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE)
+# - each_matching_path_after_validating_queries → SearchRun.match_transport_for_each_matching_path → traverse_for_search(permission_behavior: perm, unreadable_skipped: skipped) (EACH_MATCHING_PATH_WITH_PERMISSION)
 # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
 # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
 # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
@@ -128,6 +129,73 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
       assert_equal :modified, captured[:time_field]
       assert_equal :warn_and_continue, captured[:permission_behavior]
       assert_same skipped, captured[:unreadable_skipped]
+    end
+  end
+
+  # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+  # How: EACH_MATCHING_PATH_WITH_PERMISSION — match_transport_for_each_matching_path receives caller kwargs; returned perm and skipped forwarded to traverse_for_search (warn_and_continue + nil skipped → mutable []); Phase G, no UI.
+  def test_each_matching_path_forwards_match_transport_perm_and_skipped_to_traverse_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "hit.txt"), "needle")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      mt_calls = []
+      orig_mt = Treegrep::SearchRun.method(:match_transport_for_each_matching_path)
+      Treegrep::SearchRun.define_singleton_method(:match_transport_for_each_matching_path) do |**kw|
+        mt_calls << kw.dup
+        orig_mt.call(**kw)
+      end
+      tr_kw = []
+      orig_tr = Treegrep::SearchRoot.method(:traverse_for_search)
+      Treegrep::SearchRoot.define_singleton_method(:traverse_for_search) do |effective_root, **kwargs, &block|
+        tr_kw << kwargs.slice(:permission_behavior, :unreadable_skipped)
+        orig_tr.call(effective_root, **kwargs, &block)
+      end
+      begin
+        Treegrep::SearchRoot.each_matching_path_after_validating_queries(
+          effective, "hit", "needle",
+          permission_behavior: :warn_and_continue,
+          unreadable_skipped: nil
+        ) { |_| }
+      ensure
+        Treegrep::SearchRun.define_singleton_method(:match_transport_for_each_matching_path, orig_mt)
+        Treegrep::SearchRoot.define_singleton_method(:traverse_for_search, orig_tr)
+      end
+      assert_equal 1, mt_calls.size
+      assert_equal :warn_and_continue, mt_calls.first[:permission_behavior]
+      assert_nil mt_calls.first[:unreadable_skipped]
+      assert_equal 1, tr_kw.size
+      assert_equal :warn_and_continue, tr_kw.first[:permission_behavior]
+      assert tr_kw.first[:unreadable_skipped].is_a?(Array)
+      assert_empty tr_kw.first[:unreadable_skipped]
+    end
+  end
+
+  # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+  # How: EACH_MATCHING_PATH_WITH_PERMISSION — :silent_skip leaves unreadable_skipped nil through match_transport and into traverse_for_search (no allocation); Phase G, no UI.
+  def test_each_matching_path_silent_skip_passes_nil_skipped_through_match_transport_to_traverse_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "hit.txt"), "needle")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      tr_kw = []
+      orig_tr = Treegrep::SearchRoot.method(:traverse_for_search)
+      Treegrep::SearchRoot.define_singleton_method(:traverse_for_search) do |effective_root, **kwargs, &block|
+        tr_kw << kwargs.slice(:permission_behavior, :unreadable_skipped)
+        orig_tr.call(effective_root, **kwargs, &block)
+      end
+      begin
+        Treegrep::SearchRoot.each_matching_path_after_validating_queries(
+          effective, "hit", "needle",
+          permission_behavior: :silent_skip,
+          unreadable_skipped: nil
+        ) { |_| }
+      ensure
+        Treegrep::SearchRoot.define_singleton_method(:traverse_for_search, orig_tr)
+      end
+      assert_equal 1, tr_kw.size
+      assert_equal :silent_skip, tr_kw.first[:permission_behavior]
+      assert_nil tr_kw.first[:unreadable_skipped]
     end
   end
 end
