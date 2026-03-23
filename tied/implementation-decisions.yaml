@@ -1096,8 +1096,11 @@ IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
   traceability:
     tests:
       - test_concise_usage_mentions_main_queries_and_filters_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - test_help_requested_predicate_matches_pseudocode_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
       - test_bin_help_flag_prints_usage_and_exits_zero_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
       - test_bin_short_h_prints_usage_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - test_bin_help_stdout_equals_concise_usage_text_phase_g
+      - test_bin_short_h_stdout_equals_concise_usage_text_phase_g
       - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
       - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
   detail_file: implementation-decisions/IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH.yaml
@@ -1106,26 +1109,27 @@ IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
     - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
   public_api:
     - UsageHelp.concise_usage_text
+    - UsageHelp.help_requested?
     - bin/treegrep --help
     - bin/treegrep -h
   implementation_approach:
-    summary: lib/treegrep/usage_help.rb defines concise_usage_text; bin/treegrep loads it, detects --help/-h, prints and exit 0 ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
+    summary: lib/treegrep/usage_help.rb defines concise_usage_text and help_requested?; bin/treegrep delegates Treegrep::UsageHelp.help_requested?(ARGV), prints help on match ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
     details:
       - lib/treegrep/usage_help.rb
       - bin/treegrep
-      - REQ-MODULE_VALIDATION — UsageHelp + subprocess bin tests ([PROC-AGENT_REQ_CHECKLIST] S12).
+      - REQ-MODULE_VALIDATION — concise_usage_help_test.rb + usage_help_bin_composition_test.rb (S10); no search on help ([PROC-AGENT_REQ_CHECKLIST]).
   code_locations:
     files:
       - path: lib/treegrep/usage_help.rb
-        description: UsageHelp.concise_usage_text
+        description: UsageHelp.concise_usage_text; UsageHelp.help_requested?
       - path: bin/treegrep
-        description: help_requested?; print UsageHelp on --help/-h
+        description: UsageHelp.help_requested?(ARGV); print concise_usage_text on help
     functions:
       - name: concise_usage_text
         file: lib/treegrep/usage_help.rb
         description: CONCISE_USAGE_TEXT
       - name: help_requested?
-        file: bin/treegrep
+        file: lib/treegrep/usage_help.rb
         description: HELP_REQUESTED?
   metadata:
     last_updated:

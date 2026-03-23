@@ -8,31 +8,32 @@ IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
     - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
   public_api:
     - UsageHelp.concise_usage_text
+    - UsageHelp.help_requested?
     - bin/treegrep --help
     - bin/treegrep -h
   implementation_approach:
-    summary: lib/treegrep/usage_help.rb defines concise_usage_text; bin/treegrep loads it, detects --help/-h, prints and exit 0 ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
+    summary: lib/treegrep/usage_help.rb defines concise_usage_text and help_requested?; bin/treegrep delegates Treegrep::UsageHelp.help_requested?(ARGV), prints concise_usage_text on help, else stderr + exit 1 ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
     details:
       - lib/treegrep/usage_help.rb
       - bin/treegrep
-      - REQ-MODULE_VALIDATION — UsageHelp string unit tests plus bin subprocess tests in concise_usage_help_test.rb; no search path on help ([PROC-AGENT_REQ_CHECKLIST] S12).
+      - 'REQ-MODULE_VALIDATION — concise_usage_help_test.rb (unit + bin subprocess); usage_help_bin_composition_test.rb (Phase G: bin stdout equals UsageHelp.concise_usage_text); no search path on help ([PROC-AGENT_REQ_CHECKLIST] S10).'
   code_locations:
     files:
       - path: lib/treegrep/usage_help.rb
-        description: UsageHelp.concise_usage_text
+        description: UsageHelp.concise_usage_text; UsageHelp.help_requested?
       - path: bin/treegrep
-        description: help_requested?; print UsageHelp on --help/-h
+        description: UsageHelp.help_requested?(ARGV); print concise_usage_text on help
     functions:
       - name: concise_usage_text
         file: lib/treegrep/usage_help.rb
         description: CONCISE_USAGE_TEXT
       - name: help_requested?
-        file: bin/treegrep
+        file: lib/treegrep/usage_help.rb
         description: HELP_REQUESTED?
   essence_pseudocode: |
     # [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
     # Summary: CONCISE_USAGE_TEXT returns static help copy; BIN_MAIN prints help and exits without search, or warns and exits when help was not requested ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
-    # S11 E2E boundary: none — bin/treegrep is plain Ruby; --help/-h covered by subprocess tests in concise_usage_help_test.rb (no native GUI, window server, or OS dialog); not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
+    # S11 E2E boundary: none — bin/treegrep is plain Ruby; --help/-h covered by subprocess tests (concise_usage_help_test.rb; usage_help_bin_composition_test.rb Phase G) (no native GUI, window server, or OS dialog); not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
 
     # How: CONTRACT — argv, exit codes, and static help boundaries; no SearchRoot/SearchRun ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
     CONTRACT:
@@ -43,7 +44,7 @@ IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
 
     # [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
     # How: No cross-IMPL CALL — concise help does not invoke [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] or other search IMPLs; bin/treegrep is help-only in this repository ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
-    # Composition: ORDER — require usage_help → HELP_REQUESTED?(ARGV) → print CONCISE_USAGE_TEXT + exit 0 OR warn + exit 1. SHARED_DATA: ARGV only. Collision / future CLI: any non-help search path must not run until after this guard; help branch stays first in bin/treegrep ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
+    # Composition: ORDER — require treegrep/usage_help → Treegrep::UsageHelp.help_requested?(ARGV) → print concise_usage_text + exit 0 OR warn + exit 1. SHARED_DATA: ARGV only. Collision / future CLI: any non-help search path must not run until after this guard; help branch stays first in bin/treegrep ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
 
     # [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
     # How: Pure string producer — implementation is a frozen heredoc in lib/treegrep/usage_help.rb ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
@@ -52,7 +53,7 @@ IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
     END FUNCTION
 
     # [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
-    # How: Predicate only — same argv as BIN_MAIN; matches bin/treegrep help_requested? ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
+    # How: Predicate only — Treegrep::UsageHelp.help_requested?(argv); BIN_MAIN delegates ARGV to it ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
     FUNCTION HELP_REQUESTED?(argv) -> boolean:
       RETURN argv CONTAINS "--help" OR argv CONTAINS "-h"
     END FUNCTION
@@ -60,7 +61,7 @@ IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
     # [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
     # How: Branching exit; non-help path still does not run search (only message + failure exit) ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
     PROCEDURE BIN_MAIN(argv):
-      # How: IF branch — help path; CALL CONCISE_USAGE_TEXT (same IMPL/ARCH/REQ) ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
+      # How: IF branch — help path after UsageHelp.help_requested?(argv); PRINT same string as UsageHelp.concise_usage_text (same IMPL/ARCH/REQ) ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
       IF HELP_REQUESTED?(argv) THEN
         PRINT CONCISE_USAGE_TEXT()
         EXIT process with status 0
@@ -73,25 +74,19 @@ IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
   traceability:
     tests:
       - test_concise_usage_mentions_main_queries_and_filters_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - test_help_requested_predicate_matches_pseudocode_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
       - test_bin_help_flag_prints_usage_and_exits_zero_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
       - test_bin_short_h_prints_usage_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - test_bin_help_stdout_equals_concise_usage_text_phase_g
+      - test_bin_short_h_stdout_equals_concise_usage_text_phase_g
       - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
       - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
   metadata:
     last_updated:
-      date: "2026-03-22T00:00:00.000Z"
+      date: "2026-03-23T00:00:00.000Z"
       author: AI Agent
-      reason: S12 Phase I — full suite + lint + s12_phase_i; code_locations + module_validation ([PROC-AGENT_REQ_CHECKLIST] Phase I)
+      reason: S13 TIED sync — implementation_approach.summary + essence_pseudocode aligned to UsageHelp delegation and Phase G tests ([PROC-AGENT_REQ_CHECKLIST])
   test_planning_s08:
-    checklist: agent_req_implementation_checklist
-    checklist_version: v1.0.1
-    process_tokens:
-      - PROC-AGENT_REQ_CHECKLIST
-      - PROC-IMPL_PSEUDOCODE_TOKENS
-      - PROC-TEST_STRATEGY
-    e2e_only:
-      applies: false
-      note: Unit + subprocess bin tests
     impl_block_classification:
       - block_ref: CONCISE_USAGE_TEXT
         essence_construct: FUNCTION CONCISE_USAGE_TEXT
@@ -100,7 +95,7 @@ IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
         e2e_only: false
       - block_ref: HELP_REQUESTED?
         essence_construct: FUNCTION HELP_REQUESTED?
-        maps_to_code: bin/treegrep help_requested?
+        maps_to_code: Treegrep::UsageHelp.help_requested?
         testability: unit
         e2e_only: false
       - block_ref: BIN_MAIN
@@ -110,29 +105,26 @@ IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
         e2e_only: false
   s11_phase_h:
     e2e_only: false
-    e2e_only_reason: N/A — bin/treegrep --help/-h is invoked via Ruby subprocess from Minitest; no native OS menus, window server, WKWebView, or visual surface that cannot be exercised below a full UI harness ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    e2e_only_reason: N/A — bin/treegrep --help/-h is exercised via Ruby subprocess (concise_usage_help_test.rb; usage_help_bin_composition_test.rb Phase G — stdout equals UsageHelp.concise_usage_text). No native OS menus, window server, WKWebView, or visual surface that cannot be covered below a UI harness ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-IMPL_CODE_TEST_SYNC] Phase H).
     essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
   s12_phase_i:
-    process_tokens:
-      - PROC-AGENT_REQ_CHECKLIST
-      - PROC-IMPL_CODE_TEST_SYNC
-      - PROC-TOKEN_VALIDATION
-      - REQ-MODULE_VALIDATION
     full_test_suite:
-      method: sequential ruby -Itest test/treegrep/*_test.rb
-      files: 59
-      runs: 351
-      assertions: 1182
+      method: ruby -Ilib:test -e 'Dir.glob("test/treegrep/*_test.rb").sort.each { |f| load f }'
+      files: 62
+      runs: 430
+      assertions: 1806
       failures: 0
+      skips: 9
     lint:
-      ruby: ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep — Syntax OK; no project .rubocop.yml
+      ruby: ruby -c on lib/treegrep/*.rb test/treegrep/*_test.rb bin/treegrep — Syntax OK; no project .rubocop.yml
       tied_yaml: MCP yaml_index_validate — valid; SUB-YAML yq -i -P ([PROC-YAML_EDIT_LOOP])
     token_validation:
       yaml_index_validate: valid
-      tied_validate_consistency: repository-wide ok false — unrelated legacy REQ noise; IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH pseudocode ref_issues empty when last checked ([PROC-TOKEN_VALIDATION])
+      tied_validate_consistency: ok true repository-wide ([PROC-TOKEN_VALIDATION]); IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH ref_issues []
     three_way_alignment:
-      verdict: CONCISE_USAGE_TEXT, HELP_REQUESTED?, BIN_MAIN blocks carry triple [IMPL] [ARCH] [REQ] in pseudo-code, concise_usage_help_test.rb, and usage_help.rb / bin/treegrep ([PROC-IMPL_CODE_TEST_SYNC] Phase F).
+      verdict: CONCISE_USAGE_TEXT, HELP_REQUESTED?, BIN_MAIN — triple [IMPL] [ARCH] [REQ] in essence_pseudocode, concise_usage_help_test.rb, usage_help_bin_composition_test.rb, usage_help.rb, bin/treegrep ([PROC-IMPL_CODE_TEST_SYNC] Phase F).
       e2e_only_blocks: none
     module_validation:
       reference: REQ-MODULE_VALIDATION
-      note: Treegrep::UsageHelp — pure string API tested without FS; bin entry tested via subprocess; independent of SearchRoot/SearchRun until a future non-help CLI path ships.
+      note: 'S12 Phase I: UsageHelp validated in-process (concise_usage_text, help_requested?); bin wiring validated by subprocess + Phase G composition (stdout == library text). Independent of SearchRoot/SearchRun.'
+      suite: 430 runs, 1806 assertions, 0 failures, 9 skips (expected git/Open3 skips elsewhere)

@@ -16,15 +16,31 @@ class ConciseUsageHelpTest < Minitest::Test
     assert_includes text.downcase, "exclud"
     assert_includes text.downcase, "git"
   end
+
+  # [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
+  # How: HELP_REQUESTED?(argv) — true for --help or -h in argv; false otherwise (maps to FUNCTION HELP_REQUESTED? in essence_pseudocode).
+  def test_help_requested_predicate_matches_pseudocode_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    assert Treegrep::UsageHelp.help_requested?(%w[--help]), "expected --help in argv to request help"
+    assert Treegrep::UsageHelp.help_requested?(%w[-h]), "expected -h in argv to request help"
+    refute Treegrep::UsageHelp.help_requested?([]), "expected empty argv not to request help"
+    refute Treegrep::UsageHelp.help_requested?(%w[search-pattern]), "expected non-help argv not to request help"
+  end
 end
 
 # [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
 class ConciseUsageHelpBinTest < Minitest::Test
   # [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
+  # How: Resolve bin/treegrep path for subprocess tests ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
+  def treegrep_bin_or_skip
+    path = File.expand_path("../../bin/treegrep", __dir__)
+    skip "bin/treegrep missing" unless File.file?(path)
+    path
+  end
+
+  # [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
   # How: --help exits 0 and prints summary; does not run search ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
   def test_bin_help_flag_prints_usage_and_exits_zero_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
-    bin = File.expand_path("../../bin/treegrep", __dir__)
-    skip "bin/treegrep missing" unless File.file?(bin)
+    bin = treegrep_bin_or_skip
 
     Dir.mktmpdir do |tmpdir|
       # Boundary: no .git — help still works
@@ -42,9 +58,9 @@ class ConciseUsageHelpBinTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
+  # How: -h exits 0 and prints summary fragment ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
   def test_bin_short_h_prints_usage_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
-    bin = File.expand_path("../../bin/treegrep", __dir__)
-    skip "bin/treegrep missing" unless File.file?(bin)
+    bin = treegrep_bin_or_skip
 
     Dir.mktmpdir do |tmpdir|
       Dir.chdir(tmpdir) do

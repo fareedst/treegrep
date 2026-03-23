@@ -1331,7 +1331,7 @@ IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
   type: IMPL
   name: Concise usage help implementation
   status: Active
-  description: Treegrep::UsageHelp.concise_usage_text; bin/treegrep help gate ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
+  description: Treegrep::UsageHelp.concise_usage_text and help_requested?; bin/treegrep delegates to UsageHelp ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
   cross_references:
     - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
     - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH

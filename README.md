@@ -8,8 +8,8 @@ Ruby library for resolving a search root (current working directory by default o
 
 ## Project layout
 
-- `bin/treegrep` — minimal CLI: `--help` / `-h` prints concise usage via `Treegrep::UsageHelp` (no search is executed)
-- `lib/treegrep/usage_help.rb` — static concise usage text for the CLI
+- `bin/treegrep` — minimal CLI: when `Treegrep::UsageHelp.help_requested?(ARGV)` is true (`--help` or `-h`), prints `Treegrep::UsageHelp.concise_usage_text` and exits successfully; otherwise warns on stderr and exits non-zero (no search is executed)
+- `lib/treegrep/usage_help.rb` — `Treegrep::UsageHelp.concise_usage_text` and `Treegrep::UsageHelp.help_requested?(argv)` (shared by the CLI and tests)
 - `lib/treegrep/search_root.rb` — `Treegrep::SearchRoot` — effective root resolution, depth-first file traversal (custom walker with optional symlink follow and cycle guard), filters above, Git-scoped path gates, permission handling, and composition helpers that validate queries before traverse
 - `lib/treegrep/search_run.rb` — `Treegrep::SearchRun` — run-level validation (at least one active name or content query unless using APIs that intentionally allow both empty), option validation for output mode, sort order, Git parameters, permissions, max results, and formatters for text/JSON/YAML output and session summaries
 - `lib/treegrep/search_match.rb` — `Treegrep::SearchMatch` — per-path decision when combining file-name and content queries: `path_matches_search_run?` with `match_logic: :and` (intersection) or `:or` (union, with a file-name short-circuit before content reads); `SUPPORTED_MATCH_LOGICS` / `supported_match_logics`; public singletons `content_hits_for_search_run_path` (raw content hits for a path, same transport as the run-level content branch) and `content_path_passes_content_gate?` (boolean gate on those hits, including `invert_match` and `nil` suppressed-scan semantics); raises `UnsupportedMatchLogicError` for other symbols when both queries are active, and `ArgumentError` if both queries are inactive (call `validate_search_run_queries!` before traversing)
@@ -311,6 +311,8 @@ ruby -Ilib:test test/treegrep/content_text_match_case_insensitive_test.rb
 ruby -Ilib:test test/treegrep/content_text_match_smart_case_test.rb
 ruby -Ilib:test test/treegrep/content_text_match_composition_test.rb
 ruby -Ilib:test test/treegrep/search_run_test.rb
+ruby -Ilib:test test/treegrep/concise_usage_help_test.rb
+ruby -Ilib:test test/treegrep/usage_help_bin_composition_test.rb
 ruby -Ilib:test test/treegrep/git_tracked_scope_test.rb
 ruby -Ilib:test test/treegrep/git_untracked_scope_test.rb
 ruby -Ilib:test test/treegrep/git_staged_scope_test.rb

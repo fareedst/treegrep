@@ -1094,19 +1094,17 @@ REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
   priority: P1
   status: Implemented
   traceability:
-    architecture:
-      - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
-    implementation:
-      - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
     tests:
       - test_concise_usage_mentions_main_queries_and_filters_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - test_help_requested_predicate_matches_pseudocode_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
       - test_bin_help_flag_prints_usage_and_exits_zero_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
       - test_bin_short_h_prints_usage_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
-    code_annotations:
-      - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
-      - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
-      - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - test_bin_help_stdout_equals_concise_usage_text_phase_g
+      - test_bin_short_h_stdout_equals_concise_usage_text_phase_g
   detail_file: requirements/REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH.yaml
+  validation_criteria:
+    - method: Automated test
+      coverage: concise_usage_help_test.rb; usage_help_bin_composition_test.rb (Phase G); UsageHelp; bin/treegrep
 REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
   name: Absolute path output for search matches
   category: Functional

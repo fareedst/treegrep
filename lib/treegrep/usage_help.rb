@@ -25,5 +25,11 @@ module Treegrep
         For programmatic use, see the Treegrep library modules (SearchRoot, SearchRun, SearchMatch).
       TEXT
     end
+
+    # [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
+    # How: HELP_REQUESTED? — argv contains --help or -h (same as FUNCTION HELP_REQUESTED? in essence_pseudocode).
+    def help_requested?(argv)
+      argv.include?("--help") || argv.include?("-h")
+    end
   end
 end

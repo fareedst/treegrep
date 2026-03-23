@@ -1,0 +1,267 @@
+# CITDP record — concise CLI usage help (UsageHelp + bin/treegrep)
+# [PROC-CITDP] step 8 persist; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S02–S15
+record:
+  change_request_id: TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+  title: |
+    Concise CLI help: Treegrep::UsageHelp.concise_usage_text and help_requested?(argv); bin/treegrep delegates to UsageHelp;
+    Phase G usage_help_bin_composition_test.rb; README/CHANGELOG (S14); TIED IMPL pseudocode sync to delegation (S13); checklist S01–S15 closure.
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    primary_implementation:
+      - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Expose user-visible help for treegrep; help requests must not run search; help works outside a Git working tree.
+    desired_behavior: |
+      --help / -h prints concise summary (file name, content, time bounds, exclusions, Git scope); states help does not run a search.
+      Non-help argv exits non-zero with stderr hint. Predicate and text available on Treegrep::UsageHelp for tests and CLI.
+    unchanged_behavior: |
+      SearchRoot/SearchRun pipeline unchanged for help path; full search CLI remains out of scope for this REQ.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::UsageHelp
+        path: lib/treegrep/usage_help.rb
+        tied_tokens:
+          - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        change_note: concise_usage_text static string; help_requested?(argv) boolean API.
+      - module: bin/treegrep
+        path: bin/treegrep
+        tied_tokens:
+          - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        change_note: Thin entry; delegates help_requested? and prints concise_usage_text; no SearchRoot.
+    coupling_assessment: |
+      Low coupling — isolated from search IMPLs; explicit non-call to IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH in pseudocode.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+    source_detail: requirements/REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH.yaml
+    risks:
+      - id: RISK-S07-HELP-001
+        summary: Help copy drifts from library capabilities as SearchRun/SearchRoot evolve.
+        severity: medium
+        likelihood: medium
+        tied_token_references:
+          - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+          - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        mitigation: Review help text when related REQs change; README remains detailed reference; substring tests anchor key topics.
+      - id: RISK-S07-HELP-002
+        summary: Future full CLI runs search or side effects before the help guard.
+        severity: high
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        mitigation: IMPL composition ORDER requires guard first; composition tests when non-help path ships.
+      - id: RISK-S07-HELP-003
+        summary: HELP_REQUESTED? semantics differ from future subcommand parser conventions.
+        severity: low
+        likelihood: medium
+        tied_token_references:
+          - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        mitigation: Document behavior; extend tests when argv parser lands.
+      - id: RISK-S07-HELP-004
+        summary: Rare stdout/stderr I/O failures when printing help.
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        mitigation: Out of scope unless REQ mandates robust CLI I/O.
+      - id: RISK-S07-HELP-005
+        summary: Duplicate TIED trees (e.g. methodology mirror vs project tied/) drift.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        mitigation: Single authoritative tied/ per repo; MCP + tied_validate_consistency; yq per file.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH test_planning_s08 + s11_phase_h + s12_phase_i hold block classification and Phase I suite snapshot.
+    impl_block_testability:
+      - impl_token: IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        blocks:
+          - block_ref: CONCISE_USAGE_TEXT
+            classification: unit
+            notes: concise_usage_help_test.rb — required substrings in help text.
+          - block_ref: HELP_REQUESTED?
+            classification: unit
+            notes: test_help_requested_predicate_matches_pseudocode_* — UsageHelp.help_requested?.
+          - block_ref: BIN_MAIN
+            classification: integration
+            notes: concise_usage_help_test.rb subprocess; usage_help_bin_composition_test.rb Phase G stdout == library text.
+    e2e_only_blocks: []
+    e2e_only_note: No product E2E — plain Ruby subprocess; Phase H e2e_only false in IMPL.
+    module_boundaries:
+      REQ-MODULE_VALIDATION:
+        summary: |
+          UsageHelp unit-testable without FS/Git; bin entry subprocess + composition; no SearchRoot/SearchRun on help path.
+        modules:
+          - name: Treegrep::UsageHelp
+            path: lib/treegrep/usage_help.rb
+            criteria:
+              - concise_usage_text and help_requested? match REQ examples and pseudocode.
+          - name: bin/treegrep
+            path: bin/treegrep
+            criteria:
+              - Delegates to UsageHelp; exit codes and stderr on non-help; works without .git.
+    tdd_sequence_planned:
+      description: |
+        Strict TDD for HELP_REQUESTED? extraction; composition tests for bin→library binding; no UI E2E.
+      steps:
+        - order: 1
+          maps_to_checklist: S09.RED
+          content: Failing test for Treegrep::UsageHelp.help_requested? (method missing on module).
+        - order: 2
+          maps_to_checklist: S09.GREEN
+          content: Implement help_requested? on UsageHelp; bin delegates to UsageHelp.help_requested?(ARGV).
+        - order: 3
+          maps_to_checklist: S09.REFACTOR
+          content: treegrep_bin_or_skip helper in ConciseUsageHelpBinTest.
+        - order: 4
+          maps_to_checklist: S09.SYNC
+          content: Three-way token alignment; semantic-tokens IMPL description update.
+        - order: 5
+          maps_to_checklist: S10
+          content: usage_help_bin_composition_test.rb — stdout equals concise_usage_text for --help and -h.
+        - order: 6
+          maps_to_checklist: S11
+          content: No E2E-only surface; IMPL s11_phase_h documents subprocess sufficiency.
+        - order: 7
+          maps_to_checklist: S12–S16
+          content: Full suite; tied_validate_consistency; README/CHANGELOG; CITDP persist.
+    shipped_tests:
+      unit_and_integration_files:
+        - test/treegrep/concise_usage_help_test.rb
+        - test/treegrep/usage_help_bin_composition_test.rb
+      note: Full suite via ruby -Ilib:test -e Dir.glob load all test/treegrep/*_test.rb.
+    test_matrix:
+      - test_name: test_concise_usage_mentions_main_queries_and_filters_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        test_file: test/treegrep/concise_usage_help_test.rb
+        impl_block_ref: CONCISE_USAGE_TEXT
+        req_token: REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        testability: unit
+      - test_name: test_help_requested_predicate_matches_pseudocode_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        test_file: test/treegrep/concise_usage_help_test.rb
+        impl_block_ref: HELP_REQUESTED?
+        req_token: REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        testability: unit
+      - test_name: test_bin_help_flag_prints_usage_and_exits_zero_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        test_file: test/treegrep/concise_usage_help_test.rb
+        impl_block_ref: BIN_MAIN
+        req_token: REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        testability: integration
+      - test_name: test_bin_short_h_prints_usage_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        test_file: test/treegrep/concise_usage_help_test.rb
+        impl_block_ref: BIN_MAIN
+        req_token: REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        testability: integration
+      - test_name: test_bin_help_stdout_equals_concise_usage_text_phase_g
+        test_file: test/treegrep/usage_help_bin_composition_test.rb
+        impl_block_ref: BIN_MAIN
+        req_token: REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        testability: integration
+      - test_name: test_bin_short_h_stdout_equals_concise_usage_text_phase_g
+        test_file: test/treegrep/usage_help_bin_composition_test.rb
+        impl_block_ref: BIN_MAIN
+        req_token: REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+        testability: integration
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+      - PROC-YAML_DB_OPERATIONS
+    last_updated:
+      date: "2026-03-23T00:00:00.000Z"
+      step_completed: S15
+      note: |
+        S02–S08 analysis folded from checklist session; S09–S14 executed in treegrep workspace; S15 CITDP persist + SUB-YAML.
+  tdd_sequence_executed:
+    checklist_steps: S09–S11
+    s09_red_green_refactor_sync: |
+      RED — test_help_requested_predicate_matches_pseudocode (NoMethodError on UsageHelp.help_requested?).
+      GREEN — UsageHelp.help_requested?; bin/treegrep uses Treegrep::UsageHelp.help_requested?(ARGV).
+      REFACTOR — treegrep_bin_or_skip in ConciseUsageHelpBinTest.
+      SYNC — three-way alignment; REQ/ARCH/IMPL traceability.tests; semantic-tokens IMPL description.
+    s10_composition: |
+      usage_help_bin_composition_test.rb asserts subprocess stdout equals Treegrep::UsageHelp.concise_usage_text for --help and -h.
+    s11_e2e: |
+      No product E2E; IMPL s11_phase_h e2e_only false; subprocess + Phase G cited in e2e_only_reason.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      430 runs, 1806 assertions, 0 failures, 0 errors, 9 skips (ruby -Ilib:test -e Dir.glob("test/treegrep/*_test.rb").sort.each { |f| load f }).
+    lint: |
+      ruby -c on lib/treegrep/*.rb test/treegrep/*_test.rb bin/treegrep; yq -i -P per changed TIED YAML path.
+    token_validation:
+      tools:
+        - yaml_index_validate (MCP tied-yaml)
+        - tied_validate_consistency (MCP tied-yaml, include_pseudocode true)
+      result: ok true at S12/S13 closure
+    external_documentation: |
+      S14 — README project layout + Running tests; CHANGELOG [Unreleased] Documentation + Added for UsageHelp.help_requested? and composition tests.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-23"
+    readme: |
+      bin/treegrep and lib/treegrep/usage_help.rb bullets; Running tests lists concise_usage_help_test.rb and usage_help_bin_composition_test.rb.
+    changelog: |
+      [Unreleased] Documentation + Added bullets; REQ/IMPL token references.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-23"
+    summary: |
+      IMPL implementation_approach.summary restored; essence_pseudocode aligned to Treegrep::UsageHelp delegation and Phase G test names;
+      MCP + targeted YAML line edits; yq; tied_validate_consistency ok true. TIED base path treegrep/tied.
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        Checklist template paths reference stdd/tied; MCP and files used /Users/fareed/Documents/dev/ruby/treegrep/tied.
+      - |
+        essence_pseudocode previously described HELP_REQUESTED? as matching bin-only helper; implementation moved predicate to UsageHelp — pseudocode updated S13.
+      - |
+        S10 added usage_help_bin_composition_test.rb beyond initial concise_usage_help_test.rb subprocess smoke — strengthens binding proof (stdout equality).
+    tied_stack_updates_required:
+      - |
+        REQ/ARCH/IMPL traceability.tests and validation_criteria; IMPL s12_phase_i suite counts; semantic-tokens IMPL description;
+        essence_pseudocode string edits for Composition ORDER and HELP_REQUESTED? comments.
+    record_status: |
+      CITDP complete for REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH slice; SUB-YAML on primary CITDP path below.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH.yaml
+    policy_note: |
+      tied/docs/citdp-policy.md not present in this repo; CITDP under docs/citdp/ outside tied/; not tied-yaml MCP index data.
+    sub_yaml: |
+      yq -i -P on this file path only (one invocation).
