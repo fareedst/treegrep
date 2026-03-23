@@ -35,12 +35,15 @@ process_token: '[PROC-AGENT_REQ_CHECKLIST]'
 version: 1.0.1
 last_updated: "2026-03-21"
 # Absolute paths below use this workspace root. For a per-request copy in another project, replace
-# every occurrence of /Users/fareed/Documents/dev/chatgpt/stdd with that project's absolute root.
+# every occurrence of /Users/fareed/Documents/dev/chatgpt/stdd with that project's absolute root
+# (including CITDP_RECORDS). WORKSPACE_ROOT and CITDP_RECORDS must be the client project—the repo
+# whose project tied/ you edit—not a separate TIED methodology repo unless that is the workspace.
 workspace_paths:
   WORKSPACE_ROOT: /Users/fareed/Documents/dev/chatgpt/stdd
   TIED_BASE: /Users/fareed/Documents/dev/chatgpt/stdd/tied
   TIED_DOCS: /Users/fareed/Documents/dev/chatgpt/stdd/tied/docs
   REPO_DOCS: /Users/fareed/Documents/dev/chatgpt/stdd/docs
+  CITDP_RECORDS: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp
 processes_unified:
   - '[PROC-CITDP]'
   - '[PROC-TIED_DEV_CYCLE]'
@@ -292,7 +295,7 @@ steps:
       - Create or update the requirements index row via MCP (yaml_index_insert / yaml_index_update) or tied_token_create_with_detail on /Users/fareed/Documents/dev/chatgpt/stdd/tied/requirements.yaml — do not apply_patch the index file directly unless no MCP tool covers the operation (document one-line exception).
       - Create or update REQ detail via MCP yaml_detail_create / yaml_detail_update (prefer yaml_detail_read then small updates) at /Users/fareed/Documents/dev/chatgpt/stdd/tied/requirements/REQ-{TOKEN}.yaml per /Users/fareed/Documents/dev/chatgpt/stdd/tied/detail-files-schema.md § REQ (or /Users/fareed/Documents/dev/chatgpt/stdd/detail-files-schema.md at template root).
       - Register the REQ token in /Users/fareed/Documents/dev/chatgpt/stdd/tied/semantic-tokens.yaml via MCP yaml_index_insert / yaml_index_update on index semantic-tokens.
-      - CALL SUB-YAML for each changed YAML file under /Users/fareed/Documents/dev/chatgpt/stdd/tied/ (after MCP writes; for direct-edit exceptions only, run yq -i -P on that absolute path inside SUB-YAML).
+      - CALL SUB-YAML for each changed YAML file under /Users/fareed/Documents/dev/chatgpt/stdd/tied/ (after MCP writes; for direct-edit exceptions only, run yq -i -P once per file on that absolute path inside SUB-YAML—never pass multiple paths to one yq command).
     outcomes: REQ record exists in both the index and the detail file; token is registered in semantic-tokens.yaml; all YAML validated.
     references:
       - tied/processes.md § [PROC-YAML_DB_OPERATIONS] § Appending a New Record
@@ -796,8 +799,8 @@ steps:
     goals: Store the change-analysis record for future reference.
     tasks:
       - 'Populate CITDP YAML record: record identity; change definition (from S02); impact analysis (from S03); risk analysis (from S07); test strategy (from S08); TDD sequence (from S09-S11); completion criteria (from S12); LEAP feedback (divergences_from_analysis, tied_stack_updates_required, record_status).'
-      - Store as /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-{change_request_id}.yaml (or project-defined absolute path outside tied/ when policy requires).
-      - Validate with yq -i -P on that absolute CITDP path (CITDP files are not tied-yaml MCP index/detail unless a project adds a tool).
+      - Store as CITDP_RECORDS/CITDP-{change_request_id}.yaml (see workspace_paths; equals WORKSPACE_ROOT/docs/citdp). Must be the client project root—same repository as the project tied/ tree for this implementation. Do not persist CITDP only under a separate checkout of the TIED methodology repository when the client is another project; optional mirrors elsewhere are policy-specific and do not replace this path. Project-defined absolute path outside tied/ only when policy explicitly requires.
+      - Validate with yq -i -P on that absolute CITDP path only (one path per yq invocation; multiple paths in one command merge documents). CITDP files are not tied-yaml MCP index/detail unless a project adds a tool.
       - CALL SUB-YAML on the record file.
     outcomes: CITDP record stored and validated; analysis available for future reference.
     references:
@@ -853,13 +856,13 @@ sub_procedures:
       - S13
       - S15
       - SUB-LEAP-MICRO
-    goals: Ensure every TIED YAML file is syntactically valid, MCP-safe where applicable, and consistent before use.
+    goals: Ensure every TIED YAML file is syntactically valid, MCP-safe where applicable, and consistent before use. yq -i -P accepts exactly one file path per command; multiple paths merge YAML documents and must not be used for validation or pretty-print.
     tasks:
       - 'Mutation path: for create/update/delete under /Users/fareed/Documents/dev/chatgpt/stdd/tied/ on project-owned YAML (indexes, requirements/*.yaml, architecture-decisions/*.yaml, implementation-decisions/*.yaml, semantic-tokens.yaml, feedback.yaml), use tied-yaml MCP tools per /Users/fareed/Documents/dev/chatgpt/stdd/docs/yaml-update-mcp-runbook.md. Do not use apply_patch/Write on those absolute paths when an MCP tool exists.'
       - Never mutate /Users/fareed/Documents/dev/chatgpt/stdd/tied/methodology/** (read-only). If MCP rejects a write as methodology-owned, fix the target token/path—do not bypass with direct file edit.
       - 'IF MCP returns an error: interpret (payload, TIED_BASE_PATH, methodology vs project) and retry; do not silently fall back to IDE file tools on the same paths.'
-      - 'Direct-edit exception only when no MCP tool covers the operation: document one-line gap, edit minimal file, then run yq -i -P <absolute-path> until it passes.'
-      - Run yq -i -P <absolute-path> on each changed file that was direct-edited or when your workflow requires canonical formatting on disk. If validation fails, fix and repeat; file is invalid until yq passes.
+      - 'Direct-edit exception only when no MCP tool covers the operation: document one-line gap, edit minimal file, then run yq -i -P <absolute-path> until it passes (one path per invocation only).'
+      - Run yq -i -P <absolute-path> separately for each changed file that was direct-edited or when your workflow requires canonical formatting on disk—never one yq command with multiple file arguments. If validation fails, fix and repeat; file is invalid until yq passes.
       - Run MCP tied_validate_consistency (required before marking TIED work complete; not optional when SUB-YAML is invoked for TIED changes).
       - IF consistency check fails THEN fix the TIED stack via MCP (prefer yaml_detail_update / yaml_index_update) and RETURN to the calling step to re-validate.
     outcomes: YAML valid and consistent; mutations used MCP where required; no silent bypass of tied-yaml.
@@ -873,7 +876,7 @@ sub_procedures:
       return_to: caller
     tracking:
       status: pending
-      consideration_before_proceeding: MCP mutation path honored where applicable; yq -i -P passed for any direct-edited files; tied_validate_consistency passed when TIED files changed.
+      consideration_before_proceeding: MCP mutation path honored where applicable; yq -i -P passed for any direct-edited files (each file its own yq invocation); tied_validate_consistency passed when TIED files changed.
       retry_count: 0
       state_history: []
   # id SUB-PSEUDOCODE-VALIDATE time

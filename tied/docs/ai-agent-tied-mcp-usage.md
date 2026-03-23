@@ -8,6 +8,13 @@
 
 ## 1. TIED directs the build
 
+**Hard rules (project TIED YAML)** — Read this block first:
+
+- **MCP for every mutation** of project-owned YAML under the TIED base path (`yaml_detail_*`, `yaml_index_*`, `tied_token_create_with_detail`, etc.); do not use IDE `apply_patch` / `Write` when a tool covers the operation ([yaml-update-mcp-runbook.md](yaml-update-mcp-runbook.md)).
+- **Why hand edits fail**: models often break indentation, quoting (values with `:`), duplicate keys, and index/detail alignment; the MCP server emits **safe YAML**.
+- **On MCP errors**: follow the runbook failure playbook (fix JSON in `record`/`updates`, narrow scope, retry)—do **not** silently fall back to direct file edit on the same path.
+- **`tied/methodology/`** is read-only in client projects; when MCP rejects a methodology write, do not “fix” it with `Write`.
+
 - The TIED **database** (YAML indexes and detail files under `tied/` or `TIED_BASE_PATH`) **controls and directs** the creation of code and tests.
 - **All code of significance is created in TIED first**: requirements (REQ), then architecture (ARCH) and implementation (IMPL) decisions, with full traceability. Only then is it implemented in source and tests using **TDD**.
 - The flow is: **TIED data → tests → code**. TIED is the source of truth for intent; tests and code realize it.
@@ -17,6 +24,12 @@
 - REQ, ARCH, and IMPL **detail is maintained in YAML files** (indexes + detail files per token), giving a standard, flexible record. The TIED MCP optimizes use of this YAML db by presenting R/A/I via **indexes** and **CRUD+ actions**, including **validation of the entire db**.
 - **Complex tasks**: Collect all **related R/A/I index records and detail records** via MCP (index reads, filters, traceability tools). Then **only the pseudo-code for the necessary IMPL** needs to be comprehended to develop an ideal solution. **Updating the code to match the new IMPL pseudo-code is a separate task**—design in TIED first, then implement.
 - **Rationale**: The cognitive load of processing a **handful of IMPL** records should be **smaller** than the task of parsing an arbitrary number of source code files to guess at side effects. When that holds, intent and logic live in the R/A/I YAML and IMPL pseudo-code, and code remains the implementation of that record. The MCP makes it practical to work from the YAML db (indexes + CRUD + validation) instead of scattering logic across many source files.
+
+### 1.2 Preload samples, hook logs, and workspace path
+
+- **Re-ground the TIED base path every session** — Call `tied_config_get_base_path` (or rely on a correctly configured `TIED_BASE_PATH` for the **active** workspace). Treat absolute `tied/` paths in pasted `agent_preload` YAML, demo snapshots, or copied checklist text as **hints only** if they might refer to another clone or repo.
+- **Hook export YAML is not the TIED database** — Files such as `~/.cursor/logs/conv_*.yaml` are Cursor hook/conversation exports (large root-level lists and block scalars). Do not patch or rewrite them with IDE tools as if they were project TIED YAML; use offline tooling to shrink or analyze them (e.g. `scripts/dedupe_transcript_yaml.rb` in this repository). YAML-looking lines inside transcript `text` fields are **string payload**, not live R/A/I records; confusing layers causes invalid YAML (see [conversation-log-yaml-structure-and-agent-difficulties.md](conversation-log-yaml-structure-and-agent-difficulties.md)).
+- **Avoid redundant discovery** — When bootstrap or preload already recorded paths and MCP batch reads, skip repeating the same Grep/`yaml_detail_read_many` work; it adds noise without improving YAML safety.
 
 ---
 
