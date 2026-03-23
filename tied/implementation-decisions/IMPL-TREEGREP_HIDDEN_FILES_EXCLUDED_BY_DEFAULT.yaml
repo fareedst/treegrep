@@ -1,6 +1,9 @@
 IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
   name: Hidden paths excluded by default (implementation)
   status: Active
+  testability: integration
+  test_coverage_note: |
+    test/treegrep/search_root_hidden_files_test.rb; S10 search_run_search_root_composition_test.rb (include_hidden kwargs forwarding); Phase H test/treegrep/s11_phase_h_test.rb.
   cross_references:
     requirements:
       - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
@@ -14,24 +17,122 @@ IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
     - 'traverse_for_search_after_validating_queries(..., include_hidden: false, ...)'
     - relative_path_has_hidden_segment? (private)
     - canonical_relative_file_path_from_search_root (private)
+  related_decisions:
+    depends_on: []
+    composed_with:
+      - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+      - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    see_also: []
   essence_pseudocode: |
     # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
     # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_INCLUDE_HIDDEN_FILES] [REQ-TREEGREP_INCLUDE_HIDDEN_FILES]
-    # Default include_hidden false: prune directory when relative path has dot-prefixed segment; skip file when same.
-    # include_hidden true: omit hidden-segment prune and file skip so dotfiles and paths under dot-directories are eligible; extension/time/depth/exclude-dir gates unchanged ([REQ-TREEGREP_INCLUDE_HIDDEN_FILES]).
+    # Summary: Default include_hidden false — dot-segment directory prune and file skip; include_hidden true bypasses only the hidden gate; other gates unchanged ([REQ-TREEGREP_INCLUDE_HIDDEN_FILES]).
+    # S11 E2E boundary: none — no native GUI, window server, WKWebView, Electron shell, or OS file dialog; hidden-path gates and git supplemental paths are library Ruby invocable from Minitest; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
+    #
+    # COMPOSITION — ordering, shared data, pre/post ([PROC-IMPL_PSEUDOCODE_TOKENS])
+    # How: composed_with IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS, IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS, IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH, IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH, IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME, IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH, IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX, IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH, IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH, IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH — single traverse_for_search coordinates all gates.
+    # PRE: min/max depth and extension suffix lists normalized before Find.walk; invalid depth range raises before traversal (companion IMPLs).
+    # SHARED_DATA: include_hidden; expanded search root; frozen include_ext_suffixes / exclude_ext_suffixes per walk; relative_path_has_hidden_segment?; canonical_relative_file_path_from_search_root.
+    # POST: match_callback receives only regular file paths that cleared git (when scoped), depth, extension pair, hidden segment, time, and permission gates.
     #
     # function canonical_relative_file_path_from_search_root(file_abs, root)
-    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
-    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_INCLUDE_HIDDEN_FILES] [REQ-TREEGREP_INCLUDE_HIDDEN_FILES]
+    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_INCLUDE_HIDDEN_FILES] [REQ-TREEGREP_INCLUDE_HIDDEN_FILES]
+    #   # How: relative_path_from root, canonical_relative_path_string; rescue ArgumentError -> nil.
+    #   INPUT: file_abs (absolute path); root (expanded search root absolute path).
+    #   OUTPUT: relative path string for hidden check, or nil if not under root (ArgumentError from Pathname.relative_path_from).
     #   # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
-    #   # relative_path_from root, canonical_relative_path_string; rescue ArgumentError -> nil.
+    #   # How: cross-IMPL — same helper supplies file_rel for file_depth_from_search_root (depth IMPL); no duplicate relative-path logic.
     #
     # function relative_path_has_hidden_segment?(rel_str)
-    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
-    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_INCLUDE_HIDDEN_FILES] [REQ-TREEGREP_INCLUDE_HIDDEN_FILES]
-    #   # Split on /; any segment start_with?('.') and not '.' or '..' -> true; root '.' -> false.
+    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_INCLUDE_HIDDEN_FILES] [REQ-TREEGREP_INCLUDE_HIDDEN_FILES]
+    #   # How: Split on /; any segment start_with?('.') and not '.' or '..' -> true; nil, empty, or rel '.' -> false.
+    #   INPUT: rel_str (nil or relative path string with forward slashes).
+    #   OUTPUT: boolean — true if any path segment starts with '.' and is not '.' or '..'.
     #
     # procedure traverse_for_search(..., include_hidden: false, ...)
-    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
-    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_INCLUDE_HIDDEN_FILES] [REQ-TREEGREP_INCLUDE_HIDDEN_FILES]
-    #   # On directory: rel = directory_relative_to_search_root; if !include_hidden && rel && relative_path_has_hidden_segment?(rel) Find.prune; on file: after extension gates, unless include_hidden, skip when canonical_relative_file_path_from_search_root has hidden segment.
+    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_INCLUDE_HIDDEN_FILES] [REQ-TREEGREP_INCLUDE_HIDDEN_FILES]
+    #   # How: main Find walk — directory and file branches.
+    #   # [IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME] [REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME]
+    #   # [IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH] [REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH]
+    #   # [IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX]
+    #   # How: DATA — rel from directory_relative_to_search_root(path, root) on directories; shared with exclude-dir IMPLs.
+    #   # How: ORDER (directory) — hidden Find.prune first when !include_hidden && rel && relative_path_has_hidden_segment?(rel); then exclude_dir_names / exclude_dir_relative_paths / exclude_dir_relative_path_regexes Find.prune.
+    #   # [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS]
+    #   # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
+    #   # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
+    #   # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
+    #   # How: ORDER (file) — git scope when active; depth; include then exclude basename suffix; hidden skip unless include_hidden; time bounds and callback per other IMPLs.
+    #
+    # procedure each_commit_scope_path_missing_from_worktree(..., include_hidden, min_depth_gate, max_depth_gate, include_ext_suffixes, exclude_ext_suffixes, lower_bound, upper_bound, ...)
+    #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_INCLUDE_HIDDEN_FILES] [REQ-TREEGREP_INCLUDE_HIDDEN_FILES]
+    #   # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]
+    #   # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH]
+    #   # [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS]
+    #   # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
+    #   # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
+    #   # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
+    #   # How: cross-IMPL — after main walk, when specific_commit or commit_range with include_deleted or include_renamed; yield missing-worktree absolute paths; reuse depth, extension, hidden gates in same order as regular files; skip when lower_bound or upper_bound (no working-tree mtime for missing paths). Unless include_hidden, skip when file_rel && relative_path_has_hidden_segment?(file_rel).
+  s11_phase_h:
+    process_tokens:
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-AGENT_REQ_CHECKLIST
+    ui_only_behavior_identified: false
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; dot-segment hidden gates and git supplemental paths are library Ruby invocable from Minitest without UI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    composition_authoritative_for_bindings: true
+    composition_tests:
+      - test/treegrep/search_root_hidden_files_test.rb
+      - test/treegrep/search_run_search_root_composition_test.rb
+    phase_h_tests:
+      - test/treegrep/s11_phase_h_test.rb
+  code_locations:
+    files:
+      - path: lib/treegrep/search_root.rb
+        description: traverse_for_search; traverse_for_search_after_validating_queries; relative_path_has_hidden_segment?; canonical_relative_file_path_from_search_root; each_commit_scope_path_missing_from_worktree (hidden gate)
+    functions:
+      - name: relative_path_has_hidden_segment?
+        file: lib/treegrep/search_root.rb
+      - name: canonical_relative_file_path_from_search_root
+        file: lib/treegrep/search_root.rb
+      - name: traverse_for_search
+        file: lib/treegrep/search_root.rb
+      - name: traverse_for_search_after_validating_queries
+        file: lib/treegrep/search_root.rb
+      - name: each_commit_scope_path_missing_from_worktree
+        file: lib/treegrep/search_root.rb
+  traceability:
+    requirements:
+      - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
+    architecture:
+      - ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - ARCH-TREEGREP_INCLUDE_HIDDEN_FILES
+    tests:
+      - test_default_skips_dotfile_and_file_under_dot_dir_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - test_include_hidden_true_yields_dot_paths_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - test_traverse_after_validate_forwards_include_hidden_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - test_filename_search_dotenv_with_include_hidden_returns_dotenv_REQ_TREEGREP_INCLUDE_HIDDEN_FILES
+      - test_include_hidden_true_other_filters_still_exclude_REQ_TREEGREP_INCLUDE_HIDDEN_FILES
+      - test_each_commit_supplemental_skips_deleted_under_hidden_dir_default_include_hidden_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - test_relative_path_has_hidden_segment_predicate_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - test_validated_traverse_forwards_include_hidden_kwarg_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+  metadata:
+    last_updated:
+      date: "2026-03-23T18:30:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync — indexes + REQ/ARCH detail metadata; code_locations + traceability.tests aligned with lib/treegrep/search_root.rb ([PROC-TIED_DEV_CYCLE] 8-9; follows S12 Phase I)
+  s12_phase_i:
+    three_way_alignment:
+      verdict: Hidden gate blocks in essence_pseudocode match lib/treegrep/search_root.rb token comments (traverse + each_commit supplemental); tests in search_root_hidden_files_test.rb, search_run_search_root_composition_test.rb (include_hidden forward), s11_phase_h_test.rb assertions; s11_phase_h e2e_only false with e2e_only_reason (no UI-only surface).
+      e2e_only_blocks: none

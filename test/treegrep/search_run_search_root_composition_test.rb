@@ -7,6 +7,7 @@ require_relative "../../lib/treegrep/search_root"
 # - traverse_for_search_after_validating_queries → SearchRun.validate_search_run_queries! → traverse_for_search (VALIDATED_TRAVERSE_THIN_WRAPPER)
 # - VALIDATED_TRAVERSE_THIN_WRAPPER forwards min_depth / max_depth unchanged ([IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH])
 # - VALIDATED_TRAVERSE_THIN_WRAPPER forwards include_extensions / exclude_extensions unchanged ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH])
+# - VALIDATED_TRAVERSE_THIN_WRAPPER forwards include_hidden unchanged ([IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH])
 # - EACH_MATCHING_PATH_WITH_PERMISSION forwards include_extensions / exclude_extensions into traverse_for_search (same IMPL trio)
 # - traverse_for_search → SearchRun.validate_permission_behavior! at entry (TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE)
 # - traverse_for_search → ensure_created_time_supported_if_needed! before closed-range validate and Find (TRAVERSE_FOR_SEARCH_ENSURE_CREATED)
@@ -196,6 +197,32 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
       end
       assert_equal %w[.rb .js], captured[:include_extensions]
       assert_equal %w[.bak], captured[:exclude_extensions]
+    end
+  end
+
+  # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
+  # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # How: VALIDATED_TRAVERSE_THIN_WRAPPER — after validate_search_run_queries!, inner traverse_for_search receives the same include_hidden as the entrypoint (Phase G trigger → kwargs → traverse; no UI).
+  def test_validated_traverse_forwards_include_hidden_kwarg_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "a.txt"), "x")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      captured = nil
+      orig = Treegrep::SearchRoot.method(:traverse_for_search)
+      Treegrep::SearchRoot.define_singleton_method(:traverse_for_search) do |effective_root, **kwargs, &block|
+        captured = kwargs.dup
+        orig.call(effective_root, **kwargs, &block)
+      end
+      begin
+        Treegrep::SearchRoot.traverse_for_search_after_validating_queries(
+          effective, "a", "",
+          include_hidden: true
+        ) { |_| }
+      ensure
+        Treegrep::SearchRoot.define_singleton_method(:traverse_for_search, orig)
+      end
+      assert_equal true, captured[:include_hidden]
     end
   end
 

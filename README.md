@@ -188,6 +188,19 @@ For session summaries, **`build_session_summary_content`** copies non-empty **`i
 
 See TIED **`REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS`**, **`REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS`**, and related **`ARCH-*` / `IMPL-*`** under `tied/`.
 
+### Hidden paths (dotfiles and dot-directories)
+
+By default, **`traverse_for_search`** and **`traverse_for_search_after_validating_queries`** use **`include_hidden: false`**. A path segment counts as hidden when it **starts with `.`** and is **not** `.` or `..` (dotfiles and directories such as `.env` or `src/.cache/`). With the default:
+
+- **Directories** whose canonical relative path from the expanded search root contains such a segment are **pruned** (`Find.prune`) so their subtrees are not walked.
+- **Regular files** whose relative path contains such a segment are **skipped** before your callback.
+
+Pass **`include_hidden: true`** to disable only this gate; **other** traversal filters (extension include/exclude, depth, time bounds, directory excludes, Git scopes, and permission behavior) still apply in the same order. The search root directory itself is not treated as a hidden segment.
+
+**Git scopes** — supplemental paths from **specific commit** / **commit range** workflows when paths are missing from the worktree (for example **deleted** or **renamed** names) apply the **same** hidden-segment rule when **`include_hidden`** is false.
+
+Composition tests assert that **`traverse_for_search_after_validating_queries`** forwards **`include_hidden`** unchanged into **`traverse_for_search`**. See TIED **`REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT`**, **`REQ-TREEGREP_INCLUDE_HIDDEN_FILES`**, and related **`ARCH-*` / `IMPL-*`** under `tied/`.
+
 ## Running tests
 
 From the repository root (loads every file matching `test/treegrep/*_test.rb`, same entry point as the TIED “full suite” checks):
@@ -221,6 +234,7 @@ ruby -Ilib:test test/treegrep/search_root_min_depth_test.rb
 ruby -Ilib:test test/treegrep/search_root_max_depth_test.rb
 ruby -Ilib:test test/treegrep/search_root_include_extensions_test.rb
 ruby -Ilib:test test/treegrep/search_root_exclude_extensions_test.rb
+ruby -Ilib:test test/treegrep/search_root_hidden_files_test.rb
 ruby -Ilib:test test/treegrep/session_summary_pipeline_composition_test.rb
 ruby -Ilib:test test/treegrep/search_run_validate_pipeline_contract_test.rb
 ruby -Ilib:test test/treegrep/search_match_test.rb

@@ -1401,9 +1401,9 @@ IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
   detail_file: implementation-decisions/IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T18:30:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync — detail matches lib/treegrep/search_root.rb + tests ([PROC-TIED_DEV_CYCLE] 8-9)
 IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS:
   name: Include file extensions (implementation)
   status: Active

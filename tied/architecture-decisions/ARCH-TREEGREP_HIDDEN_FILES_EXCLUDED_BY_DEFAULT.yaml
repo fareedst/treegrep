@@ -9,3 +9,8 @@ ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
   rationale: Dot-prefix segments are enforced in SearchRoot traversal with early prune on hidden directories.
   constraints:
     - Relative path from expanded real search root; canonical Pathname cleanpath
+  metadata:
+    last_updated:
+      date: "2026-03-23T18:30:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] detail sync — matches SearchRoot ([PROC-TIED_DEV_CYCLE] 8-9)

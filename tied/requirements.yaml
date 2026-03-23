@@ -1681,9 +1681,9 @@ REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
       - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-23T18:30:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync — detail matches implementation ([PROC-TIED_DEV_CYCLE] 8-9)
 REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS:
   name: Include file extensions for search eligibility
   category: Functional
@@ -1709,9 +1709,9 @@ REQ-TREEGREP_INCLUDE_HIDDEN_FILES:
       - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-23T18:30:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync — detail matches implementation ([PROC-TIED_DEV_CYCLE] 8-9)
 REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
   name: JSON output mode for search results
   category: Functional

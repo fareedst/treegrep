@@ -1556,9 +1556,9 @@ ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
       - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T18:30:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync — detail matches implementation ([PROC-TIED_DEV_CYCLE] 8-9)
 ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS:
   name: Include file extensions (architecture)
   status: Active
@@ -1592,9 +1592,9 @@ ARCH-TREEGREP_INCLUDE_HIDDEN_FILES:
       - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T18:30:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync — detail matches implementation ([PROC-TIED_DEV_CYCLE] 8-9)
 ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
   name: JSON search output (architecture)
   status: Active

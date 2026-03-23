@@ -1,0 +1,242 @@
+# CITDP record — REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT + REQ-TREEGREP_INCLUDE_HIDDEN_FILES (SearchRoot hidden-segment prune/skip, Git supplemental gate, validated traverse forwarding, TIED, docs)
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+  title: |
+    Default traversal excludes dot-prefixed path segments (not . or ..): Find.prune on hidden directories, skip hidden files, same gate on Git each_commit supplemental missing-worktree paths;
+    include_hidden true bypasses only the hidden gate; traverse_for_search_after_validating_queries forwards include_hidden; TIED REQ/ARCH/IMPL + S11/S12/S13 + README/CHANGELOG.
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
+    primary_architecture:
+      - ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - ARCH-TREEGREP_INCLUDE_HIDDEN_FILES
+    primary_implementation:
+      - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+    tied_tokens_affected:
+      - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
+      - ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - ARCH-TREEGREP_INCLUDE_HIDDEN_FILES
+      - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Document and implement default include_hidden false with relative_path_has_hidden_segment?; order hidden prune before exclude-dir gates on directories;
+      file branch skip when not include_hidden; each_commit_scope_path_missing_from_worktree reuses hidden gate; block-level token comments in search_root.rb;
+      composition + Phase H + Phase I + S13 sync + user docs.
+    current_behavior_at_session_start: |
+      Hidden-path behavior was implemented in SearchRoot with tests in flight; TIED IMPL detail needed composed_with, full essence_pseudocode, S11/S12 metadata, and index alignment.
+    desired_behavior: |
+      REQ/ARCH/IMPL detail + indexes + semantic-tokens cross_references; full Minitest coverage for default skip, include_hidden, validated traverse forwarding, Git supplemental under hidden dir, predicate;
+      s11_phase_h_test guard list includes IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT; README section Hidden paths; CHANGELOG [Unreleased] entries.
+    unchanged_behavior: |
+      Other traversal gates (extensions, depth, time, exclude-dir, git, permissions) ordering after hidden gate on files; tied/methodology/** read-only; bin/treegrep help-only.
+    non_goals: |
+      Platform hidden-file attributes (e.g. Windows); CLI flags for include_hidden in this slice beyond API documentation.
+    success_criteria: |
+      Full Minitest green; ruby -c clean; tied_validate_consistency ok true; README/CHANGELOG updated; CITDP YAML stored and yq-validated (single path per invocation).
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRoot
+        path: lib/treegrep/search_root.rb
+        tied_tokens:
+          - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+        change_note: |
+          relative_path_has_hidden_segment?; canonical_relative_file_path_from_search_root; traverse_for_search directory/file hidden gates;
+          each_commit_scope_path_missing_from_worktree hidden skip; token comments on blocks.
+      - module: Minitest
+        path: test/treegrep/search_root_hidden_files_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+          - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
+        change_note: |
+          Default skip; include_hidden true; validated traverse forwarding; filename + include_hidden; filters with include_hidden; Git supplemental path; predicate tests.
+      - module: Minitest composition
+        path: test/treegrep/search_run_search_root_composition_test.rb
+        tied_tokens:
+          - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+        change_note: test_validated_traverse_forwards_include_hidden_kwarg_* asserts include_hidden forwarded to traverse_for_search.
+      - module: Phase H guard
+        path: test/treegrep/s11_phase_h_test.rb
+        tied_tokens:
+          - REQ-MODULE_VALIDATION
+        change_note: IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT on guard lists; YAML testability / S11 boundary / s11_phase_h fields.
+      - module: TIED project YAML
+        path: tied/
+        tied_tokens:
+          - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+          - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+          - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
+          - ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+          - ARCH-TREEGREP_INCLUDE_HIDDEN_FILES
+        change_note: |
+          IMPL essence_pseudocode, composed_with, s11_phase_h, code_locations, traceability.tests, s12_phase_i, metadata;
+          REQ/ARCH detail metadata; requirements/architecture/implementation indexes; semantic-tokens REQ cross_references.
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: README Hidden paths section; running-tests search_root_hidden_files_test.rb; CHANGELOG Added/Documentation.
+    module_boundaries:
+      this_change: SearchRoot hidden gate + tests + TIED project YAML + root docs.
+      does_not_touch: tied/methodology/**; bin/treegrep search execution.
+    coupling_assessment: |
+      Hidden gate composes with extension, depth, exclude-dir, git, time IMPLs in single traverse_for_search; include_hidden threaded through validated entry and Git supplemental iterator.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_EDIT_LOOP
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+    risks:
+      - id: RISK-S07-CITDP-HIDDEN-001
+        summary: |
+          Git supplemental path tests require git binary and temp repos; flaky on constrained CI if git missing.
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+        mitigation: |
+          Skip or guard git-dependent tests when git unavailable; session used Open3 + tmp dirs with assertions.
+      - id: RISK-S07-CITDP-HIDDEN-002
+        summary: |
+          yq -i -P with multiple YAML paths merges documents and corrupts TIED or CITDP files.
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - PROC-YAML_EDIT_LOOP
+        mitigation: |
+          One absolute path per yq invocation; never pass multiple paths to one yq -i -P.
+      - id: RISK-S07-CITDP-HIDDEN-003
+        summary: |
+          Divergence between IMPL pseudocode and traverse ordering for hidden vs exclude-dir.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+        mitigation: |
+          essence_pseudocode ORDER (directory) documents hidden prune first; code comments name REQ/ARCH/IMPL tokens.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-23"
+      step_completed: S15
+      note: |
+        S15 persistence for hidden-files REQ slice; primary copy under treegrep/docs/citdp; checklist template path stdd/docs/citdp when that workspace exists.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      Unit/integration in search_root_hidden_files_test.rb; Phase G composition for include_hidden forwarding; Phase H YAML guard; full regression suite.
+    impl_block_testability:
+      - block: relative_path_has_hidden_segment?
+        testability: unit
+      - block: traverse_for_search hidden directory prune and file skip
+        testability: integration
+      - block: each_commit_scope_path_missing_from_worktree hidden skip
+        testability: integration
+      - block: VALIDATED_TRAVERSE_THIN_WRAPPER include_hidden forward
+        testability: composition
+    e2e_only_blocks: []
+    e2e_only_note: |
+      No UI E2E; s11_phase_h documents e2e_only false and named platform constraint N/A for library Ruby.
+    regression_suite:
+      command: |
+        ruby -Itest -e 'Dir["test/treegrep/*_test.rb"].sort.each { |f| load f }'
+      note: |
+        380 runs / 1434 assertions / 0 failures at S12 closure (9 skips); run before merge.
+  tdd_sequence_planned:
+    description: |
+      S09 unit/integration for hidden paths and git supplemental; S10 composition for validated traverse include_hidden; S11 Phase H IMPL YAML; order follows checklist when production edits required.
+    steps:
+      - order: 1
+        maps_to_checklist: S09.RED
+        content: New or expanded tests in search_root_hidden_files_test.rb for default skip, include_hidden, predicate, Git path.
+      - order: 2
+        maps_to_checklist: S09.GREEN
+        content: Align search_root.rb token comments and behavior with IMPL pseudocode if gaps found.
+      - order: 3
+        maps_to_checklist: S10
+        content: Composition test test_validated_traverse_forwards_include_hidden_kwarg_* in search_run_search_root_composition_test.rb.
+      - order: 4
+        maps_to_checklist: S11
+        content: IMPL detail s11_phase_h; extend s11_phase_h_test IMPL lists; S11 E2E boundary line in essence_pseudocode.
+      - order: 5
+        maps_to_checklist: S12–S16
+        content: Full suite, lint, tied_validate_consistency; S13 TIED sync; S14 README/CHANGELOG; S15 CITDP.
+  tdd_sequence_executed:
+    checklist_steps: S09–S11
+    s09_unit: |
+      search_root_hidden_files_test.rb covers default exclusion, include_hidden, traverse_after_validate forwarding, filename query with include_hidden, other filters with include_hidden,
+      each_commit supplemental hidden skip, relative_path_has_hidden_segment? via send.
+    s10_composition: |
+      search_run_search_root_composition_test.rb test_validated_traverse_forwards_include_hidden_kwarg_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT asserts include_hidden true reaches traverse_for_search.
+    s11_e2e: |
+      Phase H decision tests only — no browser harness; IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT on YAML guard lists; e2e_only false.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      380 runs, 0 failures, 0 errors (9 skips) — full treegrep test/treegrep/*_test.rb load.
+    lint: |
+      ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep; yq -i -P once per changed TIED YAML path and per CITDP file (single path per invocation).
+    token_validation:
+      tools:
+        - yaml_index_validate (MCP tied-yaml)
+        - tied_validate_consistency (MCP tied-yaml, include_pseudocode true)
+      result: ok true
+    external_documentation: |
+      README Hidden paths section; CHANGELOG [Unreleased] Added + Documentation; running-tests lists search_root_hidden_files_test.rb.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-23"
+    readme: |
+      New section Hidden paths (dotfiles and dot-directories); running tests includes search_root_hidden_files_test.rb.
+    changelog: |
+      Unreleased Added/Documentation for hidden paths behavior, tests, TIED, S11 guard.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-23"
+    summary: |
+      REQ/ARCH/IMPL indexes and detail metadata; semantic-tokens REQ cross_references for hidden pair; IMPL detail metadata S13; MCP + yq per file; tied_validate_consistency ok; TIED_BASE_PATH treegrep/tied.
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        Checklist template paths reference stdd/tied and stdd/docs/citdp; treegrep session used /Users/fareed/Documents/dev/ruby/treegrep/tied and docs/citdp for MCP and files.
+      - |
+        S09 may run green without a prior RED if behavior already matched tests — noted as integration confirmation rather than strict red-green in places.
+    tied_stack_updates_required:
+      - None required for closure; IMPL pseudocode and indexes already aligned at S12–S13.
+    record_status: |
+      CITDP persisted for TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT; SUB-YAML (yq -i -P) passed on stored treegrep absolute path.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT.yaml
+    storage_path_checklist_required: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT.yaml
+    policy_note: |
+      citdp-policy.md not vendored in treegrep; CITDP lives outside tied/ and is not tied-yaml MCP index data. Record created for substantive REQ slice per checklist S15.
+    sub_yaml: |
+      CALL SUB-YAML — yq -i -P once on storage_path_primary only (one path per invocation). Mirror to storage_path_checklist_required manually if stdd workspace exists.

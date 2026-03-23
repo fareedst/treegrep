@@ -1721,14 +1721,17 @@ REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
   category: Functional
   status: Implemented
   description: See REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
-  cross_references: []
+  cross_references:
+    - ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+    - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+    - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
   source_index: requirements.yaml
   detail_file: requirements/REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T18:30:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] REQ semantic-tokens cross_references to ARCH/IMPL + paired REQ ([PROC-TIED_DEV_CYCLE] 8-9)
 REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS:
   type: REQ
   name: Include file extensions for search eligibility
@@ -1749,14 +1752,17 @@ REQ-TREEGREP_INCLUDE_HIDDEN_FILES:
   category: Functional
   status: Implemented
   description: See REQ-TREEGREP_INCLUDE_HIDDEN_FILES detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
-  cross_references: []
+  cross_references:
+    - ARCH-TREEGREP_INCLUDE_HIDDEN_FILES
+    - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+    - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
   source_index: requirements.yaml
   detail_file: requirements/REQ-TREEGREP_INCLUDE_HIDDEN_FILES.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T18:30:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] REQ semantic-tokens cross_references to ARCH/IMPL + paired REQ ([PROC-TIED_DEV_CYCLE] 8-9)
 REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
   type: REQ
   name: JSON output mode for search results
@@ -2463,9 +2469,9 @@ ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
   detail_file: architecture-decisions/ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T18:30:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync to code/tests ([PROC-TIED_DEV_CYCLE] 8-9)
 ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS:
   type: ARCH
   name: Include file extensions (architecture)
@@ -2493,9 +2499,9 @@ ARCH-TREEGREP_INCLUDE_HIDDEN_FILES:
   detail_file: architecture-decisions/ARCH-TREEGREP_INCLUDE_HIDDEN_FILES.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T18:30:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync to code/tests ([PROC-TIED_DEV_CYCLE] 8-9)
 ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
   type: ARCH
   name: JSON search output (architecture)
@@ -3191,9 +3197,9 @@ IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
   detail_file: implementation-decisions/IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T18:30:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync to code/tests ([PROC-TIED_DEV_CYCLE] 8-9)
 IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS:
   type: IMPL
   name: Include file extensions (implementation)

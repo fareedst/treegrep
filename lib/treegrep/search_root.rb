@@ -1049,6 +1049,9 @@ module Treegrep
             next if exclude_ext_suffixes.any? { |sfx| bn.end_with?(sfx) }
           end
         end
+        # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
+        # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_INCLUDE_HIDDEN_FILES] [REQ-TREEGREP_INCLUDE_HIDDEN_FILES]
+        # How: Supplemental missing-worktree iterator — same hidden-segment skip as regular file branch in traverse_for_search when include_hidden is false ([REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]).
         unless include_hidden
           next if file_rel && relative_path_has_hidden_segment?(file_rel)
         end

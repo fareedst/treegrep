@@ -27,3 +27,8 @@ REQ-TREEGREP_INCLUDE_HIDDEN_FILES:
     related_to:
       - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS
+  metadata:
+    last_updated:
+      date: "2026-03-23T18:30:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] detail sync — matches include_hidden bypass + tests ([PROC-TIED_DEV_CYCLE] 8-9)
