@@ -11,6 +11,7 @@ require_relative "../../lib/treegrep/search_root"
 # - VALIDATED_TRAVERSE_THIN_WRAPPER forwards include_hidden unchanged ([IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH])
 # - EACH_MATCHING_PATH_WITH_PERMISSION forwards include_extensions / exclude_extensions into traverse_for_search (same IMPL trio)
 # - traverse_for_search → SearchRun.validate_permission_behavior! at entry (TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE)
+# - traverse_for_search → search_find_each → directory_child_names_or_nil (LIST_DIRECTORY_ERRORS / DIRECTORY_CHILD_NAMES_OR_NIL; [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT])
 # - traverse_for_search → ensure_created_time_supported_if_needed! before closed-range validate and Find (TRAVERSE_FOR_SEARCH_ENSURE_CREATED)
 # - each_matching_path_after_validating_queries → SearchRun.match_transport_for_each_matching_path → traverse_for_search(permission_behavior: perm, unreadable_skipped: skipped) (EACH_MATCHING_PATH_WITH_PERMISSION)
 # - after EACH_MATCHING_PATH_WITH_PERMISSION, same unreadable_skipped Array may be passed to SearchRun.format_text_search_output(unreadable_skipped:) with listing_lines from yields (plain-text pipeline binding FORMAT_TEXT_SEARCH_OUTPUT → FORMAT_UNREADABLE_FILE_WARNINGS)
@@ -109,6 +110,39 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
         sc.define_method(:ensure_created_time_supported_if_needed!, im)
       end
       assert_equal [expanded, :created, after, before], captured
+    end
+  end
+
+  # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+  # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+  # [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
+  # [PROC-IMPL_CODE_TEST_SYNC]
+  # How: Phase G — traverse_for_search → search_find_each → DIRECTORY_CHILD_NAMES_OR_NIL (LIST_DIRECTORY_ERRORS);
+  #      wrap helper to record (dir_path, encoding, ignore_error); traverse must complete and list x.txt; assert at least one call
+  #      for the search root directory with ignore_error true and filesystem encoding (trigger → unit → args → effect; no UI).
+  def test_traverse_for_search_wires_search_find_each_to_directory_child_names_or_nil_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
+    Dir.mktmpdir do |tmpdir|
+      effective = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "x.txt"), "x")
+      calls = []
+      sc = Treegrep::SearchRoot.singleton_class
+      im = sc.instance_method(:directory_child_names_or_nil)
+      sc.define_method(:directory_child_names_or_nil) do |dir_path, encoding, ignore_error|
+        calls << [dir_path.to_s, encoding, ignore_error]
+        im.bind_call(Treegrep::SearchRoot, dir_path, encoding, ignore_error)
+      end
+      paths = []
+      begin
+        Treegrep::SearchRoot.traverse_for_search(effective) { |p| paths << p if p.end_with?("x.txt") }
+      ensure
+        sc.define_method(:directory_child_names_or_nil, im)
+      end
+      assert_equal 1, paths.size, "traverse must yield file under root when listing wiring works"
+      fs_enc = Encoding.find("filesystem")
+      hit = calls.find do |d, enc, ign|
+        ign == true && enc == fs_enc && File.directory?(d) && File.realpath(d) == effective
+      end
+      refute_nil hit, "expected directory_child_names_or_nil for search root with ignore_error true and filesystem encoding"
     end
   end
 

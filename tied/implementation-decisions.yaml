@@ -306,6 +306,10 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
     - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
     - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
     - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
   rationale:
     why: Implements ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT and REQ-TREEGREP_EXPLICIT_SEARCH_ROOT by canonicalizing the user root and binding the walker.
     problems_solved:
@@ -315,19 +319,21 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
       - One canonical path for walker and summary
       - Testable resolution helper
   implementation_approach:
-    summary: Ruby resolve_explicit_search_root uses File.expand_path then File.realpath (CANONICAL_DIRECTORY_PATH). ENOENT is mapped per IMPL-TREEGREP_MISSING_SEARCH_ROOT. Non-directory canonical path per IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY. Find.find implements TRAVERSE_FOR_SEARCH.
+    summary: Ruby resolve_explicit_search_root uses File.expand_path then File.realpath (CANONICAL_DIRECTORY_PATH). ENOENT is mapped by IMPL-TREEGREP_MISSING_SEARCH_ROOT. Non-directory canonical path by IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY. search_find_each implements depth-first TRAVERSE_FOR_SEARCH; LIST_DIRECTORY_ERRORS rescue wraps only Dir.children so traverse callback exceptions (e.g. strict time-gate EACCES) propagate (S09.GREEN [PROC-AGENT_REQ_CHECKLIST]).
     details:
       - Pair with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT EFFECTIVE_SEARCH_ROOT dispatch
       - Missing path mapping in IMPL-TREEGREP_MISSING_SEARCH_ROOT ([REQ-TREEGREP_MISSING_SEARCH_ROOT])
       - Directory requirement in IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY ([REQ-TREEGREP_SEARCH_ROOT_DIRECTORY])
-      - 'S13: Block comments synced to lib/treegrep/search_root.rb [PROC-AGENT_REQ_CHECKLIST]'
+      - 'S13 [PROC-AGENT_REQ_CHECKLIST]: Block comments and behavior synced to lib/treegrep/search_root.rb ([PROC-TIED_DEV_CYCLE] steps 8-9)'
       - 'REQ-MODULE_VALIDATION: RESOLVE_EXPLICIT_SEARCH_ROOT and TRAVERSE_FOR_SEARCH validated via unit tests (effective_search_root) and composition pipelines before integration with callers.'
-      - 'S12 [REQ-MODULE_VALIDATION]: Resolver + traversal slices validated with sibling REQs in search_root_test.rb and composition in search_root_composition_test.rb; suite green Phase I [PROC-AGENT_REQ_CHECKLIST].'
-      - 'S13 [PROC-AGENT_REQ_CHECKLIST]: traverse_for_search — Find.find(effective_root) with File.file?(path) gate and match_callback.call(path); aligns with PROCEDURE TRAVERSE_FOR_SEARCH.'
+      - 'S12 [REQ-MODULE_VALIDATION]: Resolver + traversal slices validated with sibling REQs in search_root_test.rb and composition in search_root_composition_test.rb; full suite Phase I green ([PROC-AGENT_REQ_CHECKLIST]).'
+      - 'S13 [PROC-AGENT_REQ_CHECKLIST]: traverse_for_search uses search_find_each (depth-first, optional symlink follow) with match_callback per file; LIST_DIRECTORY_ERRORS only in directory_child_names_or_nil around Dir.children — callback exceptions (strict time-gate) propagate ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] neighbor).'
+      - 'S09.GREEN [PROC-AGENT_REQ_CHECKLIST]: search_find_each — LIST_DIRECTORY_ERRORS rescue wraps only Dir.children; recursive walk.call stays outside so callback exceptions (e.g. TRAVERSE_FILE_TIME_GATE strict EACCES from [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]) propagate ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]).'
+      - 'S10 [PROC-IMPL_CODE_TEST_SYNC]: search_run_search_root_composition_test.rb — traverse_for_search → search_find_each → directory_child_names_or_nil wiring (LIST_DIRECTORY_ERRORS; Phase G).'
   code_locations:
     files:
       - path: lib/treegrep/search_root.rb
-        description: resolve_explicit_search_root, traverse_for_search, effective_search_root ([REQ-TREEGREP_EXPLICIT_SEARCH_ROOT], [IMPL-TREEGREP_MISSING_SEARCH_ROOT], [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY]).
+        description: resolve_explicit_search_root, traverse_for_search, search_find_each, directory_child_names_or_nil, effective_search_root ([REQ-TREEGREP_EXPLICIT_SEARCH_ROOT], [IMPL-TREEGREP_MISSING_SEARCH_ROOT], [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY]).
     functions:
       - name: resolve_explicit_search_root
         file: lib/treegrep/search_root.rb
@@ -335,6 +341,9 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
       - name: traverse_for_search
         file: lib/treegrep/search_root.rb
         description: File enumeration under effective_root (TRAVERSE_FOR_SEARCH) [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+      - name: directory_child_names_or_nil
+        file: lib/treegrep/search_root.rb
+        description: LIST_DIRECTORY_ERRORS / DIRECTORY_CHILD_NAMES_OR_NIL — Dir.children errno rescue isolated from match_callback ([IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT])
   traceability:
     architecture:
       - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
@@ -350,6 +359,7 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
       - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
       - test_pipeline_missing_explicit_root_aborts_before_traverse_REQ_TREEGREP_MISSING_SEARCH_ROOT
       - test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_traverse_for_search_wires_search_find_each_to_directory_child_names_or_nil_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
     code_annotations:
       - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
       - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
@@ -369,11 +379,11 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
       - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
   metadata:
     last_updated:
-      date: "2026-03-22T16:00:00.000Z"
+      date: "2026-03-23"
       author: AI Agent
-      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] persist IMPL index; detail authoritative in IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
+      reason: 'S13 [PROC-AGENT_REQ_CHECKLIST]: implementation index merged from IMPL detail + lib/treegrep/search_root.rb ([PROC-TIED_DEV_CYCLE] steps 8-9)'
   detail_file: implementation-decisions/IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
-  description: 'RESOLVE_EXPLICIT_SEARCH_ROOT: expand_path, realpath, directory check, ENOENT; TRAVERSE_FOR_SEARCH via Find.find; composed_with missing-root and directory REQs.'
+  description: 'RESOLVE_EXPLICIT_SEARCH_ROOT: expand_path, realpath, directory check, ENOENT; TRAVERSE_FOR_SEARCH via search_find_each + directory_child_names_or_nil (LIST_DIRECTORY_ERRORS); composed_with missing-root and directory REQs; strict callback exceptions propagate.'
   testability: integration
   test_coverage_note: 'S11 [PROC-AGENT_REQ_CHECKLIST]: No E2E-only behavior in this repository — no bin/, no UI/CLI for this slice. testability is integration (unit S09 + composition S10), not e2e_only. RESOLVE_EXPLICIT_SEARCH_ROOT and TRAVERSE_FOR_SEARCH are covered under test/treegrep/ without UI. Future UI-only glue requires e2e_only, e2e_only_reason, pseudocode E2E boundary, and E2E tests per Phase H.'
 IMPL-TREEGREP_MISSING_SEARCH_ROOT:
@@ -1018,9 +1028,9 @@ IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-24"
+      date: "2026-03-23"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] — index traceability + code_locations for SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP TypeError contract ([PROC-TIED_DEV_CYCLE])
+      reason: 'S13 [PROC-AGENT_REQ_CHECKLIST]: index synced to IMPL detail + session_summary tests ([PROC-TIED_DEV_CYCLE] steps 8-9)'
   public_api:
     - SearchRun.build_session_summary_content
     - SearchRun.session_summary_serialize_options_map
@@ -1661,9 +1671,33 @@ IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: 'S13 [PROC-AGENT_REQ_CHECKLIST]: index synced to IMPL detail + SearchRun/SearchRoot ([PROC-TIED_DEV_CYCLE] steps 8-9)'
+  implementation_approach:
+    summary: Treegrep::SearchRun.normalize_permission_behavior maps :fail → :fail_fast. validate_permission_behavior! accepts :fail and returns :fail_fast. read_permission_failure_soft? uses normalize_permission_behavior so :fail is never soft. SearchRoot.search_find_each isolates LIST_DIRECTORY_ERRORS to Dir.children only so TRAVERSE_FILE_TIME_GATE strict re-raises (unreadable mtime) are not swallowed ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]).
+    details:
+      - lib/treegrep/search_run.rb — normalize_permission_behavior, validate_permission_behavior!, read_permission_failure_soft?
+      - lib/treegrep/search_root.rb — traverse_for_search / search_find_each + directory_child_names_or_nil ([IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] TRAVERSE_FILE_TIME_GATE)
+  code_locations:
+    files:
+      - path: lib/treegrep/search_run.rb
+        description: normalize_permission_behavior (:fail → :fail_fast); validate_permission_behavior!; read_permission_failure_soft? ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH])
+      - path: lib/treegrep/search_root.rb
+        description: traverse_for_search / search_find_each — LIST_DIRECTORY_ERRORS isolates Dir.children; strict time-gate EACCES propagates ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH])
+    functions:
+      - name: normalize_permission_behavior
+        file: lib/treegrep/search_run.rb
+        description: NORMALIZE_PERMISSION_FAIL_ALIAS ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH])
+  traceability:
+    tests:
+      - test_normalize_permission_behavior_fail_to_fail_fast_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - test_permission_fail_raises_when_secret_encountered_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - test_permission_fail_stops_after_first_unreadable_after_a_yield_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - test_permission_fail_only_readable_succeeds_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - test_traverse_file_time_gate_fail_raises_on_unreadable_mtime_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
 IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH:
   name: Permission silent skip implementation
   status: Active
@@ -1708,9 +1742,9 @@ IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-24"
+      date: "2026-03-23"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED index sync to final detail/tests ([PROC-TIED_DEV_CYCLE] steps 8-9)
+      reason: 'S13 [PROC-AGENT_REQ_CHECKLIST]: index closed against detail + permission/traverse tests ([PROC-TIED_DEV_CYCLE] steps 8-9)'
 IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
   name: Creation-time sort for search results (implementation)
   status: Active

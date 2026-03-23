@@ -1,0 +1,261 @@
+# CITDP record — Strict permission fail + modified-time gate must propagate; listing rescue narrowed to Dir.children
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_PERMISSION_FAIL_STRICT_TIME_GATE_LISTING
+  title: |
+    Fix SearchRoot.search_find_each so Errno handling for directory listing (Dir.children) does not wrap recursive descent:
+    strict TRAVERSE_FILE_TIME_GATE (unreadable File.mtime under :fail_fast / :fail) re-raises as required by REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH.
+    Extract directory_child_names_or_nil; add composition test for traverse → search_find_each → listing helper; LEAP/TIED S12–S13 index+detail sync;
+    S14 README/CHANGELOG; IMPL essence/index corrected (remove stale Find.find traversal bullet).
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+    primary_architecture:
+      - ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+    primary_implementation:
+      - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Under permission_behavior strict (:fail_fast / :fail), unreadable modified-time metadata for a file candidate must abort traversal.
+      A broad rescue around Dir.children plus recursive walk swallowed TRAVERSE_FILE_TIME_GATE re-raises; narrow rescue to listing only and align tests, TIED pseudo-code,
+      implementation index, README, and CHANGELOG.
+    current_behavior_at_session_start: |
+      Treegrep::SearchRoot.search_find_each rescued Errno::EACCES (and related) around both Dir.children and recursive walk.call, so strict fail on mtime in traverse_for_search
+      did not surface to the caller. IMPL detail for explicit root still mentioned Find.find for traverse in one S13 bullet (drift vs code).
+    desired_behavior: |
+      Rescue only around Dir.children (via directory_child_names_or_nil); recursion and match_callback outside that rescue so callback exceptions propagate.
+      Unit test test_traverse_file_time_gate_fail_raises_on_unreadable_mtime_* passes; composition test wires traverse_for_search → search_find_each → directory_child_names_or_nil.
+      TIED three-way alignment; s12_phase_i counts; S13 index merged from detail; README documents :fail alias and listing vs callback errors; CHANGELOG Fixed + Documentation.
+    unchanged_behavior: |
+      :warn_and_continue and :silent_skip time-metadata branches; content-layer permission policy; tied/methodology/** read-only ([PROC-TIED_METHODOLOGY_READONLY]).
+    non_goals: |
+      New CLI flags; changing chmod-heavy permission tests beyond what tmpdir already supports.
+    success_criteria: |
+      Full Minitest green; ruby -c clean; tied_validate_consistency ok true (include_pseudocode); CITDP YAML stored under docs/citdp/ with SUB-YAML (one yq path per invocation).
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRoot
+        path: lib/treegrep/search_root.rb
+        tied_tokens:
+          - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+          - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+          - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+        change_note: search_find_each listing rescue narrowed; directory_child_names_or_nil; traverse_for_search behavior unchanged except propagation of strict time-gate errors.
+      - module: Treegrep::SearchRun
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+        change_note: :fail alias and validators unchanged in this slice; cross-IMPL traceability only.
+      - module: Minitest
+        path: test/treegrep/
+        tied_tokens: []
+        change_note: search_root_modified_time_lower_bound_test.rb strict fail case; search_run_search_root_composition_test.rb listing wiring; s11_phase_h_test.rb testability YAML gate for quoted testability.
+      - module: TIED project YAML
+        path: tied/
+        tied_tokens:
+          - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+          - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+          - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+          - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        change_note: Essence headers, s12_phase_i, s13 index sync, code_locations; implementation-decisions.yaml index rows; SUB-YAML per file.
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: Permission + time bounds; project layout walker wording; Unreleased Fixed/Documentation bullets.
+    module_boundaries:
+      this_change: SearchRoot walk + permission/time interaction; TIED IMPL/index for listed tokens; tests; README/CHANGELOG.
+      does_not_touch: Git scopes, output formatters, filename/content matchers except existing permission cross-calls.
+    coupling_assessment: |
+      TRAVERSE_FILE_TIME_GATE shares tokens with WARN/FAIL/SILENT and EXPLICIT_SEARCH_ROOT LIST_DIRECTORY_ERRORS — pseudo-code and tests must name the same REQ/ARCH/IMPL set per block ([PROC-IMPL_PSEUDOCODE_TOKENS]).
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_EDIT_LOOP
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+    risks:
+      - id: RISK-S07-PERM-LIST-001
+        summary: |
+          Narrowing rescue could expose previously swallowed Errno from recursive descent — callers relying on silent skip for non-listing errors would see new raises.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+          - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+        mitigation: |
+          Full regression suite; composition tests; only listing errno set documented for directory_child_names_or_nil ignore_error path.
+      - id: RISK-S07-YAML-001
+        summary: |
+          yq -i -P with multiple YAML paths in one command merges documents and corrupts IMPL detail files.
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - PROC-YAML_EDIT_LOOP
+        mitigation: |
+          One absolute path per yq invocation; truncate accidental second document if merge occurred.
+      - id: RISK-S07-CHMOD-001
+        summary: |
+          chmod-based EACCES fixtures may skip on root or restrictive sandboxes.
+        severity: low
+        likelihood: medium
+        tied_token_references:
+          - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+        mitigation: |
+          Stub File.mtime in unit test for strict fail path; document in test comments.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-23T12:00:00.000Z"
+      step_completed: S15
+      note: |
+        S15 persistence for permission strict + listing rescue + TIED S12–S14 closure; primary treegrep/docs/citdp; mirror stdd/docs/citdp when that tree is maintained.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      Unit — search_root_modified_time_lower_bound_test.rb (strict fail on unreadable mtime with after_time + modified). Composition — search_run_search_root_composition_test.rb
+      (traverse_for_search → search_find_each → directory_child_names_or_nil with ignore_error and encoding). Phase H — s11_phase_h_test.rb + IMPL YAML testability field consistency.
+    impl_block_testability:
+      - block_ref: TRAVERSE_FILE_TIME_GATE
+        maps_to_tests: search_root_modified_time_lower_bound_test.rb
+      - block_ref: LIST_DIRECTORY_ERRORS / DIRECTORY_CHILD_NAMES_OR_NIL
+        maps_to_tests: search_run_search_root_composition_test.rb
+      - block_ref: NORMALIZE_PERMISSION_FAIL_ALIAS
+        maps_to_tests: permission_warn_continue_test.rb
+    e2e_only_blocks: []
+    e2e_only_note: |
+      No UI/native surface; s11_phase_h e2e_only false for affected IMPLs.
+    regression_suite:
+      command: |
+        ruby -I lib -e 'Dir["test/**/*_test.rb"].sort.each { |f| load f }'
+      note: |
+        Phase I gate — 397 runs, 1504 assertions, 0 failures, 9 skips (session snapshot).
+  tdd_sequence_planned:
+    description: |
+      S09 RED — failing test expecting EACCES from strict mtime gate; GREEN — narrow rescue in search_find_each; REFACTOR — directory_child_names_or_nil; S09.SYNC — IMPL/test/code tokens.
+      S10 — composition test for listing wiring. S11 — Phase H YAML. S12 — full suite, consistency, IMPL s12_phase_i. S13 — index sync, LEAP detail bullet (Find.find → search_find_each). S14 — README/CHANGELOG.
+    steps:
+      - order: 1
+        maps_to_checklist: S09.RED
+        content: RED — test_traverse_file_time_gate_fail_raises_on_unreadable_mtime_*.
+      - order: 2
+        maps_to_checklist: S09.GREEN
+        content: GREEN — listing rescue narrowed; recursion outside rescue.
+      - order: 3
+        maps_to_checklist: S09.REFACTOR
+        content: Extract directory_child_names_or_nil; private_class_method registration.
+      - order: 4
+        maps_to_checklist: S09.SYNC
+        content: IMPL essence + WARN/FAIL cross-refs; test token comments.
+      - order: 5
+        maps_to_checklist: S10
+        content: Composition test test_traverse_for_search_wires_search_find_each_to_directory_child_names_or_nil_*.
+      - order: 6
+        maps_to_checklist: S11
+        content: s11_phase_h e2e_only false; testability YAML unquoted where required by Phase H guard.
+      - order: 7
+        maps_to_checklist: S12
+        content: Full suite, ruby -c, tied_validate_consistency, three-way audit, IMPL metadata via MCP, SUB-YAML.
+      - order: 8
+        maps_to_checklist: S13
+        content: yaml_index_update for IMPL records; yaml_detail_update LEAP on stale traverse bullet; SUB-YAML.
+      - order: 9
+        maps_to_checklist: S14
+        content: README permission/time bounds; CHANGELOG Fixed + Documentation.
+  tdd_sequence_executed:
+    checklist_steps: S09–S14
+    s09_unit: |
+      search_root_modified_time_lower_bound_test.rb — strict fail + unreadable mtime; permission_warn_continue_test.rb for :fail alias and strict paths.
+    s10_composition: |
+      search_run_search_root_composition_test.rb — directory_child_names_or_nil invoked from real root with ignore_error true.
+    s11_e2e: |
+      Not applicable — Phase H YAML + s11_phase_h_test.rb only.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      397 runs, 1504 assertions, 0 failures, 0 errors, 9 skips.
+    lint: |
+      ruby -c on lib/treegrep/search_run.rb, lib/treegrep/search_root.rb, bin/treegrep, and all test/treegrep/*_test.rb — Syntax OK; yq -i -P once per changed TIED or CITDP path.
+    token_validation:
+      tools:
+        - yaml_index_validate (MCP tied-yaml)
+        - tied_validate_consistency (MCP tied-yaml, include_pseudocode true)
+      result: ok true
+    external_documentation: |
+      README — :fail alias, strict vs soft metadata, listing vs callback errors, walker layout, “before file enumeration begins” for mtime range; CHANGELOG [Unreleased] Fixed + Documentation.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-23"
+    readme: |
+      Time bounds and permission behavior; project layout custom walker; modified-time range wording.
+    changelog: |
+      Fixed SearchRoot traversal listing rescue; Documentation README bullets for same session.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-23"
+    summary: |
+      IMPL implementation index rows for FAIL, EXPLICIT, WARN, SESSION metadata; EXPLICIT detail LEAP — replaced inaccurate Find.find S13 bullet with search_find_each + directory_child_names_or_nil;
+      code_locations.functions includes directory_child_names_or_nil; canonical TIED root workspace treegrep/tied (MCP TIED_BASE_PATH).
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        Checklist template paths reference /Users/fareed/Documents/dev/chatgpt/stdd/tied/; MCP tied_config_get_base_path resolved treegrep/tied for all mutations.
+      - |
+        IMPL detail previously claimed traverse_for_search used Find.find in one bullet — code uses search_find_each; corrected at S13 (LEAP IMPL first).
+      - |
+        Earlier session risk — yq -i -P with two paths merged YAML documents into IMPL detail files; repaired by single-document truncation and one-file yq discipline.
+    tied_stack_updates_required:
+      - None at closure; REQ/ARCH scope unchanged for this bugfix slice.
+    record_status: |
+      CITDP persisted — primary /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_PERMISSION_FAIL_STRICT_TIME_GATE_LISTING.yaml;
+      mirror /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_PERMISSION_FAIL_STRICT_TIME_GATE_LISTING.yaml when stdd tree exists.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_PERMISSION_FAIL_STRICT_TIME_GATE_LISTING.yaml
+    storage_path_checklist_mirror: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_PERMISSION_FAIL_STRICT_TIME_GATE_LISTING.yaml
+    policy_note: |
+      tied/docs/citdp-policy.md not present in this repository; prior CITDP records note docs/citdp outside tied/ and exclude from tied-yaml MCP index/detail.
+    sub_yaml: |
+      CALL SUB-YAML — yq -i -P on the primary CITDP absolute path only (one invocation per file).

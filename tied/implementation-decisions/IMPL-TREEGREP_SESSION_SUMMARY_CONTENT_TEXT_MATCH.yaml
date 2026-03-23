@@ -1,122 +1,190 @@
 IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
-  name: "Session summary content (implementation)"
-  status: "Active"
-  testability: "integration"
-  module: "Treegrep::SearchRun"
+  name: Session summary content (implementation)
+  status: Active
+  testability: integration
+  module: Treegrep::SearchRun
   cross_references:
-    - "ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-    - "REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-    - "IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
-    - "IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
-    - "IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
-    - "REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
-    - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
-    - "IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS"
-    - "IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS"
+    - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+    - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
   public_api:
-    - "SearchRun.build_session_summary_content"
-    - "SearchRun.session_summary_serialize_options_map"
+    - SearchRun.build_session_summary_content
+    - SearchRun.session_summary_serialize_options_map
   implementation_approach:
-    summary: "build_session_summary_content copies kwargs, pulls sort_results/absolute_paths/output_mode for output_options, normalizes permission_behavior, computes warns (forces 0 when permission_behavior is silent_skip so warning_count never reports skips; else warning_count or SIZE(unreadable_skipped)), builds nested Hash with string keys; omits empty optional sections ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH])."
+    summary: build_session_summary_content copies kwargs, pulls sort_results/absolute_paths/output_mode for output_options, normalizes permission_behavior, computes warns (forces 0 when permission_behavior is silent_skip so warning_count never reports skips; else warning_count or SIZE(unreadable_skipped)), builds nested Hash with string keys; omits empty optional sections ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]).
     details:
-      - "lib/treegrep/search_run.rb — build_session_summary_content; session_summary_serialize_options_map"
-      - "REQ-MODULE_VALIDATION — Treegrep::SearchRun session summary validated in session_summary_content_test.rb (unit blocks) then session_summary_pipeline_composition_test.rb (SearchRoot pipeline binding) before treating integration complete ([PROC-AGENT_REQ_CHECKLIST] S12)."
+      - lib/treegrep/search_run.rb — build_session_summary_content; session_summary_serialize_options_map
+      - REQ-MODULE_VALIDATION — Treegrep::SearchRun session summary validated in session_summary_content_test.rb (unit blocks) then session_summary_pipeline_composition_test.rb (SearchRoot pipeline binding) before treating integration complete ([PROC-AGENT_REQ_CHECKLIST] S12).
   code_locations:
     files:
-      - path: "lib/treegrep/search_run.rb"
-        description: "build_session_summary_content; session_summary_serialize_options_map; validate_permission_behavior!; name_query_active?; content_query_active?"
+      - path: lib/treegrep/search_run.rb
+        description: build_session_summary_content; session_summary_serialize_options_map; validate_permission_behavior!; name_query_active?; content_query_active?
     functions:
-      - name: "build_session_summary_content"
-        file: "lib/treegrep/search_run.rb"
-        description: "BUILD_SESSION_SUMMARY_CONTENT ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH])"
-      - name: "session_summary_serialize_options_map"
-        file: "lib/treegrep/search_run.rb"
-        description: "SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP — nil or Hash only; TypeError on non-Hash opts ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH])"
-  essence_pseudocode: "# [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]\n# Summary: BUILD_SESSION_SUMMARY_CONTENT builds a merge-ready string-keyed map of effective search settings and result_count; optional top-level keys omitted when empty or default-hidden per REQ ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]). When perm is silent_skip, warns stays 0 so warning_count is never emitted ([REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]).\n# S11 E2E boundary: none — no native GUI, window server, or OS dialog; library API plus SearchRoot pipeline composition (session_summary_pipeline_composition_test.rb); not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).\n\n# How: CONTRACT — machine-readable INPUT/OUTPUT/DATA/CONTROL (same IMPL/ARCH/REQ scope as top-of-essence).\nCONTRACT:\n  INPUT: effective_root; filename_query; content_query; match_count (Integer-coercible); warning_count optional (nil means derive warns from unreadable_skipped after permission_behavior branch); kwargs aligned with validated traverse/search run (exclude_dir_names, exclude_dir_relative_paths, exclude_dir_relative_path_regexes, after_time, before_time, time_field, min_depth, max_depth, include_extensions, exclude_extensions, include_hidden default false, follow_symlinks default false, filename_match_options, content_match_options, match_logic default :and, max_results, permission_behavior default :fail_fast, unreadable_skipped, git_scope, commit_ref, commit_range, include_deleted, include_renamed, history_content_source; plus sort_results, absolute_paths, output_mode consumed from kwargs then removed before reading the rest).\n  OUTPUT: Map with string keys (JSON/YAML-friendly) for caller merge into run_summary.\n  DATA: effective_search_root = STRING(effective_root); query activity via NAME_QUERY_ACTIVE and CONTENT_QUERY_ACTIVE ([IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]); permission via Cross-IMPL CALL SearchRun.validate_permission_behavior! (FUNCTION VALIDATE_PERMISSION_BEHAVIOR [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] + :fail alias [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]; same accepted symbols and errors as traverse).\n  CONTROL: Omit optional sections when empty; emit warning_count only when warns > 0; emit permission_behavior only when normalized value is not :fail_fast; when perm is silent_skip, warns MUST be 0 regardless of unreadable_skipped or explicit warning_count ([REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]).\n\n# How: Main builder FUNCTION — numbered steps mirror lib/treegrep/search_run.rb (same IMPL/ARCH/REQ scope as top-of-essence).\nFUNCTION BUILD_SESSION_SUMMARY_CONTENT(effective_root, filename_query, content_query, match_count, warning_count, **kwargs) -> Map:\n  # How: Steps 1–2 — shallow-copy kwargs; strip output_options keys early; read traverse-aligned fields from kw ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).\n  1. LET kw := COPY(kwargs); REMOVE keys sort_results, absolute_paths, output_mode from kw into locals deleted early.\n  2. READ exclude_dir_names, exclude_dir_relative_paths, exclude_dir_relative_path_regexes, after_time, before_time, time_field, min_depth, max_depth, include_extensions, exclude_extensions, include_hidden (default false), follow_symlinks (default false), filename_match_options (default empty map), content_match_options (default empty map), match_logic (default :and), max_results, permission_behavior (default :fail_fast), unreadable_skipped, git_scope, commit_ref, commit_range, include_deleted, include_renamed, history_content_source from kw.\n  # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]\n  # How: Step 3 — Cross-IMPL CALL SearchRun.validate_permission_behavior! (chains [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] normalize :fail → :fail_fast then [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] accepted set); ON unsupported value RAISE InvalidPermissionBehaviorError (accepted :fail_fast, :warn_and_continue, :silent_skip; nil/absent maps to :fail_fast).\n  3. LET perm := VALIDATE_PERMISSION_BEHAVIOR(permission_behavior) — maps to SearchRun.validate_permission_behavior!; ON unsupported value RAISE InvalidPermissionBehaviorError (accepted :fail_fast, :warn_and_continue, :silent_skip; nil/absent maps to :fail_fast per that routine).\n  # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]\n  # How: Step 4 — warns drives optional warning_count key; silent_skip forces 0 (no reporting of skipped paths) even if unreadable_skipped is mistakenly non-empty or warning_count is supplied; else derive from warning_count or unreadable_skipped ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).\n  4. LET warns := IF perm IS silent_skip THEN 0 ELSE IF warning_count IS nil THEN SIZE(ARRAY(unreadable_skipped)) ELSE INTEGER(warning_count) — ON coercion failure PROPAGATE Ruby ArgumentError (invalid string for Integer) or TypeError where applicable (caller supplies coercible values when not silent_skip branch).\n  # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]\n  # How: Step 5 — CALL NAME_QUERY_ACTIVE / CONTENT_QUERY_ACTIVE from [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] so summary flags match validate_search_run_queries! semantics for the same strings ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).\n  5. LET out := Map with keys effective_search_root = STRING(effective_root); queries = Map filename_query STRING(filename_query), content_query STRING(content_query), filename_query_active = NAME_QUERY_ACTIVE(filename_query), content_query_active = CONTENT_QUERY_ACTIVE(content_query), match_logic STRING(match_logic); result_count = INTEGER(match_count).\n  # How: Steps 6–16 — matcher option maps, exclusions, time_bounds, path_filters, max_results, permission_behavior string, git block, output_options, warning_count, return ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).\n  6. LET fmo := SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP(filename_match_options); IF fmo non-empty SET out[\"filename_match_options\"] := fmo.\n  7. LET cmo := SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP(content_match_options); IF cmo non-empty SET out[\"content_match_options\"] := cmo.\n  8. BUILD exclusions Map: IF exclude_dir_names is non-empty array SET exclude_dir_names list of strings; IF exclude_dir_relative_paths non-empty array SET paths as strings; IF exclude_dir_relative_path_regexes non-empty array SET each entry Regexp.source else string; IF exclusions Map non-empty SET out[\"exclusions\"].\n  9. IF after_time OR before_time OR time_field SET out[\"time_bounds\"] with stringified after, before, field when present.\n  # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]\n  # How: Step 10 — path_filters extension arrays stringify caller kwargs as-is; SearchRoot traversal applies normalized dotted suffixes per INCLUDE/EXCLUDE IMPLs so summary may list \"rb\" while gates use \".rb\" when the caller omits the leading dot (cross-IMPL documentation only; no circular CALL).\n  10. BUILD path_filters: min_depth, max_depth when not nil; include_extensions / exclude_extensions when non-empty arrays of strings (caller literals, not SearchRoot-normalized); include_hidden true only when true; follow_symlinks true only when true; IF path_filters non-empty SET out[\"path_filters\"].\n  11. IF max_results not nil SET out[\"max_results\"] := max_results.\n  12. IF perm != :fail_fast SET out[\"permission_behavior\"] := STRING(perm).\n  13. IF git_scope not nil BUILD git Map scope STRING(git_scope); IF commit_ref strip non-empty SET commit_ref; IF commit_range strip non-empty SET commit_range; IF include_deleted not nil SET include_deleted; IF include_renamed not nil SET include_renamed; IF history_content_source SET STRING(history_content_source); SET out[\"git\"] := git Map.\n  14. BUILD output_options: IF sort_results not nil SET sort_results STRING; IF absolute_paths == true SET absolute_paths true; IF output_mode SET output_mode STRING; IF output_options non-empty SET out[\"output_options\"].\n  15. IF warns > 0 SET out[\"warning_count\"] := warns.\n  16. RETURN out.\nEND FUNCTION\n\n# [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]\n# How: SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP — INPUT MUST be nil or a Map (Hash); non-Map RAISEs TypeError in Ruby; string keys; Symbol→string; booleans unchanged; Regexp→pattern source for JSON/YAML merge; other scalars pass through ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).\nFUNCTION SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP(opts) -> Map:\n  IF opts IS nil RETURN empty Map\n  IF opts IS not a Map RAISE TypeError\n  IF opts is empty Map RETURN empty Map\n  # How: Non-empty opts — stringify Symbol keys to strings; preserve booleans; Regexp → pattern source string for JSON/YAML merge; other scalars pass through ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).\n  FOR EACH (key, value) IN opts:\n    LET sk := STRING(key)\n    LET sv := IF value is Symbol THEN STRING(value) ELSE IF value is boolean THEN value ELSE IF value is Regexp THEN REGEXP_SOURCE(value) ELSE value\n    ACCUMULATE sk -> sv into result Map\n  RETURN result Map\nEND FUNCTION\n\n# [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]\n# How: Composition — binding between validated search pipeline and session summary; path_filters echo kwargs while SearchRoot normalizes extensions ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS]) on the traverse side — ordering is pipeline collects paths first (with normalized gates), summary second (with raw path_filters strings).\nPROCEDURE COMPOSITION_PIPELINE_SESSION_SUMMARY(effective_root, filename_query, content_query, **pipeline_kwargs):\n  # TRIGGER: SearchRoot.each_matching_path_after_validating_queries (validate_max_results!, validate_search_run_queries!, traverse, PATH_MATCHES_SEARCH_RUN) — [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] and neighbors; Phase G composition tests in session_summary_pipeline_composition_test.rb include test_pipeline_include_extensions_align_paths_and_summary_path_filters ([PROC-IMPL_CODE_TEST_SYNC]).\n  1. LET paths := COLLECT each yielded path from EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES(effective_root, filename_query, content_query, **pipeline_kwargs).\n  # How: CALL FUNCTION BUILD_SESSION_SUMMARY_CONTENT (same IMPL) — forwards permission_behavior and unreadable_skipped after EACH_MATCHING_PATH_WITH_PERMISSION ([IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]) has populated skipped_collector only for warn_and_continue; silent_skip leaves collector nil ([IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]).\n  2. LET summary := BUILD_SESSION_SUMMARY_CONTENT(effective_root, filename_query, content_query, match_count: SIZE(paths), **summary_kwargs) WHERE summary_kwargs ALIGNS with pipeline_kwargs for forwarded keys.\n  # EFFECT: summary[\"queries\"][\"filename_query_active\"] and [\"content_query_active\"] match NAME_QUERY_ACTIVE / CONTENT_QUERY_ACTIVE for the same strings used in step 1; summary[\"result_count\"] == SIZE(paths); serialized matcher maps match SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP output for the same Ruby option hashes ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]).\n  3. ASSERT alignment as in EFFECT.\nEND PROCEDURE\n# [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]\n# How: composed_with ordering — (1) NAME_OR_CONTENT: PRE validate_search_run_queries! before summary; shared DATA filename_query, content_query. (2) INCLUDE/EXCLUDE: traverse normalizes extension gates; summary echoes raw path_filters; ORDER traverse then summary. (3) SILENT_SKIP: perm silent_skip ⇒ BUILD_SESSION_SUMMARY_CONTENT step 4 forces warns=0 so JSON/YAML summary never surfaces suppressed skips as warning_count ([REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]).\n# Collision note: build_session_summary_content does not invoke traverse; callers compose ordering — no circular CALL ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).\n"
+      - name: build_session_summary_content
+        file: lib/treegrep/search_run.rb
+        description: BUILD_SESSION_SUMMARY_CONTENT ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH])
+      - name: session_summary_serialize_options_map
+        file: lib/treegrep/search_run.rb
+        description: SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP — nil or Hash only; TypeError on non-Hash opts ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH])
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
+    # Summary: BUILD_SESSION_SUMMARY_CONTENT builds a merge-ready string-keyed map of effective search settings and result_count; optional top-level keys omitted when empty or default-hidden per REQ ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]). When perm is silent_skip, warns stays 0 so warning_count is never emitted ([REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]).
+    # S11 E2E boundary: none — no native GUI, window server, or OS dialog; library API plus SearchRoot pipeline composition (session_summary_pipeline_composition_test.rb); not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
+
+    # How: CONTRACT — machine-readable INPUT/OUTPUT/DATA/CONTROL (same IMPL/ARCH/REQ scope as top-of-essence).
+    CONTRACT:
+      INPUT: effective_root; filename_query; content_query; match_count (Integer-coercible); warning_count optional (nil means derive warns from unreadable_skipped after permission_behavior branch); kwargs aligned with validated traverse/search run (exclude_dir_names, exclude_dir_relative_paths, exclude_dir_relative_path_regexes, after_time, before_time, time_field, min_depth, max_depth, include_extensions, exclude_extensions, include_hidden default false, follow_symlinks default false, filename_match_options, content_match_options, match_logic default :and, max_results, permission_behavior default :fail_fast, unreadable_skipped, git_scope, commit_ref, commit_range, include_deleted, include_renamed, history_content_source; plus sort_results, absolute_paths, output_mode consumed from kwargs then removed before reading the rest).
+      OUTPUT: Map with string keys (JSON/YAML-friendly) for caller merge into run_summary.
+      DATA: effective_search_root = STRING(effective_root); query activity via NAME_QUERY_ACTIVE and CONTENT_QUERY_ACTIVE ([IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]); permission via Cross-IMPL CALL SearchRun.validate_permission_behavior! (FUNCTION VALIDATE_PERMISSION_BEHAVIOR [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] + :fail alias [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]; same accepted symbols and errors as traverse).
+      CONTROL: Omit optional sections when empty; emit warning_count only when warns > 0; emit permission_behavior only when normalized value is not :fail_fast; when perm is silent_skip, warns MUST be 0 regardless of unreadable_skipped or explicit warning_count ([REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]).
+
+    # How: Main builder FUNCTION — numbered steps mirror lib/treegrep/search_run.rb (same IMPL/ARCH/REQ scope as top-of-essence).
+    FUNCTION BUILD_SESSION_SUMMARY_CONTENT(effective_root, filename_query, content_query, match_count, warning_count, **kwargs) -> Map:
+      # How: Steps 1–2 — shallow-copy kwargs; strip output_options keys early; read traverse-aligned fields from kw ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
+      1. LET kw := COPY(kwargs); REMOVE keys sort_results, absolute_paths, output_mode from kw into locals deleted early.
+      2. READ exclude_dir_names, exclude_dir_relative_paths, exclude_dir_relative_path_regexes, after_time, before_time, time_field, min_depth, max_depth, include_extensions, exclude_extensions, include_hidden (default false), follow_symlinks (default false), filename_match_options (default empty map), content_match_options (default empty map), match_logic (default :and), max_results, permission_behavior (default :fail_fast), unreadable_skipped, git_scope, commit_ref, commit_range, include_deleted, include_renamed, history_content_source from kw.
+      # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
+      # How: Step 3 — Cross-IMPL CALL SearchRun.validate_permission_behavior! (chains [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] normalize :fail → :fail_fast then [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] accepted set); ON unsupported value RAISE InvalidPermissionBehaviorError (accepted :fail_fast, :warn_and_continue, :silent_skip; nil/absent maps to :fail_fast).
+      3. LET perm := VALIDATE_PERMISSION_BEHAVIOR(permission_behavior) — maps to SearchRun.validate_permission_behavior!; ON unsupported value RAISE InvalidPermissionBehaviorError (accepted :fail_fast, :warn_and_continue, :silent_skip; nil/absent maps to :fail_fast per that routine).
+      # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+      # How: Step 4 — warns drives optional warning_count key; silent_skip forces 0 (no reporting of skipped paths) even if unreadable_skipped is mistakenly non-empty or warning_count is supplied; else derive from warning_count or unreadable_skipped ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
+      4. LET warns := IF perm IS silent_skip THEN 0 ELSE IF warning_count IS nil THEN SIZE(ARRAY(unreadable_skipped)) ELSE INTEGER(warning_count) — ON coercion failure PROPAGATE Ruby ArgumentError (invalid string for Integer) or TypeError where applicable (caller supplies coercible values when not silent_skip branch).
+      # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+      # How: Step 5 — CALL NAME_QUERY_ACTIVE / CONTENT_QUERY_ACTIVE from [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] so summary flags match validate_search_run_queries! semantics for the same strings ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
+      5. LET out := Map with keys effective_search_root = STRING(effective_root); queries = Map filename_query STRING(filename_query), content_query STRING(content_query), filename_query_active = NAME_QUERY_ACTIVE(filename_query), content_query_active = CONTENT_QUERY_ACTIVE(content_query), match_logic STRING(match_logic); result_count = INTEGER(match_count).
+      # How: Steps 6–16 — matcher option maps, exclusions, time_bounds, path_filters, max_results, permission_behavior string, git block, output_options, warning_count, return ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
+      6. LET fmo := SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP(filename_match_options); IF fmo non-empty SET out["filename_match_options"] := fmo.
+      7. LET cmo := SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP(content_match_options); IF cmo non-empty SET out["content_match_options"] := cmo.
+      8. BUILD exclusions Map: IF exclude_dir_names is non-empty array SET exclude_dir_names list of strings; IF exclude_dir_relative_paths non-empty array SET paths as strings; IF exclude_dir_relative_path_regexes non-empty array SET each entry Regexp.source else string; IF exclusions Map non-empty SET out["exclusions"].
+      9. IF after_time OR before_time OR time_field SET out["time_bounds"] with stringified after, before, field when present.
+      # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
+      # How: Step 10 — path_filters extension arrays stringify caller kwargs as-is; SearchRoot traversal applies normalized dotted suffixes per INCLUDE/EXCLUDE IMPLs so summary may list "rb" while gates use ".rb" when the caller omits the leading dot (cross-IMPL documentation only; no circular CALL).
+      10. BUILD path_filters: min_depth, max_depth when not nil; include_extensions / exclude_extensions when non-empty arrays of strings (caller literals, not SearchRoot-normalized); include_hidden true only when true; follow_symlinks true only when true; IF path_filters non-empty SET out["path_filters"].
+      11. IF max_results not nil SET out["max_results"] := max_results.
+      12. IF perm != :fail_fast SET out["permission_behavior"] := STRING(perm).
+      13. IF git_scope not nil BUILD git Map scope STRING(git_scope); IF commit_ref strip non-empty SET commit_ref; IF commit_range strip non-empty SET commit_range; IF include_deleted not nil SET include_deleted; IF include_renamed not nil SET include_renamed; IF history_content_source SET STRING(history_content_source); SET out["git"] := git Map.
+      14. BUILD output_options: IF sort_results not nil SET sort_results STRING; IF absolute_paths == true SET absolute_paths true; IF output_mode SET output_mode STRING; IF output_options non-empty SET out["output_options"].
+      15. IF warns > 0 SET out["warning_count"] := warns.
+      16. RETURN out.
+    END FUNCTION
+
+    # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
+    # How: SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP — INPUT MUST be nil or a Map (Hash); non-Map RAISEs TypeError in Ruby; string keys; Symbol→string; booleans unchanged; Regexp→pattern source for JSON/YAML merge; other scalars pass through ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
+    FUNCTION SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP(opts) -> Map:
+      IF opts IS nil RETURN empty Map
+      IF opts IS not a Map RAISE TypeError
+      IF opts is empty Map RETURN empty Map
+      # How: Non-empty opts — stringify Symbol keys to strings; preserve booleans; Regexp → pattern source string for JSON/YAML merge; other scalars pass through ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
+      FOR EACH (key, value) IN opts:
+        LET sk := STRING(key)
+        LET sv := IF value is Symbol THEN STRING(value) ELSE IF value is boolean THEN value ELSE IF value is Regexp THEN REGEXP_SOURCE(value) ELSE value
+        ACCUMULATE sk -> sv into result Map
+      RETURN result Map
+    END FUNCTION
+
+    # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+    # How: Composition — binding between validated search pipeline and session summary; path_filters echo kwargs while SearchRoot normalizes extensions ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS]) on the traverse side — ordering is pipeline collects paths first (with normalized gates), summary second (with raw path_filters strings).
+    PROCEDURE COMPOSITION_PIPELINE_SESSION_SUMMARY(effective_root, filename_query, content_query, **pipeline_kwargs):
+      # TRIGGER: SearchRoot.each_matching_path_after_validating_queries (validate_max_results!, validate_search_run_queries!, traverse, PATH_MATCHES_SEARCH_RUN) — [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] and neighbors; Phase G composition tests in session_summary_pipeline_composition_test.rb include test_pipeline_include_extensions_align_paths_and_summary_path_filters ([PROC-IMPL_CODE_TEST_SYNC]).
+      1. LET paths := COLLECT each yielded path from EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES(effective_root, filename_query, content_query, **pipeline_kwargs).
+      # How: CALL FUNCTION BUILD_SESSION_SUMMARY_CONTENT (same IMPL) — forwards permission_behavior and unreadable_skipped after EACH_MATCHING_PATH_WITH_PERMISSION ([IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]) has populated skipped_collector only for warn_and_continue; silent_skip leaves collector nil ([IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]).
+      2. LET summary := BUILD_SESSION_SUMMARY_CONTENT(effective_root, filename_query, content_query, match_count: SIZE(paths), **summary_kwargs) WHERE summary_kwargs ALIGNS with pipeline_kwargs for forwarded keys.
+      # EFFECT: summary["queries"]["filename_query_active"] and ["content_query_active"] match NAME_QUERY_ACTIVE / CONTENT_QUERY_ACTIVE for the same strings used in step 1; summary["result_count"] == SIZE(paths); serialized matcher maps match SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP output for the same Ruby option hashes ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]).
+      3. ASSERT alignment as in EFFECT.
+    END PROCEDURE
+    # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+    # How: composed_with ordering — (1) NAME_OR_CONTENT: PRE validate_search_run_queries! before summary; shared DATA filename_query, content_query. (2) INCLUDE/EXCLUDE: traverse normalizes extension gates; summary echoes raw path_filters; ORDER traverse then summary. (3) SILENT_SKIP: perm silent_skip ⇒ BUILD_SESSION_SUMMARY_CONTENT step 4 forces warns=0 so JSON/YAML summary never surfaces suppressed skips as warning_count ([REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]).
+    # Collision note: build_session_summary_content does not invoke traverse; callers compose ordering — no circular CALL ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
   metadata:
     last_updated:
-      date: "2026-03-24"
-      author: "AI Agent"
-      reason: "S09.GREEN SUB-LEAP-MICRO: revalidated SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP pseudo-code authority (nil|Hash input, TypeError on non-Hash) against test+code; no behavior delta required."
+      date: "2026-03-23"
+      author: AI Agent
+      reason: 'S12 Phase I [PROC-AGENT_REQ_CHECKLIST]: full suite recount + token validation; testability YAML gate unchanged'
   traceability:
     tests:
-      - "test_summary_reports_root_queries_exclusions_git_and_count_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-      - "test_summary_omits_unset_optional_sections_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-      - "test_summary_warning_count_when_warnings_present_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-      - "test_summary_warning_count_from_unreadable_skipped_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-      - "test_summary_silent_skip_omits_warning_count_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
-      - "test_summary_path_filters_and_time_bounds_when_set_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-      - "test_summary_output_options_sort_absolute_output_mode_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-      - "test_summary_invalid_permission_behavior_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-      - "test_summary_non_integer_warning_count_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-      - "test_summary_filename_match_options_regexp_value_serializes_to_source_string_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-      - "test_SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP_raises_type_error_when_opts_not_hash_or_nil_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-      - "test_pipeline_name_only_then_summary_aligns_flags_count_and_options_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-      - "test_pipeline_dual_query_match_logic_forwarded_into_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-      - "test_pipeline_exclude_dir_relative_path_regexes_align_paths_and_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-      - "test_pipeline_include_extensions_align_paths_and_summary_path_filters_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-      - "test_pipeline_exclude_extensions_align_paths_and_summary_path_filters_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
-      - "test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION"
-      - "test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION"
+      - test_summary_reports_root_queries_exclusions_git_and_count_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_omits_unset_optional_sections_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_warning_count_when_warnings_present_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_warning_count_from_unreadable_skipped_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_silent_skip_omits_warning_count_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - test_summary_path_filters_and_time_bounds_when_set_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_output_options_sort_absolute_output_mode_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_invalid_permission_behavior_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_non_integer_warning_count_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_filename_match_options_regexp_value_serializes_to_source_string_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP_raises_type_error_when_opts_not_hash_or_nil_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_name_only_then_summary_aligns_flags_count_and_options_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_dual_query_match_logic_forwarded_into_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_exclude_dir_relative_path_regexes_align_paths_and_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_include_extensions_align_paths_and_summary_path_filters_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_exclude_extensions_align_paths_and_summary_path_filters_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
   test_planning_s08:
-    checklist: "agent_req_implementation_checklist"
-    checklist_version: "v1.0.1"
-    checklist_step: "S06.5"
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    checklist_step: S06.5
     process_tokens:
-      - "PROC-AGENT_REQ_CHECKLIST"
-      - "PROC-IMPL_PSEUDOCODE_TOKENS"
-      - "PROC-TEST_STRATEGY"
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+      - PROC-TEST_STRATEGY
     e2e_only:
       applies: false
-      note: "Unit tests plus composition (Phase G) session_summary_pipeline_composition_test.rb"
+      note: Unit tests plus composition (Phase G) session_summary_pipeline_composition_test.rb
     impl_block_classification:
-      - block_ref: "CONTRACT"
-        essence_construct: "CONTRACT"
-        maps_to_code: "essence_pseudocode contract; exercised via build_session_summary_content callers"
-        testability: "unit"
+      - block_ref: CONTRACT
+        essence_construct: CONTRACT
+        maps_to_code: essence_pseudocode contract; exercised via build_session_summary_content callers
+        testability: unit
         e2e_only: false
-      - block_ref: "BUILD_SESSION_SUMMARY_CONTENT"
-        essence_construct: "FUNCTION BUILD_SESSION_SUMMARY_CONTENT"
-        maps_to_code: "Treegrep::SearchRun.build_session_summary_content"
-        testability: "unit"
+      - block_ref: BUILD_SESSION_SUMMARY_CONTENT
+        essence_construct: FUNCTION BUILD_SESSION_SUMMARY_CONTENT
+        maps_to_code: Treegrep::SearchRun.build_session_summary_content
+        testability: unit
         e2e_only: false
-      - block_ref: "SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP"
-        essence_construct: "FUNCTION SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP"
-        maps_to_code: "Treegrep::SearchRun.session_summary_serialize_options_map"
-        testability: "unit"
+      - block_ref: SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP
+        essence_construct: FUNCTION SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP
+        maps_to_code: Treegrep::SearchRun.session_summary_serialize_options_map
+        testability: unit
         e2e_only: false
-      - block_ref: "COMPOSITION_PIPELINE_SESSION_SUMMARY"
-        essence_construct: "PROCEDURE COMPOSITION_PIPELINE_SESSION_SUMMARY"
-        maps_to_code: "SearchRoot.each_matching_path_after_validating_queries + SearchRun.build_session_summary_content (caller-composed; test/treegrep/session_summary_pipeline_composition_test.rb)"
-        testability: "integration"
+      - block_ref: COMPOSITION_PIPELINE_SESSION_SUMMARY
+        essence_construct: PROCEDURE COMPOSITION_PIPELINE_SESSION_SUMMARY
+        maps_to_code: SearchRoot.each_matching_path_after_validating_queries + SearchRun.build_session_summary_content (caller-composed; test/treegrep/session_summary_pipeline_composition_test.rb)
+        testability: integration
         e2e_only: false
   s11_phase_h:
     e2e_only: false
-    e2e_only_reason: "N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; session summary is SearchRun.build_session_summary_content plus SearchRoot.each_matching_path_after_validating_queries composition — all invocable from Minitest without UI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY])."
-    essence_pseudocode_e2e_boundary: "S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY])."
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; session summary is SearchRun.build_session_summary_content plus SearchRoot.each_matching_path_after_validating_queries composition — all invocable from Minitest without UI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
   s12_phase_i:
     full_test_suite:
-      method: "ruby -I lib -e \"Dir['test/**/*_test.rb'].sort.each { |f| load f }\""
-      runs: 395
-      assertions: 1498
+      method: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      runs: 397
+      assertions: 1504
       failures: 0
       skips: 9
-      recorded_at: "2026-03-24"
+      recorded_at: "2026-03-23"
     lint:
-      ruby: "ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep — Syntax OK; no project .rubocop.yml"
-      tied_yaml: "SUB-YAML yq -i -P on tied/implementation-decisions/IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml after MCP yaml_detail_update ([PROC-YAML_EDIT_LOOP])"
+      ruby: ruby -c on lib/treegrep/search_run.rb and all test/treegrep/*_test.rb — Syntax OK; no project .rubocop.yml
+      tied_yaml: SUB-YAML yq -i -P on tied/implementation-decisions/IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml ([PROC-YAML_EDIT_LOOP])
     token_validation:
-      tied_validate_consistency: "ok true — MCP tied_validate_consistency include_pseudocode true ([PROC-TOKEN_VALIDATION])"
+      tied_validate_consistency: ok true — MCP tied_validate_consistency include_pseudocode true ([PROC-TOKEN_VALIDATION])
     three_way_alignment:
-      verdict: "BUILD_SESSION_SUMMARY_CONTENT + SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP + COMPOSITION_PIPELINE_SESSION_SUMMARY token sets align across essence_pseudocode, session_summary_content_test.rb + session_summary_pipeline_composition_test.rb + s11_phase_h_test.rb, and search_run.rb / pipeline callers; SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP documents nil/Hash INPUT + TypeError for non-Hash; unit test test_SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP_raises_type_error_when_opts_not_hash_or_nil_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH ([PROC-IMPL_CODE_TEST_SYNC] Phase I)."
-      e2e_only_blocks: "none; s11_phase_h documents e2e_only false and e2e_only_reason"
+      verdict: BUILD_SESSION_SUMMARY_CONTENT + SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP + COMPOSITION_PIPELINE_SESSION_SUMMARY token sets align across essence_pseudocode, session_summary_content_test.rb + session_summary_pipeline_composition_test.rb + s11_phase_h_test.rb, and search_run.rb; Phase I suite 397 runs / 1504 assertions / 9 skips.
+      e2e_only_blocks: none; s11_phase_h documents e2e_only false and e2e_only_reason
     module_validation:
-      reference: "REQ-MODULE_VALIDATION"
-      note: "SearchRun session summary — unit tests isolate build_session_summary_content and SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP (TypeError contract); composition binds SearchRoot.each_matching_path_after_validating_queries → build_session_summary_content (session_summary_pipeline_composition_test.rb); Phase H (s11_phase_h_test.rb) confirms no e2e_only IMPL surface."
+      reference: REQ-MODULE_VALIDATION
+      note: SearchRun session summary — unit tests isolate build_session_summary_content and SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP; composition binds SearchRoot.each_matching_path_after_validating_queries → build_session_summary_content; Phase H confirms no e2e_only IMPL surface.
   related_decisions:
     depends_on: []
     composed_with:
-      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
-      - "IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS"
-      - "IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS"
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
     see_also: []

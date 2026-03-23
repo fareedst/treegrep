@@ -1,52 +1,112 @@
-# Filled agent_preload example — derived from sampled Cursor hook log
-# workspace: ruby_treegrep (path below).
+# Agent preload contract — treegrep (TIED Ruby library)
 #
-# This is a snapshot for documentation/demos; paths are absolute to the original session.
+# Purpose: give the agent stable facts so it skips redundant discovery, avoids
+# probing known-absent paths, and batches expensive validation (see long-session
+# hook logs where repeated Grep/Read and duplicate tied_validate_consistency
+# dominated cost).
+#
+# Paths below: `cwd` may be absolute for your machine; bootstrap doc paths are
+# relative to cwd (repo root) for portability across sessions.
 agent_preload:
   workspace:
     cwd: /Users/fareed/Documents/dev/ruby/treegrep
-    project_summary: TIED sample workspace; Ruby multiply-three-integers exercise with CITDP artifact
+    project_summary: >-
+      Ruby stdlib-only library: search root resolution, directory traversal (filters,
+      Git scopes, permissions, symlinks), name/content matching, structured output.
+      TIED tokens REQ-TREEGREP_* drive behavior; tests live under test/treegrep/.
     relative_path: ruby_treegrep
     vcs_present: true
   session_bootstrap_docs:
-    ai_principles_path: /Users/fareed/Documents/dev/ruby/treegrep/ai-principles.md
-    semantic_tokens_index: /Users/fareed/Documents/dev/ruby/treegrep/tied/semantic-tokens.yaml
-    semantic_tokens_guide: /Users/fareed/Documents/dev/ruby/treegrep/tied/semantic-tokens.md
-    architecture_decisions_index: /Users/fareed/Documents/dev/ruby/treegrep/tied/architecture-decisions.yaml
-    implementation_decisions_index: /Users/fareed/Documents/dev/ruby/treegrep/tied/implementation-decisions.yaml
-    implementation_decisions_guide: /Users/fareed/Documents/dev/ruby/treegrep/tied/implementation-decisions.md
-    processes_path: /Users/fareed/Documents/dev/ruby/treegrep/tied/processes.md
-    agent_req_checklist_path: /Users/fareed/Documents/dev/ruby/treegrep/tied/docs/agent-req-implementation-checklist.md
-    detail_files_schema: /Users/fareed/Documents/dev/ruby/treegrep/tied/detail-files-schema.md
-    requirements_index: /Users/fareed/Documents/dev/ruby/treegrep/tied/requirements.yaml
+    ai_principles_path: ./ai-principles.md
+    semantic_tokens_index: ./tied/semantic-tokens.yaml
+    semantic_tokens_guide: ./tied/semantic-tokens.md
+    architecture_decisions_index: ./tied/architecture-decisions.yaml
+    implementation_decisions_index: ./tied/implementation-decisions.yaml
+    implementation_decisions_guide: ./tied/implementation-decisions.md
+    processes_path: ./tied/processes.md
+    agent_req_checklist_path: ./tied/docs/agent-req-implementation-checklist.md
+    detail_files_schema: ./tied/detail-files-schema.md
+    requirements_index: ./tied/requirements.yaml
     methodology_sample_read:
-      - /Users/fareed/Documents/dev/ruby/treegrep/tied/methodology/requirements/REQ-TIED_SETUP.yaml
+      - ./tied/methodology/requirements/REQ-TIED_SETUP.yaml
   methodology_vs_project:
     methodology_readonly: true
     project_tokens_only_writable: true
   implementation_contract:
     language: Ruby
-    language_version: 3.0.3
+    language_version: "3.x"
     test_framework: minitest
     test_cohabit_code: true
     invalid_input: exception
-    target_source_paths: []
+    test_invocation_examples:
+      # Full suite (README); prefer this over guessing Rake/npm.
+      all: ruby -Ilib:test -e 'Dir.glob("test/treegrep/*_test.rb").sort.each { |f| load f }'
+      single_file: ruby -Ilib:test test/treegrep/<name>_test.rb
+    target_source_paths:
+      - lib/treegrep/search_root.rb
+      - lib/treegrep/search_run.rb
+      - lib/treegrep/search_match.rb
+      - lib/treegrep/filename_text_match.rb
+      - lib/treegrep/content_text_match.rb
+      - bin/treegrep
+      - lib/treegrep/usage_help.rb
     citdp_artifact_paths: []
+  # First places to read for common feature areas — reduces repo-wide symlink/token greps.
+  code_navigation_hotspots:
+    symlink_following_and_traversal:
+      - lib/treegrep/search_root.rb
+      - test/treegrep/search_root_symlink_traversal_test.rb
+    tied_symlink_requirements:
+      - tied/requirements/REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT.yaml
+      - tied/requirements/REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH.yaml
+  known_absent_paths:
+    # Do not Read or Shell these expecting success; absence is normal for this repo.
+    - package.json
+    - scripts/validate_tokens.sh
+    - Rakefile
+    - Gemfile
+  known_present_paths:
+    - README.md
+    - scripts/sync_tied_indexes_s13.rb
+  execution_policy:
+    # Limit exploratory churn (repeated ** and symlink greps across the tree).
+    max_broad_repo_greps_per_phase: 1
+    after_broad_scan_use: targeted_read_or_grep_in_listed_hotspots_only
+    cache_assumptions: >-
+      If this preload matches cwd and user scope, do not re-grep for repo layout,
+      test file discovery (**/*test*.rb), or generic REQ|ARCH|IMPL token scans unless
+      editing unrelated areas or the user contradicts preload.
+  validation_cadence:
+    # Avoid running tied_validate_consistency after every micro-edit.
+    tied_validate_consistency:
+      run_after:
+        - tied_yaml_batch_complete
+        - tests_green_for_current_change
+        - before_final_handoff
+      skip_during_inner_loop: true
+    token_audit:
+      note: >-
+        There is no scripts/validate_tokens.sh in this repo; use TIED MCP
+        tied_validate_consistency and project docs — do not probe missing script repeatedly.
   tied_mcp:
     tools_used_in_sample_window:
       - tied_config_get_base_path
+      - yaml_detail_read
       - yaml_detail_read_many
+      - yaml_detail_update
+      - yaml_index_update
+      - tied_validate_consistency
     base_path_resolved: true
     yaml_detail_batch_done: true
   tied_paths:
-    TIED_BASE_PATH: /Users/fareed/Documents/dev/ruby/treegrep/tied
+    TIED_BASE_PATH: ./tied
     project_yaml_writable_globs:
       - '*.yaml'
       - requirements/*.yaml
       - architecture-decisions/*.yaml
       - implementation-decisions/*.yaml
     methodology_readonly_glob: methodology/**
-    mcp_tied_yaml_verified_this_session: true
+    mcp_tied_yaml_verified_this_session: false
   discovery_already_done:
     ruby_files_present: true
     ruby_test_files_present: true
@@ -56,27 +116,34 @@ agent_preload:
       token_scan_in_sources: true
       repo_layout_scan: true
     grep_calls_observed:
-      - pattern: ""
-        glob: '**/*.rb'
-        output_mode: files_with_matches
-      - pattern: ""
-        glob: '**/*'
-        output_mode: files_with_matches
-      - pattern: ""
-        glob: '**/*test*'
-        output_mode: files_with_matches
-      - pattern: ""
-        glob: '**/citdp-policy.md'
-        output_mode: files_with_matches
-      - pattern: composed_with|depends_on
-        glob: '*.yaml'
-      - pattern: SUB-YAML|yaml_index_validate
-      - pattern: S02|change_definition|CITDP
+      - pattern: follow_symlink|symlink|follow_symlinks
+        note: satisfied for traversal work — prefer code_navigation_hotspots
+      - pattern: \[?(?:REQ|ARCH|IMPL)-TREEGREP_[A-Z0-9_]+\]?
+        glob: '*.{rb,yaml,yml,md}'
       - pattern: PROC-CITDP|CITDP
-      - pattern: \[?(?:REQ|ARCH|IMPL)-[A-Z0-9_]+\]?
-        glob: '*.{rb,md,yaml,yml}'
+        glob: '*.md'
+  active_user_intent:
+    primary_query_summary: ""
+    checklist_token: PROC-AGENT_REQ_CHECKLIST
+    checklist_step_id: ""
 preload_instructions: |
-  Treat agent_preload as authoritative for this session snapshot. Skip redundant Read of
-  listed bootstrap paths, redundant Grep for the listed shapes, and redundant TIED MCP
-  base-path / yaml_detail batch work unless cwd, user scope, or tool output contradicts
-  this file.
+  Treat agent_preload as authoritative for this session when cwd and user scope match.
+
+  Skip redundant Read of session_bootstrap_docs paths unless contradicted.
+
+  Do not Read known_absent_paths; do not run npm/yarn or expect Node tooling.
+
+  Follow execution_policy: at most one broad repository Grep per phase; then use
+  code_navigation_hotspots and target_source_paths for targeted reads.
+
+  Follow validation_cadence: batch TIED YAML edits, then run tied_validate_consistency
+  at phase boundaries — not after every small edit. Do not probe scripts/validate_tokens.sh.
+
+  Redundant TIED MCP base-path work is unnecessary when base_path_resolved is true unless
+  TIED_BASE_PATH or cwd changes.
+
+  Keep methodology_readonly_glob paths read-only; write project YAML only under
+  tied_paths.project_yaml_writable_globs.
+
+  Wrong or stale preload costs more than one discovery call — if contradiction appears,
+  update assumptions once and proceed.

@@ -88,13 +88,15 @@ module Treegrep
 
           inode_stack.push(pair)
           begin
-            fs = Dir.children(file, encoding: enc)
-            fs.sort!
-            fs.each do |name|
-              walk.call(File.join(file, name))
+            # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
+            # How: LIST_DIRECTORY_ERRORS — directory_child_names_or_nil rescues only Dir.children; recursive walk.call stays here so TRAVERSE_FILE_TIME_GATE strict re-raise propagates ([IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]).
+            fs = directory_child_names_or_nil(file, enc, ignore_error)
+            if fs
+              fs.sort!
+              fs.each do |name|
+                walk.call(File.join(file, name))
+              end
             end
-          rescue Errno::ENOENT, Errno::EACCES, Errno::ENOTDIR, Errno::ELOOP, Errno::ENAMETOOLONG
-            raise unless ignore_error
           ensure
             inode_stack.pop
           end
@@ -278,8 +280,8 @@ module Treegrep
             file_rel = canonical_relative_file_path_from_search_root(path, root)
             next if file_rel && relative_path_has_hidden_segment?(file_rel)
           end
-          # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
-          # How: TRAVERSE_FILE_TIME_GATE / TRAVERSE_FILE_TIME_GATE_WITH_SILENT_SKIP — file_time_for_search_bounds! then lower/upper compares; on EACCES/EPERM soft modes skip file; APPEND unreadable_skipped only when perm == :warn_and_continue ([IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]).
+          # [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
+          # How: TRAVERSE_FILE_TIME_GATE / TRAVERSE_FILE_TIME_GATE_WITH_SILENT_SKIP — file_time_for_search_bounds! then lower/upper compares; on EACCES/EPERM soft modes skip file; APPEND unreadable_skipped only when perm == :warn_and_continue; else RAISE ([IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]).
           if lower_bound || upper_bound
             t = begin
               file_time_for_search_bounds!(path, time_field)
@@ -435,6 +437,16 @@ module Treegrep
         effective_root, filename_query, content_query, **kwargs
       ) { n += 1 }
       n
+    end
+
+    # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
+    # How: LIST_DIRECTORY_ERRORS — Dir.children only; on ENOENT/EACCES/ENOTDIR/ELOOP/ENAMETOOLONG either re-raise or return nil when ignore_error (search_find_each listing path). Callback exceptions from walk are not rescued here ([IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]).
+    def directory_child_names_or_nil(dir_path, encoding, ignore_error)
+      Dir.children(dir_path, encoding: encoding)
+    rescue Errno::ENOENT, Errno::EACCES, Errno::ENOTDIR, Errno::ELOOP, Errno::ENAMETOOLONG
+      raise unless ignore_error
+
+      nil
     end
 
     # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
@@ -1091,6 +1103,7 @@ module Treegrep
                          :coerce_time_bound, :compiled_exclude_dir_relative_path_regexes!,
                          :created_time_lower_bound_time, :created_time_upper_bound_time,
                          :date_to_local_day_end, :date_to_local_day_start, :default_branch_effective_root,
+                         :directory_child_names_or_nil,
                          :canonical_relative_file_path_from_search_root, :directory_relative_to_search_root,
                          :display_path, :empty_user_root?,
                          :ensure_created_time_supported_if_needed!, :existing_non_directory_path?,

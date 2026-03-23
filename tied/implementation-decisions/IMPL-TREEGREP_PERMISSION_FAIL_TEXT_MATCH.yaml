@@ -28,6 +28,8 @@ IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
     files:
       - path: lib/treegrep/search_run.rb
         description: normalize_permission_behavior (:fail → :fail_fast); validate_permission_behavior!; read_permission_failure_soft? ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH])
+      - path: lib/treegrep/search_root.rb
+        description: traverse_for_search / search_find_each — LIST_DIRECTORY_ERRORS isolates Dir.children only; TRAVERSE_FILE_TIME_GATE strict re-raise for unreadable mtime ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH])
     functions:
       - name: normalize_permission_behavior
         file: lib/treegrep/search_run.rb
@@ -38,6 +40,7 @@ IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
       - test_permission_fail_raises_when_secret_encountered_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
       - test_permission_fail_stops_after_first_unreadable_after_a_yield_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
       - test_permission_fail_only_readable_succeeds_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - test_traverse_file_time_gate_fail_raises_on_unreadable_mtime_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
       - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
       - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
   essence_pseudocode: |
@@ -74,24 +77,100 @@ IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
   s12_phase_i:
     full_test_suite:
       method: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
-      runs: 395
-      assertions: 1498
+      runs: 397
+      assertions: 1504
       failures: 0
       skips: 9
-      recorded_at: "2026-03-24"
+      recorded_at: "2026-03-23"
     lint:
-      ruby: ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep — Syntax OK; no project .rubocop.yml
+      ruby: ruby -c on lib/treegrep/search_run.rb, lib/treegrep/search_root.rb, bin/treegrep, and all test/treegrep/*_test.rb — Syntax OK; no project .rubocop.yml
       tied_yaml: SUB-YAML yq -i -P on tied/implementation-decisions/IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH.yaml ([PROC-YAML_EDIT_LOOP])
     token_validation:
       tied_validate_consistency: ok true — MCP tied_validate_consistency include_pseudocode true ([PROC-TOKEN_VALIDATION])
     three_way_alignment:
-      verdict: NORMALIZE_PERMISSION_FAIL_ALIAS token set aligns across essence_pseudocode, permission_warn_continue_test.rb + s11_phase_h_test.rb, and SearchRun.normalize_permission_behavior / validate_permission_behavior! in search_run.rb; e2e_only false with named N/A platform constraint in s11_phase_h ([PROC-IMPL_CODE_TEST_SYNC] Phase I).
+      verdict: NORMALIZE_PERMISSION_FAIL_ALIAS + strict TRAVERSE_FILE_TIME_GATE (unreadable mtime) align across essence_pseudocode, permission_warn_continue_test.rb + search_root_modified_time_lower_bound_test.rb + s11_phase_h_test.rb, and SearchRun + SearchRoot (directory_child_names_or_nil listing rescue narrowed); e2e_only false with N/A reason in s11_phase_h ([PROC-IMPL_CODE_TEST_SYNC] Phase I).
       e2e_only_blocks: none; s11_phase_h documents e2e_only false and e2e_only_reason
     module_validation:
       reference: REQ-MODULE_VALIDATION
-      note: Permission :fail alias — unit/integration in permission_warn_continue_test.rb (strict traverse + normalize); shared SearchRun with WARN/SILENT; Phase H YAML audit includes this IMPL; no UI-only surface.
+      note: Permission :fail alias — unit in permission_warn_continue_test.rb; strict traverse mtime in search_root_modified_time_lower_bound_test.rb; SearchRoot listing isolation validated with IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT composition (directory_child_names_or_nil); Phase H YAML audit includes this IMPL.
   metadata:
     last_updated:
-      date: "2026-03-24"
+      date: "2026-03-23"
       author: AI Agent
-      reason: S12 [PROC-AGENT_REQ_CHECKLIST] Phase I — code_locations, traceability.tests, s12_phase_i; S11 Phase H parity retained ([PROC-IMPL_CODE_TEST_SYNC])
+      reason: 'S12 Phase I [PROC-AGENT_REQ_CHECKLIST]: full suite 397/1504/9 skips; ruby -c sweep; tied_validate_consistency ok; three-way + SearchRoot traceability'
+  test_planning_s08:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    checklist_step: S08
+    refreshed_at: "2026-03-24"
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+    e2e_only:
+      applies: false
+      note: No UI boundary; SearchRun alias behavior is unit/integration-testable in Minitest.
+    impl_block_classification:
+      - block_ref: NORMALIZE_PERMISSION_FAIL_ALIAS
+        essence_construct: FUNCTION NORMALIZE_PERMISSION_FAIL_ALIAS
+        maps_to_code: Treegrep::SearchRun.normalize_permission_behavior
+        testability: unit
+        e2e_only: false
+      - block_ref: FAIL_STRICT_PROPAGATION_CHAIN
+        essence_construct: Cross-IMPL strict path via VALIDATE_PERMISSION_BEHAVIOR and READ_PERMISSION_FAILURE_SOFT?
+        maps_to_code: Treegrep::SearchRun.validate_permission_behavior! / read_permission_failure_soft?
+        testability: integration
+        e2e_only: false
+    test_matrix:
+      - planned_test_name: test_normalize_permission_behavior_fail_to_fail_fast_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+        impl_block_ref: NORMALIZE_PERMISSION_FAIL_ALIAS
+        req_tokens:
+          - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]'
+        testability: unit
+      - planned_test_name: test_permission_fail_raises_when_secret_encountered_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+        impl_block_ref: FAIL_STRICT_PROPAGATION_CHAIN
+        req_tokens:
+          - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]'
+        testability: integration
+      - planned_test_name: test_permission_fail_stops_after_first_unreadable_after_a_yield_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+        impl_block_ref: FAIL_STRICT_PROPAGATION_CHAIN
+        req_tokens:
+          - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]'
+        testability: integration
+      - planned_test_name: test_permission_fail_only_readable_succeeds_REQ_TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+        impl_block_ref: FAIL_STRICT_PROPAGATION_CHAIN
+        req_tokens:
+          - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]'
+        testability: integration
+    tdd_sequence:
+      - order: 1
+        title: Unit tests first
+        detail: RED for NORMALIZE_PERMISSION_FAIL_ALIAS and strict-propagation expectations.
+      - order: 2
+        title: Unit code via TDD
+        detail: Implement normalize alias and validator chain behavior.
+      - order: 3
+        title: Composition tests first
+        detail: Failing integration for traversal/content unreadable propagation under :fail.
+      - order: 4
+        title: Composition code via TDD
+        detail: Keep strict branch free of soft-rescue append behavior.
+      - order: 5
+        title: E2E
+        detail: N/A for this library behavior slice.
+      - order: 6
+        title: Validate and sync
+        detail: Run permission tests and tied_validate_consistency; sync traceability.
+    module_boundaries:
+      reference: REQ-MODULE_VALIDATION
+      modules:
+        - name: Treegrep::SearchRun
+          responsibility: :fail alias normalization and strict mode gate decisions
+          boundary_with: Treegrep::ContentTextMatch and Treegrep::SearchRoot strict read paths
+          validation_criteria:
+            - Unit check for alias normalization
+            - Integration checks for first-unreadable abort behavior
