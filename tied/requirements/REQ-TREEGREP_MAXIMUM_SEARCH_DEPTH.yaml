@@ -31,3 +31,18 @@ REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH:
       - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - REQ-TREEGREP_FILENAME_TEXT_MATCH
       - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH
+    implementation:
+      - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+    tests:
+      - SearchRootMaxDepthTest
+      - test/treegrep/search_root_max_depth_test.rb
+    code_annotations:
+      - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+  metadata:
+    last_updated:
+      date: "2026-03-22T12:00:00.000Z"
+      author: AI Agent
+      reason: '[PROC-AGENT_REQ_CHECKLIST] S04 REQ detail traceability per detail-files-schema.md'

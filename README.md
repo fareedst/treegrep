@@ -73,6 +73,17 @@ Treegrep::SearchRoot.traverse_for_search_after_validating_queries(
 
 If both `filename_query` and `content_query` are empty or whitespace-only, `traverse_for_search_after_validating_queries` raises `EmptySearchQueriesError` before any file enumeration.
 
+### Depth bounds (`min_depth` / `max_depth`)
+
+`traverse_for_search` and `traverse_for_search_after_validating_queries` accept optional **`min_depth`** and **`max_depth`** (each `nil` or a non-negative `Integer`). Depth is the number of path segments in the file’s path relative to the **expanded** search root (a file directly under the root is depth `0`). Files shallower than `min_depth` or strictly deeper than `max_depth` are skipped before your callback runs.
+
+- **`nil`** — no lower or upper depth gate for that bound.
+- **Invalid values** — negative or non-integer `min_depth` / `max_depth` raise **`Treegrep::SearchRoot::InvalidMinDepthError`** or **`InvalidMaxDepthError`** before the directory walk starts.
+- **Range** — when both bounds are set, **`min_depth` must be ≤ `max_depth`**; otherwise **`Treegrep::SearchRoot::InvalidSearchDepthRangeError`** is raised before the walk (no swapping or clamping).
+- **Git scopes** — supplemental paths from commit sets that are not present in the worktree use the same depth gates (for example, **`max_depth: 0`** limits results to root-level paths only for those entries).
+
+Composition tests assert that **`traverse_for_search_after_validating_queries`** forwards **`min_depth`** and **`max_depth`** unchanged into **`traverse_for_search`**. See TIED **`REQ-TREEGREP_MINIMUM_SEARCH_DEPTH`**, **`REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH`**, and related **`ARCH-*` / `IMPL-*`** detail files under `tied/`.
+
 ### Command-line helper
 
 The repository includes `bin/treegrep` for a **short usage summary** only. It does not parse search arguments yet.
@@ -192,6 +203,8 @@ ruby -Ilib:test test/treegrep/search_run_test.rb
 ruby -Ilib:test test/treegrep/search_run_search_root_composition_test.rb
 ruby -Ilib:test test/treegrep/search_root_modified_time_lower_bound_test.rb
 ruby -Ilib:test test/treegrep/search_root_modified_time_upper_bound_test.rb
+ruby -Ilib:test test/treegrep/search_root_min_depth_test.rb
+ruby -Ilib:test test/treegrep/search_root_max_depth_test.rb
 ruby -Ilib:test test/treegrep/search_run_validate_pipeline_contract_test.rb
 ruby -Ilib:test test/treegrep/search_match_test.rb
 ruby -Ilib:test test/treegrep/name_or_content_query_pipeline_composition_test.rb

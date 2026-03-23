@@ -1717,13 +1717,20 @@ REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH:
   status: Implemented
   detail_file: requirements/REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH.yaml
   traceability:
+    architecture:
+      - ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH
+    implementation:
+      - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+    tests:
+      - SearchRootMaxDepthTest
+      - test/treegrep/search_root_max_depth_test.rb
     code_annotations:
       - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-22T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: '[PROC-AGENT_REQ_CHECKLIST] S04 requirements index traceability'
 REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH:
   name: Maximum search result count
   category: Functional
@@ -1745,13 +1752,21 @@ REQ-TREEGREP_MINIMUM_SEARCH_DEPTH:
   status: Implemented
   detail_file: requirements/REQ-TREEGREP_MINIMUM_SEARCH_DEPTH.yaml
   traceability:
+    architecture:
+      - ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH
+    implementation:
+      - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+    tests:
+      - SearchRootMinDepthTest
+      - test/treegrep/search_root_min_depth_test.rb
+      - test/treegrep/search_root_max_depth_test.rb
     code_annotations:
       - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-23T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] requirements index sync from REQ detail
 REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
   name: Modified-time lower bound for search eligibility
   category: Functional

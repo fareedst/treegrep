@@ -10,6 +10,11 @@ once versions are published.
 
 ### Added
 
+- **Depth bounds** — README documents optional **`min_depth`** / **`max_depth`** on **`traverse_for_search`** and **`traverse_for_search_after_validating_queries`** (relative segment depth from the expanded root, **`InvalidMinDepthError`** / **`InvalidMaxDepthError`** / **`InvalidSearchDepthRangeError`**, Git supplemental paths with the same gates). Running-tests list includes **`search_root_min_depth_test.rb`** and **`search_root_max_depth_test.rb`**.
+- Minitest **`search_root_max_depth_test.rb`** — regression for Git commit-scope paths missing from the worktree with **`max_depth: 0`** (nested deleted paths excluded); existing cases cover **`max_depth`**, min/max range, and validated-traverse forwarding.
+- Minitest **`search_run_search_root_composition_test.rb`** — **`traverse_for_search_after_validating_queries`** forwards **`min_depth`** and **`max_depth`** unchanged (**`IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH`**, **`IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH`**, **`IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH`**).
+- Minitest **`s11_phase_h_test.rb`** — Phase H guard lists **`IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH`** and **`IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH`** so IMPL YAML keeps **`testability`**, **`S11 E2E boundary:`**, and **`s11_phase_h`** fields consistent.
+- **TIED** — **`REQ-TREEGREP_MINIMUM_SEARCH_DEPTH`** / **`ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH`** detail and **`requirements.yaml`**, **`architecture-decisions.yaml`**, **`semantic-tokens.yaml`** indexes aligned with tests and **`lib/treegrep/search_root.rb`**; **`IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH`** / **`IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH`** carry **`s11_phase_h`**, **`traceability`**, **`code_locations`**, **`s12_phase_i`**, **`s13_tied_code_test_sync`** where applicable (**`tied_validate_consistency`**).
 - **`Treegrep::SearchRoot::InvalidModifiedTimeRangeError`** — raised when both modified-time bounds are active but the coerced lower instant is after the coerced upper instant; message includes coerced lower/upper strings (including date-only coercion cases). Enforced in **`traverse_for_search`** / **`traverse_for_search_after_validating_queries`** before directory walk (**`REQ-TREEGREP_MODIFIED_TIME_RANGE`**).
 - Minitest **`search_root_modified_time_range_test.rb`** — closed modified-time window; invalid range before walk; equal bounds; date-only invalid-range diagnostics; traverse ordering vs **`SearchRun`** validation.
 - Minitest **`search_run_search_root_composition_test.rb`** — **`traverse_for_search_after_validating_queries`** invokes the same closed-range check as **`traverse_for_search`** for conflicting date-only **`after_time`** / **`before_time`** with **`time_field: :modified`** (raises before the file callback).
@@ -50,6 +55,7 @@ once versions are published.
 
 ### Changed
 
+- **README** — new **Depth bounds (`min_depth` / `max_depth`)** section (kwargs, errors, Git scopes, TIED cross-references); **Running tests** lists min/max depth test files.
 - **README** — **Time bounds and permission behavior during traversal** documents **modified-time closed range** validation (**`InvalidModifiedTimeRangeError`**, coerced lower/upper ordering, date-only cases, validated traverse entry point).
 - **README** — **Time bounds and permission behavior during traversal** documents **`:created`** probe/cleanup semantics (**`CreatedTimeUnavailableError`** vs cleanup **`Errno`**, probe **`File.write`** propagation).
 - **README** — **Time bounds and permission behavior during traversal** clarifies **`:silent_skip`** (**no** append to **`unreadable_skipped`** on time-metadata **`EACCES`/`EPERM`**) vs **`:warn_and_continue`**; **Search run query validation** notes composition coverage for **`each_matching_path_after_validating_queries`** → **`match_transport_for_each_matching_path`** → **`traverse_for_search`** (**`[]`** vs **`nil`** for **`unreadable_skipped`**).

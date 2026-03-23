@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "fileutils"
+require "open3"
 require "minitest/autorun"
 require_relative "../../lib/treegrep/search_root"
 
@@ -119,5 +120,56 @@ class SearchRootMaxDepthTest < Minitest::Test
       assert_equal 1, paths.size
       assert paths.first.end_with?("#{File::SEPARATOR}app.rb")
     end
+  end
+
+  # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
+  # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
+  # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]
+  # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH]
+  # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]
+  # How: procedure each_commit_scope_path_missing_from_worktree — OUTPUT must not yield nested deleted path when depth > max_depth (max_depth 0 excludes depth-1 path).
+  def test_each_commit_scope_missing_worktree_max_depth_zero_excludes_nested_deleted_path_REQ_TREEGREP_MAXIMUM_SEARCH_DEPTH
+    skip "git not available" unless git_available_for_max_depth_git_test?
+
+    Dir.mktmpdir do |tmpdir|
+      init_repo_for_max_depth_git_test!(tmpdir)
+      File.write(File.join(tmpdir, "keep.rb"), "k\n")
+      assert system("git", "-C", tmpdir, "add", "keep.rb"), "git add keep"
+      assert system("git", "-C", tmpdir, "commit", "-m", "c1", "--no-verify", "-q"), "git c1"
+      FileUtils.mkdir_p(File.join(tmpdir, "nested"))
+      File.write(File.join(tmpdir, "nested", "gone.rb"), "g\n")
+      assert system("git", "-C", tmpdir, "add", "nested/gone.rb"), "git add gone"
+      assert system("git", "-C", tmpdir, "commit", "-m", "c2", "--no-verify", "-q"), "git c2"
+      assert system("git", "-C", tmpdir, "rm", "-q", "nested/gone.rb"), "git rm"
+      assert system("git", "-C", tmpdir, "commit", "-m", "del", "--no-verify", "-q"), "git del"
+      del_oid = `git -C #{tmpdir} rev-parse HEAD`.strip
+
+      effective = File.realpath(tmpdir)
+      paths = []
+      Treegrep::SearchRoot.traverse_for_search(
+        effective,
+        git_scope: :specific_commit,
+        commit_ref: del_oid,
+        include_deleted: true,
+        max_depth: 0
+      ) { |p| paths << p }
+
+      nested_gone_abs = File.join(effective, "nested", "gone.rb")
+      refute_includes paths, nested_gone_abs,
+                     "nested deleted path at depth 1 must not be yielded when max_depth is 0"
+    end
+  end
+
+  private
+
+  def git_available_for_max_depth_git_test?
+    _o, _e, st = Open3.capture3("git", "--version")
+    st.success?
+  end
+
+  def init_repo_for_max_depth_git_test!(root)
+    assert system({ "GIT_TERMINAL_PROMPT" => "0" }, "git", "-C", root, "init", "-q"), "git init failed"
+    assert system("git", "-C", root, "config", "user.email", "test@example.com"), "git config email"
+    assert system("git", "-C", root, "config", "user.name", "test"), "git config name"
   end
 end

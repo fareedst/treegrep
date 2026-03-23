@@ -1,0 +1,257 @@
+# CITDP record — REQ-TREEGREP_MINIMUM_SEARCH_DEPTH + REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH (traverse, Git supplemental depth, TIED, docs)
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_MIN_MAX_SEARCH_DEPTH
+  title: |
+    Minimum and maximum search depth: confirm SearchRoot depth gates and range validation; add Git commit-scope missing-worktree regression (max_depth 0);
+    composition test for validated traverse min_depth/max_depth forward; TIED IMPL S11/S12/S13, REQ-MIN + ARCH-MIN traceability parity, semantic-tokens; README depth section and CHANGELOG.
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+      - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+    primary_architecture:
+      - ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH
+      - ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH
+    primary_implementation:
+      - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+      - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+    tied_tokens_affected:
+      - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+      - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH
+      - ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+      - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Ensure optional min_depth and max_depth behavior, errors (InvalidMinDepthError, InvalidMaxDepthError, InvalidSearchDepthRangeError), and Git supplemental
+      each_commit_scope_path_missing_from_worktree depth gates are documented in TIED and covered by tests; align validated-traverse keyword forwarding with IMPL pseudo-code.
+    current_behavior_at_session_start: |
+      Core depth logic and many tests already existed; REQ-TREEGREP_MINIMUM_SEARCH_DEPTH detail and indexes lacked full traceability vs REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH;
+      IMPL-TREEGREP_MAXIMUM/MINIMUM_SEARCH_DEPTH lacked S11 Phase H fields and s12_phase_i metadata; s11_phase_h_test guard lists omitted the two IMPL tokens;
+      README mentioned depth only in passing.
+    desired_behavior: |
+      REQ-MIN detail + requirements index traceability parity with REQ-MAX; ARCH-MIN detail and architecture index parity with ARCH-MAX; IMPL YAML with testability, S11 boundary line,
+      s11_phase_h, traceability.tests, code_locations, s12_phase_i, s13_tied_code_test_sync; Git max_depth:0 nested deleted path regression; composition min/max kwargs forward;
+      full suite + tied_validate_consistency; README depth subsection; CHANGELOG [Unreleased].
+    unchanged_behavior: |
+      Depth metric definition (segment count from expanded root); no auto-swap of reversed bounds; tied/methodology/** read-only ([PROC-TIED_METHODOLOGY_READONLY]); bin/treegrep help-only.
+    non_goals: |
+      New CLI depth flags; changing extension/hidden ordering relative to depth beyond documented IMPL composition.
+    success_criteria: |
+      Full Minitest green; ruby -c clean; tied_validate_consistency ok true (include_pseudocode); README/CHANGELOG updated; CITDP YAML under docs/citdp/ and yq-validated; optional stdd mirror.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRoot
+        path: lib/treegrep/search_root.rb
+        tied_tokens:
+          - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+          - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+        change_note: |
+          Block comment ordering/token alignment with IMPL pseudo-code (normalized_min_depth!, normalized_max_depth!, validate_search_depth_range!, traverse depth skip,
+          each_commit_scope_path_missing_from_worktree); no behavioral change required for core gates in this thread.
+      - module: Minitest
+        path: test/treegrep/search_root_max_depth_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+        change_note: |
+          test_each_commit_scope_missing_worktree_max_depth_zero_excludes_nested_deleted_path_*; other max/min/range cases.
+      - module: Minitest
+        path: test/treegrep/search_root_min_depth_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+        change_note: Unit min_depth behavior and validated traverse forward.
+      - module: Minitest composition
+        path: test/treegrep/search_run_search_root_composition_test.rb
+        tied_tokens:
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+          - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+          - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+        change_note: test_validated_traverse_forwards_min_max_depth_kwargs_*.
+      - module: Phase H guard
+        path: test/treegrep/s11_phase_h_test.rb
+        tied_tokens:
+          - REQ-MODULE_VALIDATION
+        change_note: IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH and IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH added to guard token lists and header comments.
+      - module: TIED project YAML
+        path: tied/
+        tied_tokens:
+          - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+          - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+          - ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH
+          - ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH
+          - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+          - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+        change_note: |
+          Detail/index/semantic-tokens updates; S13 REQ-MIN + ARCH-MIN sync; IMPL S11/S12/S13 sections.
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: Depth bounds section; Running tests lines; Unreleased changelog bullets.
+    module_boundaries:
+      this_change: SearchRoot depth slice + tests + TIED project YAML + root docs + Phase H guard.
+      does_not_touch: tied/methodology/**; matchers; bin/treegrep search execution.
+    coupling_assessment: |
+      MIN and MAX IMPL share file_depth_from_search_root, validate_search_depth_range!, and Git supplemental iterator; composition binding goes through IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH validated traverse.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_EDIT_LOOP
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+    risks:
+      - id: RISK-S07-CITDP-DEPTH-001
+        summary: |
+          yq -i -P with multiple file paths in one invocation merges YAML documents and corrupts a TIED detail file.
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - PROC-YAML_EDIT_LOOP
+        mitigation: |
+          One path per yq -i -P invocation; restore from git if corrupted.
+      - id: RISK-S07-CITDP-DEPTH-002
+        summary: |
+          Confusion between worktree Find.walk depth and Git supplemental paths — inconsistent depth if metric diverged.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+          - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+        mitigation: |
+          Single file_depth_from_search_root for both; regression test for max_depth 0 on missing-worktree paths.
+      - id: RISK-S07-CITDP-DEPTH-003
+        summary: |
+          REQ-MIN traceability drift vs REQ-MAX breaks consistency validation or onboarding.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+        mitigation: |
+          S13 MCP yaml_detail_update + index + semantic-tokens cross_references; tied_validate_consistency.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-23"
+      step_completed: S15
+      note: |
+        S15 persistence for min/max depth REQ slice; primary storage treegrep/docs/citdp; mirror stdd/docs/citdp when that tree exists.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      Unit — search_root_min_depth_test.rb, search_root_max_depth_test.rb (including Git fixture); composition — search_run_search_root_composition_test.rb min/max kwargs;
+      Phase H — s11_phase_h_test.rb IMPL YAML fields for MAX/MIN IMPLs; full regression suite.
+    impl_block_testability:
+      - block: normalized_min_depth! / normalized_max_depth! / validate_search_depth_range!
+        testability: unit
+      - block: traverse_for_search depth skip
+        testability: integration
+      - block: each_commit_scope_path_missing_from_worktree depth gates
+        testability: integration
+      - block: VALIDATED_TRAVERSE_THIN_WRAPPER min_depth max_depth forward
+        testability: integration
+    e2e_only_blocks: []
+    e2e_only_note: |
+      No UI E2E; s11_phase_h documents e2e_only false with named platform constraint N/A.
+    regression_suite:
+      command: |
+        ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      note: |
+        370 runs, 1360 assertions, 0 failures, 9 skips at S12 closure in this thread.
+  tdd_sequence_planned:
+    description: |
+      S09 unit tests for new regressions; S10 composition for validated traverse kwargs; S11 Phase H IMPL YAML + guard test; S12 validation; S13 TIED sync; S14 docs; S15 CITDP.
+    steps:
+      - order: 1
+        maps_to_checklist: S09.RED
+        content: Failing or new unit test (Git max_depth 0 missing-worktree path) and characterization of existing depth tests.
+      - order: 2
+        maps_to_checklist: S09.GREEN
+        content: Minimum production change to satisfy RED; mostly characterization when behavior already correct.
+      - order: 3
+        maps_to_checklist: S10
+        content: Composition test spy/assert min_depth and max_depth forwarded through traverse_for_search_after_validating_queries.
+      - order: 4
+        maps_to_checklist: S11
+        content: IMPL YAML Phase H fields; s11_phase_h_test token list extension; S11 E2E boundary lines in essence_pseudocode.
+      - order: 5
+        maps_to_checklist: S12–S16
+        content: Full suite, lint, tied_validate_consistency; S13 index/detail sync; S14 README/CHANGELOG; S15 CITDP; S16 if applicable.
+  tdd_sequence_executed:
+    checklist_steps: S09–S11
+    s09_unit: |
+      search_root_max_depth_test.rb — Git commit-scope missing worktree with max_depth 0 excludes nested deleted path; existing max/min/range tests verified.
+    s10_composition: |
+      search_run_search_root_composition_test.rb — test_validated_traverse_forwards_min_max_depth_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.
+    s11_e2e: |
+      Phase H decision only — s11_phase_h_test.rb extended for IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH and IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH; no browser harness.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      370 runs, 1360 assertions, 0 failures, 0 errors, 9 skips.
+    lint: |
+      ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep; yq -i -P once per changed TIED YAML path and once per CITDP file (single path per invocation).
+    token_validation:
+      tools:
+        - yaml_index_validate (MCP tied-yaml)
+        - tied_validate_consistency (MCP tied-yaml, include_pseudocode true)
+      result: ok true
+    external_documentation: |
+      README — Depth bounds (min_depth / max_depth); Running tests includes min/max depth test files; CHANGELOG [Unreleased] Added/Changed.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-23"
+    readme: |
+      New subsection Depth bounds (min_depth / max_depth); test file examples for search_root_min_depth_test and search_root_max_depth_test.
+    changelog: |
+      Unreleased Added for tests, TIED, s11 guard, README/CHANGELOG; Changed for README depth section.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-23"
+    summary: |
+      REQ-TREEGREP_MINIMUM_SEARCH_DEPTH and ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH detail + requirements/architecture/semantic-tokens indexes aligned with tests and SearchRoot;
+      IMPL MAX/MIN metadata and s13_tied_code_test_sync refreshed; TIED_BASE_PATH treegrep/tied via MCP.
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        Checklist template paths referenced /Users/fareed/Documents/dev/chatgpt/stdd/tied/; all tied-yaml MCP mutations used /Users/fareed/Documents/dev/ruby/treegrep/tied (TIED_BASE_PATH).
+      - |
+        Multi-file yq -i -P merged two IMPL detail documents into IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH.yaml — repaired by removing the spurious second document and re-running yq on one path only.
+      - |
+        No production logic LEAP: implementation already matched REQ/ARCH/IMPL intent; work centered on tests, TIED parity, and documentation.
+    tied_stack_updates_required: []
+    record_status: |
+      CITDP persisted for TREEGREP_MIN_MAX_SEARCH_DEPTH at docs/citdp/CITDP-TREEGREP_MIN_MAX_SEARCH_DEPTH.yaml; SUB-YAML passed; optional mirror under stdd/docs/citdp when present.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_MIN_MAX_SEARCH_DEPTH.yaml
+    storage_path_checklist_mirror: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_MIN_MAX_SEARCH_DEPTH.yaml
+    policy_note: |
+      tied/docs/citdp-policy.md not vendored in this repo; CITDP lives outside tied/ and is not tied-yaml MCP index data.
+    sub_yaml: |
+      CALL SUB-YAML — yq -i -P <absolute CITDP path> one invocation per file (primary then mirror).

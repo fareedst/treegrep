@@ -1012,10 +1012,12 @@ module Treegrep
       nil
     end
 
+    # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
+    # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
     # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]
     # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH]
     # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]
-    # How: After filesystem walk, for :specific_commit / :commit_range when include_deleted or include_renamed is true, yield absolute paths for repo-relative names in the commit set that are not regular files on disk (e.g. deleted or rename source at tip) so path-based matching can run; reuse depth/extension/hidden gates; skip when time bounds are active (no working-tree mtime for missing paths). DEBUG: Present files are only emitted from the walk, not duplicated here.
+    # How: After filesystem walk, for :specific_commit / :commit_range when include_deleted or include_renamed is true, yield absolute paths for repo-relative names in the commit set that are not regular files on disk (e.g. deleted or rename source at tip) so path-based matching can run; reuse depth/extension/hidden gates (file_depth_from_search_root + min/max gates per depth IMPLs); skip when time bounds are active (no working-tree mtime for missing paths). DEBUG: Present files are only emitted from the walk, not duplicated here.
     def each_commit_scope_path_missing_from_worktree(commit_paths_set, git_toplevel, root, emit_missing_worktree_paths,
                                                      follow_symlinks, min_depth_gate, max_depth_gate,
                                                      include_ext_suffixes, exclude_ext_suffixes,

@@ -10,3 +10,34 @@ ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH:
   constraints:
     - Depth is computed from the expanded real search root path
     - Applies only to regular files yielded to the callback, not to directory pruning rules
+  decision: Optional min_depth is enforced in Treegrep::SearchRoot traversal using the same relative-path segment depth as max_depth from the expanded root; invalid min_depth raises before Find; shared file_depth_from_search_root and validate_search_depth_range! with max_depth; Git supplemental paths reuse min/max gates.
+  implementation_approach:
+    summary: Keep min_gate computation, shared depth metric, and range validation with max_depth in SearchRoot before Find and on Git supplemental iteration.
+    details:
+      - normalized_min_depth! pairs with normalized_max_depth! and validate_search_depth_range!
+      - file_depth_from_search_root canonicalizes relative path then counts segments
+      - each_commit_scope_path_missing_from_worktree applies the same min/max gates when set
+  traceability:
+    requirements:
+      - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+    implementation:
+      - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+    tests:
+      - SearchRootMinDepthTest
+      - test/treegrep/search_root_min_depth_test.rb
+      - test/treegrep/search_root_max_depth_test.rb
+    code_annotations:
+      - ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH
+      - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+      - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+  related_decisions:
+    see_also:
+      - ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+  metadata:
+    last_updated:
+      date: "2026-03-23T12:00:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] ARCH detail parity with MAX; TIED sync to code/tests

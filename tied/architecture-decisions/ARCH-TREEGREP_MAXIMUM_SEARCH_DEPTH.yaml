@@ -10,3 +10,34 @@ ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH:
   constraints:
     - Same depth metric as minimum depth from expanded real search root
     - Applies to regular files yielded to the callback
+  decision: Optional max_depth is enforced in Treegrep::SearchRoot traversal using the same relative-path segment depth as min_depth; validate normalized bounds before the walk; compute depth per candidate file and skip when deeper than max_depth.
+  implementation_approach:
+    summary: Keep the upper depth gate, range validation, and depth metric in SearchRoot alongside the minimum-depth gate and other path filters.
+    details:
+      - Expanded effective search root defines depth 0 for files directly under that root
+      - normalized_max_depth! and validate_search_depth_range! run before Find traversal
+      - Git-scope supplemental file iteration reuses the same depth gates when applicable
+  traceability:
+    requirements:
+      - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+    implementation:
+      - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+    tests:
+      - SearchRootMaxDepthTest
+      - test/treegrep/search_root_max_depth_test.rb
+    code_annotations:
+      - ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+  related_decisions:
+    depends_on:
+      - ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH
+    see_also:
+      - ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+  metadata:
+    last_updated:
+      date: "2026-03-22T14:00:00.000Z"
+      author: AI Agent
+      reason: '[PROC-AGENT_REQ_CHECKLIST] S05 ARCH detail completeness per detail-files-schema.md'

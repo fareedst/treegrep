@@ -1,6 +1,9 @@
 IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH:
   name: Maximum search depth (implementation)
   status: Active
+  testability: integration
+  test_coverage_note: |
+    test/treegrep/search_root_max_depth_test.rb; S10 search_run_search_root_composition_test.rb (VALIDATED_TRAVERSE_THIN_WRAPPER forwards min_depth/max_depth); Phase H test/treegrep/s11_phase_h_test.rb.
   cross_references:
     requirements:
       - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
@@ -15,6 +18,14 @@ IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH:
   essence_pseudocode: |
     # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
     # Optional max_depth caps file depth; invalid max_depth or min>max range fails before Find; composes with [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] and [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT].
+    # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH] How: S11 E2E boundary: none (no native GUI, window server, or OS dialog); depth gates, Git supplemental depth, and validated-traverse forwarding are library Ruby invocable from Minitest; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
+    #
+    # COMPOSITION / ORDERING (cross-IMPL)
+    # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
+    # Depends on [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] for min_gate, file_depth_from_search_root, and shared InvalidSearchDepthRangeError story; depends on [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] / [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] / [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] after depth. Pre: min_gate and max_gate normalized and validate_search_depth_range! before Find.walk or Git supplemental iterator. Shared data: expanded_search_root, min_depth_gate, max_depth_gate, per-file depth. Order per candidate: depth skip (min then max) then extension basename gates then hidden segment gate then time/exclude-dir (other IMPLs). Post: block receives only paths that passed all composed gates.
+    #
+    # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
+    # CONTRACT (how): INPUT max_depth (nil | Integer); OUTPUT max_gate (nil or non-negative Integer). file_depth_from_search_root defined under [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH].
     #
     # class InvalidMaxDepthError < StandardError
     #   # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
@@ -27,16 +38,112 @@ IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH:
     #
     # function normalized_max_depth!(max_depth)
     #   # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
-    #   # nil -> nil; Integer >= 0 -> max_depth; else InvalidMaxDepthError.
+    #   # INPUT max_depth; OUTPUT nil or non-negative Integer; nil -> nil; Integer >= 0 -> value; else raise InvalidMaxDepthError.
     #
     # function validate_search_depth_range!(min_gate, max_gate)
     #   # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
     #   # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
-    #   # If both non-nil and min_gate > max_gate raise InvalidSearchDepthRangeError.
+    #   # INPUT min_gate, max_gate; IF both non-nil AND min_gate > max_gate THEN raise InvalidSearchDepthRangeError.
     #
-    # procedure traverse_for_search(..., max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, ...)
+    # procedure traverse_for_search(..., min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, ...)
     #   # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
     #   # [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS]
     #   # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
     #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
-    #   # max_gate = normalized_max_depth!(max_depth); validate_search_depth_range!(min_gate, max_gate); on file, depth = file_depth_from_search_root; skip if max_gate && depth > max_gate; extension and hidden gates per companion IMPLs.
+    #   # max_gate = normalized_max_depth!(max_depth); min_gate from companion IMPL; validate_search_depth_range!(min_gate, max_gate); FOR each regular file from walk: depth = file_depth_from_search_root (see [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH]); IF max_gate AND depth > max_gate THEN skip; ELSE extension and hidden gates per companion IMPLs.
+    #
+    # procedure each_commit_scope_path_missing_from_worktree(..., min_depth_gate, max_depth_gate, ...)
+    #   # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
+    #   # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
+    #   # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]
+    #   # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH]
+    #   # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]
+    #   # After main walk, Git commit-set paths missing from worktree: IF min_depth_gate OR max_depth_gate THEN depth = file_depth_from_search_root(abs, root); skip if too shallow or too deep; THEN extension/hidden gates; IF time bounds active THEN skip (no working-tree mtime for missing paths).
+  s11_phase_h:
+    process_tokens:
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-AGENT_REQ_CHECKLIST
+    ui_only_behavior_identified: false
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; max_depth traversal and composition bindings are library Ruby invocable from Minitest without UI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    composition_authoritative_for_bindings: true
+    composition_tests:
+      - test/treegrep/search_root_max_depth_test.rb
+      - test/treegrep/search_run_search_root_composition_test.rb
+    phase_h_tests:
+      - test/treegrep/s11_phase_h_test.rb
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH
+    requirements:
+      - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+    tests:
+      - test_max_depth_one_excludes_depth_two_file_REQ_TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - test_negative_max_depth_raises_invalid_value_REQ_TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - test_min_depth_greater_than_max_depth_raises_invalid_range_REQ_TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - test_non_integer_max_depth_raises_REQ_TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - test_traverse_after_validate_forwards_max_depth_REQ_TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - test_max_depth_zero_only_root_files_REQ_TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - test_min_and_max_equal_single_depth_slice_REQ_TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - test_each_commit_scope_missing_worktree_max_depth_zero_excludes_nested_deleted_path_REQ_TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - test_validated_traverse_forwards_min_max_depth_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    code_annotations:
+      - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+  code_locations:
+    files:
+      - path: lib/treegrep/search_root.rb
+        description: normalized_max_depth!, validate_search_depth_range!, traverse_for_search depth gate, each_commit_scope_path_missing_from_worktree depth gate; traverse_for_search_after_validating_queries kwarg forward ([PROC-IMPL_CODE_TEST_SYNC] S10/S12).
+    functions:
+      - name: normalized_max_depth!
+        file: lib/treegrep/search_root.rb
+        description: max_depth nil or non-negative Integer; else InvalidMaxDepthError
+      - name: validate_search_depth_range!
+        file: lib/treegrep/search_root.rb
+        description: min_gate > max_gate → InvalidSearchDepthRangeError (shared with MIN IMPL)
+      - name: traverse_for_search
+        file: lib/treegrep/search_root.rb
+        description: Regular-file branch — max_depth skip after min_depth; composed with extension/hidden IMPLs
+      - name: each_commit_scope_path_missing_from_worktree
+        file: lib/treegrep/search_root.rb
+        description: Git supplemental paths — depth gates before extension/hidden; time skip when bounds active
+  metadata:
+    last_updated:
+      date: "2026-03-23T12:00:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync — REQ/ARCH/index parity verified; lib/treegrep/search_root.rb block comments match essence_pseudocode; SUB-YAML + tied_validate_consistency
+  s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    full_test_suite:
+      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      runs: 370
+      assertions: 1360
+      failures: 0
+    lint:
+      ruby: ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep — Syntax OK; no project .rubocop.yml
+    token_validation:
+      tied_validate_consistency: ok true (S12)
+      yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
+    three_way_alignment:
+      impl_token: IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+      verdict: depth gates + Git supplemental path align IMPL essence_pseudocode, lib/treegrep/search_root.rb block comments, search_root_max_depth_test.rb + composition min/max forward
+      e2e_only_blocks: none; s11_phase_h.e2e_only false with e2e_only_reason (N/A — no GUI harness)
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      treegrep_search_root: Unit — search_root_max_depth_test.rb (tmpdir, max_depth 0 Git deleted path, range errors)
+      composition: search_run_search_root_composition_test.rb — validated traverse forwards min_depth/max_depth (S10 with IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH)
+  s13_tied_code_test_sync:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-LEAP
+      - PROC-TIED_DEV_CYCLE
+    tied_verify:
+      req: REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+      impl: IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+      note: S13 complete — indexes + REQ/ARCH detail aligned with tests and SearchRoot; no LEAP delta
+    block_comments_in_code: lib/treegrep/search_root.rb — normalized_max_depth!, validate_search_depth_range!, traverse_for_search depth skip, each_commit_scope_path_missing_from_worktree depth gate ([IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] shared range error)
+    consistency: tied_validate_consistency ok true after S13 ([PROC-TIED_DEV_CYCLE] steps 8-9)

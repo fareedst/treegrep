@@ -29,3 +29,19 @@ REQ-TREEGREP_MINIMUM_SEARCH_DEPTH:
       - REQ-TREEGREP_FILENAME_TEXT_MATCH
       - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
       - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH
+    implementation:
+      - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+    tests:
+      - SearchRootMinDepthTest
+      - test/treegrep/search_root_min_depth_test.rb
+      - test/treegrep/search_root_max_depth_test.rb
+    code_annotations:
+      - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+  metadata:
+    last_updated:
+      date: "2026-03-23T12:00:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] REQ detail traceability parity with MAX; sync to tests and SearchRoot
