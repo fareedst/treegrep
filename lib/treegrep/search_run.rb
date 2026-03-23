@@ -585,7 +585,7 @@ module Treegrep
     end
 
     # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
-    # How: JSON.generate on build_json_search_document — valid JSON including zero matches ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
+    # How: FORMAT_JSON_SEARCH_OUTPUT — JSON.generate on build_json_search_document; OUTPUT UTF-8 JSON String (valid JSON, including zero matches) ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
     def format_json_search_output(effective_root, filename_query, content_query, **kwargs)
       JSON.generate(build_json_search_document(effective_root, filename_query, content_query, **kwargs))
     end

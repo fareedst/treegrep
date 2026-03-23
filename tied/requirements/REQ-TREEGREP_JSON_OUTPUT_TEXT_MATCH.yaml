@@ -6,6 +6,7 @@ REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
   description: When output_mode is :json (validated via validate_output_mode! alongside :text and :yaml), the serialized output is valid JSON. The document includes a search_summary with the effective search root path and a matches array. Each match entry includes a kind field (filename or content) and path; content matches also include line_number and line. Zero matches yield an empty matches array while the document remains valid JSON. Match lists are produced by search_matches_for_structured_output, shared with YAML output. Schema version negotiation is out of scope.
   boundary_conditions:
     - Zero matches still produce parseable JSON with matches []
+    - Multiple content hits in the same file appear as separate match entries
   out_of_scope:
     - Schema version negotiation
     - Streaming JSON
@@ -20,7 +21,7 @@ REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
     then: the output is valid JSON containing one match entry and the effective root path
   validation_criteria:
     - method: Automated test
-      coverage: json_output_search_test.rb; SearchRun.format_json_search_output; SearchRun.build_json_search_document; SearchRun.search_matches_for_structured_output; validate_output_mode!
+      coverage: test/treegrep/json_output_search_test.rb; SearchRun.format_json_search_output; SearchRun.build_json_search_document; SearchRun.search_matches_for_structured_output; validate_output_mode!
   traceability:
     architecture:
       - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
@@ -29,9 +30,13 @@ REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
     tests:
       - test_json_filename_match_includes_root_and_one_match_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
       - test_json_zero_matches_valid_document_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - test_json_multiple_content_hits_same_file_each_entry_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
       - test_json_content_match_includes_line_fields_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
       - test_validate_output_mode_json_and_text_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
       - test_validate_output_mode_invalid_raises_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - test_FORMAT_JSON_SEARCH_OUTPUT_utf8_json_string_preserves_unicode_path_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - test_composition_validate_output_mode_nil_and_text_align_session_summary_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - test_composition_json_and_yaml_share_match_records_for_same_inputs_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
     code_annotations:
       - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
       - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
@@ -52,6 +57,148 @@ REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-22T00:00:00.000Z"
+      date: "2026-03-23T12:00:00.000Z"
       author: AI Agent
-      reason: '[61] JSON output mode'
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] — TIED synced to final SearchRun + tests; validation_criteria paths accurate ([PROC-TIED_DEV_CYCLE] 8-9)
+  risk_analysis:
+    - id: RISK-S07-014
+      summary: Shared structured pipeline (search_matches_for_structured_output, collectors) with YAML output — refactor or bug in one formatter diverges match shape or ordering from the other.
+      severity: high
+      likelihood: medium
+      tied_token_references:
+        - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      mitigation: Keep IMPL essence_pseudocode cross-refs explicit; unit tests for JSON and YAML on same fixture (multi-hit, zero hits); LEAP if SearchRun helpers change.
+    - id: RISK-S07-015
+      summary: Path or line text contains characters that break JSON encoding or surprise consumers (Unicode, control chars, very long lines).
+      severity: medium
+      likelihood: medium
+      tied_token_references:
+        - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      mitigation: Rely on Ruby JSON.generate / Hash#to_json for escaping; add tests with non-ASCII and edge strings if gaps appear; document boundary in REQ out_of_scope for schema versioning.
+    - id: RISK-S07-016
+      summary: Very large matches arrays — building the full document in memory can slow or exhaust memory (streaming JSON is out of scope).
+      severity: medium
+      likelihood: low
+      tied_token_references:
+        - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      mitigation: Document non-goal streaming; advise max_results / scope limits; monitor CLI usage patterns.
+    - id: RISK-S07-017
+      summary: validate_output_mode! or format_json_search_output not invoked on the intended path — wrong mode or unvalidated mode reaches serialization.
+      severity: medium
+      likelihood: low
+      tied_token_references:
+        - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      mitigation: Composition or unit tests assert validate_output_mode! for :json; code review for new SearchRun call sites; traceability.tests aligned to Minitest names.
+    - id: RISK-S07-018
+      summary: Removal or weakening of json_output_search tests — regression in structured contract without CI failure.
+      severity: medium
+      likelihood: low
+      tied_token_references:
+        - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      mitigation: Keep REQ traceability.tests current; full ruby suite in CI; verification-gated tied_verify after test changes ([PROC-TIED_VERIFICATION_GATED]).
+  s08_test_planning:
+    process_token: '[PROC-AGENT_REQ_CHECKLIST]'
+    step: S08
+    primary_impl_detail: implementation-decisions/IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH.yaml
+    related_impl_detail: implementation-decisions/IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH.yaml
+    e2e_only_blocks: []
+    e2e_only_note: No IMPL procedure requires UI invocation; output is asserted via SearchRun APIs and temp-dir fixtures ([PROC-TEST_STRATEGY]).
+    impl_block_testability:
+      - block_ref: VALIDATE_OUTPUT_MODE
+        classification: unit
+        rationale: Symbol normalization and InvalidOutputModeError; no filesystem.
+      - block_ref: SEARCH_MATCHES_FOR_STRUCTURED_OUTPUT
+        classification: integration
+        rationale: Branches to collectors that call SearchRoot traverse and matchers.
+      - block_ref: COLLECT_CONTENT_MATCH_HIT_RECORDS
+        classification: integration
+        rationale: EACH_MATCHING_PATH + CONTENT_HITS; sort and path transforms.
+      - block_ref: COLLECT_FILENAME_ONLY_MATCH_RECORDS
+        classification: integration
+        rationale: Filename-only traverse and UNIQ dedupe.
+      - block_ref: BUILD_JSON_SEARCH_DOCUMENT
+        classification: integration
+        rationale: Document shape tested with real SEARCH_MATCHES results in suite.
+      - block_ref: FORMAT_JSON_SEARCH_OUTPUT
+        classification: integration
+        rationale: JSON.generate over full document; exercised with real data in tests.
+    test_matrix:
+      - test_name: test_validate_output_mode_invalid_raises_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        impl_block_ref: VALIDATE_OUTPUT_MODE
+        req_token: REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] — invalid output_mode raises InvalidOutputModeError'
+        testability: unit
+      - test_name: test_validate_output_mode_json_and_text_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        impl_block_ref: VALIDATE_OUTPUT_MODE
+        req_token: REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] — :json and :text (and nil) normalize per pseudo-code'
+        testability: unit
+      - test_name: test_json_filename_match_includes_root_and_one_match_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        impl_block_ref: SEARCH_MATCHES_FOR_STRUCTURED_OUTPUT; COLLECT_FILENAME_ONLY_MATCH_RECORDS; BUILD_JSON_SEARCH_DOCUMENT; FORMAT_JSON_SEARCH_OUTPUT
+        req_token: REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] — filename-only branch; effective_search_root + one filename kind entry'
+        testability: integration
+      - test_name: test_json_zero_matches_valid_document_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        impl_block_ref: SEARCH_MATCHES_FOR_STRUCTURED_OUTPUT; BUILD_JSON_SEARCH_DOCUMENT; FORMAT_JSON_SEARCH_OUTPUT
+        req_token: REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] — empty matches array; valid JSON'
+        testability: integration
+      - test_name: test_json_multiple_content_hits_same_file_each_entry_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        impl_block_ref: COLLECT_CONTENT_MATCH_HIT_RECORDS; BUILD_JSON_SEARCH_DOCUMENT; FORMAT_JSON_SEARCH_OUTPUT
+        req_token: REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] — multiple content rows same file'
+        testability: integration
+      - test_name: test_json_content_match_includes_line_fields_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        impl_block_ref: COLLECT_CONTENT_MATCH_HIT_RECORDS; BUILD_JSON_SEARCH_DOCUMENT; FORMAT_JSON_SEARCH_OUTPUT
+        req_token: REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] — content kind includes line_number and line'
+        testability: integration
+      - test_name: test_FORMAT_JSON_SEARCH_OUTPUT_utf8_json_string_preserves_unicode_path_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        impl_block_ref: FORMAT_JSON_SEARCH_OUTPUT
+        req_token: REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] — UTF-8 JSON string; Unicode path in match path'
+        testability: integration
+    tdd_sequence:
+      - order: 1
+        phase: Unit tests first
+        detail: RED tests for VALIDATE_OUTPUT_MODE (validate_output_mode!) and integration tests for JSON document via format_json_search_output with temp dirs ([PROC-TIED_DEV_CYCLE]).
+      - order: 2
+        phase: Unit code via TDD
+        detail: 'GREEN: SearchRun module_functions per IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH essence_pseudocode.'
+      - order: 3
+        phase: Composition tests first
+        detail: Existing tests bind validate_output_mode! to accepted modes and format_* to BUILD_* + shared SEARCH_MATCHES; cross-IMPL parity with YAML suite for shared collectors.
+      - order: 4
+        phase: Composition code via TDD
+        detail: No additional composition layer required for this REQ beyond SearchRun public API; CLI out of scope.
+      - order: 5
+        phase: E2E
+        detail: Not required for structured JSON — no platform constraint blocking programmatic assertion ([PROC-TEST_STRATEGY]).
+      - order: 6
+        phase: Validate and sync
+        detail: ruby test suite; tied_validate_consistency; tied_verify when applicable; yq on TIED YAML ([PROC-YAML_EDIT_LOOP]).
+    module_boundaries_req_module_validation:
+      requirement_token: REQ-MODULE_VALIDATION
+      module: Treegrep::SearchRun — JSON structured output helpers
+      inward_boundaries:
+        - SearchRoot / EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES — [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+        - CONTENT_HITS / content scan — [IMPL-TREEGREP_CONTENT_TEXT_MATCH] chain
+        - Sort and path display — sort IMPLs, [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
+      outward_boundaries:
+        - Consumers parse JSON string; no CLI contract in this REQ
+      validation_criteria:
+        - json_output_search_test.rb covers unit (validate) and integration (format) paths
+        - 'Module validated before integration: SearchRun helpers tested with real filesystem under tmp'
+        - Shared SEARCH_MATCHES pipeline aligned with IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH via parallel tests
+    summary: S08 [PROC-AGENT_REQ_CHECKLIST] — JSON output test matrix, all blocks unit or integration, e2e_only none; TDD order recorded for regression and future changes. S09.SYNC — matrix row for FORMAT_JSON UTF-8 / Unicode path test.

@@ -6,6 +6,7 @@ REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH:
   description: 'When output_mode is :yaml (validate_output_mode!), serialized output is valid YAML. The document includes search_summary (effective_search_root and applied_filters listing filename_query, content_query, and match_logic) and a matches array with the same shape as JSON structured output (kind filename or content; content rows include path, line_number, line). Zero matches yield matches: []. Key ordering in the serialized stream is not guaranteed beyond what tests assert. Schema version negotiation is out of scope.'
   boundary_conditions:
     - Zero matches still produce parseable YAML with an empty matches sequence
+    - Multiple content hits in the same file appear as separate match entries
   out_of_scope:
     - Guaranteed key ordering in YAML stream
     - CLI wiring
@@ -18,16 +19,18 @@ REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH:
     then: the output is valid YAML containing the match and the applied filters
   validation_criteria:
     - method: Automated test
-      coverage: yaml_output_search_test.rb; SearchRun.format_yaml_search_output; build_yaml_search_document; validate_output_mode!
+      coverage: test/treegrep/yaml_output_search_test.rb; SearchRun.format_yaml_search_output; build_yaml_search_document; validate_output_mode!
   traceability:
     architecture:
       - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
     implementation:
       - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
     tests:
+      - test_yaml_multiple_content_hits_same_file_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
       - test_yaml_content_match_includes_filters_and_hit_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
       - test_yaml_zero_matches_valid_document_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
       - test_validate_output_mode_yaml_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - test_composition_json_and_yaml_share_match_records_for_same_inputs_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
     code_annotations:
       - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
       - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
@@ -48,6 +51,122 @@ REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH:
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-22T00:00:00.000Z"
+      date: "2026-03-23T12:00:00.000Z"
       author: AI Agent
-      reason: '[62] YAML output mode'
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] — TIED synced to final SearchRun + tests ([PROC-TIED_DEV_CYCLE] 8-9)
+  risk_analysis:
+    - id: RISK-S07-019
+      summary: Psych / YAML.dump behavior or Ruby version changes alter serialization (anchors, quoting, scalar folding) — consumers relying on exact stream shape may break.
+      severity: medium
+      likelihood: low
+      tied_token_references:
+        - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      mitigation: Tests use YAML.safe_load on round-trip and assert semantic fields (search_summary, matches); REQ already scopes out guaranteed key ordering; pin Ruby in CI; add regression test if library upgrade changes output.
+    - id: RISK-S07-020
+      summary: applied_filters in YAML document diverges from actual filename_query, content_query, or match_logic on the run — misleading automation or debugging.
+      severity: medium
+      likelihood: low
+      tied_token_references:
+        - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      mitigation: build_yaml_search_document builds applied_filters from the same SearchRun state as tests assert; extend tests when new filter dimensions appear.
+    - id: RISK-S07-021
+      summary: Same shared structured pipeline as JSON — duplicate of cross-format drift risk for YAML-specific call path (format_yaml_search_output, build_yaml_search_document).
+      severity: high
+      likelihood: medium
+      tied_token_references:
+        - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      mitigation: Reuse search_matches_for_structured_output; parallel YAML/JSON tests; LEAP on SearchRun changes.
+    - id: RISK-S07-022
+      summary: Very large matches sequences — memory and time (streaming YAML out of scope).
+      severity: medium
+      likelihood: low
+      tied_token_references:
+        - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      mitigation: 'Same as JSON: document limits; max_results; scope narrowing.'
+    - id: RISK-S07-023
+      summary: Verification-gated REQ/IMPL status drift if tied_verify skipped after test edits.
+      severity: low
+      likelihood: low
+      tied_token_references:
+        - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      mitigation: S13 tied_verify after passing suite; consistency validate before merge.
+  s08_test_planning:
+    process_token: '[PROC-AGENT_REQ_CHECKLIST]'
+    step: S08
+    primary_impl_detail: implementation-decisions/IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH.yaml
+    shared_impl_detail: implementation-decisions/IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH.yaml
+    e2e_only_blocks: []
+    e2e_only_note: No IMPL procedure requires UI; YAML asserted via SearchRun and YAML.safe_load ([PROC-TEST_STRATEGY]).
+    impl_block_testability:
+      - block_ref: SEARCH_MATCHES_FOR_STRUCTURED_OUTPUT
+        classification: integration
+        rationale: Ruby body lives on JSON IMPL; shared traverse and collectors ([IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
+      - block_ref: BUILD_YAML_SEARCH_DOCUMENT
+        classification: integration
+        rationale: applied_filters + matches; tested with real SEARCH_MATCHES output.
+      - block_ref: FORMAT_YAML_SEARCH_OUTPUT
+        classification: integration
+        rationale: YAML.dump round-trip under test.
+      - block_ref: VALIDATE_OUTPUT_MODE (:yaml branch)
+        classification: unit
+        rationale: Implemented in IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH VALIDATE_OUTPUT_MODE; :yaml covered by validate_output_mode! tests.
+    test_matrix:
+      - test_name: test_validate_output_mode_yaml_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        impl_block_ref: VALIDATE_OUTPUT_MODE
+        req_token: REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH] — :yaml accepted alongside :json'
+        testability: unit
+      - test_name: test_yaml_zero_matches_valid_document_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        impl_block_ref: BUILD_YAML_SEARCH_DOCUMENT; FORMAT_YAML_SEARCH_OUTPUT; SEARCH_MATCHES_FOR_STRUCTURED_OUTPUT
+        req_token: REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH] — empty matches; parseable YAML'
+        testability: integration
+      - test_name: test_yaml_content_match_includes_filters_and_hit_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        impl_block_ref: BUILD_YAML_SEARCH_DOCUMENT; FORMAT_YAML_SEARCH_OUTPUT
+        req_token: REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH] — search_summary.applied_filters + content hit'
+        testability: integration
+      - test_name: test_yaml_multiple_content_hits_same_file_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        impl_block_ref: COLLECT_CONTENT_MATCH_HIT_RECORDS; BUILD_YAML_SEARCH_DOCUMENT; FORMAT_YAML_SEARCH_OUTPUT
+        req_token: REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        token_comments: '[IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH] — multiple rows same file'
+        testability: integration
+    tdd_sequence:
+      - order: 1
+        phase: Unit tests first
+        detail: RED for :yaml mode and YAML document fields (applied_filters, matches) using temp dirs.
+      - order: 2
+        phase: Unit code via TDD
+        detail: 'GREEN: build_yaml_search_document and format_yaml_search_output per IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH.'
+      - order: 3
+        phase: Composition tests first
+        detail: Tests assert shared matches shape with JSON for same inputs; validate_output_mode! includes :yaml.
+      - order: 4
+        phase: Composition code via TDD
+        detail: No extra layer beyond SearchRun for this REQ; CLI out of scope.
+      - order: 5
+        phase: E2E
+        detail: Not required — programmatic YAML load suffices.
+      - order: 6
+        phase: Validate and sync
+        detail: Suite + tied_validate_consistency + tied_verify; yq on changed YAML.
+    module_boundaries_req_module_validation:
+      requirement_token: REQ-MODULE_VALIDATION
+      module: Treegrep::SearchRun — YAML structured output helpers
+      inward_boundaries:
+        - Shared SEARCH_MATCHES_FOR_STRUCTURED_OUTPUT / collectors — [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+        - Same SearchRoot and matcher stack as JSON REQ
+      outward_boundaries:
+        - YAML.safe_load consumers; stream shape not key-ordered per REQ
+      validation_criteria:
+        - yaml_output_search_test.rb integration coverage for filters and multi-hit
+        - Cross-format consistency with json_output_search_test.rb for shared match records
+    summary: S08 [PROC-AGENT_REQ_CHECKLIST] — YAML output test matrix; e2e_only none; TDD sequence for regression.

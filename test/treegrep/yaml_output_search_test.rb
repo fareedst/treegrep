@@ -10,6 +10,25 @@ require_relative "../../lib/treegrep/search_run"
 # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
 class YamlOutputSearchTest < Minitest::Test
   # [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]
+  # How: Boundary — multiple content hits in one file yield multiple match rows under matches.
+  def test_yaml_multiple_content_hits_same_file_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      f = File.join(tmpdir, "x.txt")
+      File.write(f, "hit\nno\nhit\n")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      raw = Treegrep::SearchRun.format_yaml_search_output(
+        effective, "", "hit",
+        content_match_options: { regex: false, smart_case: false },
+        match_logic: :and
+      )
+      doc = YAML.safe_load(raw)
+      assert_equal 2, doc["matches"].size
+      assert_equal [1, 3], doc["matches"].map { |m| m["line_number"] }
+    end
+  end
+
+  # [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]
   # How: Example 1 — one content match; YAML includes match and applied_filters (queries + match_logic).
   def test_yaml_content_match_includes_filters_and_hit_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|

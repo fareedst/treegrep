@@ -271,6 +271,17 @@ Composition tests assert that **`traverse_for_search_after_validating_queries`**
 
 See TIED **`REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT`**, **`REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH`**, and related **`ARCH-*` / `IMPL-*`** under `tied/`. Minitest **`search_root_symlink_traversal_test.rb`** contrasts default behavior with **`follow_symlinks: true`**.
 
+### Structured JSON and YAML search output
+
+`Treegrep::SearchRun` can serialize the current match list as **JSON** or **YAML** strings (library API only; wiring a CLI flag to these formatters is out of scope for the underlying REQs):
+
+- **`Treegrep::SearchRun.validate_output_mode!(output_mode)`** — **`nil`** or **`:text`** → **`:text`**; **`:json`** and **`:yaml`** accepted; any other value raises **`Treegrep::SearchRun::InvalidOutputModeError`** (message lists accepted modes).
+- **`Treegrep::SearchRun.search_matches_for_structured_output(effective_root, filename_query, content_query, **kwargs)`** — returns match **`Hash`** rows with string keys (content hits: **`path`**, **`line_number`**, **`line`**, **`kind`** **`"content"`**; filename-only: **`path`**, **`kind`** **`"filename"`**). Used by both structured formatters.
+- **`build_json_search_document` / `format_json_search_output`** — document **`search_summary`** (at least **`effective_search_root`**) and **`matches`**; **`format_json_search_output`** returns a UTF-8 JSON string via **`JSON.generate`** (valid JSON including zero matches).
+- **`build_yaml_search_document` / `format_yaml_search_output`** — same **`matches`** as JSON for the same inputs; **`search_summary`** also includes **`applied_filters`** (**`filename_query`**, **`content_query`**, **`match_logic`** strings). **`format_yaml_search_output`** uses **`YAML.dump`**.
+
+Session summary **`build_session_summary_content`** accepts **`output_mode:`** and records it under **`output_options`** so callers can keep summary metadata aligned with structured output (see composition tests). See TIED **`REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH`**, **`REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH`**, and related **`ARCH-*` / `IMPL-*`** under **`tied/`**.
+
 ## Running tests
 
 From the repository root (loads every file matching `test/treegrep/*_test.rb`, same entry point as the TIED “full suite” checks):
@@ -304,6 +315,9 @@ ruby -Ilib:test test/treegrep/git_modified_unstaged_scope_test.rb
 ruby -Ilib:test test/treegrep/git_staged_and_modified_scope_test.rb
 ruby -Ilib:test test/treegrep/git_specific_commit_scope_test.rb
 ruby -Ilib:test test/treegrep/git_commit_range_scope_test.rb
+ruby -Ilib:test test/treegrep/json_output_search_test.rb
+ruby -Ilib:test test/treegrep/json_yaml_output_composition_test.rb
+ruby -Ilib:test test/treegrep/yaml_output_search_test.rb
 ruby -Ilib:test test/treegrep/count_only_search_test.rb
 ruby -Ilib:test test/treegrep/max_results_search_test.rb
 ruby -Ilib:test test/treegrep/permission_warn_continue_test.rb

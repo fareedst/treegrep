@@ -86,6 +86,9 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
   # permission skipped-path → plain-text output ([REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] / IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH + FORMAT_TEXT_SEARCH_OUTPUT in IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH) — test_traverse_skipped_array_feeds_format_text_search_output_* in search_run_search_root_composition_test.rb (S10); composition suffices — no window server or GUI to drive;
   # Git history / snapshot ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]) — search_run_test.rb + search_run_search_root_composition_test.rb (S10 EACH_MATCHING_BINDING_HISTORY_TRANSPORT); no E2E harness;
   # session summary pipeline in session_summary_pipeline_composition_test.rb; bin/treegrep help via subprocess in concise_usage_help_test.rb.
+  # Structured JSON/YAML search output ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH] /
+  # IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH) — json_output_search_test.rb, yaml_output_search_test.rb (S09),
+  # json_yaml_output_composition_test.rb (S10); no window server or GUI — not e2e_only.
   # Include/exclude extension IMPLs ([REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]) —
   # search_root_include_extensions_test.rb, search_root_exclude_extensions_test.rb, S10 extension forwarding + pipeline path_filters.
   # Hidden paths ([REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_INCLUDE_HIDDEN_FILES] /
@@ -142,6 +145,8 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
       IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
       IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
     ].each do |token|
       path = File.join(impl_dir, "#{token}.yaml")
       body = File.read(path)
@@ -188,6 +193,8 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
       IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
       IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
     ]
     tokens.each do |token|
       path = File.join(impl_dir, "#{token}.yaml")

@@ -47,6 +47,7 @@ REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
       - test_pipeline_exclude_extensions_align_paths_and_summary_path_filters_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
       - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+      - test_composition_validate_output_mode_aligns_session_summary_output_mode_string_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
     code_annotations:
       - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
@@ -63,6 +64,6 @@ REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-24"
+      date: "2026-03-24T20:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] — traceability.tests include SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP TypeError unit test; S06.4 silent_skip boundaries retained ([PROC-TIED_DEV_CYCLE] [PROC-LEAP])
+      reason: S10 [PROC-AGENT_REQ_CHECKLIST] Phase G — composition test validate_output_mode ↔ session summary output_options ([PROC-IMPL_CODE_TEST_SYNC])

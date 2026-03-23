@@ -1551,7 +1551,7 @@ IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS:
 IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
   name: JSON search output (implementation)
   status: Active
-  testability: unit
+  testability: integration
   cross_references:
     - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
     - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
@@ -1577,9 +1577,9 @@ IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync — detail s13_tied_code_test_sync; composition test path corrected ([PROC-TIED_DEV_CYCLE])
 IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH:
   name: Maximum search depth (implementation)
   status: Active
@@ -1951,7 +1951,7 @@ IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH:
 IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH:
   name: YAML search output (implementation)
   status: Active
-  testability: unit
+  testability: integration
   cross_references:
     - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
     - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
@@ -1973,6 +1973,6 @@ IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync — detail s13_tied_code_test_sync ([PROC-TIED_DEV_CYCLE])

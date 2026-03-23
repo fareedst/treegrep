@@ -1784,18 +1784,22 @@ REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
     tests:
       - test_json_filename_match_includes_root_and_one_match_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
       - test_json_zero_matches_valid_document_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - test_json_multiple_content_hits_same_file_each_entry_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
       - test_json_content_match_includes_line_fields_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
       - test_validate_output_mode_json_and_text_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
       - test_validate_output_mode_invalid_raises_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - test_FORMAT_JSON_SEARCH_OUTPUT_utf8_json_string_preserves_unicode_path_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - test_composition_validate_output_mode_nil_and_text_align_session_summary_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - test_composition_json_and_yaml_share_match_records_for_same_inputs_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
     code_annotations:
       - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
       - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
       - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-23T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync ([PROC-TIED_DEV_CYCLE] 8-9)
 REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH:
   name: Maximum search depth from root
   category: Functional
@@ -2157,18 +2161,20 @@ REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH:
     implementation:
       - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
     tests:
+      - test_yaml_multiple_content_hits_same_file_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
       - test_yaml_content_match_includes_filters_and_hit_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
       - test_yaml_zero_matches_valid_document_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
       - test_validate_output_mode_yaml_REQ_TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - test_composition_json_and_yaml_share_match_records_for_same_inputs_REQ_TREEGREP_JSON_OUTPUT_TEXT_MATCH
     code_annotations:
       - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
       - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
       - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-23T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync ([PROC-TIED_DEV_CYCLE] 8-9)
 REQ-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY:
   name: Commit-based Git scope path and content eligibility (aggregate)
   category: Functional

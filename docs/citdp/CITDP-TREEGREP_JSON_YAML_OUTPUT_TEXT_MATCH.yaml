@@ -1,0 +1,276 @@
+# CITDP record — REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH + REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH (SearchRun structured output, tests, TIED S12–S15)
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_JSON_YAML_OUTPUT_TEXT_MATCH
+  title: |
+    Structured JSON and YAML search results via Treegrep::SearchRun: validate_output_mode! (:text/:json/:yaml), shared search_matches_for_structured_output,
+    JSON.generate and YAML.dump formatters, UTF-8 JSON contract, composition tests vs session summary output_mode, Phase H/S12/S13 TIED metadata,
+    README/CHANGELOG user-facing docs; indexes traceability.tests aligned with detail files.
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    primary_implementation:
+      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Implement and harden library-level JSON and YAML serialization of search match records: same match array for both formats where required; YAML adds
+      search_summary.applied_filters; validate modes with InvalidOutputModeError; cover unit/integration/composition/Phase H per IMPL essence_pseudocode and REQ satisfaction criteria.
+    current_behavior_at_session_start: |
+      REQ/ARCH/IMPL and SearchRun APIs for structured output existed in varying stages; tests and TIED metadata needed alignment (UTF-8 JSON path, composition vs session summary,
+      index traceability.tests parity with detail, incorrect composition test path string in IMPL implementation_approach).
+    desired_behavior: |
+      Full Minitest green; block comments on SearchRun match IMPL tokens; json_output_search_test + yaml_output_search_test + json_yaml_output_composition_test + s11_phase_h;
+      IMPL detail with s11_phase_h (e2e_only false), s12_phase_i, s13_tied_code_test_sync, traceability and code_locations; requirements.yaml index lists all tests from detail;
+      tied_validate_consistency ok true; README subsection for structured JSON/YAML; CHANGELOG Unreleased Documentation + Added.
+    unchanged_behavior: |
+      CLI remains out of scope for these REQs; tied/methodology/** read-only ([PROC-TIED_METHODOLOGY_READONLY]); shared collectors with text-output IMPLs unchanged in contract aside from documented alignment.
+    non_goals: |
+      Streaming JSON/YAML; schema versioning negotiation; bin/treegrep wiring for --json/--yaml in this slice.
+    success_criteria: |
+      ruby -I lib:test full suite 0 failures; tied_validate_consistency include_pseudocode true ok true; SUB-YAML on all changed TIED YAML; CITDP record under docs/citdp with yq -i -P.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRun
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+          - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        change_note: |
+          validate_output_mode!; search_matches_for_structured_output; collect_* for structured records; build_json_search_document / format_json_search_output;
+          build_yaml_search_document / format_yaml_search_output; module and method block comments with REQ/ARCH/IMPL tokens.
+      - module: Minitest
+        path: test/treegrep/json_output_search_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        change_note: Document shape, validate_output_mode!, UTF-8 JSON string with Unicode path in match.
+      - module: Minitest
+        path: test/treegrep/yaml_output_search_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        change_note: YAML.safe_load round-trip, applied_filters, multi-hit.
+      - module: Minitest composition
+        path: test/treegrep/json_yaml_output_composition_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+          - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        change_note: Session summary output_mode vs validate_output_mode!; identical matches array for JSON vs YAML formatters for same inputs.
+      - module: Phase H guard
+        path: test/treegrep/s11_phase_h_test.rb
+        tied_tokens:
+          - REQ-MODULE_VALIDATION
+        change_note: IMPL JSON/YAML output tokens on guard lists; testability integration; not e2e_only.
+      - module: TIED project YAML
+        path: tied/
+        tied_tokens:
+          - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+          - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+          - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+          - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        change_note: |
+          Detail + index sync; s08_block_testability; s11_phase_h; s12_phase_i; s13_tied_code_test_sync; traceability.tests; code_locations;
+          requirements.yaml traceability.tests lists matching detail (including composition + UTF-8 tests).
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: Structured JSON/YAML subsection; Running tests lines; Unreleased changelog bullets.
+    module_boundaries:
+      this_change: SearchRun structured formatters + focused tests + TIED project YAML + root README/CHANGELOG.
+      does_not_touch: tied/methodology/**; bin/treegrep beyond any pre-existing help text.
+    coupling_assessment: |
+      JSON and YAML share SEARCH_MATCHES_FOR_STRUCTURED_OUTPUT and collectors; session summary output_mode must stay consistent with validate_output_mode! per composition tests;
+      REQ indexes must stay aligned with REQ detail traceability.tests for tied_validate_consistency.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_EDIT_LOOP
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+    risks:
+      - id: RISK-S07-014
+        summary: |
+          Shared structured pipeline with YAML — refactor or bug in one formatter diverges match shape or ordering from the other.
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+          - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+          - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+          - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        mitigation: |
+          json_yaml_output_composition_test shared matches; LEAP on SearchRun helper changes; IMPL cross-refs explicit.
+      - id: RISK-S07-015
+        summary: |
+          Path or line text breaks JSON encoding or surprises consumers (Unicode, control chars).
+        severity: medium
+        likelihood: medium
+        tied_token_references:
+          - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+          - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        mitigation: |
+          JSON.generate; test_FORMAT_JSON_SEARCH_OUTPUT_utf8_json_string_preserves_unicode_path_*.
+      - id: RISK-S07-017
+        summary: |
+          validate_output_mode! or format_* not on intended path — wrong mode reaches serialization.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        mitigation: |
+          Composition tests; traceability.tests aligned to Minitest names.
+      - id: RISK-S07-YAML-PSYCH
+        summary: |
+          YAML.dump / Psych changes alter stream shape — tests rely on semantic fields not exact key order.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        mitigation: |
+          YAML.safe_load in tests; REQ scopes out guaranteed key ordering.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-23T12:00:00.000Z"
+      step_completed: S15
+      note: |
+        CITDP persisted for structured JSON/YAML output slice; canonical path treegrep/docs/citdp (workspace root alongside tied/).
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      S08 test matrix in REQ detail maps tests to IMPL blocks (VALIDATE_OUTPUT_MODE unit; SEARCH_MATCHES and collectors integration; FORMAT_* integration);
+      module Treegrep::SearchRun validated via unit + composition + Phase H.
+    impl_block_testability:
+      - block_ref: VALIDATE_OUTPUT_MODE
+        classification: unit
+      - block_ref: SEARCH_MATCHES_FOR_STRUCTURED_OUTPUT
+        classification: integration
+      - block_ref: COLLECT_CONTENT_MATCH_HIT_RECORDS
+        classification: integration
+      - block_ref: COLLECT_FILENAME_ONLY_MATCH_RECORDS
+        classification: integration
+      - block_ref: BUILD_JSON_SEARCH_DOCUMENT
+        classification: integration
+      - block_ref: FORMAT_JSON_SEARCH_OUTPUT
+        classification: integration
+      - block_ref: BUILD_YAML_SEARCH_DOCUMENT
+        classification: integration
+      - block_ref: FORMAT_YAML_SEARCH_OUTPUT
+        classification: integration
+    e2e_only_blocks: []
+    e2e_only_note: |
+      No native GUI required; SearchRun APIs are Minitest-invokable; s11_phase_h e2e_only false with documented reason.
+    regression_suite:
+      command: |
+        ruby -I lib:test -e 'Dir["test/**/*_test.rb"].sort.each { |f| load f }'
+      note: |
+        Session S12 — 419 runs, 1773 assertions, 0 failures, 9 skips (representative full load).
+  tdd_sequence_planned:
+    description: |
+      Strict TDD per [PROC-TIED_DEV_CYCLE]: unit tests for validate_output_mode! and JSON/YAML documents; composition for session output_mode and shared matches; Phase H guard; S12 consistency.
+    steps:
+      - order: 1
+        maps_to_checklist: S09
+        content: RED/GREEN/REFACTOR for JSON tests including UTF-8 FORMAT_JSON_SEARCH_OUTPUT; MATCH_OPTS shared where applicable.
+      - order: 2
+        maps_to_checklist: S10
+        content: json_yaml_output_composition_test.rb — validate_output_mode! vs build_session_summary_content; shared matches JSON vs YAML.
+      - order: 3
+        maps_to_checklist: S11
+        content: s11_phase_h blocks on IMPL YAML; s11_phase_h_test.rb guard lists; e2e_only false.
+      - order: 4
+        maps_to_checklist: S12
+        content: Full suite, ruby -c, tied_validate_consistency, three-way alignment, IMPL metadata s12_phase_i.
+      - order: 5
+        maps_to_checklist: S13
+        content: TIED sync; corrected test/treegrep/json_yaml_output_composition_test.rb path in IMPL; s13_tied_code_test_sync.
+      - order: 6
+        maps_to_checklist: S14
+        content: README structured JSON/YAML section; CHANGELOG Unreleased.
+  tdd_sequence_executed:
+    checklist_steps: S09-S14
+    s09_unit: |
+      json_output_search_test.rb — validate modes, document fields, UTF-8 JSON string with Unicode path; yaml_output_search_test.rb — YAML document and filters.
+    s10_composition: |
+      json_yaml_output_composition_test.rb — output_mode in session summary vs validate_output_mode!; identical structured matches for JSON and YAML formatters.
+    s11_e2e: |
+      Not applicable — integration tests and Phase H registry; no UI E2E.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      Full suite 0 failures; representative S12 counts recorded in IMPL s12_phase_i.full_test_suite.
+    lint: |
+      ruby -c on touched lib and test files; yq -i -P once per changed TIED YAML file.
+    token_validation:
+      tools:
+        - tied_validate_consistency (MCP tied-yaml, include_detail_files true, include_pseudocode true)
+      result: ok true after S12–S13 TIED updates.
+    external_documentation: |
+      S14 — README Structured JSON and YAML search output; Running tests lists json_output_search_test, json_yaml_output_composition_test, yaml_output_search_test;
+      CHANGELOG Documentation + Added for composition test and TIED sync bullets.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-23"
+    readme: |
+      New subsection for validate_output_mode!, search_matches_for_structured_output, JSON/YAML builders and formatters; TIED REQ cross-references.
+    changelog: |
+      Unreleased Documentation + Added entries for structured output README, TIED S12–S14, json_yaml_output_composition_test.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-23"
+    summary: |
+      IMPL implementation_approach path fix to test/treegrep/json_yaml_output_composition_test.rb; REQ/IMPL indexes and detail metadata; s13_tied_code_test_sync on both IMPLs;
+      requirements.yaml traceability.tests complete for JSON and YAML REQ tokens; tied_validate_consistency ok true. Canonical TIED root — workspace treegrep/tied.
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        Checklist template paths may cite stdd/tied; MCP tied_config_get_base_path resolved TIED to treegrep/tied for all mutations.
+      - |
+        UTF-8 JSON test refined from an over-constrained ASCII-only expectation to Unicode path preservation per JSON.generate behavior.
+    tied_stack_updates_required:
+      - None at closure — REQ/ARCH/IMPL already aligned; no LEAP stack reversal needed beyond S13 path and index fixes.
+    record_status: |
+      CITDP persisted for TREEGREP_JSON_YAML_OUTPUT_TEXT_MATCH; primary file docs/citdp/CITDP-TREEGREP_JSON_YAML_OUTPUT_TEXT_MATCH.yaml under this repository root.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_JSON_YAML_OUTPUT_TEXT_MATCH.yaml
+    policy_note: |
+      tied/docs/citdp-policy.md not present in this repo; policy follows checklist S15 and existing docs/citdp/*.yaml patterns. CITDP is not tied-yaml MCP index data.
+    sub_yaml: |
+      CALL SUB-YAML — yq -i -P on the absolute CITDP path only; one path per invocation.
