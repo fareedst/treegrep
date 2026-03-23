@@ -23,13 +23,14 @@ IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH:
       - Default false excludes ghost delete paths
       - Explicit true restores prior name-only breadth for deletes
   implementation_approach:
-    summary: validate_include_deleted! maps nil/false→false, true→true, else InvalidSearchRunOptionError. traverse_for_search validates include_deleted only for :specific_commit and :commit_range. git_commit_paths_set_from_name_status_output builds touched vs deleted sets from tab-separated name-status lines (R/C split old/new). git_specific_commit_relative_paths_set! uses diff-tree --root --name-status -r OID. git_commit_range_relative_paths_set! uses git log --name-status.
+    summary: validate_include_deleted! maps nil/false→false, true→true, else InvalidSearchRunOptionError. traverse_for_search validates include_deleted only for :specific_commit and :commit_range. git_commit_paths_set_from_name_status_output builds touched vs deleted sets from tab-separated name-status lines (R/C split old/new). git_specific_commit_relative_paths_set! uses git diff-tree --root -M --no-commit-id --name-status -r OID (aligned with IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH; -M for R/C lines). git_commit_range_relative_paths_set! uses git log --name-status.
     details:
       - lib/treegrep/search_run.rb — validate_include_deleted!
       - lib/treegrep/search_root.rb — include_deleted kwarg, helper, diff-tree/log wiring
   essence_pseudocode: |
     # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]
     # Summary: VALIDATE_INCLUDE_DELETED for commit scopes; GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT subtracts deleted/rename-source paths unless include_deleted ([REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]).
+    # Composition: INPUT name-status text from IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH (diff-tree) or IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH (git log); SHARED DATA touched/deleted Sets; ORDERING full parse then union or minus; POST Set passed to hub traverse gate ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
 
     # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]
     # How: Duplicate of hub IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH VALIDATE_INCLUDE_DELETED — keep identical ([PROC-IMPL_CODE_TEST_SYNC]).
@@ -62,3 +63,8 @@ IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH:
     PROCEDURE TRAVERSE_FOR_SEARCH_COMMIT_INCLUDE_DELETED_HOOK(git_scope_n, include_deleted):
       IF git_scope_n IN (:specific_commit, :commit_range) THEN RETURN VALIDATE_INCLUDE_DELETED(include_deleted) END IF
       RETURN false
+  metadata:
+    last_updated:
+      date: "2026-03-24T00:00:00.000Z"
+      author: AI Agent
+      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] composition block + upstream IMPL cross-refs

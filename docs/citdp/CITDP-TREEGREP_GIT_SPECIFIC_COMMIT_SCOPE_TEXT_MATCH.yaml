@@ -1,0 +1,268 @@
+# CITDP record — REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH: git_scope :specific_commit + commit_ref, diff-tree path set, cross-IMPL path-set helpers, TIED S06–S15
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+  title: |
+    Git :specific_commit scope — validate_git_scope! requires non-empty commit_ref; SearchRoot builds eligibility from rev-parse + diff-tree --name-status (-M);
+    include_deleted / include_renamed integrate IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH and IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH;
+    unit + integration tests (git_specific_commit_scope_test.rb, search_run_test.rb); S10 composition test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_specific_commit_*;
+    IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH Phase G/S11/S12 metadata, s11_phase_h_test.rb registry, stdd/tied mirror; README/CHANGELOG :specific_commit paragraph.
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    primary_implementation:
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Implement and document :specific_commit traversal: typed errors for missing/invalid commit ref; path-set from commit tree; traverse membership gate;
+      align REQ/ARCH/IMPL pseudo-code with SearchRun/SearchRoot and Minitest; close S09–S15 checklist.
+    current_behavior_at_session_start: |
+      Feature largely implemented in lib/treegrep; tests covered traverse and validate_git_scope; IMPL detail lacked full Phase G line in pseudocode,
+      s11_phase_h / s12_phase_i / code_locations for IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH; no dedicated S10 composition test for :specific_commit
+      validate_git_scope! kwargs; s11_phase_h_test registry omitted IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH; README :specific_commit paragraph thin.
+    desired_behavior: |
+      Three-way token alignment (S09.SYNC); empty-commit diff-tree edge test; composition test recording [[:specific_commit, ref, nil]] on validate_git_scope! stub;
+      IMPL YAML testability integration, S11 E2E boundary line, s11_phase_h, s12_phase_i, traceability.tests, code_locations; s11_phase_h_test lists IMPL;
+      stdd/tied rsync from treegrep/tied; README/CHANGELOG; tied_validate_consistency ok true.
+    unchanged_behavior: |
+      Other git_scope kinds; validate_git_scope! branch table except :specific_commit; tied/methodology read-only; bin/treegrep help-only.
+    non_goals: |
+      New UI or CLI search entry; changing git binary requirements beyond existing Open3 non-interactive env.
+    success_criteria: |
+      Full Minitest green; ruby -c lib/treegrep test/treegrep; tied_validate_consistency ok true; CITDP YAML SUB-YAML passed; README + CHANGELOG [Unreleased] updated.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRun
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+        change_note: |
+          validate_git_scope! :specific_commit branch; MissingGitCommitRefError; token comments.
+      - module: Treegrep::SearchRoot
+        path: lib/treegrep/search_root.rb
+        tied_tokens:
+          - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+        change_note: |
+          git_specific_commit_relative_paths_set!; traverse_for_search :specific_commit gate; TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE comments.
+      - module: Minitest
+        path: test/treegrep/git_specific_commit_scope_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+        change_note: |
+          Scope, invalid ref, empty commit, include_deleted/include_renamed, snapshot/working-tree cross cases; S09.SYNC token comment lines on tests.
+      - module: Minitest
+        path: test/treegrep/search_run_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+        change_note: |
+          validate_git_scope! :specific_commit unit tests.
+      - module: Minitest composition
+        path: test/treegrep/search_run_search_root_composition_test.rb
+        tied_tokens:
+          - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+        change_note: |
+          test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_specific_commit_*; file header REQ token on Phase G line.
+      - module: Phase H guard
+        path: test/treegrep/s11_phase_h_test.rb
+        tied_tokens:
+          - REQ-MODULE_VALIDATION
+          - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+        change_note: |
+          IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH on registry lists; header :specific_commit narrative.
+      - module: TIED project YAML
+        path: tied/
+        tied_tokens:
+          - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+          - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+        change_note: |
+          IMPL detail essence_pseudocode Phase G + S11 boundary; s11_phase_h; s12_phase_i; traceability.tests; code_locations; implementation index testability integration.
+      - module: External TIED mirror
+        path: /Users/fareed/Documents/dev/chatgpt/stdd/tied/
+        tied_tokens: []
+        change_note: |
+          rsync treegrep/tied indexes + detail dirs into stdd/tied; yq on all stdd tied yaml (session S13).
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: |
+          S14 README :specific_commit paragraph + running tests line; CHANGELOG Unreleased Documentation/Added.
+    module_boundaries:
+      this_change: SearchRun validators + SearchRoot diff-tree path-set + traverse gate + tests + TIED IMPL + docs + stdd mirror.
+      does_not_touch: |
+        History snapshot blob read algorithm (IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH) beyond cross-refs; methodology YAML.
+    coupling_assessment: |
+      IMPL references hub IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH for GIT_REPOSITORY_TOPLEVEL and GIT_PATH_RELATIVE_TO_TOPLEVEL; cross-IMPL with exclude-deleted and include-renamed.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_EDIT_LOOP
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+    risks:
+      - id: RISK-S07-CITDP-GIT-SPEC-COMMIT-001
+        summary: |
+          Git binary missing or flaky temp repos in CI.
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+        mitigation: |
+          Minitest skip when git unavailable; explicit git init in temp dirs.
+      - id: RISK-S07-CITDP-GIT-SPEC-COMMIT-002
+        summary: |
+          yq -i -P with multiple paths merges YAML documents and corrupts TIED files.
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - PROC-YAML_EDIT_LOOP
+        mitigation: |
+          One absolute path per yq invocation; tied_validate_consistency after edits.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-24"
+      step_completed: S15
+      note: |
+        S15 CITDP persistence; storage at stdd/docs/citdp per checklist; canonical TIED under treegrep/tied.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      Unit search_run_test + integration git_specific_commit_scope_test; composition validate_git_scope delegation for :specific_commit; Phase H YAML guard; full regression.
+    impl_block_testability:
+      - block: GIT_SPECIFIC_COMMIT_RELATIVE_PATHS_SET / git_specific_commit_relative_paths_set!
+        testability: integration
+      - block: TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE for :specific_commit
+        testability: composition
+      - block: VERIFY_COMMIT_OID / diff-tree name-status aggregation
+        testability: integration
+    e2e_only_blocks: []
+    e2e_only_note: |
+      s11_phase_h e2e_only false; library Minitest only (s11_phase_h_test.rb documents no UI harness).
+    regression_suite:
+      command: |
+        ruby -Itest -e 'Dir.glob("test/**/*_test.rb").sort.each { |f| load f }'
+      note: |
+        408 runs / 0 failures / 0 errors / 9 skips at S12 closure snapshot; re-run before merge.
+  tdd_sequence_planned:
+    description: |
+      S09 RED/GREEN on edge cases; S09.SYNC three-way alignment; S10 composition for specific_commit validate_git_scope delegation; S11 Phase H IMPL YAML; S12–S15 closure.
+    steps:
+      - order: 1
+        maps_to_checklist: S09.RED
+        content: |
+          Failing test for empty-commit path set (later GREEN assert_empty paths).
+      - order: 2
+        maps_to_checklist: S09.GREEN
+        content: |
+          Assert_empty traverse yields for empty diff-tree commit.
+      - order: 3
+        maps_to_checklist: S09.SYNC
+        content: |
+          Align test token comments with IMPL blocks; IMPL snapshot S11 boundary string for Phase H guard.
+      - order: 4
+        maps_to_checklist: S10
+        content: |
+          Composition test traverse_for_search → validate_git_scope! with commit_ref for :specific_commit.
+      - order: 5
+        maps_to_checklist: S11
+        content: |
+          IMPL s11_phase_h, S11 E2E boundary line, s11_phase_h_test registry for IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH.
+      - order: 6
+        maps_to_checklist: S12–S16
+        content: |
+          Full suite; IMPL s12_phase_i; S13 stdd sync; S14 README/CHANGELOG; S15 CITDP.
+  tdd_sequence_executed:
+    checklist_steps: S09–S11
+    s09_unit: |
+      git_specific_commit_scope_test.rb (paths touched, invalid ref, empty commit, include_deleted/include_renamed, snapshot/working tree cross-cases);
+      search_run_test.rb validate_git_scope :specific_commit.
+    s10_composition: |
+      search_run_search_root_composition_test.rb test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_specific_commit_*.
+    s11_e2e: |
+      Phase H YAML tests; IMPL e2e_only false; no product E2E harness.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      Full load test/**/*_test.rb — 408 runs, 0 failures, 0 errors, 9 skips (session snapshot).
+    lint: |
+      ruby -c on lib/**/*.rb test/**/*.rb scripts/**/*.rb; yq -i -P one path per changed TIED YAML and per CITDP file.
+    token_validation:
+      tools:
+        - yaml_index_validate (MCP tied-yaml)
+        - tied_validate_consistency (MCP tied-yaml, include_pseudocode true)
+      result: ok true
+    external_documentation: |
+      README :specific_commit subsection; CHANGELOG Unreleased; running tests lists git_specific_commit_scope_test.rb.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-24"
+    readme: |
+      Git subprocesses — REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH in See TIED list; paragraph for :specific_commit (commit_ref, diff-tree, errors, composition); running tests git_specific_commit_scope_test.rb.
+    changelog: |
+      Unreleased Documentation + Added bullets for README, composition test, IMPL TIED S11/S12/S13.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-24"
+    summary: |
+      rsync treegrep/tied indexes + requirements/architecture/implementation detail dirs to stdd/tied; yq on all stdd tied yaml; tied_validate_consistency ok on treegrep TIED_BASE_PATH.
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH essence_pseudocode required literal "S11 E2E boundary:" for s11_phase_h_test; updated comment line to match.
+      - |
+        S09.SYNC added IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH triples on several git_specific_commit_scope_test.rb cases that previously named only sibling IMPLs.
+      - |
+        Checklist CITDP storage path is stdd/docs/citdp; canonical repo TIED edits under treegrep/tied.
+    tied_stack_updates_required:
+      - None at closure; REQ/ARCH/IMPL and indexes aligned through S12–S13.
+    record_status: |
+      CITDP persisted for TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH; SUB-YAML (yq -i -P single path) passed.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_checklist_required: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH.yaml
+    policy_note: |
+      CITDP lives outside tied/; not tied-yaml MCP index data. Follows [PROC-CITDP] step 8 and prior STDD CITDP examples.
+    sub_yaml: |
+      CALL SUB-YAML — yq -i -P once on storage_path_checklist_required only (one path per invocation).
