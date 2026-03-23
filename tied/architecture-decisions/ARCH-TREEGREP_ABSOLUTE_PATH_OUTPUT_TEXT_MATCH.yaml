@@ -17,3 +17,17 @@ ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
   alternatives_considered:
     - option: Always use realpath
       rejected_because: Explicitly out of scope for this REQ
+  traceability:
+    requirements:
+      - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-23T17:00:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] — ARCH detail sync with REQ/IMPL and SearchRun ([PROC-TIED_DEV_CYCLE])

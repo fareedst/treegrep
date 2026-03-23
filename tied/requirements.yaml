@@ -1127,17 +1127,22 @@ REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
       - test_json_content_match_line_fields_unchanged_with_absolute_paths_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
       - test_validate_absolute_paths_true_false_nil_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
       - test_validate_absolute_paths_invalid_raises_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_match_path_for_output_returns_path_unchanged_when_absolute_paths_false_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
       - test_match_path_for_output_expand_without_realpath_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_yaml_filename_match_path_absolute_when_absolute_paths_true_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
       - test_collect_with_absolute_paths_does_not_forward_to_search_root_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_collect_filename_only_text_listing_lines_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_collect_filename_only_match_records_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_collect_content_match_hit_records_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
     code_annotations:
       - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
       - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
       - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-23T17:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] — index traceability parity with detail ([PROC-TIED_DEV_CYCLE])
 REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH:
   name: Invert content text match
   category: Functional

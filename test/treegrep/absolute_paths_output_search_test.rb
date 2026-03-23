@@ -2,16 +2,19 @@
 
 require "json"
 require "pathname"
+require "yaml"
 require "minitest/autorun"
 require_relative "../../lib/treegrep/search_root"
 require_relative "../../lib/treegrep/search_run"
 
 # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
 # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+# [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]
 # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
 class AbsolutePathsOutputSearchTest < Minitest::Test
   # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
-  # How: Example 1 — src/app.rb matches; absolute_paths true → returned path is absolute ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).
+  # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+  # How: COLLECT_FILENAME_ONLY_MATCH_RECORDS + FORMAT_JSON_SEARCH_OUTPUT — MATCH_PATH_FOR_OUTPUT when absolute_paths true ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
   def test_json_filename_match_path_absolute_when_flag_true_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
       process_cwd = File.realpath(tmpdir)
@@ -38,8 +41,9 @@ class AbsolutePathsOutputSearchTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
+  # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
   # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
-  # How: line_number and line unchanged vs default flag ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).
+  # How: COLLECT_CONTENT_MATCH_HIT_RECORDS + FORMAT_JSON — path absolute; line_number and line unchanged vs default flag ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]).
   def test_json_content_match_line_fields_unchanged_with_absolute_paths_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
       process_cwd = File.realpath(tmpdir)
@@ -82,6 +86,12 @@ class AbsolutePathsOutputSearchTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
+  # How: MATCH_PATH_FOR_OUTPUT OUTPUT — relative path string unchanged when absolute_paths false ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).
+  def test_match_path_for_output_returns_path_unchanged_when_absolute_paths_false_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    assert_equal "foo/bar", Treegrep::SearchRun.match_path_for_output("foo/bar", "/tmp", false)
+  end
+
+  # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
   def test_match_path_for_output_expand_without_realpath_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
     root = "/tmp"
     assert_equal "/tmp/foo/bar", Treegrep::SearchRun.match_path_for_output("foo/bar", root, true)
@@ -89,6 +99,30 @@ class AbsolutePathsOutputSearchTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
+  # [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]
+  # How: FORMAT_YAML_SEARCH_OUTPUT uses SEARCH_MATCHES_FOR_STRUCTURED_OUTPUT — match path absolute when absolute_paths true ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]).
+  def test_yaml_filename_match_path_absolute_when_absolute_paths_true_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      src = File.join(tmpdir, "src")
+      Dir.mkdir(src)
+      app = File.join(src, "app.rb")
+      File.write(app, "x\n")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      raw = Treegrep::SearchRun.format_yaml_search_output(
+        effective, "app.rb", "",
+        filename_match_options: { regex: false, smart_case: false },
+        absolute_paths: true
+      )
+      doc = YAML.safe_load(raw)
+      path = doc["matches"].first["path"]
+      assert Pathname.new(path).absolute?, "expected absolute path in YAML, got #{path.inspect}"
+    end
+  end
+
+  # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
+  # [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]
+  # How: COLLECT_FILENAME_ONLY_TEXT_LISTING_LINES — MATCH_PATH_FOR_OUTPUT per path; :absolute_paths stripped before SearchRoot ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]).
   def test_collect_with_absolute_paths_does_not_forward_to_search_root_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
       process_cwd = File.realpath(tmpdir)

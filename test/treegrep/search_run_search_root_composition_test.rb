@@ -20,6 +20,7 @@ require_relative "../../lib/treegrep/search_match"
 # - each_matching_path_after_validating_queries → SearchRun.match_transport_for_each_matching_path → traverse_for_search(permission_behavior: perm, unreadable_skipped: skipped) (EACH_MATCHING_PATH_WITH_PERMISSION)
 # - EACH_MATCHING_BINDING_HISTORY_TRANSPORT: match_transport return tuple → path_matches_search_run?(history_content_source: history_content_for_match, commit_snapshot_ref: snapshot_ref, content_git_anchor_root: effective_root) ([IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH])
 # - after EACH_MATCHING_PATH_WITH_PERMISSION, same unreadable_skipped Array may be passed to SearchRun.format_text_search_output(unreadable_skipped:) with listing_lines from yields (plain-text pipeline binding FORMAT_TEXT_SEARCH_OUTPUT → FORMAT_UNREADABLE_FILE_WARNINGS)
+# - SearchRun.collect_filename_only_text_listing_lines / collect_filename_only_match_records / collect_content_match_hit_records → each_matching_path_after_validating_queries with **kw excluding :absolute_paths (COLLECTOR_STRIP_ABSOLUTE_PATHS_KWARG; [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH])
 # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
 # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
 # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
@@ -729,6 +730,103 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
       assert_equal 1, tr_kw.size
       assert_equal :silent_skip, tr_kw.first[:permission_behavior]
       assert_nil tr_kw.first[:unreadable_skipped]
+    end
+  end
+
+  # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
+  # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]
+  # How: COLLECTOR_STRIP_ABSOLUTE_PATHS_KWARG — wrap each_matching_path_after_validating_queries; trigger collect_filename_only_text_listing_lines(..., absolute_paths: true); assert kwargs passed to SearchRoot omit :absolute_paths; effect still yields listing (Phase G; no UI).
+  def test_collect_filename_only_text_listing_lines_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "a.txt"), "x\n")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      captured = []
+      orig = Treegrep::SearchRoot.method(:each_matching_path_after_validating_queries)
+      Treegrep::SearchRoot.define_singleton_method(:each_matching_path_after_validating_queries) do |eff, fn, cq, **kw, &block|
+        captured << kw.dup
+        orig.call(eff, fn, cq, **kw, &block)
+      end
+      begin
+        lines = Treegrep::SearchRun.collect_filename_only_text_listing_lines(
+          effective, "txt", "",
+          filename_match_options: { regex: false, smart_case: false },
+          absolute_paths: true
+        )
+        assert_equal 1, lines.size
+        assert Pathname.new(lines.first).absolute?
+      ensure
+        Treegrep::SearchRoot.define_singleton_method(:each_matching_path_after_validating_queries, orig)
+      end
+      refute_empty captured, "expected SearchRoot traversal"
+      assert captured.all? { |kw| !kw.key?(:absolute_paths) },
+             "SearchRoot must not receive :absolute_paths, saw: #{captured.map(&:keys)}"
+    end
+  end
+
+  # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
+  # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+  # How: COLLECTOR_STRIP_ABSOLUTE_PATHS_KWARG — collect_filename_only_match_records(..., absolute_paths: true) → each_matching_path **kw without :absolute_paths; JSON path uses same collector (Phase G; no UI).
+  def test_collect_filename_only_match_records_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "b.rb"), "x\n")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      captured = []
+      orig = Treegrep::SearchRoot.method(:each_matching_path_after_validating_queries)
+      Treegrep::SearchRoot.define_singleton_method(:each_matching_path_after_validating_queries) do |eff, fn, cq, **kw, &block|
+        captured << kw.dup
+        orig.call(eff, fn, cq, **kw, &block)
+      end
+      begin
+        recs = Treegrep::SearchRun.collect_filename_only_match_records(
+          effective, "rb", "",
+          filename_match_options: { regex: false, smart_case: false },
+          absolute_paths: true
+        )
+        assert_equal 1, recs.size
+        assert Pathname.new(recs.first["path"]).absolute?
+      ensure
+        Treegrep::SearchRoot.define_singleton_method(:each_matching_path_after_validating_queries, orig)
+      end
+      refute_empty captured
+      assert captured.all? { |kw| !kw.key?(:absolute_paths) },
+             "SearchRoot must not receive :absolute_paths, saw: #{captured.map(&:keys)}"
+    end
+  end
+
+  # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
+  # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+  # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
+  # How: COLLECTOR_STRIP_ABSOLUTE_PATHS_KWARG — collect_content_match_hit_records(..., absolute_paths: true) → each_matching_path **kw without :absolute_paths; assert at least one traversal call omits flag (Phase G; no UI).
+  def test_collect_content_match_hit_records_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "c.txt"), "needle here\n")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      captured = []
+      orig = Treegrep::SearchRoot.method(:each_matching_path_after_validating_queries)
+      Treegrep::SearchRoot.define_singleton_method(:each_matching_path_after_validating_queries) do |eff, fn, cq, **kw, &block|
+        captured << kw.dup
+        orig.call(eff, fn, cq, **kw, &block)
+      end
+      begin
+        recs = Treegrep::SearchRun.collect_content_match_hit_records(
+          effective, "", "needle",
+          content_match_options: { regex: false, smart_case: false },
+          absolute_paths: true
+        )
+        refute_empty recs
+        assert Pathname.new(recs.first["path"]).absolute?
+      ensure
+        Treegrep::SearchRoot.define_singleton_method(:each_matching_path_after_validating_queries, orig)
+      end
+      refute_empty captured
+      assert captured.all? { |kw| !kw.key?(:absolute_paths) },
+             "SearchRoot must not receive :absolute_paths, saw: #{captured.map(&:keys)}"
     end
   end
 

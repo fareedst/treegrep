@@ -1,0 +1,232 @@
+# CITDP record — REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH (SearchRun absolute path display, tests, TIED S12–S15)
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+  title: |
+    Absolute path strings in Treegrep::SearchRun match records and filename-only text listings when absolute_paths is true: validate_absolute_paths! (true/false/nil;
+    InvalidAbsolutePathsFlagError otherwise), match_path_for_output via File.expand_path (not File.realpath), strip :absolute_paths before SearchRoot traversal,
+    integration tests for JSON/YAML/text listing, Phase G composition tests stubbing each_matching_path_after_validating_queries, Phase H e2e_only false,
+    README/CHANGELOG documentation, REQ/ARCH/IMPL index and detail sync (S13), CITDP persistence (S15).
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    primary_implementation:
+      - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Ensure library behavior matches REQ: optional absolute_paths on collectors and structured output; paths normalized for display without forwarding the flag into
+      SearchRoot; content hit line fields unchanged vs default flag; session summary may record absolute_paths in output_options for reporting only.
+    current_behavior_at_session_start: |
+      Feature largely implemented in SearchRun; TIED and tests needed alignment (test_matrix token comments, composition kwargs assertions, REQ index traceability gaps,
+      README/CHANGELOG, CITDP record).
+    desired_behavior: |
+      Full Minitest green; block-level token comments on validate_absolute_paths!, match_path_for_output, collectors; absolute_paths_output_search_test + composition strip tests;
+      IMPL essence_pseudocode with VALIDATE/MATCH/COLLECTOR composition and Phase H E2E boundary; e2e_only false with e2e_only_reason; tied_validate_consistency ok true;
+      README absolute_paths bullet; CHANGELOG Unreleased; CITDP under docs/citdp.
+    unchanged_behavior: |
+      CLI wiring remains out of REQ scope; tied/methodology/** read-only ([PROC-TIED_METHODOLOGY_READONLY]); SearchRoot traversal contract except kwargs strip unchanged.
+    non_goals: |
+      File.realpath; CLI flag for --absolute-paths in this slice; new semantic tokens beyond existing REQ/ARCH/IMPL rows.
+    success_criteria: |
+      ruby full suite 0 failures; tied_validate_consistency include_pseudocode true ok true; yq -i -P on changed TIED YAML; REQ index lists architecture/implementation/tests/code_annotations.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRun
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+        change_note: |
+          InvalidAbsolutePathsFlagError; validate_absolute_paths!; match_path_for_output; collect_filename_only_text_listing_lines, collect_content_match_hit_records,
+          collect_filename_only_match_records; search_matches_for_structured_output path fields; build_session_summary_content output_options echo.
+      - module: Minitest
+        path: test/treegrep/absolute_paths_output_search_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+        change_note: |
+          Unit and integration tests for validators, match_path, JSON/YAML filename and content paths, text listing collect; collaborator IMPL triples on integration cases.
+      - module: Minitest composition
+        path: test/treegrep/search_run_search_root_composition_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+        change_note: |
+          Phase G — each_matching_path_after_validating_queries **kw must omit :absolute_paths for three collectors; header binding comment COLLECTOR_STRIP_ABSOLUTE_PATHS_KWARG.
+      - module: TIED project YAML
+        path: tied/
+        tied_tokens:
+          - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+          - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+          - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+        change_note: |
+          IMPL test_planning_s08, essence_pseudocode Phase G/H, code_locations, traceability.tests, module_validation_s12, s13_sync; REQ/ARCH detail and indexes; semantic-tokens metadata.
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: Structured output bullet for absolute_paths; Running tests line; CHANGELOG Documentation + Added.
+    module_boundaries:
+      this_change: SearchRun display-path helpers + collectors + focused tests + TIED + README/CHANGELOG.
+      does_not_touch: tied/methodology/**.
+    coupling_assessment: |
+      Collectors shared with JSON/YAML/text OUTPUT IMPLs; absolute_paths must be stripped consistently before SearchRoot; composition tests lock kwargs contract.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_EDIT_LOOP
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+    risks:
+      - id: RISK-S07-ABS-SORT
+        summary: Interaction between sort_results and absolute path display — ordering must apply to display strings consistently.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+          - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+        mitigation: Collectors apply sort after building display paths; tests cover structured output with absolute_paths.
+      - id: RISK-S07-ABS-NO-REALPATH
+        summary: REQ forbids File.realpath — callers rely on expand_path semantics only.
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+        mitigation: match_path_for_output uses File.expand_path only; tests assert no realpath in procedure.
+      - id: RISK-S07-ABS-KWARGS
+        summary: Forgetting to delete :absolute_paths before SearchRoot could break traversal or leak unsupported kwargs.
+        severity: high
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+        mitigation: |
+          Composition tests wrap each_matching_path_after_validating_queries and assert **kw excludes :absolute_paths for all three collectors.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-23T18:00:00.000Z"
+      step_completed: S15
+      note: |
+        CITDP persisted for absolute path output slice; canonical path treegrep/docs/citdp (workspace root alongside tied/).
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      IMPL test_planning_s08 maps VALIDATE_ABSOLUTE_PATHS and MATCH_PATH_FOR_OUTPUT as unit; COLLECTOR_ABSOLUTE_PATHS_COMPOSITION as integration; test_matrix lists 11 tests with token_comments_in_test.
+    impl_block_testability:
+      - block_ref: VALIDATE_ABSOLUTE_PATHS
+        classification: unit
+      - block_ref: MATCH_PATH_FOR_OUTPUT
+        classification: unit
+      - block_ref: COLLECTOR_ABSOLUTE_PATHS_COMPOSITION
+        classification: integration
+    e2e_only_blocks: []
+    e2e_only_note: |
+      e2e_only.applies false — no native GUI; REQ out_of_scope includes CLI wiring; Minitest covers library surface.
+    regression_suite:
+      command: |
+        ruby -Ilib:test -e 'Dir["test/**/*_test.rb"].each { |f| load f }'
+      note: |
+        S12 representative — 424 runs, 0 failures, 9 skips.
+  tdd_sequence_planned:
+    description: |
+      TDD per [PROC-TIED_DEV_CYCLE]: unit tests for validators and match_path; integration for JSON/YAML/listing; composition for SearchRoot kwargs strip; S11 N/A; S12–S14 gates.
+    steps:
+      - order: 1
+        maps_to_checklist: S09
+        content: RED/GREEN for validate_absolute_paths!, match_path_for_output; absolute_paths_output_search_test.rb.
+      - order: 2
+        maps_to_checklist: S10
+        content: search_run_search_root_composition_test.rb — stub each_matching_path; assert no :absolute_paths in **kw.
+      - order: 3
+        maps_to_checklist: S11
+        content: Phase H — no E2E-only tests; e2e_only_reason in IMPL.
+      - order: 4
+        maps_to_checklist: S12
+        content: Full suite, ruby -c, tied_validate_consistency, IMPL code_locations and traceability.tests.
+      - order: 5
+        maps_to_checklist: S13
+        content: REQ index traceability parity; ARCH detail traceability; IMPL s13_sync; semantic-tokens metadata.
+      - order: 6
+        maps_to_checklist: S14
+        content: README absolute_paths bullet; CHANGELOG Unreleased.
+  tdd_sequence_executed:
+    checklist_steps: S09-S14
+    s09_unit: |
+      absolute_paths_output_search_test.rb — validators, match_path, JSON/YAML integration, collect listing smoke.
+    s10_composition: |
+      search_run_search_root_composition_test.rb — three tests strip :absolute_paths before each_matching_path_after_validating_queries.
+    s11_e2e: |
+      Not applicable — e2e_only false; documented in IMPL essence_pseudocode Phase H and test_planning_s08.e2e_only.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      Full suite 0 failures; 424 runs, 9 skips (representative).
+    lint: |
+      ruby -c on lib, test, bin; yq -i -P once per changed TIED YAML file.
+    token_validation:
+      tools:
+        - tied_validate_consistency (MCP tied-yaml, include_detail_files true, include_pseudocode true)
+      result: ok true after S12–S13 TIED updates.
+    external_documentation: |
+      S14 — README Structured JSON and YAML bullet for absolute_paths; Running tests lists absolute_paths_output_search_test.rb; CHANGELOG Documentation + Added.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-23"
+    readme: |
+      absolute_paths keyword, validate_absolute_paths!, match_path_for_output, strip before SearchRoot, TIED tokens.
+    changelog: |
+      Unreleased Documentation + Added for absolute_paths API and tests.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-23"
+    summary: |
+      REQ index gained architecture/implementation/code_annotations; ARCH detail traceability + metadata; IMPL s13_sync; semantic-tokens descriptions; tied_validate_consistency ok true.
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        S09.SYNC expanded integration test token comments to include collaborator JSON/YAML/text IMPL triples where composition pseudo-code names cross-IMPL calls.
+      - |
+        MCP yaml_detail_update on REQ once dropped traceability fields — restored manually before S13 consistency check.
+    tied_stack_updates_required:
+      - None at closure — REQ/ARCH/IMPL aligned with code; no LEAP reversal beyond documentation fixes.
+    record_status: |
+      CITDP persisted for TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH; primary file docs/citdp/CITDP-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH.yaml in this repository root.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH.yaml
+    policy_note: |
+      tied/docs/citdp-policy.md not present in this repo; policy follows checklist S15 and existing docs/citdp/*.yaml patterns. CITDP stored under docs/citdp/ per project convention (CITDP_RECORDS subfolder not used in this workspace). CITDP is not tied-yaml MCP index data.
+    sub_yaml: |
+      CALL SUB-YAML — yq -i -P on the absolute CITDP path only; one path per invocation.

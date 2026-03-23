@@ -1136,9 +1136,9 @@ IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T17:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] — IMPL s13_sync + checklist_step ([PROC-TIED_DEV_CYCLE])
 IMPL-TREEGREP_CREATED_TIME_BOUNDS:
   name: Created-time bounds (implementation)
   status: Active
