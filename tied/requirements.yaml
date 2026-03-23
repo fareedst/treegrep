@@ -1527,15 +1527,16 @@ REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH:
       - test_modified_unstaged_scope_untracked_not_eligible_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
       - test_modified_unstaged_scope_non_git_root_raises_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
       - test_validate_git_scope_modified_unstaged_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_modified_unstaged_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
     code_annotations:
       - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
       - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
       - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-24T14:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync with detail ([PROC-TIED_DEV_CYCLE])
 REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH:
   name: Git specific commit files search scope
   category: Functional

@@ -13,7 +13,7 @@ require_relative "../../lib/treegrep/search_match"
 # - VALIDATED_TRAVERSE_THIN_WRAPPER forwards include_hidden unchanged ([IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH])
 # - EACH_MATCHING_PATH_WITH_PERMISSION forwards include_extensions / exclude_extensions into traverse_for_search (same IMPL trio)
 # - traverse_for_search → SearchRun.validate_permission_behavior! at entry (TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE)
-# - traverse_for_search → SearchRun.validate_git_scope! at entry (TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE; [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH])
+# - traverse_for_search → SearchRun.validate_git_scope! at entry (TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE; [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [PROC-IMPL_CODE_TEST_SYNC] Phase G)
 # - traverse_for_search → search_find_each → directory_child_names_or_nil (LIST_DIRECTORY_ERRORS / DIRECTORY_CHILD_NAMES_OR_NIL; [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT])
 # - traverse_for_search → ensure_created_time_supported_if_needed! before closed-range validate and Find (TRAVERSE_FOR_SEARCH_ENSURE_CREATED)
 # - each_matching_path_after_validating_queries → SearchRun.match_transport_for_each_matching_path → traverse_for_search(permission_behavior: perm, unreadable_skipped: skipped) (EACH_MATCHING_PATH_WITH_PERMISSION)
@@ -323,21 +323,7 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
   #      to SearchRun.validate_git_scope!; assert trigger → unit called → arguments (Phase G; :untracked path [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]; no UI).
   def test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
-      effective = File.realpath(tmpdir)
-      seen = []
-      orig = Treegrep::SearchRun.method(:validate_git_scope!)
-      Treegrep::SearchRun.define_singleton_method(:validate_git_scope!) do |gs, commit_ref: nil, commit_range: nil|
-        seen << [gs, commit_ref, commit_range]
-        orig.call(gs, commit_ref: commit_ref, commit_range: commit_range)
-      end
-      begin
-        assert_raises(Treegrep::SearchRoot::NotAGitRepositoryError) do
-          Treegrep::SearchRoot.traverse_for_search(effective, git_scope: :untracked) { |_| }
-        end
-      ensure
-        Treegrep::SearchRun.define_singleton_method(:validate_git_scope!, orig)
-      end
-      assert_equal [[:untracked, nil, nil]], seen
+      assert_traverse_records_validate_git_scope_kwarg(File.realpath(tmpdir), :untracked)
     end
   end
 
@@ -346,21 +332,16 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
   #      with git_scope :staged and kwargs (Phase G; [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]; no UI).
   def test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_staged_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
-      effective = File.realpath(tmpdir)
-      seen = []
-      orig = Treegrep::SearchRun.method(:validate_git_scope!)
-      Treegrep::SearchRun.define_singleton_method(:validate_git_scope!) do |gs, commit_ref: nil, commit_range: nil|
-        seen << [gs, commit_ref, commit_range]
-        orig.call(gs, commit_ref: commit_ref, commit_range: commit_range)
-      end
-      begin
-        assert_raises(Treegrep::SearchRoot::NotAGitRepositoryError) do
-          Treegrep::SearchRoot.traverse_for_search(effective, git_scope: :staged) { |_| }
-        end
-      ensure
-        Treegrep::SearchRun.define_singleton_method(:validate_git_scope!, orig)
-      end
-      assert_equal [[:staged, nil, nil]], seen
+      assert_traverse_records_validate_git_scope_kwarg(File.realpath(tmpdir), :staged)
+    end
+  end
+
+  # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]
+  # How: TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE — same binding as staged composition test; assert trigger → validate_git_scope!
+  #      with git_scope :modified_unstaged and kwargs (Phase G; [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]; no UI).
+  def test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_modified_unstaged_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      assert_traverse_records_validate_git_scope_kwarg(File.realpath(tmpdir), :modified_unstaged)
     end
   end
 
@@ -646,6 +627,27 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
       assert_equal effective.to_s, hit[:content_git_anchor_root].to_s
       assert_equal :fail_fast, hit[:permission_behavior]
     end
+  end
+
+  # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
+  # How: TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE — stub SearchRun.validate_git_scope! to record [git_scope, commit_ref, commit_range];
+  #      run traverse_for_search(effective, git_scope:); expect NotAGitRepositoryError; assert [[scope, nil, nil]] recorded.
+  #      Shared by :untracked / :staged / :modified_unstaged delegation tests ([PROC-IMPL_CODE_TEST_SYNC] Phase G; same token line as lib/treegrep/search_root.rb traverse_for_search + hub IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH S09.SYNC).
+  def assert_traverse_records_validate_git_scope_kwarg(effective, git_scope)
+    seen = []
+    orig = Treegrep::SearchRun.method(:validate_git_scope!)
+    Treegrep::SearchRun.define_singleton_method(:validate_git_scope!) do |gs, commit_ref: nil, commit_range: nil|
+      seen << [gs, commit_ref, commit_range]
+      orig.call(gs, commit_ref: commit_ref, commit_range: commit_range)
+    end
+    begin
+      assert_raises(Treegrep::SearchRoot::NotAGitRepositoryError) do
+        Treegrep::SearchRoot.traverse_for_search(effective, git_scope: git_scope) { |_| }
+      end
+    ensure
+      Treegrep::SearchRun.define_singleton_method(:validate_git_scope!, orig)
+    end
+    assert_equal [[git_scope, nil, nil]], seen
   end
 
   def git_available_for_composition?

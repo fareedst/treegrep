@@ -19,7 +19,7 @@ REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH:
     then: only a.rb remains eligible among those
   validation_criteria:
     - method: Automated test
-      coverage: git_modified_unstaged_scope_test.rb; SearchRun.validate_git_scope! in search_run_test.rb
+      coverage: git_modified_unstaged_scope_test.rb; search_run_test.rb (validate_git_scope! :modified_unstaged); search_run_search_root_composition_test.rb (S10 Phase G TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE :modified_unstaged); s11_phase_h_test.rb (S11 Phase H IMPL YAML gates for IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH)
   traceability:
     architecture:
       - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
@@ -30,6 +30,7 @@ REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH:
       - test_modified_unstaged_scope_untracked_not_eligible_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
       - test_modified_unstaged_scope_non_git_root_raises_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
       - test_validate_git_scope_modified_unstaged_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_modified_unstaged_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
     code_annotations:
       - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
       - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
@@ -49,6 +50,6 @@ REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH:
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-21T00:00:00.000Z"
+      date: "2026-03-24T14:00:00.000Z"
       author: AI Agent
-      reason: "[49]–[51] REQ; single-document file (repair accidental merge)"
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync to code/tests; validation_criteria ([PROC-TIED_DEV_CYCLE] 8-9)

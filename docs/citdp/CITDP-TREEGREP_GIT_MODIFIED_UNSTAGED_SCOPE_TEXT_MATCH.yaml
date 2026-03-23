@@ -1,0 +1,226 @@
+# CITDP record — REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH: Phase G composition + TIED S09–S14 + README/CHANGELOG S14
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+  title: |
+    Git modified-unstaged scope: ensure SearchRoot.traverse_for_search delegates git_scope/commit_ref/commit_range to
+    SearchRun.validate_git_scope! before the Find-backed walk (Phase G); composition regression coverage for :modified_unstaged;
+    TIED REQ/ARCH/IMPL alignment (S09–S13), Phase H/I metadata, semantic-tokens; README/CHANGELOG user-facing pointers (S14).
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    primary_implementation:
+      - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Bind TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE in code/tests/TIED for git_scope :modified_unstaged (WT vs index via git diff --name-only);
+      document hub-wide validate_git_scope! token comments; persist IMPL s11_phase_h/s12_phase_i and REQ validation_criteria including S11 registry.
+    current_behavior_at_session_start: |
+      Runtime behavior for :modified_unstaged largely present (validate_git_scope!, git_modified_unstaged_relative_paths_set!, membership gate);
+      composition test for :modified_unstaged delegation missing or not yet listed in all TIED traces; checklist stdd paths differ from TIED_BASE_PATH treegrep/tied.
+    desired_behavior: |
+      Composition test asserts stubbed validate_git_scope! receives [:modified_unstaged, nil, nil]; shared helper reduces duplication; hub IMPL pseudocode token line matches
+      search_root.rb; IMPL detail lists Phase G/H/I; full suite green; tied_validate_consistency ok true; README lists git_modified_unstaged_scope_test.rb and REQ tokens.
+    unchanged_behavior: |
+      Git diff semantics (untracked excluded from diff --name-only); tied/methodology/** read-only ([PROC-TIED_METHODOLOGY_READONLY]).
+    non_goals: |
+      CLI flag surface for git_scope in bin/treegrep beyond existing library contract; stdd filesystem writes (use treegrep paths only).
+    success_criteria: |
+      405 Minitest runs 0 failures; ruby -c clean; tied_validate_consistency include_pseudocode true ok true; CITDP YAML under docs/citdp with yq one file per invocation.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRoot
+        path: lib/treegrep/search_root.rb
+        tied_tokens:
+          - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+        change_note: Token comments at traverse_for_search validate_git_scope! call site (21-token git-scope line); git_modified_unstaged_relative_paths_set! unchanged semantically.
+      - module: Treegrep::SearchRun
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+        change_note: validate_git_scope! :modified_unstaged branch — verified; no behavioral change required for closure.
+      - module: Minitest composition
+        path: test/treegrep/search_run_search_root_composition_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+        change_note: assert_traverse_records_validate_git_scope_kwarg; test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_modified_unstaged_*.
+      - module: Minitest unit
+        path: test/treegrep/git_modified_unstaged_scope_test.rb, test/treegrep/search_run_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+        change_note: Diff set semantics and validate_git_scope! :modified_unstaged.
+      - module: Phase H meta
+        path: test/treegrep/s11_phase_h_test.rb
+        tied_tokens:
+          - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+        change_note: IMPL registry + S11 E2E boundary string in IMPL YAML.
+      - module: TIED project YAML
+        path: tied/
+        tied_tokens:
+          - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+          - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+          - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+        change_note: Detail + index + semantic-tokens MCP updates; SUB-YAML yq.
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: Git REQ cross-references; Running tests lists git_modified_unstaged_scope_test.rb; Unreleased changelog bullets.
+    module_boundaries:
+      this_change: SearchRoot/SearchRun Git scope wiring, tests, TIED project files, root docs.
+      does_not_touch: tied/methodology/**
+    coupling_assessment: |
+      Hub IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH owns TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE; modified_unstaged fragment IMPL composes with hub and SearchRun validation.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_EDIT_LOOP
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+    risks:
+      - id: RISK-S07-CITDP-MODUNST-001
+        summary: |
+          Checklist and CITDP templates reference /Users/fareed/Documents/dev/chatgpt/stdd/tied/; workspace TIED lives under treegrep/tied only.
+        severity: medium
+        likelihood: high
+        tied_token_references:
+          - PROC-AGENT_REQ_CHECKLIST
+        mitigation: |
+          mcp_tied_config_get_base_path; MCP yaml_* on treegrep/tied; no stdd writes.
+      - id: RISK-S07-CITDP-MODUNST-002
+        summary: |
+          yq -i -P with multiple paths merges YAML documents and corrupts files ([PROC-YAML_EDIT_LOOP]).
+        severity: high
+        likelihood: low
+        tied_token_references:
+          - PROC-YAML_EDIT_LOOP
+        mitigation: |
+          One absolute path per yq invocation; validate with tied_validate_consistency.
+      - id: RISK-S07-CITDP-MODUNST-003
+        summary: |
+          S09.RED could not fail without removing working delegation — regression test documents behavior instead of classic TDD red.
+        severity: low
+        likelihood: high
+        tied_token_references:
+          - PROC-IMPL_CODE_TEST_SYNC
+        mitigation: |
+          Record in LEAP; composition test still guards Phase G binding.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-24T12:00:00.000Z"
+      step_completed: S15
+      note: |
+        CITDP persistence for git modified-unstaged scope checklist session; primary path treegrep/docs/citdp.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      Unit git_modified_unstaged_scope_test.rb; search_run_test validate_git_scope!; composition search_run_search_root_composition_test.rb Phase G;
+      s11_phase_h_test.rb IMPL YAML gates for IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH.
+    impl_block_testability:
+      - block_ref: TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE
+        maps_to_tests: |
+          test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_modified_unstaged_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH;
+          assert_traverse_records_validate_git_scope_kwarg (shared with :untracked / :staged).
+    e2e_only_blocks: []
+    e2e_only_note: |
+      s11_phase_h e2e_only false — Open3 git + Minitest temp repos; no native UI harness.
+    regression_suite:
+      command: |
+        ruby -Itest -e 'Dir["test/treegrep/*_test.rb"].sort.each { |f| load f }'
+      note: |
+        405 runs, 1652 assertions, 0 failures, 9 skips at S12/S13 gate.
+  tdd_sequence_planned:
+    description: |
+      S09.RED composition test for :modified_unstaged delegation; S09.GREEN satisfied by existing code; S09.REFACTOR shared helper;
+      S09.SYNC three-way token alignment; S10 composition metadata in IMPL; S11 S11 E2E boundary in essence_pseudocode + s11_phase_h_test registry;
+      S12 compound gate; S13 TIED sync; S14 README/CHANGELOG.
+    steps:
+      - order: 1
+        maps_to_checklist: S09.RED
+        content: Composition test + stub validate_git_scope!; may pass if implementation pre-exists.
+      - order: 2
+        maps_to_checklist: S09.GREEN
+        content: Token comments at production call site; no new behavior required.
+      - order: 3
+        maps_to_checklist: S10
+        content: IMPL s11_phase_h composition_tests, code_locations, traceability.tests.
+      - order: 4
+        maps_to_checklist: S12
+        content: Full suite; ruby -c; tied_validate_consistency.
+  tdd_sequence_executed:
+    checklist_steps: S01–S14
+    s09_unit: |
+      RED/GREEN for new test passed immediately; REFACTOR extracted assert_traverse_records_validate_git_scope_kwarg; SYNC updated hub + IMPL pseudocode token lines.
+    s10_composition: |
+      IMPL detail Phase G fields; search_run_search_root_composition_test.rb header + tests.
+    s11_e2e: |
+      S11 E2E boundary comment in IMPL essence_pseudocode; s11_phase_h_test.rb token lists include IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      405 runs, 1652 assertions, 0 failures, 0 errors (9 skips).
+    lint: |
+      ruby -c on lib/, test/, bin/ — Syntax OK.
+    token_validation:
+      tools:
+        - yaml_index_validate (MCP)
+        - tied_validate_consistency (MCP, include_pseudocode true)
+      result: ok true
+    external_documentation: |
+      S14 — README Git subprocesses REQ list + Running tests git_modified_unstaged_scope_test.rb; CHANGELOG [Unreleased] Documentation + Added bullets.
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        stdd/tied paths in checklist are not the active TIED store; all MCP writes used treegrep/tied.
+      - |
+        Classic S09.RED failing test not observed without removing working delegation — documented as regression-style composition coverage.
+    tied_stack_updates_required:
+      - |
+        IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH — essence_pseudocode Phase G block, S11 boundary line, s11_phase_h, s12_phase_i, traceability.tests.
+      - |
+        IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH — TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE token line expanded to full git-scope REQ/ARCH/IMPL set matching search_root.rb.
+      - |
+        REQ/ARCH indexes and detail — S13 metadata and validation_criteria; semantic-tokens rows for REQ/ARCH/IMPL modified unstaged.
+    record_status: |
+      Stored at docs/citdp/CITDP-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH.yaml; SUB-YAML yq -i -P one path only.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH.yaml
+    storage_path_checklist_mirror: |
+      /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH.yaml (optional copy if stdd tree exists; not written in this workspace).
+    policy_note: |
+      CITDP lives under docs/citdp outside tied/; not tied-yaml MCP index/detail; citdp-policy.md not present in repo snapshot — follow [PROC-CITDP] step 8.
+    sub_yaml: |
+      yq -i -P /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH.yaml

@@ -62,7 +62,7 @@ When the normalized Git scope is **`:specific_commit`** or **`:commit_range`**, 
 
 When **`git_scope`** (and optional **`commit_ref`** / **`commit_range`**) narrow eligibility, **`Treegrep::SearchRoot.traverse_for_search`** validates those kwargs through **`Treegrep::SearchRun.validate_git_scope!`** **before** any directory walk (the same ordering applies on **`traverse_for_search_after_validating_queries`** after run-level query validation). Composition tests assert that delegation and that validated traverse forwards the Git kwargs unchanged.
 
-All Git subprocess calls from **`SearchRoot`** use **`Open3.capture3`** with an environment that sets **`GIT_TERMINAL_PROMPT`** to **`"0"`**, so **`git`** does not block on interactive credential prompts during library-driven searches (for example **`rev-parse`**, **`ls-files`**, **`diff`**, **`diff-tree`**, **`cat-file`**). See TIED **`REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH`**, **`REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH`**, and related **`ARCH-*` / `IMPL-*`** under **`tied/`**.
+All Git subprocess calls from **`SearchRoot`** use **`Open3.capture3`** with an environment that sets **`GIT_TERMINAL_PROMPT`** to **`"0"`**, so **`git`** does not block on interactive credential prompts during library-driven searches (for example **`rev-parse`**, **`ls-files`**, **`diff`** / **`diff --cached`**, **`diff-tree`**, **`cat-file`**). See TIED **`REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH`**, **`REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH`**, **`REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH`**, **`REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH`**, and related **`ARCH-*` / `IMPL-*`** under **`tied/`**.
 
 ### Time bounds and permission behavior during traversal
 
@@ -295,6 +295,7 @@ ruby -Ilib:test test/treegrep/search_run_test.rb
 ruby -Ilib:test test/treegrep/git_tracked_scope_test.rb
 ruby -Ilib:test test/treegrep/git_untracked_scope_test.rb
 ruby -Ilib:test test/treegrep/git_staged_scope_test.rb
+ruby -Ilib:test test/treegrep/git_modified_unstaged_scope_test.rb
 ruby -Ilib:test test/treegrep/count_only_search_test.rb
 ruby -Ilib:test test/treegrep/max_results_search_test.rb
 ruby -Ilib:test test/treegrep/permission_warn_continue_test.rb

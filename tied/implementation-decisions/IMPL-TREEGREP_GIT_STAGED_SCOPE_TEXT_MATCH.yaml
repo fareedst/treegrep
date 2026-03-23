@@ -29,26 +29,35 @@ IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
     # Summary: GIT_STAGED_RELATIVE_PATHS_SET from diff --cached --name-only -z; RAISE NotAGitRepositoryError on git failure; gate before other traverse filters ([REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]).
 
     # [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]
-    # How: Canonical GIT_REPOSITORY_TOPLEVEL — hub IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
+    # How: Contract supplement (S06.4 [PROC-AGENT_REQ_CHECKLIST]) — explicit INPUT/OUTPUT; GIT_REPOSITORY_TOPLEVEL and GIT_PATH_RELATIVE_TO_TOPLEVEL normative in hub IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH ([PROC-IMPL_CODE_TEST_SYNC]).
+    # CONTRACT:
+    #   GIT_STAGED_RELATIVE_PATHS_SET — INPUT: search_root_expanded (string). OUTPUT: (path_set Set of repo-relative strings, toplevel_path string).
+    #   TRAVERSE_FOR_SEARCH_staged_fragment — INPUT: git_scope_n, root, walk file paths, hub-loaded staged_set and git_toplevel. OUTPUT: filter so only rel_git in staged_set reach APPLY subsequent gates; walk stat/permission errors follow hub TRAVERSE_FOR_SEARCH and permission_behavior REQs ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]).
+
+    # [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]
+    # How: Cross-IMPL stub — GIT_REPOSITORY_TOPLEVEL in hub ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
     FUNCTION GIT_REPOSITORY_TOPLEVEL(search_root_expanded) -> toplevel_path:
       (see hub IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH)
 
     # How: diff --cached --name-only -z at repo toplevel; non-success → NotAGitRepositoryError; NUL-split to Set ([REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]).
     FUNCTION GIT_STAGED_RELATIVE_PATHS_SET(search_root_expanded) -> (Set, toplevel_path):
+      # How: CALL hub GIT_REPOSITORY_TOPLEVEL ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]) then this IMPL owns diff --cached subprocess ([IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]).
       top := GIT_REPOSITORY_TOPLEVEL(search_root_expanded)
       CALL git -C top diff --cached --name-only -z
       RAISE NotAGitRepositoryError ON git exit non-success
       RETURN (split NUL to Set omitting empties, top)
 
     # [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]
-    # How: Same as hub GIT_PATH_RELATIVE_TO_TOPLEVEL ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
+    # How: Cross-IMPL stub — GIT_PATH_RELATIVE_TO_TOPLEVEL normative in hub; inline duplicate removed S06.4 ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [PROC-IMPL_CODE_TEST_SYNC]).
     FUNCTION GIT_PATH_RELATIVE_TO_TOPLEVEL(path, toplevel_expanded) -> string or nil:
-      (expand path and toplevel; relative_path_from; cleanpath; reject .. prefix; forward slashes; ArgumentError → nil)
+      (same as hub IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH)
 
-    # How: Hub ELSIF selects staged_set; gate rel_git ∈ staged_set then depth/extension/hidden/time ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS]).
+    # [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS]
+    # How: COMPOSITION with IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS — ORDER in hub: Git staged_set gate then depth then extension gates then hidden/time/permission then match_callback; SHARED DATA: rel_git, staged_set, git_toplevel; PRE: hub loaded set when git_scope_n is :staged; POST: composed gates per hub ([PROC-IMPL_PSEUDOCODE_TOKENS]).
     PROCEDURE TRAVERSE_FOR_SEARCH_staged_fragment:
       IF git_scope_n IS :staged THEN (staged_set, git_toplevel) := GIT_STAGED_RELATIVE_PATHS_SET(root) END IF
       FOR each file path FROM walk:
+        # How: Per-file staged membership ([REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]).
         IF staged_set IS NOT nil THEN
           rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)
           CONTINUE IF rel_git IS nil OR NOT staged_set.contains(rel_git)
@@ -88,9 +97,9 @@ IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
         description: Loads staged_set when git_scope_n is :staged; per-file staged_set gate
   metadata:
     last_updated:
-      date: "2026-03-23T16:00:00.000Z"
+      date: "2026-03-23T18:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync — implementation_approach.test paths ([PROC-TIED_DEV_CYCLE] 8-9)
+      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] cross-IMPL and COMPOSITION block comments
   s12_phase_i:
     three_way_alignment:
       verdict: Pseudocode GIT_STAGED_RELATIVE_PATHS_SET and TRAVERSE_FOR_SEARCH_staged_fragment align with git_staged_relative_paths_set!, validate_git_scope! :staged, and traverse_for_search staged_set gate; tests in git_staged_scope_test.rb, search_run_test.rb, search_run_search_root_composition_test.rb; e2e_only N/A (testability unit).

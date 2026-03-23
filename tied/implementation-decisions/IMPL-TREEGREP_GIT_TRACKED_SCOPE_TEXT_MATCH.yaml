@@ -119,8 +119,8 @@ IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
       RETURN rel with backslashes replaced by "/"
       ON ArgumentError RETURN nil
 
-    # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]
-    # How: Phase G composition — TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE: SearchRoot.traverse_for_search forwards git_scope, commit_ref, commit_range to SearchRun.validate_git_scope! (same contract as VALIDATE_GIT_SCOPE below); :untracked and sibling scopes before set load ([PROC-IMPL_CODE_TEST_SYNC] Phase G).
+    # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
+    # How: Phase G composition — TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE: SearchRoot.traverse_for_search forwards git_scope, commit_ref, commit_range to SearchRun.validate_git_scope! (same contract as VALIDATE_GIT_SCOPE below); all supported git scopes before set load ([PROC-IMPL_CODE_TEST_SYNC] Phase G; three-way alignment [PROC-AGENT_REQ_CHECKLIST] S09.SYNC).
     PROCEDURE TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE(git_scope, commit_ref, commit_range):
       RETURN CALL SearchRun.validate_git_scope!(git_scope, commit_ref: commit_ref, commit_range: commit_range)
 
@@ -223,9 +223,9 @@ IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
       - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
   metadata:
     last_updated:
-      date: "2026-03-23T20:15:00.000Z"
+      date: "2026-03-23T22:30:00.000Z"
       author: AI Agent
-      reason: S12 Phase I [PROC-AGENT_REQ_CHECKLIST] — hub IMPL traceability.tests, code_locations, three-way alignment, module_validation ([REQ-MODULE_VALIDATION])
+      reason: 'S09.SYNC [PROC-AGENT_REQ_CHECKLIST]: TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE token line aligned with lib/treegrep/search_root.rb + composition helper ([PROC-IMPL_CODE_TEST_SYNC])'
   s12_phase_i:
     three_way_alignment:
       verdict: Hub pseudocode VALIDATE_GIT_SCOPE, GIT_REPOSITORY_TOPLEVEL, GIT_TRACKED_RELATIVE_PATHS_SET, and TRAVERSE ordering align with search_run.rb and search_root.rb; tracked coverage in git_tracked_scope_test.rb and search_run_test.rb; composition and s11 as listed; e2e_only false with e2e_only_reason in s11_phase_h.
