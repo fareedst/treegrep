@@ -1238,8 +1238,9 @@ REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
   detail_file: requirements/REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-21T00:00:00.000Z"
-      reason: '[67] Session summary content'
+      date: "2026-03-22T18:40:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] registry sync REQ detail + index traceability.tests
 ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
   type: ARCH
   name: Session summary content (architecture)
@@ -1252,8 +1253,9 @@ ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
   detail_file: architecture-decisions/ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-21T00:00:00.000Z"
-      reason: S05 [PROC-AGENT_REQ_CHECKLIST] ARCH registry
+      date: "2026-03-22T18:40:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] registry sync ARCH detail + index traceability.tests
 IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
   type: IMPL
   name: Session summary content implementation
@@ -1269,9 +1271,9 @@ IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22"
+      date: "2026-03-22T18:40:00.000Z"
       author: AI Agent
-      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens cross_refs for path_filters / extension IMPLs
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] registry sync REQ/ARCH index alignment
 REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
   type: REQ
   name: Concise CLI usage help
@@ -1460,9 +1462,9 @@ REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
   detail_file: requirements/REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22T18:40:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] registry sync REQ detail traceability + tests
 REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME:
   type: REQ
   name: Exclude multiple directories by exact basename in one run
@@ -2187,9 +2189,9 @@ ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
   detail_file: architecture-decisions/ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22T18:40:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] registry sync ARCH detail traceability.tests
 ARCH-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME:
   type: ARCH
   name: Multiple exclude directory basenames (architecture)
@@ -2886,9 +2888,9 @@ IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
   detail_file: implementation-decisions/IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22T18:40:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] registry sync with REQ detail + index
 IMPL-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME:
   type: IMPL
   name: Multiple exclude directory basenames (implementation)

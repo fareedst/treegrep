@@ -9,3 +9,27 @@ ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
   rationale: Extension deny-list runs in SearchRoot after the include allow-list so exclusion overrides inclusion for the same suffix.
   constraints:
     - Suffix match on basename; case-sensitive String#end_with?
+  traceability:
+    requirements:
+      - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+    implementation:
+      - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+    tests:
+      - test_exclude_python_keeps_rb_and_readme_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_exclude_wins_when_same_extension_in_include_and_exclude_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_exclude_extensions_false_means_no_extension_gate_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_empty_exclude_extensions_list_does_not_filter_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_traverse_after_validate_forwards_exclude_extensions_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_validated_traverse_forwards_include_exclude_extension_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_each_matching_path_forwards_include_exclude_extensions_to_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+    code_annotations:
+      - ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+  metadata:
+    last_updated:
+      date: "2026-03-22T18:40:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] ARCH detail traceability.tests aligned with REQ/IMPL

@@ -168,4 +168,43 @@ class SessionSummaryPipelineCompositionTest < Minitest::Test
       assert_equal paths.size, sum["result_count"]
     end
   end
+
+  # [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS]
+  # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
+  # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
+  # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # How: COMPOSITION_PIPELINE_SESSION_SUMMARY — each_matching_path_after_validating_queries forwards exclude_extensions into traverse; build_session_summary_content with the same kwargs lists path_filters.exclude_extensions consistent with collected paths (Phase G; no UI).
+  def test_pipeline_exclude_extensions_align_paths_and_summary_path_filters_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "app.rb"), "needle")
+      File.write(File.join(tmpdir, "app.py"), "needle")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      fn_opts = { regex: false, smart_case: false }
+      co_opts = { regex: false, smart_case: false }
+      excl = %w[.py]
+
+      paths = []
+      Treegrep::SearchRoot.each_matching_path_after_validating_queries(
+        effective, "", "needle",
+        exclude_extensions: excl,
+        filename_match_options: fn_opts,
+        content_match_options: co_opts
+      ) { |p| paths << p }
+
+      assert_equal 1, paths.size
+      assert paths.first.end_with?("app.rb")
+
+      sum = Treegrep::SearchRun.build_session_summary_content(
+        effective, "", "needle",
+        match_count: paths.size,
+        exclude_extensions: excl,
+        filename_match_options: fn_opts,
+        content_match_options: co_opts
+      )
+
+      assert_equal excl.map(&:to_s), sum["path_filters"]["exclude_extensions"]
+      assert_equal paths.size, sum["result_count"]
+    end
+  end
 end

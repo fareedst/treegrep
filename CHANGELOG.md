@@ -8,6 +8,11 @@ once versions are published.
 
 ## [Unreleased]
 
+### Documentation
+
+- **README** — **Running tests** one-liner uses `Dir.glob("test/treegrep/*_test.rb")` so copy-paste matches the full Minitest load path used in TIED Phase I / checklist verification (all current tests live under `test/treegrep/`).
+- **TIED (S13 sync)** — REQ and ARCH detail files plus `tied/requirements.yaml` and `tied/architecture-decisions.yaml` indexes for **`REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS`**, **`ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS`**, **`REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH`**, and **`ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH`** now list **`traceability.tests`** aligned with the corresponding IMPL records and the running suite (unit, composition, Phase H). **`tied/semantic-tokens.yaml`** metadata refreshed for those tokens.
+
 ### Added
 
 - **Extension filters** — README section **Extension include/exclude during traversal** documents **`include_extensions`** / **`exclude_extensions`** (`nil` / **`false`** = no gate; normalization; exclude wins on overlap; Git supplemental deleted paths; session **`path_filters`** literals). **Keyword forwarding** notes composition coverage for extension kwargs.

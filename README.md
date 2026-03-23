@@ -190,10 +190,10 @@ See TIED **`REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS`**, **`REQ-TREEGREP_EXCLUDE_FIL
 
 ## Running tests
 
-From the repository root:
+From the repository root (loads every file matching `test/treegrep/*_test.rb`, same entry point as the TIED “full suite” checks):
 
 ```bash
-ruby -Ilib:test -e 'Dir["test/**/*_test.rb"].sort.each { |f| load f }'
+ruby -Ilib:test -e 'Dir.glob("test/treegrep/*_test.rb").sort.each { |f| load f }'
 ```
 
 Or individual files (add `-Ilib` so `lib/` is on the load path):

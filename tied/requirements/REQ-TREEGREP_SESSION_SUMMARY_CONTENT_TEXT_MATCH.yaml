@@ -36,6 +36,13 @@ REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
       - test_summary_invalid_permission_behavior_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_non_integer_warning_count_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_filename_match_options_regexp_value_serializes_to_source_string_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_name_only_then_summary_aligns_flags_count_and_options_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_dual_query_match_logic_forwarded_into_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_exclude_dir_relative_path_regexes_align_paths_and_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_include_extensions_align_paths_and_summary_path_filters_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_exclude_extensions_align_paths_and_summary_path_filters_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
     code_annotations:
       - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
@@ -51,6 +58,6 @@ REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-21T00:00:00.000Z"
+      date: "2026-03-22T18:40:00.000Z"
       author: AI Agent
-      reason: '[67] Session summary content'
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] REQ detail tests list = IMPL + composition + Phase H ([PROC-LEAP] intent sync)

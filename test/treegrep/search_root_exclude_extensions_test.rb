@@ -42,6 +42,24 @@ class SearchRootExcludeExtensionsTest < Minitest::Test
     end
   end
 
+  # [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS]
+  # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
+  # How: normalized_extension_suffix_gate (shared) — falsy false → nil before Array() (no exclude gate); OUTPUT same as
+  #      empty list: all regular files eligible (matches IMPL essence + lib/treegrep/search_root.rb gate comment).
+  def test_exclude_extensions_false_means_no_extension_gate_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "a.rb"), "a")
+      File.write(File.join(tmpdir, "b.py"), "b")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      paths = []
+      Treegrep::SearchRoot.traverse_for_search(effective, exclude_extensions: false) do |p|
+        paths << File.basename(p)
+      end
+      assert_equal %w[a.rb b.py].sort, paths.sort
+    end
+  end
+
   # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
   def test_empty_exclude_extensions_list_does_not_filter_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
     Dir.mktmpdir do |tmpdir|

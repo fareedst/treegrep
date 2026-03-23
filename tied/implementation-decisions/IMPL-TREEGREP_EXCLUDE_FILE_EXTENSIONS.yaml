@@ -101,6 +101,7 @@ IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
     tests:
       - test_exclude_python_keeps_rb_and_readme_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
       - test_exclude_wins_when_same_extension_in_include_and_exclude_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_exclude_extensions_false_means_no_extension_gate_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
       - test_empty_exclude_extensions_list_does_not_filter_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
       - test_traverse_after_validate_forwards_exclude_extensions_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
       - test_validated_traverse_forwards_include_exclude_extension_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
@@ -109,28 +110,24 @@ IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
       - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
   metadata:
     last_updated:
-      date: "2026-03-22T00:00:00.000Z"
+      date: "2026-03-22T18:05:00.000Z"
       author: AI Agent
-      reason: S12 Phase I — full suite + lint + tied_validate_consistency; traceability.tests + code_locations + s12_phase_i ([PROC-AGENT_REQ_CHECKLIST] Phase I)
+      reason: S12 Phase I — full suite (377 runs, 1405 assertions, 0 failures) + ruby -c + tied_validate_consistency ok; s12_phase_i ([PROC-AGENT_REQ_CHECKLIST] Phase I)
   s12_phase_i:
-    process_tokens:
-      - PROC-AGENT_REQ_CHECKLIST
-      - PROC-IMPL_CODE_TEST_SYNC
-      - PROC-TOKEN_VALIDATION
-      - REQ-MODULE_VALIDATION
     full_test_suite:
       method: ruby -Ilib:test -e 'Dir.glob("test/treegrep/*_test.rb").sort.each { |f| load f }'
-      runs: 375
-      assertions: 1400
+      runs: 377
+      assertions: 1405
       failures: 0
+      skips: 9
     lint:
       ruby: ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep — Syntax OK; no project .rubocop.yml
-      tied_yaml: yq -i -P one file per invocation on changed tied/**/*.yaml ([PROC-YAML_EDIT_LOOP])
+      tied_yaml: SUB-YAML yq -i -P on tied/implementation-decisions/IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS.yaml after MCP yaml_detail_update ([PROC-YAML_EDIT_LOOP])
     token_validation:
       tied_validate_consistency: ok true — MCP tied_validate_consistency include_pseudocode true ([PROC-TOKEN_VALIDATION])
     three_way_alignment:
-      verdict: Shared normalized_extension_suffix_gate + traverse ordering use matching IMPL/ARCH/REQ include+exclude tokens in essence, search_root.rb, and tests; s11_phase_h e2e_only false with e2e_only_reason.
+      verdict: Shared normalized_extension_suffix_gate + traverse ordering match IMPL/ARCH/REQ in essence_pseudocode, search_root.rb, and tests; s11_phase_h e2e_only false with e2e_only_reason; Phase H s11_phase_h_test.rb in traceability.tests.
       e2e_only_blocks: none
     module_validation:
       reference: REQ-MODULE_VALIDATION
-      note: SearchRoot exclude_extensions — unit isolation in search_root_exclude_extensions_test.rb; shared gate tested with include IMPL; S10 kwargs forwarding; Phase H s11_phase_h_test.rb asserts IMPL YAML fields.
+      note: SearchRoot exclude_extensions — unit isolation search_root_exclude_extensions_test.rb; shared gate with include IMPL; S10 kwargs forwarding; session_summary_pipeline path_filters; Phase H s11_phase_h_test.rb IMPL YAML assertions.

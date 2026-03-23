@@ -1073,10 +1073,22 @@ REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
       - test_summary_invalid_permission_behavior_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_non_integer_warning_count_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_filename_match_options_regexp_value_serializes_to_source_string_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_name_only_then_summary_aligns_flags_count_and_options_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_dual_query_match_logic_forwarded_into_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_exclude_dir_relative_path_regexes_align_paths_and_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_include_extensions_align_paths_and_summary_path_filters_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_exclude_extensions_align_paths_and_summary_path_filters_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
     code_annotations:
       - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-22T18:40:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] REQ index tests = IMPL (unit + composition + Phase H)
 REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
   name: Concise CLI usage help
   category: Functional
@@ -1253,13 +1265,29 @@ REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
   status: Implemented
   detail_file: requirements/REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS.yaml
   traceability:
+    architecture:
+      - ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+    implementation:
+      - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+    tests:
+      - test_exclude_python_keeps_rb_and_readme_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_exclude_wins_when_same_extension_in_include_and_exclude_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_exclude_extensions_false_means_no_extension_gate_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_empty_exclude_extensions_list_does_not_filter_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_traverse_after_validate_forwards_exclude_extensions_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_validated_traverse_forwards_include_exclude_extension_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_each_matching_path_forwards_include_exclude_extensions_to_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
     code_annotations:
       - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-22T18:40:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] REQ index traceability = detail + IMPL ([PROC-TIED_DEV_CYCLE])
 REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME:
   name: Exclude multiple directories by exact basename in one run
   category: Functional
