@@ -11,10 +11,14 @@ record:
       - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
       - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
     primary_architecture:
       - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
       - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
     primary_implementation:
       - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
@@ -80,8 +84,8 @@ record:
     proc_citdp_step: 4
     checklist_step: S07
     refreshed_for_agent_checklist: S07
-    refreshed_at: "2026-03-21"
-    checklist_pass_id: S07-risk-refresh-session-concise-nameor
+    refreshed_at: "2026-03-22"
+    checklist_pass_id: S07-risk-2026-03-22-gate-invert-wholeword-git
     proc_tokens:
       - PROC-CITDP
       - PROC-AGENT_REQ_CHECKLIST
@@ -193,6 +197,47 @@ record:
           - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
         mitigation: |
           IMPL pseudocode composition/collision note; add composition or contract tests before wiring search into bin when that scope lands.
+      - id: RISK-S07-TIED-010
+        summary: |
+          content_path_passes_content_gate? (SearchMatch) and MATCHES_IN_FILE return union (nil on suppressed invert scan, :unreadable) drift from
+          IMPL narrative or from PATH_MATCHES_SEARCH_RUN pseudo — wrong path inclusion when dual-query :and/:or or permission_behavior changes.
+        severity: high
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+          - ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+          - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+          - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+        mitigation: |
+          Keep IMPL CONTENT_PATH_PASSES_CONTENT_GATE and MATCHES_IN_FILE blocks aligned with lib/treegrep/search_match.rb and content_text_match.rb;
+          search_match_test.rb and pipeline composition tests; run tied_validate_consistency after TIED edits; LEAP if Ruby changes.
+      - id: RISK-S07-TIED-011
+        summary: |
+          whole_word applies only to literal content mode — callers or future UI might assume regex respects whole_word, causing unexpected matches or false negatives vs user mental model.
+        severity: medium
+        likelihood: medium
+        tied_token_references:
+          - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+          - ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        mitigation: |
+          ARCH/REQ and IMPL essence state regex ignores whole_word; contract tests and user-facing help remain consistent; add regression test if API surface expands.
+      - id: RISK-S07-TIED-012
+        summary: |
+          essence_pseudocode uses CALL MATCHES_IN_FILE for the content hit union while production path_matches_search_run? routes through content_hits_for_path
+          (working_tree_only, commit_snapshot, permission strip) — integrators reading only simplified pseudo miss git/permission edge cases.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+          - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+          - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        mitigation: |
+          CONTRACT PATH_MATCHES_SEARCH_RUN CONTROL documents content_hits_for_path; IMPL cross-refs git REQ; git/snapshot tests cover blob path; review when changing SearchMatch.
   metadata:
     checklist: agent_req_implementation_checklist
     checklist_version: v1.0.1
@@ -200,26 +245,28 @@ record:
       - PROC-AGENT_REQ_CHECKLIST
       - PROC-CITDP
     last_updated:
-      date: "2026-03-21"
+      date: "2026-03-22"
       step_completed: S08
       note: |
-        S07 refresh (2026-03-21): risk_analysis RISK-S07-TIED-007–009; tied_context SESSION/CONCISE/NAME_OR.
-        S08 refresh (2026-03-21): impl_block_testability SESSION+CONCISE; test_matrix +11 rows (124 total in matrix);
+        S08 refresh (2026-03-22): impl_block_testability expanded for CONTENT (MATCHES_IN_FILE_BODY/BLOB/STRING), SearchMatch (CONTENT_PATH_PASSES_CONTENT_GATE, DATA_SUPPORTED_MATCH_LOGICS); test_matrix +8 rows (133 total); shipped_tests 381/1437; module_boundaries ContentTextMatch+SearchMatch criteria updated.
+        S07 refresh (2026-03-22): risk_analysis +RISK-S07-TIED-010–012 (content gate, whole_word literal-only, git/orchestration vs simplified pseudo).
+        Prior S07 refresh (2026-03-21): risk_analysis RISK-S07-TIED-007–009; tied_context SESSION/CONCISE/NAME_OR.
+        Prior S08 refresh (2026-03-21): impl_block_testability SESSION+CONCISE; test_matrix +11 rows (124 total in matrix);
         S09.SYNC (2026-03-21): test_matrix +1 row (125 total) — filename_match_options Regexp→source ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
         module_boundaries UsageHelp + bin; shipped_tests 348 runs; TDD sequence unchanged ([PROC-TIED_DEV_CYCLE]).
   test_strategy:
     proc_citdp_step: 5
     checklist_step: S08
-    refreshed_at: "2026-03-21"
-    s08_refresh_id: session-concise-blocks-matrix-2026-03-21
+    refreshed_at: "2026-03-22"
+    s08_refresh_id: S08-2026-03-22-wholeword-invert-gate-matrix
     proc_tokens:
       - PROC-TEST_STRATEGY
       - PROC-CITDP
       - PROC-AGENT_REQ_CHECKLIST
       - REQ-MODULE_VALIDATION
     scope_note: |
-      Treegrep test/treegrep: 349 test methods (full suite load). test_matrix below lists 125 rows — prior 113-row core export
-      plus 11 SESSION_SUMMARY + CONCISE_USAGE rows (S08) plus 1 SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP Regexp row (S09.SYNC). Full 349-row matrix backfill optional ([PROC-CITDP] tailoring).
+      Treegrep test/treegrep: 381 test methods (full suite load, 2026-03-22). test_matrix below lists 133 rows — prior 125-row export
+      plus 8 S08 rows (whole_word literal, content invert, SearchMatch gate / OR invert). Full 381-row matrix backfill optional ([PROC-CITDP] tailoring).
       Token comments: REQ suffix on method names plus class/file [IMPL]/[ARCH]/[REQ] headers.
     impl_block_testability:
       - impl_token: IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
@@ -267,12 +314,21 @@ record:
           - block_ref: CONTENT_FILTER_ACTIVE
             classification: unit
             notes: Inactive query; matches_in_file ArgumentError guard
-          - block_ref: MATCHES_IN_FILE
-            classification: unit
-            notes: Literal/regex, case modes, max bytes, binary sniff
           - block_ref: CONTENT_REGEXP_COMPILE
             classification: unit
             notes: InvalidContentRegexError ordering vs byte cap
+          - block_ref: MATCHES_IN_FILE_BODY
+            classification: unit
+            notes: Regex vs literal; whole_word on literal only; byte-cap and binary sniff gates; invert_match yields nil when scan suppressed
+          - block_ref: MATCHES_IN_STRING_BODY
+            classification: unit
+            notes: UTF8_EACH_LINE_CHOMP iteration — exercised via matches_in_blob / git snapshot paths
+          - block_ref: MATCHES_IN_FILE
+            classification: unit
+            notes: Public entry; permission :unreadable; ENOENT []; delegates to MATCHES_IN_FILE_BODY
+          - block_ref: MATCHES_IN_BLOB
+            classification: unit
+            notes: Same keyword contract as matches_in_file without path; blob/git snapshot
           - block_ref: MATCHES_IN_FILE_WITH_TRAVERSE
             classification: integration
             notes: content_text_match_composition_test.rb
@@ -298,14 +354,23 @@ record:
             notes: name_or_content_query_pipeline_composition_test.rb
       - impl_token: IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
         blocks:
+          - block_ref: DATA_SUPPORTED_MATCH_LOGICS
+            classification: unit
+            notes: Frozen [:and, :or] — supported_match_logics
+          - block_ref: CONTENT_PATH_PASSES_CONTENT_GATE
+            classification: integration
+            notes: nil suppressed invert scan; invert empty-list pass — exercised with content invert tests
           - block_ref: PATH_MATCHES_SEARCH_RUN
             classification: integration
-            notes: 'search_match_test.rb: AND + defensive branches'
+            notes: 'search_match_test.rb: AND, XOR guard, content/name invert, working_tree_only'
       - impl_token: IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
         blocks:
+          - block_ref: CONTENT_PATH_PASSES_CONTENT_GATE
+            classification: integration
+            notes: Shared gate semantics with AND IMPL — OR content branch
           - block_ref: PATH_MATCHES_SEARCH_RUN_OR_BRANCH
             classification: integration
-            notes: 'search_match_test.rb: OR union semantics'
+            notes: 'search_match_test.rb: OR union; name short-circuit; content invert'
       - impl_token: IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
         blocks:
           - block_ref: CONTRACT
@@ -356,12 +421,12 @@ record:
           - name: Treegrep::ContentTextMatch
             path: lib/treegrep/content_text_match.rb
             criteria:
-              - 'Unit: matches_in_file, binary sniff, regex errors'
+              - 'Unit: matches_in_file / matches_in_blob, binary sniff, regex errors, whole_word literal, invert_match'
               - 'Integration: traverse + content scan'
           - name: Treegrep::SearchMatch
             path: lib/treegrep/search_match.rb
             criteria:
-              - 'Integration-focused: composes filename + content matchers; search_match_test uses tmpdir fixtures'
+              - 'Integration: composes filename + content matchers; content_path_passes_content_gate?; search_match_test uses tmpdir fixtures'
           - name: Treegrep::UsageHelp
             path: lib/treegrep/usage_help.rb
             criteria:
@@ -394,8 +459,8 @@ record:
           maps_to_checklist: S12-S16
           content: Validate, sync TIED, external docs, CITDP persist.
     shipped_tests:
-      last_recorded_counts: 348 runs, 1140 assertions, 0 failures, 9 skips (ruby -Ilib bulk load all test/**/*_test.rb)
-      recorded_at: "2026-03-21"
+      last_recorded_counts: 381 runs, 1437 assertions, 0 failures, 0 errors, 9 skips (ruby -I lib bulk load all test/**/*_test.rb)
+      recorded_at: "2026-03-22"
     test_matrix:
       - test_name: test_nul_byte_file_skipped_default_policy_even_when_query_matches_later_line_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
         test_file: test/treegrep/content_text_match_binary_skip_test.rb
@@ -1272,3 +1337,59 @@ record:
         req_token: REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
         token_comments: '[IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]'
         testability: integration
+      - test_name: test_token_line_whole_word_matches_standalone_not_substring_inside_tokenizer_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_whole_word_test.rb
+        impl_block_ref: MATCHES_IN_FILE_BODY
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+        token_comments: REQ suffix; file header [REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH]
+        testability: unit
+      - test_name: test_regex_mode_whole_word_true_still_uses_plain_regex_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_whole_word_test.rb
+        impl_block_ref: MATCHES_IN_FILE_BODY
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+        token_comments: REQ suffix; documents regex path ignores whole_word
+        testability: unit
+      - test_name: test_traverse_content_invert_yields_b_not_a_REQ_TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+        test_file: test/treegrep/search_match_test.rb
+        impl_block_ref: PATH_MATCHES_SEARCH_RUN
+        primary_impl_token: IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+        token_comments: Integrates CONTENT_PATH_PASSES_CONTENT_GATE via path_matches_search_run?
+        testability: integration
+      - test_name: test_content_invert_excludes_default_binary_skipped_file_REQ_TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+        test_file: test/treegrep/search_match_test.rb
+        impl_block_ref: CONTENT_PATH_PASSES_CONTENT_GATE
+        primary_impl_token: IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+        token_comments: nil hits from suppressed invert scan — gate false
+        testability: integration
+      - test_name: test_or_invert_name_plus_content_finds_notes_and_app_REQ_TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH
+        test_file: test/treegrep/search_match_test.rb
+        impl_block_ref: PATH_MATCHES_SEARCH_RUN_OR_BRANCH
+        primary_impl_token: IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+        req_token: REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+        token_comments: Dual-query OR with filename and content options
+        testability: integration
+      - test_name: test_invert_scan_still_returns_hit_rows_when_literal_matches_REQ_TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_invert_test.rb
+        impl_block_ref: MATCHES_IN_FILE_BODY
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+        token_comments: REQ-driven method name; literal invert eligibility
+        testability: unit
+      - test_name: test_binary_skipped_returns_nil_not_empty_array_when_invert_REQ_TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+        test_file: test/treegrep/content_text_match_invert_test.rb
+        impl_block_ref: MATCHES_IN_FILE_BODY
+        primary_impl_token: IMPL-TREEGREP_CONTENT_TEXT_MATCH
+        req_token: REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+        token_comments: Suppressed scan → nil for invert ([IMPL-TREEGREP_CONTENT_TEXT_MATCH])
+        testability: unit
+      - test_name: test_validate_invert_match_without_name_query_raises_REQ_TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH
+        test_file: test/treegrep/search_run_test.rb
+        impl_block_ref: VALIDATE_SEARCH_RUN_QUERIES
+        primary_impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_token: REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH
+        token_comments: Cross-REQ validate guard for invert_match without name query
+        testability: unit

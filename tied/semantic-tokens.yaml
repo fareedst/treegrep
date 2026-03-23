@@ -1154,18 +1154,22 @@ IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH:
   type: IMPL
   name: SearchMatch AND dual-query path evaluation
   status: Active
-  description: Treegrep::SearchMatch.path_matches_search_run? with UnsupportedMatchLogicError for dual-query non-:and.
+  description: Treegrep::SearchMatch — path_matches_search_run? (:and / :or), public content_hits_for_search_run_path + content_path_passes_content_gate? (COMPOSITION_CONTENT_HITS_AND_GATE), CONTENT_PATH_PASSES_CONTENT_GATE.
   cross_references:
     - ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
     - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     - IMPL-TREEGREP_FILENAME_TEXT_MATCH
     - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-21T20:00:00.000Z"
-      reason: Prompt [19] AND search
+      date: "2026-03-22T20:30:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
 REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
   type: REQ
   name: Combined name and content search with OR
@@ -1209,17 +1213,22 @@ IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
   type: IMPL
   name: SearchMatch OR dual-query path evaluation
   status: Active
-  description: path_matches_search_run? OR branch in lib/treegrep/search_match.rb.
+  description: Treegrep::SearchMatch PATH_MATCHES_SEARCH_RUN_OR_BRANCH; shared content_path_passes_content_gate? and content_hits_for_search_run_path with sibling AND IMPL.
   cross_references:
     - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-21T22:00:00.000Z"
-      reason: Prompt [20] OR search
+      date: "2026-03-22T20:30:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
 REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
   type: REQ
   name: Session summary content for effective search settings
@@ -1353,15 +1362,17 @@ REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH:
   name: Content text match whole-word option (text mode)
   category: Functional
   status: Implemented
-  description: See REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
-  cross_references: []
+  description: 'Text-mode content search optional whole_word: literal query matches only at word boundaries (Regexp.escape + \b); regex mode ignores whole_word; same case policy as substring mode.'
+  cross_references:
+    - ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
   source_index: requirements.yaml
   detail_file: requirements/REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T00:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S04 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens cross_references
 REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH:
   type: REQ
   name: Count-only search output
@@ -2081,17 +2092,18 @@ ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH:
   type: ARCH
   name: Whole-word literal content match (architecture)
   status: Active
-  description: See ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  description: 'Literal text content mode optional whole_word: line match uses \b + Regexp.escape(query); case flags align with substring branch; regex mode ignores whole_word.'
   cross_references:
     - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
     - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
   source_index: architecture-decisions.yaml
   detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens ARCH description
 ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH:
   type: ARCH
   name: 'Architecture: count-only text output'
@@ -3488,13 +3500,14 @@ IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH:
     - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
     - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-22T20:30:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] link content_hits_for_search_run_path to SearchMatch AND IMPL
 IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH:
   type: IMPL
   name: Text output for filename-only matches (implementation)

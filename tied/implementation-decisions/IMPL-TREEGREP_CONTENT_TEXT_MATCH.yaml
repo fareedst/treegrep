@@ -22,6 +22,16 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
     - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
     - ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
     - REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+    - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
     - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
     - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
     - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
@@ -39,17 +49,15 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
       - Explicit active-query gate, typed regex failure, prefix binary sniff without full-file read
   implementation_approach:
     summary: |
-      Treegrep::ContentTextMatch — content_filter_active?(content_query); content_regexp!(content_query) (ArgumentError empty/strip-empty; InvalidContentRegexError on RegexpError);
-      private content_file_sniff_binary?(path_str) and BINARY_SNIFF_PREFIX_BYTES; skip_content_line_reads_for_byte_cap?;
-      matches_in_file(path, content_query, case_sensitive:, smart_case:, max_content_file_bytes:, regex:, regexp:, include_binary:) —
-      inactive query raises ArgumentError; regex branch compiles (regexp || content_regexp!(q)) before byte-cap skip so invalid pattern is not masked by oversize short-circuit; then byte cap, then default binary sniff unless include_binary; literal branch applies byte cap and sniff before UTF-8 foreach; hit :line is always original line from file.
+      Treegrep::ContentTextMatch — content_filter_active?(content_query); content_regexp!(content_query); matches_in_file / matches_in_blob with case_sensitive, smart_case, max_content_file_bytes, regex, regexp, include_binary, whole_word, invert_match, permission_behavior.
+      Regex path compiles before byte-cap; whole_word ignored when regex. Suppressed scan (byte cap or default binary skip) returns nil when invert_match else []. Soft permission on EACCES/EPERM returns :unreadable; ENOENT → []. Literal line loop uses substring or word-boundary regexp per ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH.
     details:
       - lib/treegrep/content_text_match.rb
       - Whitespace-only query is inactive (no content filter); run-level both-queries-empty is EmptySearchQueriesError from IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH when orchestration applies it
       - Stat, binread, and line iteration use the same path string; syscall errors propagate (see essence_pseudocode)
   essence_pseudocode: |
-    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH]
-    # Summary: Gate on CONTENT_FILTER_ACTIVE; regex mode compiles via CONTENT_REGEXP! or uses caller regexp; invalid pattern → InvalidContentRegexError before byte-cap or line I/O; optional positive Integer max_content_file_bytes skips line reads when FILE_BYTE_SIZE >= cap (on regex path, compile runs before SKIP_CONTENT_LINE_READS_FOR_BYTE_CAP); default include_binary false → CONTENT_FILE_SNIFF_BINARY prefix check (NUL or invalid UTF-8 in first BINARY_SNIFF_PREFIX_BYTES) returns [] without foreach; literal branch uses UTF-8 foreach with smart_case / case_sensitive substring rules; regex branch uses Regexp#match? per line. Syscall errors propagate.
+    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH] [REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]
+    # Summary: Gate on CONTENT_FILTER_ACTIVE. Public scan entrypoints return a hit list (possibly empty), nil when invert_match and the scan is suppressed by byte-cap or default binary skip (suppressed scans must not be inverted into eligibility), or :unreadable when permission_behavior is soft and EACCES/EPERM occurs during line reads. Non-file path → empty list; Errno::ENOENT → empty list. Regex: compile before byte-cap; whole_word ignored. Literal: substring or word-boundary escaped literal regexp with same effective case policy as substring ([ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH]). MATCHES_IN_BLOB mirrors file rules on in-memory bytes ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]).
 
     # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
     # S11 E2E boundary: none in repository (no bin/, no UI); not e2e_only — coverage is unit and composition only.
@@ -99,55 +107,140 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
       RETURN sz >= max_content_file_bytes
     END FUNCTION
 
-    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH]
-    # How: Preconditions CONTENT_FILTER_ACTIVE; else ArgumentError. If regex THEN compile re := (regexp IF present ELSE CONTENT_REGEXP!(q)); IF SKIP_CONTENT_LINE_READS_FOR_BYTE_CAP RETURN [] (after compile — invalid regex still fails first). IF NOT include_binary AND CONTENT_FILE_SNIFF_BINARY RETURN []. FOREACH UTF-8 line — re.match?; append hits. ELSE literal branch — SKIP then sniff then FOREACH with substring rules as before. Line iteration errors PROPAGATE.
-    FUNCTION MATCHES_IN_FILE(path, content_query, case_sensitive: boolean, smart_case: boolean, max_content_file_bytes: optional integer, regex: boolean, regexp: optional regexp, include_binary: boolean) -> list of maps:
-      # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
-      # How: Inactive content query — RAISE ArgumentError; conforming runs use validate_search_run_queries! ([IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]) before traverse so this path is defensive only.
-      IF NOT CONTENT_FILTER_ACTIVE(content_query) THEN RAISE ArgumentError END IF
-      LET q := STRING(content_query)
-      LET path_str := STRING(path)
+    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH]
+    # How: Byte length of in-memory blob for gates and sniff (maps to Ruby bytesize / slice).
+    DATA BLOB_BYTE_SIZE(blob: blob_string) -> integer
+
+    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH]
+    # How: Prefix sniff on bytes — same NUL / invalid UTF-8 policy as CONTENT_FILE_SNIFF_BINARY ([REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH]).
+    FUNCTION CONTENT_BLOB_SNIFF_BINARY(blob) -> boolean
+
+    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH]
+    # How: True when max_content_file_bytes is positive Integer and BLOB_BYTE_SIZE(blob) >= max.
+    FUNCTION SKIP_CONTENT_SCAN_FOR_BYTE_CAP_ON_SIZE(byte_size, max_content_file_bytes) -> boolean:
+      IF max_content_file_bytes IS NOT positive Integer THEN RETURN false END IF
+      RETURN byte_size >= max_content_file_bytes
+    END FUNCTION
+
+    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
+    # How: maps to File.file? before body scan.
+    DATA regular_file_exists(path_str: path_string) -> boolean
+
+    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH] [REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH]
+    # How: Line matches escaped literal q at word boundaries; case-insensitive when effective_sensitive is false ([ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH]).
+    FUNCTION WORD_BOUNDARY_LITERAL_REGEXP_MATCH(line, q, effective_sensitive: boolean) -> boolean
+
+    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]
+    # How: UTF-8 line iterator with newline stripped — maps to utf8_each_line_chomp in Ruby (invalid bytes replaced before split); used by MATCHES_IN_STRING_BODY / MATCHES_IN_BLOB.
+    DATA UTF8_EACH_LINE_CHOMP(blob_str: blob_string) -> iterable of (1-based line index, line text)
+
+    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH] [REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH]
+    # How: Core file-body scan after active-query and regular-file preconditions in MATCHES_IN_FILE. Output list or nil when invert_match and scan suppressed (byte cap or binary sniff) — [REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH]. Regex: whole_word ignored. Literal: whole_word uses WORD_BOUNDARY_LITERAL_REGEXP_MATCH per [ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH].
+    FUNCTION MATCHES_IN_FILE_BODY(path_str, q, case_sensitive: boolean, smart_case: boolean, max_content_file_bytes: optional integer, regex: boolean, regexp: optional regexp, include_binary: boolean, whole_word: boolean, invert_match: boolean) -> list of maps OR nil:
       IF regex IS true THEN
         # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH]
-        # How: Precompiled regexp or CONTENT_REGEXP!(q) — compile failure aborts before byte-cap or reads ([REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH]).
         LET re := (regexp IF present ELSE CONTENT_REGEXP!(q))
-        # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH]
-        # How: Byte cap only after successful compile ([REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] ordering vs oversize file).
-        IF SKIP_CONTENT_LINE_READS_FOR_BYTE_CAP(path_str, max_content_file_bytes) THEN RETURN empty list END IF
-        # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH]
-        # How: Default policy skips binary before foreach when include_binary is false.
-        IF NOT include_binary AND CONTENT_FILE_SNIFF_BINARY(path_str) THEN RETURN empty list END IF
+        IF SKIP_CONTENT_LINE_READS_FOR_BYTE_CAP(path_str, max_content_file_bytes) THEN IF invert_match THEN RETURN nil ELSE RETURN empty list END IF END IF
+        IF NOT include_binary AND CONTENT_FILE_SNIFF_BINARY(path_str) THEN IF invert_match THEN RETURN nil ELSE RETURN empty list END IF END IF
         LET out := empty list
+        # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH]
+        # How: Accumulate one hit row per line where compiled regex matches ([REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH]).
         FOR each line L with 1-based index N from UTF-8 text file at path_str (newline stripped) DO
-          # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH]
-          # How: Whole-line Regexp#match? — no capture values in results ([REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH]).
           IF re MATCHES_LINE L THEN append { line_number: N, line: L } to out END IF
         END FOR
         RETURN out
       END IF
-      # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH]
-      # How: Literal branch — byte-cap before line reads.
-      IF SKIP_CONTENT_LINE_READS_FOR_BYTE_CAP(path_str, max_content_file_bytes) THEN RETURN empty list END IF
-      # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH]
-      # How: Literal branch binary sniff — same default skip policy as regex branch before line iteration.
-      IF NOT include_binary AND CONTENT_FILE_SNIFF_BINARY(path_str) THEN RETURN empty list END IF
+      # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH]
+      # How: Literal path — byte-cap then default binary sniff before line loop; invert_match on suppressed scan returns nil ([REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH]).
+      IF SKIP_CONTENT_LINE_READS_FOR_BYTE_CAP(path_str, max_content_file_bytes) THEN IF invert_match THEN RETURN nil ELSE RETURN empty list END IF END IF
+      IF NOT include_binary AND CONTENT_FILE_SNIFF_BINARY(path_str) THEN IF invert_match THEN RETURN nil ELSE RETURN empty list END IF END IF
       LET out := empty list
       FOR each line L with 1-based index N from UTF-8 text file at path_str (newline stripped) DO
-        # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH]
-        # How: Per line — smart_case selects effective_sensitive; literal or downcase substring compare; append original L on hit.
-        IF smart_case IS true THEN
-          LET effective_sensitive := REGEXP_MATCH(q, POSIX_UPPERCLASS)
+        # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH] [REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH]
+        IF smart_case IS true THEN LET effective_sensitive := REGEXP_MATCH(q, POSIX_UPPERCLASS) ELSE LET effective_sensitive := case_sensitive END IF
+        IF whole_word IS true THEN
+          LET hit := WORD_BOUNDARY_LITERAL_REGEXP_MATCH(L, q, effective_sensitive)
         ELSE
-          LET effective_sensitive := case_sensitive
-        END IF
-        IF effective_sensitive IS true THEN
-          LET hit := SUBSTRING_MATCH_LITERAL(L, q)
-        ELSE
-          LET hit := SUBSTRING_MATCH_LITERAL(DOWNCASE(L), DOWNCASE(q))
+          IF effective_sensitive IS true THEN
+            LET hit := SUBSTRING_MATCH_LITERAL(L, q)
+          ELSE
+            LET hit := SUBSTRING_MATCH_LITERAL(DOWNCASE(L), DOWNCASE(q))
+          END IF
         END IF
         IF hit THEN append { line_number: N, line: L } to out END IF
       END FOR
       RETURN out
+    END FUNCTION
+
+    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] (same case/regex/binary/invert/whole_word as MATCHES_IN_FILE_BODY)
+    # How: In-memory UTF-8 line iteration (invalid bytes replaced before split) — maps to utf8_each_line_chomp then same per-line rules as file body.
+    FUNCTION MATCHES_IN_STRING_BODY(blob_str, q, case_sensitive, smart_case, max_content_file_bytes, regex, regexp, include_binary, whole_word, invert_match) -> list of maps OR nil:
+      LET sz := BLOB_BYTE_SIZE(blob_str)
+      IF regex IS true THEN
+        # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH]
+        # How: Regex branch on blob — mirror MATCHES_IN_FILE_BODY regex branch ordering (compile re, byte-cap gate, blob binary sniff, then line accumulation).
+        LET re := (regexp IF present ELSE CONTENT_REGEXP!(q))
+        IF SKIP_CONTENT_SCAN_FOR_BYTE_CAP_ON_SIZE(sz, max_content_file_bytes) THEN IF invert_match THEN RETURN nil ELSE RETURN empty list END IF END IF
+        IF NOT include_binary AND CONTENT_BLOB_SNIFF_BINARY(blob_str) THEN IF invert_match THEN RETURN nil ELSE RETURN empty list END IF END IF
+        LET out := empty list
+        # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH]
+        # How: Regex line accumulation over UTF8_EACH_LINE_CHOMP — same row shape as file regex branch.
+        FOR each line L with 1-based index N from UTF8_EACH_LINE_CHOMP(blob_str) DO
+          IF re MATCHES_LINE L THEN append { line_number: N, line: L } to out END IF
+        END FOR
+        RETURN out
+      END IF
+      # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH]
+      # How: Literal blob path — byte-cap on BLOB_BYTE_SIZE then CONTENT_BLOB_SNIFF_BINARY before line loop (mirror MATCHES_IN_FILE_BODY literal gates).
+      IF SKIP_CONTENT_SCAN_FOR_BYTE_CAP_ON_SIZE(sz, max_content_file_bytes) THEN IF invert_match THEN RETURN nil ELSE RETURN empty list END IF END IF
+      IF NOT include_binary AND CONTENT_BLOB_SNIFF_BINARY(blob_str) THEN IF invert_match THEN RETURN nil ELSE RETURN empty list END IF END IF
+      LET out := empty list
+      # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH] [REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH]
+      # How: Literal line iteration on blob — same smart_case / whole_word / substring rules as MATCHES_IN_FILE_BODY literal FOR loop.
+      FOR each line L with 1-based index N from UTF8_EACH_LINE_CHOMP(blob_str) DO
+        IF smart_case IS true THEN LET effective_sensitive := REGEXP_MATCH(q, POSIX_UPPERCLASS) ELSE LET effective_sensitive := case_sensitive END IF
+        IF whole_word IS true THEN
+          LET hit := WORD_BOUNDARY_LITERAL_REGEXP_MATCH(L, q, effective_sensitive)
+        ELSE
+          IF effective_sensitive IS true THEN
+            LET hit := SUBSTRING_MATCH_LITERAL(L, q)
+          ELSE
+            LET hit := SUBSTRING_MATCH_LITERAL(DOWNCASE(L), DOWNCASE(q))
+          END IF
+        END IF
+        IF hit THEN append { line_number: N, line: L } to out END IF
+      END FOR
+      RETURN out
+    END FUNCTION
+
+    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+    # How: Public file entry — union return type for orchestration ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] content_hits). inactive query → ArgumentError; non-regular-file → empty list; soft permission on read → :unreadable; else MATCHES_IN_FILE_BODY. whole_word ignored when regex true ([REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH]).
+    FUNCTION MATCHES_IN_FILE(path, content_query, case_sensitive, smart_case, max_content_file_bytes, regex, regexp, include_binary, whole_word, invert_match, permission_behavior) -> list of maps OR nil OR :unreadable OR raises:
+      IF NOT CONTENT_FILTER_ACTIVE(content_query) THEN RAISE ArgumentError END IF
+      LET q := STRING(content_query)
+      LET path_str := STRING(path)
+      IF NOT regular_file_exists(path_str) THEN RETURN empty list END IF
+      # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+      # How: TRY body delegates to MATCHES_IN_FILE_BODY; ENOENT → empty list; soft permission on read syscall → :unreadable for PATH_MATCHES_SEARCH_RUN orchestration ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH]).
+      TRY
+        RETURN CALL MATCHES_IN_FILE_BODY(path_str, q, case_sensitive, smart_case, max_content_file_bytes, regex, regexp, include_binary, whole_word, invert_match)
+      CATCH Errno::ENOENT THEN RETURN empty list
+      CATCH Errno::EACCES OR Errno::EPERM THEN IF permission_behavior IS warn_and_continue OR permission_behavior IS silent_skip THEN RETURN :unreadable ELSE RAISE END IF
+      END TRY
+    END FUNCTION
+
+    # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+    # How: Public blob entry — same keywords as MATCHES_IN_FILE except path; no ENOENT branch; soft permission still :unreadable when read policy applies to blob iteration.
+    FUNCTION MATCHES_IN_BLOB(blob_string, content_query, case_sensitive, smart_case, max_content_file_bytes, regex, regexp, include_binary, whole_word, invert_match, permission_behavior) -> list of maps OR nil OR :unreadable OR raises:
+      IF NOT CONTENT_FILTER_ACTIVE(content_query) THEN RAISE ArgumentError END IF
+      LET q := STRING(content_query)
+      LET blob := STRING(blob_string)
+      # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
+      # How: TRY delegates to MATCHES_IN_STRING_BODY (git cat-file blob path); soft permission on iteration → :unreadable ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]).
+      TRY
+        RETURN CALL MATCHES_IN_STRING_BODY(blob, q, case_sensitive, smart_case, max_content_file_bytes, regex, regexp, include_binary, whole_word, invert_match)
+      CATCH Errno::EACCES OR Errno::EPERM THEN IF permission_behavior IS warn_and_continue OR permission_behavior IS silent_skip THEN RETURN :unreadable ELSE RAISE END IF
+      END TRY
     END FUNCTION
 
     # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH]
@@ -163,11 +256,11 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
       # How: PRE — file_path under resolved effective_root from root pipeline ([IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]).
       PRE: file_path is regular file under effective_root from prior EFFECTIVE_SEARCH_ROOT / RESOLVE_EXPLICIT_SEARCH_ROOT
       # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
-      # How: POST — active content query produces hit rows per MATCHES_IN_FILE; inactive content at module boundary is caller concern.
-      POST: inactive content query at module level — caller may still traverse; active query — paths with hits in result rows; byte-cap and binary default omit line hits as documented in MATCHES_IN_FILE
-      # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH]
-      # How: ON failure — InvalidContentRegexError from this IMPL; syscall errors from stat/binread/line iteration PROPAGATE.
-      ON failure: InvalidContentRegexError when regex compile fails; syscall errors from stat/binread/foreach propagate
+      # How: POST — active content query produces hit list, empty list, nil (invert suppressed scan), or :unreadable per MATCHES_IN_FILE; PATH_MATCHES_SEARCH_RUN applies CONTENT_PATH_PASSES_CONTENT_GATE ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH]).
+      POST: inactive content query at module level — caller may still traverse; active query — see MATCHES_IN_FILE return union; suppressed invert scans return nil not treated as non-matching text at orchestration gate
+      # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+      # How: ON failure — InvalidContentRegexError when regex compile fails; soft permission maps EACCES/EPERM to :unreadable; else syscall errors from stat/binread/line iteration PROPAGATE.
+      ON failure: InvalidContentRegexError when regex compile fails; EACCES/EPERM → :unreadable when permission_behavior is warn_and_continue or silent_skip; other syscall errors propagate
 
     # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
     # How: Default-root pipeline — same callback contract after EFFECTIVE_SEARCH_ROOT and ATTACH_SUMMARY_SEARCH_ROOT.
@@ -206,7 +299,7 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
   code_locations:
     files:
       - path: lib/treegrep/content_text_match.rb
-        description: ContentTextMatch module — content_filter_active?, content_regexp!, matches_in_file, binary sniff, byte-cap helper
+        description: ContentTextMatch module — content_filter_active?, content_regexp!, matches_in_file, matches_in_blob, binary sniff, byte-cap helper
     functions:
       - name: content_filter_active?
         file: lib/treegrep/content_text_match.rb
@@ -219,7 +312,16 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
         description: CONTENT_FILE_SNIFF_BINARY — private prefix sniff
       - name: matches_in_file
         file: lib/treegrep/content_text_match.rb
-        description: Literal or regex line scan; max bytes; default binary skip; ArgumentError when query inactive
+        description: MATCHES_IN_FILE — literal or regex line scan; whole_word, invert_match, permission_behavior; max bytes; default binary skip
+      - name: matches_in_blob
+        file: lib/treegrep/content_text_match.rb
+        description: MATCHES_IN_BLOB — same scan rules on in-memory UTF-8 blob ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH])
+      - name: matches_in_string_body
+        file: lib/treegrep/content_text_match.rb
+        description: Private — MATCHES_IN_STRING_BODY; shared by matches_in_blob
+      - name: utf8_each_line_chomp
+        file: lib/treegrep/content_text_match.rb
+        description: Private — UTF8_EACH_LINE_CHOMP iteration primitive for blob scans
       - name: skip_content_line_reads_for_byte_cap?
         file: lib/treegrep/content_text_match.rb
         description: Private — SKIP_CONTENT_LINE_READS_FOR_BYTE_CAP
@@ -233,6 +335,11 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
       - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
       - ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
       - ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
     requirements:
       - REQ-TREEGREP_CONTENT_TEXT_MATCH
       - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
@@ -242,6 +349,11 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
       - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
       - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
       - REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
     tests:
       - test_user_id_query_matches_line_REQ_TREEGREP_CONTENT_TEXT_MATCH
       - test_no_match_returns_empty_REQ_TREEGREP_CONTENT_TEXT_MATCH
@@ -295,6 +407,11 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
       - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
       - ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
       - ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
       - REQ-TREEGREP_CONTENT_TEXT_MATCH
       - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
       - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
@@ -303,6 +420,11 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
       - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
       - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
       - REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
   related_decisions:
     depends_on: []
     composed_with:
@@ -344,9 +466,9 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
       note: ContentTextMatch — dedicated unit + composition + binary-skip suites; full suite 115/367 green
   metadata:
     last_updated:
-      date: "2026-03-21T23:00:00.000Z"
+      date: "2026-03-22T14:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced to code/tests
+      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] block comments — UTF8_EACH_LINE_CHOMP DATA; regex/literal/blob sub-blocks; TRY/CATCH permission notes
   s13_tied_code_test_sync:
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST

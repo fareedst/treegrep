@@ -6,6 +6,19 @@ require_relative "../../lib/treegrep/content_text_match"
 # REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH — text mode only; empty query out of band (content_filter_active? false)
 class ContentTextMatchWholeWordTest < Minitest::Test
   # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH] [REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH]
+  # How: Inactive content filter — same ArgumentError as without whole_word; whole_word is not consulted ([REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH] boundary).
+  def test_empty_content_query_raises_even_when_whole_word_true_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      path = File.join(tmpdir, "t.txt")
+      File.write(path, "token\n")
+      err = assert_raises(ArgumentError) do
+        Treegrep::ContentTextMatch.matches_in_file(path, "", regex: false, whole_word: true)
+      end
+      assert_match(/non-empty content query/i, err.message)
+    end
+  end
+
+  # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH] [REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH]
   # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
   def test_token_line_whole_word_matches_standalone_not_substring_inside_tokenizer_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|

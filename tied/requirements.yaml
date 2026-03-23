@@ -1156,13 +1156,26 @@ REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH:
   status: Implemented
   detail_file: requirements/REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH.yaml
   traceability:
+    architecture:
+      - ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    tests:
+      - test_empty_content_query_raises_even_when_whole_word_true_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - test_token_line_whole_word_matches_standalone_not_substring_inside_tokenizer_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - test_tokenizer_only_no_whole_word_hit_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - test_substring_without_whole_word_still_matches_inside_tokenizer_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - test_regex_mode_whole_word_true_still_uses_plain_regex_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - test_whole_word_case_insensitive_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
     code_annotations:
       - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-23T00:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S04 [PROC-AGENT_REQ_CHECKLIST] REQ traceability index
 REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH:
   name: Count-only search output
   category: Functional

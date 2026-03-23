@@ -6,7 +6,64 @@ ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH:
       - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
     implementation:
       - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-  rationale: ContentTextMatch literal branch uses Regexp with \b boundaries and Regexp.escape(query) when whole_word is true; case flag follows the same effective_sensitive path as substring matching. Regex branch unchanged.
+  rationale:
+    why: Users need grep-style whole-word matching for literal content queries without treating substrings inside identifiers as hits.
+    problems_solved:
+      - Substring-only literal match over-matches inside longer tokens (e.g. token inside tokenizer)
+    benefits:
+      - Optional whole_word flag reuses same UTF-8 line loop and case modes as substring text match
+      - Regex content mode stays a single code path; whole_word does not alter it
   constraints:
     - Text mode only; whole_word keyword ignored when regex is true
     - Active content query required before matches_in_file
+  alternatives_considered:
+    - name: Custom boundary scan without Regexp
+      pros:
+        - Full control over edge cases
+      cons:
+        - More code to align with Unicode word chars vs Ruby \b
+      rejected_reason: Ruby \b + Regexp.escape matches ARCH simplicity and REQ scope
+    - name: Apply whole_word when regex is true
+      pros:
+        - Single knob for all modes
+      cons:
+        - Conflicts with REQ out-of-scope and user-supplied pattern semantics
+      rejected_reason: REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH limits whole_word to text mode
+  implementation_approach:
+    summary: In ContentTextMatch literal branch only, when whole_word is true, each line is tested with Regexp.new("\\b" + Regexp.escape(q) + "\\b", flags) where flags use IGNORECASE iff the same effective case-insensitive path as substring mode (smart_case / case_sensitive). The regex content branch is unchanged and ignores whole_word. Orchestration passes whole_word via content_match_options into matches_in_file / matches_in_blob (SearchMatch).
+    details:
+      - lib/treegrep/content_text_match.rb — matches_in_file_body / matches_in_string_body literal loop
+      - lib/treegrep/search_match.rb — forwards content_match_options to ContentTextMatch
+      - 'Empty or whitespace-only content query: inactive filter; whole_word not consulted (REQ boundary)'
+  traceability:
+    requirements:
+      - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    tests:
+      - test_empty_content_query_raises_even_when_whole_word_true_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - test_token_line_whole_word_matches_standalone_not_substring_inside_tokenizer_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - test_tokenizer_only_no_whole_word_hit_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - test_substring_without_whole_word_still_matches_inside_tokenizer_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - test_regex_mode_whole_word_true_still_uses_plain_regex_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - test_whole_word_case_insensitive_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+    code_annotations:
+      - ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+  related_decisions:
+    depends_on:
+      - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+    informs:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    see_also:
+      - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+  metadata:
+    last_updated:
+      date: "2026-03-23T12:00:00.000Z"
+      author: AI Agent
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST] ARCH detail enriched to schema-aligned traceability

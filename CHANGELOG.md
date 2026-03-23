@@ -10,12 +10,15 @@ once versions are published.
 
 ### Documentation
 
+- **README** — **Dual-query path matching (`SearchMatch`)** documents public singletons **`content_hits_for_search_run_path`** and **`content_path_passes_content_gate?`**, optional git/working-tree kwargs on the hits transport, and a short example showing the two-step gate matches **`path_matches_search_run?`** for content-only runs. **Project layout** and **Running tests** include **`search_match_composition_test.rb`**.
 - **README** — new section **Hidden paths (dotfiles and dot-directories)** documents default **`include_hidden: false`** (dot-segment prune/skip), **`include_hidden: true`** (bypasses only the hidden gate), Git supplemental paths, keyword forwarding, and TIED **`REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT`** / **`REQ-TREEGREP_INCLUDE_HIDDEN_FILES`**. **Running tests** lists **`search_root_hidden_files_test.rb`**.
 - **README** — **Running tests** one-liner uses `Dir.glob("test/treegrep/*_test.rb")` so copy-paste matches the full Minitest load path used in TIED Phase I / checklist verification (all current tests live under `test/treegrep/`).
 - **TIED (S13 sync)** — REQ and ARCH detail files plus `tied/requirements.yaml` and `tied/architecture-decisions.yaml` indexes for **`REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS`**, **`ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS`**, **`REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH`**, and **`ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH`** now list **`traceability.tests`** aligned with the corresponding IMPL records and the running suite (unit, composition, Phase H). **`tied/semantic-tokens.yaml`** metadata refreshed for those tokens.
 
 ### Added
 
+- **`Treegrep::SearchMatch.content_path_passes_content_gate?(hits, content_match_options)`** — **public** singleton API (same semantics as the run’s internal content gate: `nil` hits → `false`; **`invert_match`** flips empty vs non-empty hit lists).
+- Minitest **`search_match_composition_test.rb`** — composition coverage for **`content_hits_for_search_run_path` → `content_path_passes_content_gate?`** vs **`path_matches_search_run?`** (content-only and invert).
 - **Hidden paths** — default traversal excludes dot-prefixed path segments (not `.` / `..`): directory **`Find.prune`**, file skip, and the same rule for Git supplemental missing-worktree paths unless **`include_hidden: true`**. **`Treegrep::SearchRoot`** exposes **`include_hidden:`** on **`traverse_for_search`** and **`traverse_for_search_after_validating_queries`** (validated entry forwards the kwarg unchanged).
 - Minitest **`search_root_hidden_files_test.rb`** — default skip vs **`include_hidden`**, validated-traverse forwarding, filename search with hidden paths, filters still apply with **`include_hidden`**, Git **each_commit** supplemental path under a hidden directory, **`relative_path_has_hidden_segment?`** predicate.
 - Minitest **`search_run_search_root_composition_test.rb`** — **`test_validated_traverse_forwards_include_hidden_kwarg_*`** asserts **`include_hidden`** is forwarded into **`traverse_for_search`**.

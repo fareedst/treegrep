@@ -12,7 +12,7 @@ Ruby library for resolving a search root (current working directory by default o
 - `lib/treegrep/usage_help.rb` — static concise usage text for the CLI
 - `lib/treegrep/search_root.rb` — `Treegrep::SearchRoot` — effective root resolution, traversal with the filters above, Git-scoped path gates, permission handling, and composition helpers that validate queries before traverse
 - `lib/treegrep/search_run.rb` — `Treegrep::SearchRun` — run-level validation (at least one active name or content query unless using APIs that intentionally allow both empty), option validation for output mode, sort order, Git parameters, permissions, max results, and formatters for text/JSON/YAML output and session summaries
-- `lib/treegrep/search_match.rb` — `Treegrep::SearchMatch` — per-path decision when combining file-name and content queries: `path_matches_search_run?` with `match_logic: :and` (intersection) or `:or` (union, with a file-name short-circuit before content reads); `SUPPORTED_MATCH_LOGICS` / `supported_match_logics`; raises `UnsupportedMatchLogicError` for other symbols when both queries are active, and `ArgumentError` if both queries are inactive (call `validate_search_run_queries!` before traversing)
+- `lib/treegrep/search_match.rb` — `Treegrep::SearchMatch` — per-path decision when combining file-name and content queries: `path_matches_search_run?` with `match_logic: :and` (intersection) or `:or` (union, with a file-name short-circuit before content reads); `SUPPORTED_MATCH_LOGICS` / `supported_match_logics`; public singletons `content_hits_for_search_run_path` (raw content hits for a path, same transport as the run-level content branch) and `content_path_passes_content_gate?` (boolean gate on those hits, including `invert_match` and `nil` suppressed-scan semantics); raises `UnsupportedMatchLogicError` for other symbols when both queries are active, and `ArgumentError` if both queries are inactive (call `validate_search_run_queries!` before traversing)
 - `lib/treegrep/filename_text_match.rb` — `Treegrep::FilenameTextMatch` (basename filter: `case_sensitive`, `smart_case`, `regex`, optional `regexp:`; `filename_regexp!` to compile once; `InvalidFilenameRegexError` when the pattern is invalid)
 - `lib/treegrep/content_text_match.rb` — `Treegrep::ContentTextMatch` (`content_filter_active?`, `matches_in_file` with `case_sensitive`, `smart_case`, optional `max_content_file_bytes`, regex and binary-skip behavior, invert and whole-word options where implemented)
 - `test/treegrep/` — Minitest unit and composition tests (search root, filename filter, content scan, pipelines, Git scopes, output modes, and related REQ-scoped tests)
@@ -107,6 +107,8 @@ After a successful run-level validate, you can decide per file whether it matche
   - **Dual-query `:or`** — true if the basename matches **or** content has hits; a name match returns true without reading file lines for content.
   - **`UnsupportedMatchLogicError`** — raised when both queries are active and `match_logic` is not in `supported_match_logics`.
   - **`ArgumentError`** — raised when both queries are inactive (use `SearchRun.validate_search_run_queries!` or `traverse_for_search_after_validating_queries` so traversal does not reach this state).
+- **`Treegrep::SearchMatch.content_hits_for_search_run_path(path, content_query, content_match_options, permission_behavior, …)`** — public singleton returning the same hit list shape `path_matches_search_run?` uses for its content branch (array of line hits, empty array, `:unreadable`, or `nil` when a content scan is suppressed, for example invert + binary cap). Accepts the same optional keywords as `path_matches_search_run?` for git snapshot / working-tree content routing (`history_content_source`, `commit_snapshot_ref`, `content_git_anchor_root`) when you need them.
+- **`Treegrep::SearchMatch.content_path_passes_content_gate?(hits, content_match_options)`** — public singleton implementing the run’s content **pass** predicate: `nil` hits → `false`; with `invert_match: true`, an **empty** hit list passes; otherwise a **non-empty** list passes. Combining **hits from `content_hits_for_search_run_path`** with this call reproduces the content-only boolean that `path_matches_search_run?` would apply for the same path, queries, options, and `permission_behavior` (see `test/treegrep/search_match_composition_test.rb`).
 
 ```ruby
 require "treegrep/search_match"
@@ -118,6 +120,17 @@ Treegrep::SearchMatch.path_matches_search_run?(
   filename_match_options: { case_sensitive: false },
   content_match_options: { case_sensitive: true }
 )
+```
+
+Content-only gate in two steps (same decision as `path_matches_search_run?` with an inactive name query):
+
+```ruby
+co = { regex: false, smart_case: false }
+pb = :fail_fast
+hits = Treegrep::SearchMatch.content_hits_for_search_run_path(path, "needle", co, pb)
+passes = Treegrep::SearchMatch.content_path_passes_content_gate?(hits, co)
+same = Treegrep::SearchMatch.path_matches_search_run?(path, "", "needle", content_match_options: co, permission_behavior: pb)
+# passes == same
 ```
 
 ### Content text matching
@@ -238,6 +251,7 @@ ruby -Ilib:test test/treegrep/search_root_hidden_files_test.rb
 ruby -Ilib:test test/treegrep/session_summary_pipeline_composition_test.rb
 ruby -Ilib:test test/treegrep/search_run_validate_pipeline_contract_test.rb
 ruby -Ilib:test test/treegrep/search_match_test.rb
+ruby -Ilib:test test/treegrep/search_match_composition_test.rb
 ruby -Ilib:test test/treegrep/name_or_content_query_pipeline_composition_test.rb
 ruby -Ilib:test test/treegrep/s11_phase_h_test.rb
 ```

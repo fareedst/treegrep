@@ -104,6 +104,20 @@ module Treegrep
                               content_git_anchor_root: content_git_anchor_root)
       end
 
+      # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
+      # [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]
+      # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH]
+      # How: COMPOSITION_CONTENT_HITS_AND_GATE — call content_hits_for_search_run_path then content_path_passes_content_gate? with the same arguments as PATH_MATCHES_SEARCH_RUN content branch ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH]).
+
+      # [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH]
+      # How: Ruby implementation of FUNCTION CONTENT_PATH_PASSES_CONTENT_GATE — public singleton Treegrep::SearchMatch.content_path_passes_content_gate?; same :and / :or gate; nil → false; invert → empty passes; else non-empty ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH]).
+      def content_path_passes_content_gate?(hits, content_match_options)
+        return false if hits.nil?
+
+        inv = !!(content_match_options || {})[:invert_match]
+        inv ? hits.empty? : !hits.empty?
+      end
+
       private
 
       # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
@@ -143,17 +157,6 @@ module Treegrep
 
         unreadable_skipped << path if unreadable_skipped && permission_behavior == :warn_and_continue
         true
-      end
-
-      # [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH]
-      # [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]
-      # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH]
-      # How: nil hits → scan suppressed (binary default or byte cap with invert_match) — not eligible; else invert_match uses empty hit list as pass.
-      def content_path_passes_content_gate?(hits, content_match_options)
-        return false if hits.nil?
-
-        inv = !!(content_match_options || {})[:invert_match]
-        inv ? hits.empty? : !hits.empty?
       end
     end
   end

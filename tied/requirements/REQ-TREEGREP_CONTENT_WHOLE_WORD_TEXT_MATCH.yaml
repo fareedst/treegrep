@@ -20,7 +20,9 @@ REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH:
     then: Line matches due to whole words 'token'; 'token' inside 'tokenizer' is not a whole-word match
   validation_criteria:
     - method: Automated test
-      coverage: ContentTextMatch.matches_in_file whole_word keyword
+      coverage: ContentTextMatch.matches_in_file whole_word keyword (text mode)
+    - method: Automated test
+      coverage: Empty content query raises ArgumentError even when whole_word true (boundary)
   related_requirements:
     depends_on:
       - REQ-TREEGREP_CONTENT_TEXT_MATCH
@@ -30,3 +32,19 @@ REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH:
     related_to:
       - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
       - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    tests:
+      - test_empty_content_query_raises_even_when_whole_word_true_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - test_token_line_whole_word_matches_standalone_not_substring_inside_tokenizer_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - test_tokenizer_only_no_whole_word_hit_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - test_substring_without_whole_word_still_matches_inside_tokenizer_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - test_regex_mode_whole_word_true_still_uses_plain_regex_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - test_whole_word_case_insensitive_REQ_TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+    code_annotations:
+      - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH

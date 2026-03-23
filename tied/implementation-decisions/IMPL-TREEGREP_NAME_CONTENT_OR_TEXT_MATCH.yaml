@@ -2,7 +2,7 @@ IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
   name: SearchMatch OR dual-query path evaluation
   status: Active
   testability: integration
-  test_coverage_note: test/treegrep/search_match_test.rb OR examples; shared lib/treegrep/search_match.rb with AND IMPL.
+  test_coverage_note: test/treegrep/search_match_test.rb OR examples; shared lib/treegrep/search_match.rb with AND IMPL; search_match_composition_test.rb; S11 Phase H — no E2E-only UI behavior for this IMPL.
   cross_references:
     - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
@@ -25,13 +25,18 @@ IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
     tests:
       - test_or_logic_returns_app_rb_and_notes_txt_REQ_TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
       - test_or_file_matching_both_queries_appears_once_REQ_TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+      - test_composition_hits_then_gate_matches_path_matches_content_only_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - test_composition_hits_then_gate_matches_path_matches_invert_REQ_TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
     code_annotations:
       - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
       - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
       - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
   essence_pseudocode: |
     # [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]
-    # S11 E2E boundary: none in repository (no bin/, no UI); not e2e_only — coverage is unit and composition only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    # Summary: Dual-query OR branch — PATH_MATCHES_SEARCH_RUN_OR_BRANCH; name short-circuit via FILE_NAME_TEXT_KEEP ([IMPL-TREEGREP_FILENAME_TEXT_MATCH]) without content read; else content union via MATCHES_IN_FILE ([IMPL-TREEGREP_CONTENT_TEXT_MATCH]) and CONTENT_PATH_PASSES_CONTENT_GATE (same gate function as [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH]); SUPPORTED_MATCH_LOGICS shared with sibling IMPL.
+
+    # [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]
+    # S11 E2E boundary: no UI, native OS menus, or visual rendering to exercise — SearchMatch path semantics are library-only; bin/treegrep exists but is help-only (no traversal search), so Phase H does not require an E2E test file for this IMPL ([PROC-IMPL_CODE_TEST_SYNC] Phase H [REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
 
     # [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH]
     # How: Shared module — DATA SUPPORTED_MATCH_LOGICS and FUNCTION SUPPORTED_MATCH_LOGIC_VALUES under IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH; Ruby SearchMatch::SUPPORTED_MATCH_LOGICS / supported_match_logics for dual-query CONTROL.
@@ -39,9 +44,20 @@ IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
     # [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH]
     # How: CONTRACT — dual-query union; invoked from PATH_MATCHES_SEARCH_RUN when match_logic == :or ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH]).
     CONTRACT PATH_MATCHES_SEARCH_RUN_OR_BRANCH:
-      INPUT: path; filename_query; content_query; filename_match_options; content_match_options (same shapes as CONTRACT PATH_MATCHES_SEARCH_RUN in IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH)
-      OUTPUT: boolean — true if basename keep OR content has hits
-      CONTROL: Preconditions — both name and content queries active; CALL only from PATH_MATCHES_SEARCH_RUN :or branch. FILE_NAME_TEXT_KEEP and MATCHES_IN_FILE errors PROPAGATE.
+      INPUT: path; filename_query; content_query; filename_match_options; content_match_options (same shapes as CONTRACT PATH_MATCHES_SEARCH_RUN in IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH, including whole_word, invert_match, permission_behavior for content_match_options)
+      OUTPUT: boolean — true if basename keep OR content gate passes (same CONTENT_PATH_PASSES_CONTENT_GATE as AND IMPL)
+      CONTROL: Preconditions — both name and content queries active; CALL only from PATH_MATCHES_SEARCH_RUN :or branch. Soft :unreadable handled by orchestration before gate. FILE_NAME_TEXT_KEEP and content scan errors PROPAGATE.
+
+    # [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH]
+    # How: Same FUNCTION and Ruby entry point as IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH — Treegrep::SearchMatch.content_path_passes_content_gate? (public singleton); OR branch uses identical gate semantics ([IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]).
+    FUNCTION CONTENT_PATH_PASSES_CONTENT_GATE(hits, content_match_options) -> boolean:
+      IF hits IS nil THEN RETURN false END IF
+      LET inv := content_match_options[:invert_match] IS truthy
+      IF inv THEN RETURN hits IS empty list ELSE RETURN hits NOT EMPTY END IF
+    END FUNCTION
+
+    # [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH]
+    # How: COMPOSITION_CONTENT_HITS_AND_GATE — full procedure in IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH essence; OR content union uses the same gate after MATCHES_IN_FILE ([IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]).
 
     # [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH]
     # How: Name branch first — short-circuit true without line reads when basename matches.
@@ -51,11 +67,11 @@ IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
       IF CALL NAME_QUERY_ACTIVE(filename_query) ([IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]) AND CALL FILE_NAME_TEXT_KEEP(path, filename_query, OPTIONS_FROM filename_match_options) ([IMPL-TREEGREP_FILENAME_TEXT_MATCH]) THEN
         RETURN true
       END IF
-      # [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
-      # How: Content union — CALL CONTENT_QUERY_ACTIVE then MATCHES_IN_FILE when active; non-empty hits → true; delegated errors PROPAGATE.
+      # [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH]
+      # How: Content union — CALL MATCHES_IN_FILE then CONTENT_PATH_PASSES_CONTENT_GATE (invert treats empty list as pass; nil suppressed scan does not pass).
       IF CALL CONTENT_QUERY_ACTIVE(content_query) ([IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]) THEN
         LET hits := CALL MATCHES_IN_FILE(path, content_query, OPTIONS_FROM content_match_options) ([IMPL-TREEGREP_CONTENT_TEXT_MATCH])
-        IF hits NOT EMPTY THEN
+        IF CALL CONTENT_PATH_PASSES_CONTENT_GATE(hits, content_match_options) THEN
           RETURN true
         END IF
       END IF
@@ -72,9 +88,15 @@ IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
       - name: path_matches_search_run?
         file: lib/treegrep/search_match.rb
         description: OR branch inside PATH_MATCHES_SEARCH_RUN ([REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH])
+      - name: content_hits_for_search_run_path
+        file: lib/treegrep/search_match.rb
+        description: Shared with AND IMPL — transport for OR content union; COMPOSITION_CONTENT_HITS_AND_GATE step 1 ([REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH])
+      - name: content_path_passes_content_gate?
+        file: lib/treegrep/search_match.rb
+        description: Shared FUNCTION CONTENT_PATH_PASSES_CONTENT_GATE — OR branch uses same gate ([REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH])
   s11_phase_h:
     e2e_only: false
-    e2e_only_reason: N/A — no UI or CLI harness; Minitest integration only.
+    e2e_only_reason: N/A — Phase H UI-only behavior absent (no graphical UI or platform menus; bin/treegrep does not run PATH_MATCHES_SEARCH_RUN or SearchMatch content gate). Bindings covered by unit + composition tests ([REQ-MODULE_VALIDATION]).
   s12_phase_i:
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST
@@ -83,11 +105,11 @@ IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
       - REQ-MODULE_VALIDATION
     full_test_suite:
       command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
-      runs: 115
-      assertions: 367
+      runs: 384
+      assertions: 1440
       failures: 0
     lint:
-      ruby: ruby -c on all lib/**/*.rb and test/**/*.rb — Syntax OK; no project .rubocop.yml (RuboCop default profile not used as gate)
+      ruby: ruby -c on lib/**/*.rb, test/**/*_test.rb, bin/treegrep — Syntax OK; no project .rubocop.yml (RuboCop default profile not used as gate)
       tied_yaml: MCP yaml_index_validate valid; SUB-YAML yq -i -P per changed TIED path
       yamllint: CLI wrapper broken on host — not gating
     token_validation:
@@ -95,24 +117,20 @@ IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
       yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
     three_way_alignment:
       impl_token: IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
-      verdict: PATH_MATCHES_SEARCH_RUN_OR_BRANCH in essence; search_match_test.rb OR cases; lib/treegrep/search_match.rb — same REQ/ARCH/IMPL token set
+      verdict: PATH_MATCHES_SEARCH_RUN_OR_BRANCH + shared CONTENT_PATH_PASSES_CONTENT_GATE — essence, search_match_test.rb (OR), search_match_composition_test.rb, lib/treegrep/search_match.rb aligned per block; s11_phase_h e2e_only false
       e2e_only_blocks: none; s11_phase_h e2e_only false with e2e_only_reason
     module_validation:
       reference: REQ-MODULE_VALIDATION
-      note: SearchMatch OR semantics — search_match_test.rb + pipeline composition; full suite 115/367 green
+      note: SearchMatch OR — unit + name_or_content_query_pipeline_composition_test.rb + shared search_match_composition_test.rb (gate); full suite 384 runs / 1440 assertions, 0 failures (S12 Phase I)
   metadata:
     last_updated:
-      date: "2026-03-21T23:00:00.000Z"
+      date: "2026-03-22T20:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced to code/tests
+      reason: S12 [PROC-AGENT_REQ_CHECKLIST] Phase I — full suite counts, code_locations, three_way_alignment, module_validation ([PROC-TOKEN_VALIDATION])
   s13_tied_code_test_sync:
-    process_tokens:
-      - PROC-AGENT_REQ_CHECKLIST
-      - PROC-LEAP
-      - PROC-TIED_DEV_CYCLE
     tied_verify:
       req: REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
       impl: IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
-      note: 'S13: PATH_MATCHES_SEARCH_RUN_OR_BRANCH matches search_match.rb'
-    block_comments_in_code: lib/treegrep/search_match.rb — OR branch inside path_matches_search_run? ([REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH])
-    consistency: tied_validate_consistency ok true after S13
+      note: 'S13: implementation-decisions.yaml + semantic-tokens.yaml aligned to shared SearchMatch OR branch and gate APIs; tests as sibling IMPL'
+    block_comments_in_code: lib/treegrep/search_match.rb — PATH_MATCHES_SEARCH_RUN_OR_BRANCH; shared content_hits_for_search_run_path, content_path_passes_content_gate? ([REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH])
+    consistency: tied_validate_consistency ok true — S13 [PROC-AGENT_REQ_CHECKLIST] ([PROC-TIED_DEV_CYCLE] steps 8-9)

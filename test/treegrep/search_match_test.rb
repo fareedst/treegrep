@@ -255,6 +255,14 @@ class SearchMatchTest < Minitest::Test
     end
   end
 
+  # --- Test group: CONTENT_PATH_PASSES_CONTENT_GATE (IMPL essence FUNCTION) ---
+  # [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH]
+  # How: Validates public singleton visibility for Treegrep::SearchMatch.content_path_passes_content_gate? — aligns with CONTENT_PATH_PASSES_CONTENT_GATE essence (nil → false; invert_match flips empty vs non-empty) ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH]).
+  def test_content_path_passes_content_gate_is_public_on_search_match_singleton_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    assert Treegrep::SearchMatch.singleton_class.public_method_defined?(:content_path_passes_content_gate?),
+           "CONTENT_PATH_PASSES_CONTENT_GATE should be publicly callable for OUTPUT contract tests ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH])"
+  end
+
   # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]
   def test_working_tree_only_content_false_for_missing_path_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
     missing = "/no/such/file_#{Process.pid}_#{Time.now.to_i}"

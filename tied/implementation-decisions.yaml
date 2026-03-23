@@ -642,14 +642,29 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
     - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
     - ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
     - REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+    - ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+    - REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+    - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
     - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
     - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
     - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
   detail_file: implementation-decisions/IMPL-TREEGREP_CONTENT_TEXT_MATCH.yaml
   testability: integration
-  test_coverage_note: Unit tests for content_filter_active?, content_regexp!, content_file_sniff_binary?, matches_in_file (literal, regex, max bytes, binary skip, invalid regex); composition with traverse; full runs may call IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH before traverse.
+  test_coverage_note: |
+    Unit tests for content_filter_active?, content_regexp!, content_file_sniff_binary?, matches_in_file (literal, regex, max bytes, binary skip, invalid regex);
+    composition binds SearchRoot.traverse_for_search with content scan; full runs may call IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH before traverse.
   rationale:
     why: Delivers literal and regex content matching, case modes, max file size gate, default binary skip, and invalid-regex failure as a filesystem-reading helper after traversal; aligns CONTENT_FILTER_ACTIVE with run-level VALIDATE_SEARCH_RUN_QUERIES in IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH for conforming orchestrations.
     problems_solved:
@@ -658,31 +673,42 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
     benefits:
       - Explicit active-query gate, typed regex failure, prefix binary sniff without full-file read
   implementation_approach:
-    summary: Treegrep::ContentTextMatch — content_filter_active?, content_regexp!, content_file_sniff_binary?, skip_content_line_reads_for_byte_cap?, matches_in_file with regex/regexp/include_binary; regex compile before byte-cap skip; default binary sniff unless include_binary.
+    summary: |
+      Treegrep::ContentTextMatch — content_filter_active?(content_query); content_regexp!(content_query); matches_in_file / matches_in_blob with case_sensitive, smart_case, max_content_file_bytes, regex, regexp, include_binary, whole_word, invert_match, permission_behavior.
+      Regex path compiles before byte-cap; whole_word ignored when regex. Suppressed scan (byte cap or default binary skip) returns nil when invert_match else []. Soft permission on EACCES/EPERM returns :unreadable; ENOENT → []. Literal line loop uses substring or word-boundary regexp per ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH.
     details:
       - lib/treegrep/content_text_match.rb
-      - Whitespace-only query is inactive; run-level both-queries-empty is EmptySearchQueriesError from IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH when orchestration applies it
-      - Stat, binread, and line iteration use the same path string; syscall errors propagate
+      - Whitespace-only query is inactive (no content filter); run-level both-queries-empty is EmptySearchQueriesError from IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH when orchestration applies it
+      - Stat, binread, and line iteration use the same path string; syscall errors propagate (see essence_pseudocode)
   code_locations:
     files:
       - path: lib/treegrep/content_text_match.rb
-        description: ContentTextMatch — content_filter_active?, content_regexp!, matches_in_file, binary sniff, byte-cap helper
+        description: ContentTextMatch module — content_filter_active?, content_regexp!, matches_in_file, matches_in_blob, binary sniff, byte-cap helper
     functions:
       - name: content_filter_active?
         file: lib/treegrep/content_text_match.rb
-        description: CONTENT_FILTER_ACTIVE
+        description: CONTENT_FILTER_ACTIVE — non-empty stripped content query
       - name: content_regexp!
         file: lib/treegrep/content_text_match.rb
         description: CONTENT_REGEXP! — InvalidContentRegexError on bad pattern
       - name: content_file_sniff_binary?
         file: lib/treegrep/content_text_match.rb
-        description: Private prefix binary sniff
+        description: CONTENT_FILE_SNIFF_BINARY — private prefix sniff
       - name: matches_in_file
         file: lib/treegrep/content_text_match.rb
-        description: Literal or regex line scan; max bytes; default binary skip
+        description: MATCHES_IN_FILE — literal or regex line scan; whole_word, invert_match, permission_behavior; max bytes; default binary skip
+      - name: matches_in_blob
+        file: lib/treegrep/content_text_match.rb
+        description: MATCHES_IN_BLOB — same scan rules on in-memory UTF-8 blob ([REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH])
+      - name: matches_in_string_body
+        file: lib/treegrep/content_text_match.rb
+        description: Private — MATCHES_IN_STRING_BODY; shared by matches_in_blob
+      - name: utf8_each_line_chomp
+        file: lib/treegrep/content_text_match.rb
+        description: Private — UTF8_EACH_LINE_CHOMP iteration primitive for blob scans
       - name: skip_content_line_reads_for_byte_cap?
         file: lib/treegrep/content_text_match.rb
-        description: Private byte-cap gate
+        description: Private — SKIP_CONTENT_LINE_READS_FOR_BYTE_CAP
   traceability:
     architecture:
       - ARCH-TREEGREP_CONTENT_TEXT_MATCH
@@ -693,6 +719,11 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
       - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
       - ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
       - ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
     requirements:
       - REQ-TREEGREP_CONTENT_TEXT_MATCH
       - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
@@ -702,6 +733,11 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
       - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
       - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
       - REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
     tests:
       - test_user_id_query_matches_line_REQ_TREEGREP_CONTENT_TEXT_MATCH
       - test_no_match_returns_empty_REQ_TREEGREP_CONTENT_TEXT_MATCH
@@ -755,6 +791,11 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
       - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
       - ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
       - ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
       - REQ-TREEGREP_CONTENT_TEXT_MATCH
       - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
       - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
@@ -763,6 +804,11 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
       - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
       - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
       - REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
   related_decisions:
     depends_on: []
     composed_with:
@@ -775,9 +821,9 @@ IMPL-TREEGREP_CONTENT_TEXT_MATCH:
       - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-23T16:00:00.000Z"
+      date: "2026-03-23T18:00:00.000Z"
       author: AI Agent
-      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] SUB-YAML + persist
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] index synced from IMPL-TREEGREP_CONTENT_TEXT_MATCH detail (cross_references, traceability, code_locations)
 IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
   name: Search run query validation and pipeline order
   status: Active
@@ -873,9 +919,9 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-23T12:00:00.000Z"
+      date: "2026-03-23T18:00:00.000Z"
       author: AI Agent
-      reason: S10 Phase G — kwarg-forward composition lists UPPER+LOWER; traceability.tests includes validated traverse kwargs test
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] index metadata refreshed (IMPL detail + S06.5 SHARED_DATA)
 IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH:
   name: SearchMatch AND dual-query path evaluation
   status: Active
@@ -887,12 +933,18 @@ IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH:
     - IMPL-TREEGREP_FILENAME_TEXT_MATCH
     - IMPL-TREEGREP_CONTENT_TEXT_MATCH
     - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
   detail_file: implementation-decisions/IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH.yaml
+  implementation_approach:
+    summary: Treegrep::SearchMatch — SUPPORTED_MATCH_LOGICS; path_matches_search_run?; public singletons content_hits_for_search_run_path and content_path_passes_content_gate? implementing COMPOSITION_CONTENT_HITS_AND_GATE; CONTENT_PATH_PASSES_CONTENT_GATE ([IMPL-TREEGREP_CONTENT_TEXT_MATCH] nil / invert / empty vs non-empty); :and intersection; CALL FILE_NAME_TEXT_KEEP ([IMPL-TREEGREP_FILENAME_TEXT_MATCH]), MATCHES_IN_FILE ([IMPL-TREEGREP_CONTENT_TEXT_MATCH]); :or delegates to PATH_MATCHES_SEARCH_RUN_OR_BRANCH ([IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]).
+    details:
+      - lib/treegrep/search_match.rb — supported_match_logics, path_matches_search_run?, content_hits_for_search_run_path, content_path_passes_content_gate?
+      - 'Tests: test/treegrep/search_match_test.rb; test/treegrep/search_match_composition_test.rb; test/treegrep/name_or_content_query_pipeline_composition_test.rb'
   metadata:
     last_updated:
-      date: "2026-03-21T12:00:00.000Z"
+      date: "2026-03-22T20:30:00.000Z"
       author: AI Agent
-      reason: S09.GREEN [PROC-AGENT_REQ_CHECKLIST] SearchMatch.supported_match_logics; SUB-LEAP-MICRO detail sync
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index synced to final code/tests — public gate transport, composition tests ([PROC-TIED_DEV_CYCLE])
 IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
   name: SearchMatch OR dual-query path evaluation
   status: Active
@@ -904,12 +956,18 @@ IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
     - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     - IMPL-TREEGREP_FILENAME_TEXT_MATCH
     - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+    - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
   detail_file: implementation-decisions/IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH.yaml
+  implementation_approach:
+    summary: Treegrep::SearchMatch — PATH_MATCHES_SEARCH_RUN_OR_BRANCH; name short-circuit via FILE_NAME_TEXT_KEEP ([IMPL-TREEGREP_FILENAME_TEXT_MATCH]); content union via MATCHES_IN_FILE ([IMPL-TREEGREP_CONTENT_TEXT_MATCH]) + CONTENT_PATH_PASSES_CONTENT_GATE (same public content_path_passes_content_gate? as sibling IMPL); shared content_hits_for_search_run_path and supported_match_logics with sibling IMPL.
+    details:
+      - lib/treegrep/search_match.rb — OR branch inside path_matches_search_run?; shared content_hits_for_search_run_path, content_path_passes_content_gate?
+      - 'Tests: test/treegrep/search_match_test.rb (OR); test/treegrep/search_match_composition_test.rb; test/treegrep/name_or_content_query_pipeline_composition_test.rb'
   metadata:
     last_updated:
-      date: "2026-03-21T12:00:00.000Z"
+      date: "2026-03-22T20:30:00.000Z"
       author: AI Agent
-      reason: S09.GREEN SUB-LEAP-MICRO shared supported_match_logics in search_match.rb
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index synced to final code/tests — shared gate API, composition tests ([PROC-TIED_DEV_CYCLE])
 IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
   name: Session summary content (implementation)
   status: Active

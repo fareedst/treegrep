@@ -1,0 +1,257 @@
+# CITDP record — SearchMatch public CONTENT_PATH_PASSES_CONTENT_GATE; COMPOSITION_CONTENT_HITS_AND_GATE; TIED S09–S15
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_SEARCH_MATCH_CONTENT_GATE_PUBLIC
+  title: |
+    Expose Treegrep::SearchMatch.content_path_passes_content_gate? as a public singleton method; document COMPOSITION_CONTENT_HITS_AND_GATE
+    (content_hits_for_search_run_path → gate); align IMPL pseudo-code, tests, and code token sets; add composition tests; S11–S14 checklist closure;
+    sync TIED indexes and semantic-tokens; update README/CHANGELOG.
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+      - ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+    primary_implementation:
+      - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+      - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+      - ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      CONTENT_PATH_PASSES_CONTENT_GATE lived only as a private singleton method; contract tests required a public predicate without send().
+      Composition between content_hits_for_search_run_path and the gate was implicit in path_matches_search_run? but not documented or tested as a binding.
+    current_behavior_at_session_start: |
+      SearchMatch.content_path_passes_content_gate? was private on the singleton class; public_method_defined? was false.
+      IMPL essence listed a narrower token set on the FUNCTION CONTENT_PATH_PASSES_CONTENT_GATE block than production comments.
+    desired_behavior: |
+      Public singleton content_path_passes_content_gate? with unchanged boolean semantics; optional refactor placing the method above private in class << self.
+      PROCEDURE COMPOSITION_CONTENT_HITS_AND_GATE in IMPL essence; composition tests; three-way token alignment across pseudo-code, tests, and lib/treegrep/search_match.rb.
+      TIED implementation + semantic-tokens indexes and IMPL s12/s13 metadata reflect final suite counts and APIs; README/CHANGELOG document the public surface.
+    unchanged_behavior: |
+      path_matches_search_run? boolean outcomes for callers; FilenameTextMatch and ContentTextMatch contracts; tied/methodology/** read-only ([PROC-TIED_METHODOLOGY_READONLY]).
+    non_goals: |
+      Full CLI search in bin/treegrep; new REQ/ARCH tokens solely for visibility (extended existing IMPL blocks).
+    success_criteria: |
+      Full Minitest suite green; ruby -c clean; tied_validate_consistency ok true; yq -i -P on each changed YAML path one file at a time; README/CHANGELOG updated.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: SearchMatch orchestration
+        path: lib/treegrep/search_match.rb
+        tied_tokens:
+          - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+        change_note: Public gate + COMPOSITION comment block between transport and gate methods; method order refactor (public before private).
+      - module: Unit and composition tests
+        path: test/treegrep/
+        tied_tokens:
+          - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+        change_note: search_match_test.rb visibility contract; new search_match_composition_test.rb for hits→gate vs path_matches_search_run?.
+      - module: TIED IMPL detail + indexes
+        path: tied/implementation-decisions/, tied/implementation-decisions.yaml, tied/semantic-tokens.yaml
+        tied_tokens:
+          - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+          - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+        change_note: essence_pseudocode COMPOSITION procedure; traceability.tests; s11_phase_h, s12_phase_i, s13_tied_code_test_sync; index cross_references + implementation_approach summaries.
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: User-facing SearchMatch API bullets and Running tests line for search_match_composition_test.rb.
+    module_boundaries:
+      this_change: SearchMatch public API surface, tests, TIED project YAML under tied/ (not methodology), docs/citdp, README, CHANGELOG.
+      does_not_touch: tied/methodology/**, bin/treegrep search execution (still help-only).
+    coupling_assessment: |
+      Gate semantics must stay aligned with ContentTextMatch hit shapes (nil, empty, non-empty, invert_match). Transport must match PATH_MATCHES_SEARCH_RUN content branch kwargs.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-22"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_EDIT_LOOP
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+      - PROC-IMPL_CODE_TEST_SYNC
+    risks:
+      - id: RISK-S07-CITDP-GATE-001
+        summary: |
+          Running yq -i -P with multiple YAML file arguments merges documents and corrupts IMPL detail files (observed when AND/OR detail were passed together).
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - PROC-YAML_EDIT_LOOP
+        mitigation: |
+          One absolute path per yq invocation; python or psych single-document load smoke test on IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH.yaml after edits.
+      - id: RISK-S07-CITDP-GATE-002
+        summary: |
+          Public gate API could be misused with hit lists from a different transport than content_hits_for_search_run_path, skewing vs path_matches_search_run?.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        mitigation: |
+          README documents the two-step contract; search_match_composition_test.rb locks equality to path_matches_search_run? for content-only and invert.
+      - id: RISK-S07-CITDP-GATE-003
+        summary: |
+          Checklist template paths reference stdd/tied; project TIED root is treegrep/tied — agents might write to the wrong tree.
+        severity: medium
+        likelihood: medium
+        tied_token_references:
+          - PROC-AGENT_REQ_CHECKLIST
+        mitigation: |
+          MCP tied_config_get_base_path; persist CITDP under treegrep/docs/citdp/.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-22T21:00:00.000Z"
+      step_completed: S15
+      note: |
+        S15 persistence for SearchMatch content gate + composition + TIED/README/CHANGELOG; storage docs/citdp/CITDP-TREEGREP_SEARCH_MATCH_CONTENT_GATE_PUBLIC.yaml.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-22"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      Unit — public_method_defined?(:content_path_passes_content_gate?) on SearchMatch.singleton_class.
+      Composition — content_hits_for_search_run_path + content_path_passes_content_gate? equals path_matches_search_run? for content-only and invert_match.
+      Regression — full suite; pipeline composition already covers traverse → path_matches_search_run?.
+    impl_block_testability:
+      - block_ref: CONTENT_PATH_PASSES_CONTENT_GATE
+        impl_token: IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        classification: unit
+        notes: test_content_path_passes_content_gate_is_public_on_search_match_singleton_* — visibility contract
+      - block_ref: COMPOSITION_CONTENT_HITS_AND_GATE
+        impl_token: IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+        classification: integration
+        notes: search_match_composition_test.rb — transport + gate vs full path matcher
+    e2e_only_blocks: []
+    e2e_only_note: |
+      S11 — no graphical UI; bin/treegrep help-only; s11_phase_h.e2e_only false with e2e_only_reason on both IMPLs.
+    regression_suite:
+      command: |
+        ruby -I lib -e 'Dir["test/**/*_test.rb"].sort.each { |f| load f }'
+      shipped_counts:
+        runs: 384
+        assertions: 1440
+        failures: 0
+        skips: 9
+  tdd_sequence_planned:
+    description: |
+      Strict TDD for visibility (S09 RED public assertion → S09 GREEN public :symbol then REFACTOR method-before-private → S09 SYNC token alignment).
+      S10 failing composition test then pass with existing APIs only; S11 E2E N/A; S12 gates; S13 index sync; S14 docs.
+    steps:
+      - order: 1
+        maps_to_checklist: S09.RED
+        content: Assert singleton public_method_defined?(:content_path_passes_content_gate?) fails while method is private.
+      - order: 2
+        maps_to_checklist: S09.GREEN
+        content: Expose predicate (then refactor to public section without send).
+      - order: 3
+        maps_to_checklist: S09.REFACTOR
+        content: Move content_path_passes_content_gate? above private; remove duplicate comments.
+      - order: 4
+        maps_to_checklist: S09.SYNC
+        content: Expand FUNCTION token line in IMPL essence to match test/code; fix accidental multi-document AND IMPL YAML.
+      - order: 5
+        maps_to_checklist: S10
+        content: Add COMPOSITION_CONTENT_HITS_AND_GATE to essence; search_match_composition_test.rb.
+      - order: 6
+        maps_to_checklist: S11
+        content: Document e2e_only false; no E2E test file.
+      - order: 7
+        maps_to_checklist: S12–S14
+        content: Suite + lint + consistency; TIED index/semantic sync; README/CHANGELOG.
+  tdd_sequence_executed:
+    checklist_steps: S09–S14
+    s09_unit: |
+      RED public visibility test; GREEN public exposure; REFACTOR placement; SYNC three-way token sets on CONTENT_PATH_PASSES_CONTENT_GATE and COMPOSITION blocks.
+    s10_composition: |
+      search_match_composition_test.rb — content-only and invert paths assert composed gate matches path_matches_search_run?.
+    s11_e2e: |
+      Not applicable — library-only; IMPL s11_phase_h documents rationale.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      384 runs, 1440 assertions, 0 failures, 0 errors (Phase I command).
+    lint: |
+      ruby -c on lib/**/*.rb, test/**/*_test.rb, bin/treegrep; yq -i -P once per changed TIED or CITDP YAML path.
+    token_validation:
+      tools:
+        - yaml_index_validate (MCP tied-yaml)
+        - tied_validate_consistency (MCP tied-yaml, include_detail_files true, include_pseudocode true)
+      result: ok true
+    external_documentation: |
+      README SearchMatch section and project layout; CHANGELOG [Unreleased] Added + Documentation bullets; Running tests lists search_match_composition_test.rb.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-22"
+    readme: |
+      content_hits_for_search_run_path, content_path_passes_content_gate?, two-step example, Running tests entry.
+    changelog: |
+      Unreleased Documentation + Added for public gate and composition test file.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-22"
+    summary: |
+      yaml_index_update on implementation-decisions.yaml and semantic-tokens.yaml for IMPL-TREEGREP_NAME_CONTENT_* and IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH;
+      yaml_detail_update s13_tied_code_test_sync on both IMPL details; SUB-YAML per file; tied_validate_consistency ok true.
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        Checklist paths under stdd/tied are not the project TIED root; MCP tied_config_get_base_path resolves treegrep/tied.
+      - |
+        IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH detail briefly contained a second YAML document (--- + OR IMPL duplicate) after a multi-file yq invocation — repaired by truncating to a single document.
+      - |
+        GREEN initially used public :content_path_passes_content_gate?; REFACTOR replaced with lexical public placement before private.
+    tied_stack_updates_required:
+      - None remaining at closure; future CLI search might add new IMPL/REQ for argv → SearchMatch wiring via LEAP.
+    record_status: |
+      CITDP persisted as docs/citdp/CITDP-TREEGREP_SEARCH_MATCH_CONTENT_GATE_PUBLIC.yaml; primary workspace treegrep; mirror to stdd/docs/citdp only if that repo tree exists and policy requires.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-22"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_SEARCH_MATCH_CONTENT_GATE_PUBLIC.yaml
+    storage_path_checklist_mirror: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_SEARCH_MATCH_CONTENT_GATE_PUBLIC.yaml
+    policy_note: |
+      citdp-policy.md not present under treegrep/tied/docs; CITDP files live outside tied/ and are not tied-yaml MCP index records.
+    sub_yaml: |
+      CALL SUB-YAML — yq -i -P /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_SEARCH_MATCH_CONTENT_GATE_PUBLIC.yaml
