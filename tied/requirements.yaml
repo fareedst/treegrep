@@ -1605,15 +1605,18 @@ REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
       - test_staged_and_modified_scope_untracked_not_eligible_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
       - test_staged_and_modified_scope_non_git_root_raises_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
       - test_validate_git_scope_staged_and_modified_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_staged_and_modified_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
     code_annotations:
       - REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
       - ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
       - IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-23T22:35:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index traceability.tests = REQ detail + module validation ([PROC-TIED_DEV_CYCLE] 8-9)
 REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
   name: Git staged files search scope
   category: Functional

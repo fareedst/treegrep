@@ -28,9 +28,11 @@ IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
     details:
       - lib/treegrep/search_run.rb — validate_git_scope!, error message
       - lib/treegrep/search_root.rb — git_staged_and_modified_relative_paths_set!, staged_and_modified_set gate
+      - test/treegrep/git_staged_and_modified_scope_test.rb; test/treegrep/search_run_test.rb; test/treegrep/search_run_search_root_composition_test.rb — Phase G test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_staged_and_modified_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
   essence_pseudocode: |
     # [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]
     # Summary: Union staged_set and modified_unstaged_set; second GIT call uses same repo — toplevel from first call; any subprocess failure raises from callee ([REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]).
+    # S11 E2E boundary: none — git diff --cached and git diff --name-only subprocesses and SearchRun→SearchRoot wiring (validate_git_scope!, TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE) are Minitest-simulable; no native GUI, window server, WKWebView, Electron shell, or OS file dialog — not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
 
     # [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]
     # How: Contract supplement (S06.4 [PROC-AGENT_REQ_CHECKLIST]) — explicit INPUT/OUTPUT; callees normative in sibling IMPLs; GIT_PATH in hub ([PROC-IMPL_CODE_TEST_SYNC]).
@@ -65,8 +67,60 @@ IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
           CONTINUE IF rel_git IS nil OR NOT staged_and_modified_set.contains(rel_git)
         END IF
         APPLY subsequent gates per hub ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS])
+  s11_phase_h:
+    process_tokens:
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-AGENT_REQ_CHECKLIST
+    ui_only_behavior_identified: false
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; staged-and-modified scope uses Open3 git and temp repos under Minitest ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    composition_authoritative_for_bindings: true
+    composition_tests:
+      - test/treegrep/git_staged_and_modified_scope_test.rb
+      - test/treegrep/search_run_test.rb
+      - test/treegrep/search_run_search_root_composition_test.rb
+    phase_h_tests:
+      - test/treegrep/s11_phase_h_test.rb
+  code_locations:
+    files:
+      - path: lib/treegrep/search_run.rb
+        description: validate_git_scope! :staged_and_modified branch; InvalidGitScopeError message lists :staged_and_modified
+      - path: lib/treegrep/search_root.rb
+        description: GIT_OPEN3_ENV; git_repository_toplevel!; git_staged_relative_paths_set!; git_modified_unstaged_relative_paths_set!; git_staged_and_modified_relative_paths_set!; traverse_for_search staged_and_modified_set gate; TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE
+    functions:
+      - name: validate_git_scope!
+        file: lib/treegrep/search_run.rb
+      - name: git_staged_and_modified_relative_paths_set!
+        file: lib/treegrep/search_root.rb
+      - name: traverse_for_search
+        file: lib/treegrep/search_root.rb
+  traceability:
+    requirements:
+      - REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    architecture:
+      - ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    tests:
+      - test_staged_and_modified_scope_staged_or_unstaged_not_clean_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - test_staged_and_modified_scope_both_staged_and_unstaged_yields_once_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - test_staged_and_modified_scope_untracked_not_eligible_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - test_staged_and_modified_scope_non_git_root_raises_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_staged_and_modified_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_staged_and_modified_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+    code_annotations:
+      - IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+  s12_phase_i:
+    three_way_alignment:
+      verdict: 'S12 Phase I compound gate: pseudocode blocks (GIT_STAGED_AND_MODIFIED_RELATIVE_PATHS_SET, TRAVERSE_FOR_SEARCH_staged_and_modified_fragment), tests (git_staged_and_modified_scope_test.rb, search_run_test.rb, search_run_search_root_composition_test.rb, s11_phase_h_test.rb), and code (search_run.rb validate_git_scope!, search_root.rb git_staged_and_modified_relative_paths_set! + traverse_for_search gate + token comments) share REQ/ARCH/IMPL tokens; e2e_only false; e2e_only_reason names absence of native GUI/dialog ([PROC-IMPL_CODE_TEST_SYNC] Phase I).'
+      e2e_only_blocks: none
+    module_validation:
+      verdict: 'Independent validation: unit — git_staged_and_modified_scope_test.rb (union semantics, untracked exclusion, non-git root); SearchRun.validate_git_scope! :staged_and_modified — search_run_test.rb; composition — search_run_search_root_composition_test.rb TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE :staged_and_modified; Phase H — s11_phase_h_test.rb IMPL YAML gates. All passing; no integration-before-unit violation ([REQ-MODULE_VALIDATION]).'
   metadata:
     last_updated:
-      date: "2026-03-23T18:00:00.000Z"
+      date: "2026-03-23T22:35:00.000Z"
       author: AI Agent
-      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] cross-IMPL and COMPOSITION block comments
+      reason: 'S13 [PROC-AGENT_REQ_CHECKLIST] IMPL detail sync: code_locations/traceability/s12_phase_i match lib/treegrep/search_run.rb search_root.rb + tests ([PROC-TIED_DEV_CYCLE] 8-9)'

@@ -345,6 +345,16 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
     end
   end
 
+  # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]
+  # How: TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE — same binding as modified_unstaged composition test; assert trigger → validate_git_scope!
+  #      with git_scope :staged_and_modified and kwargs (Phase G; [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]; no UI).
+  # Validates pseudo-code OUTPUT: SearchRun.validate_git_scope!(git_scope, commit_ref: nil, commit_range: nil) before walk ([IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] PROCEDURE TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE).
+  def test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_staged_and_modified_REQ_TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      assert_traverse_records_validate_git_scope_kwarg(File.realpath(tmpdir), :staged_and_modified)
+    end
+  end
+
   # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
   # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]
   # How: VALIDATED_TRAVERSE_THIN_WRAPPER — after validate_search_run_queries!, inner traverse_for_search receives the same
@@ -632,7 +642,7 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
   # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
   # How: TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE — stub SearchRun.validate_git_scope! to record [git_scope, commit_ref, commit_range];
   #      run traverse_for_search(effective, git_scope:); expect NotAGitRepositoryError; assert [[scope, nil, nil]] recorded.
-  #      Shared by :untracked / :staged / :modified_unstaged delegation tests ([PROC-IMPL_CODE_TEST_SYNC] Phase G; same token line as lib/treegrep/search_root.rb traverse_for_search + hub IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH S09.SYNC).
+  #      Shared by :untracked / :staged / :modified_unstaged / :staged_and_modified delegation tests ([PROC-IMPL_CODE_TEST_SYNC] Phase G; same token line as lib/treegrep/search_root.rb traverse_for_search + hub IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH S09.SYNC).
   def assert_traverse_records_validate_git_scope_kwarg(effective, git_scope)
     seen = []
     orig = Treegrep::SearchRun.method(:validate_git_scope!)

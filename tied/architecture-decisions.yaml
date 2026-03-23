@@ -1497,9 +1497,9 @@ ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
       - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T22:35:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] architecture index sync with detail ([PROC-TIED_DEV_CYCLE] 8-9)
 ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
   name: Git staged scope (architecture)
   status: Active

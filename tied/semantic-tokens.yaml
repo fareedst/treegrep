@@ -1667,7 +1667,7 @@ REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
   name: Git staged and modified tracked files search scope
   category: Functional
   status: Implemented
-  description: See REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  description: See REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync; [PROC-TIED_DEV_CYCLE] 8-9).
   cross_references:
     - ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
     - IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
@@ -1675,9 +1675,9 @@ REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
   detail_file: requirements/REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T22:35:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens cross_ref + detail_file parity ([PROC-LEAP])
 REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
   type: REQ
   name: Git staged files search scope
@@ -2410,7 +2410,7 @@ ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
   type: ARCH
   name: Git staged-and-modified scope (architecture)
   status: Active
-  description: See ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  description: See ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync; [PROC-TIED_DEV_CYCLE] 8-9).
   cross_references:
     - REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
     - IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
@@ -2419,9 +2419,9 @@ ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
   detail_file: architecture-decisions/ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T22:35:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens cross_ref + detail_file parity ([PROC-LEAP])
 ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
   type: ARCH
   name: Git staged scope (architecture)
@@ -3099,7 +3099,7 @@ IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
   type: IMPL
   name: Git staged-and-modified scope (implementation)
   status: Active
-  description: See IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync).
+  description: See IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH detail YAML ([PROC-AGENT_REQ_CHECKLIST] S13 sync; [PROC-TIED_DEV_CYCLE] 8-9).
   cross_references:
     - ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
     - REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
@@ -3115,9 +3115,9 @@ IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-23T22:35:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens cross_ref + detail_file parity ([PROC-LEAP])
 IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
   type: IMPL
   name: Git staged scope (implementation)
