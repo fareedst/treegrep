@@ -1,11 +1,25 @@
 ARCH-TREEGREP_DATE_ONLY_TIME_BOUND:
-  name: "Date-only bound interpretation (architecture)"
-  status: "Active"
+  name: Date-only bound interpretation (architecture)
+  status: Active
   cross_references:
     requirements:
-      - "REQ-TREEGREP_DATE_ONLY_TIME_BOUND"
+      - REQ-TREEGREP_DATE_ONLY_TIME_BOUND
     implementation:
-      - "IMPL-TREEGREP_DATE_ONLY_TIME_BOUND"
-  rationale: "Matches user expectation that 2026-01-01 means the whole day in local context."
+      - IMPL-TREEGREP_DATE_ONLY_TIME_BOUND
+  rationale: Users expect a bare calendar date to mean the whole local day for both lower and upper bounds ([REQ-TREEGREP_DATE_ONLY_TIME_BOUND] examples 1–2). Failing fast on bad strings avoids partial traversals and matches CLI/library error expectations.
   constraints:
-    - "Process TZ defines local; no IANA parsing in strings in this REQ"
+    - Process default time zone defines local for Time.new(y,m,d,…).
+    - Explicit time-zone offset or IANA zone rules in input strings remain out of scope.
+    - The same coercion feeds modified-time and created-time bound helpers (shared IMPL).
+  decision: 'Coerce date-only after_time and before_time to closed local-calendar-day instants in Treegrep::SearchRoot: :lower uses local 00:00:00; :upper uses local end of that day (23:59:59 with last representable subsecond). Date and date-shaped strings use Date.parse then the same mapping; full Time and #to_time values are exact instants. Unparseable or invalid calendar dates raise InvalidTimeBoundError before any directory walk.'
+  related_decisions:
+    see_also:
+      - ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - ARCH-TREEGREP_MODIFIED_TIME_RANGE
+      - ARCH-TREEGREP_CREATED_TIME_BOUNDS
+  metadata:
+    last_updated:
+      date: "2026-03-22T18:00:00.000Z"
+      author: AI Agent
+      reason: 'S05 [PROC-AGENT_REQ_CHECKLIST]: decision, rationale, constraints, related_decisions see_also'

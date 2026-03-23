@@ -32,6 +32,6 @@ IMPL-TREEGREP_DATE_ONLY_TIME_BOUND:
     #   # How: latest subsecond on local calendar date (23:59:59.999999999).
   metadata:
     last_updated:
-      date: "2026-03-23T03:00:00.000Z"
+      date: "2026-03-23T05:00:00.000Z"
       author: AI Agent
-      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] token lines on all procedures; caller composition note
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] IMPL detail persisted (essence_pseudocode complete; token comments)

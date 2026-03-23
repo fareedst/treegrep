@@ -18,7 +18,7 @@ REQ-TREEGREP_MODIFIED_TIME_RANGE:
     then: only b.txt is eligible
   validation_criteria:
     - method: Automated test
-      coverage: calendar example; invalid range; validated traverse; equal bounds
+      coverage: test/treegrep/search_root_modified_time_range_test.rb — closed-range calendar example; invalid range; traverse-after-validate; equal bounds; date-only invalid-range message (coerced lower/upper diagnostics). test/treegrep/search_run_search_root_composition_test.rb — validated traverse invalid date-only range before callback.
   related_requirements:
     depends_on:
       - REQ-TIED_SETUP
@@ -32,6 +32,16 @@ REQ-TREEGREP_MODIFIED_TIME_RANGE:
       - REQ-TREEGREP_DATE_ONLY_TIME_BOUND
   metadata:
     last_updated:
-      date: "2025-03-22"
+      date: "2026-03-23"
       author: AI Agent
-      reason: S04 [PROC-AGENT_REQ_CHECKLIST] REQ record formalization; explicit invalid-range error and closed-range wording.
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] [PROC-TIED_DEV_CYCLE] sync REQ to tests/code — traceability.tests + validation_criteria
+  traceability:
+    tests:
+      - test_closed_range_example_only_b_eligible_REQ_TREEGREP_MODIFIED_TIME_RANGE
+      - test_after_after_before_raises_invalid_modified_time_range_REQ_TREEGREP_MODIFIED_TIME_RANGE
+      - test_traverse_after_validate_invalid_range_raises_REQ_TREEGREP_MODIFIED_TIME_RANGE
+      - test_equal_after_and_before_bounds_allowed_REQ_TREEGREP_MODIFIED_TIME_RANGE
+      - test_invalid_range_date_only_strings_error_message_lists_both_calendar_bounds_REQ_TREEGREP_MODIFIED_TIME_RANGE
+      - test_validated_traverse_invalid_date_only_range_raises_with_diagnostics_REQ_TREEGREP_MODIFIED_TIME_RANGE
+    code_annotations:
+      - REQ-TREEGREP_MODIFIED_TIME_RANGE

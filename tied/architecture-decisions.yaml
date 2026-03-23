@@ -1,1909 +1,1913 @@
 ARCH-TIED_STRUCTURE:
-  name: TIED Project Structure
-  status: Active
+  name: "TIED Project Structure"
+  status: "Active"
   cross_references:
-    - REQ-TIED_SETUP
+    - "REQ-TIED_SETUP"
   rationale:
-    why: Keeps documentation close to code but organized in a dedicated namespace
+    why: "Keeps documentation close to code but organized in a dedicated namespace"
     problems_solved:
-      - Documentation scattered across project
-      - Difficulty finding all context in one place
-      - Meta-documentation mixed with source code
+      - "Documentation scattered across project"
+      - "Difficulty finding all context in one place"
+      - "Meta-documentation mixed with source code"
     benefits:
-      - Clear separation of concerns
-      - Standard project layout for AI agents
-      - Easy discovery of all TIED documentation
-      - Testable and maintainable structure
+      - "Clear separation of concerns"
+      - "Standard project layout for AI agents"
+      - "Easy discovery of all TIED documentation"
+      - "Testable and maintainable structure"
   alternatives_considered:
-    - name: Root-level files
+    - name: "Root-level files"
       pros:
-        - Immediately visible in repository root
+        - "Immediately visible in repository root"
       cons:
-        - Clutters the root directory
-        - No clear organization
-      rejected_reason: Creates too much clutter at project root
-    - name: .github or .docs folder
+        - "Clutters the root directory"
+        - "No clear organization"
+      rejected_reason: "Creates too much clutter at project root"
+    - name: ".github or .docs folder"
       pros:
-        - Common convention for documentation
+        - "Common convention for documentation"
       cons:
-        - Too generic for methodology-specific files
-        - .github is typically for GitHub workflows
-      rejected_reason: tied/ is more specific to the methodology
+        - "Too generic for methodology-specific files"
+        - ".github is typically for GitHub workflows"
+      rejected_reason: "tied/ is more specific to the methodology"
   implementation_approach:
-    summary: Create dedicated tied/ directory with YAML indexes and detail subdirectories
+    summary: "Create dedicated tied/ directory with YAML indexes and detail subdirectories"
     details:
-      - Create tied/ directory at project root
-      - 'Populate with YAML index files: requirements.yaml, architecture-decisions.yaml, implementation-decisions.yaml, semantic-tokens.yaml'
-      - 'Create detail subdirectories: requirements/, architecture-decisions/, implementation-decisions/'
-      - 'Add guide files: semantic-tokens.md, processes.md'
+      - "Create tied/ directory at project root"
+      - "Populate with YAML index files: requirements.yaml, architecture-decisions.yaml, implementation-decisions.yaml, semantic-tokens.yaml"
+      - "Create detail subdirectories: requirements/, architecture-decisions/, implementation-decisions/"
+      - "Add guide files: semantic-tokens.md, processes.md"
   traceability:
     requirements:
-      - REQ-TIED_SETUP
+      - "REQ-TIED_SETUP"
     implementation:
-      - IMPL-TIED_FILES
+      - "IMPL-TIED_FILES"
     tests:
-      - TestTIEDSetup_REQ_TIED_SETUP
+      - "TestTIEDSetup_REQ_TIED_SETUP"
     code_annotations:
-      - IMPL-TIED_FILES
-      - ARCH-TIED_STRUCTURE
-      - REQ-TIED_SETUP
+      - "IMPL-TIED_FILES"
+      - "ARCH-TIED_STRUCTURE"
+      - "REQ-TIED_SETUP"
   related_decisions:
     depends_on:
-      - REQ-TIED_SETUP
+      - "REQ-TIED_SETUP"
     informs:
-      - IMPL-TIED_FILES
+      - "IMPL-TIED_FILES"
     see_also: []
-  detail_file: architecture-decisions/ARCH-TIED_STRUCTURE.yaml
+  detail_file: "architecture-decisions/ARCH-TIED_STRUCTURE.yaml"
   metadata:
     created:
       date: 2025-12-18T00:00:00.000Z
-      author: AI Agent
+      author: "AI Agent"
     last_updated:
       date: 2026-02-06T00:00:00.000Z
-      author: AI Agent
-      reason: Restructured to v1.5.0 schema with machine-parseable fields
+      author: "AI Agent"
+      reason: "Restructured to v1.5.0 schema with machine-parseable fields"
     last_validated:
       date: 2026-02-06T00:00:00.000Z
-      validator: AI Agent
-      result: pass
+      validator: "AI Agent"
+      result: "pass"
 ARCH-MODULE_VALIDATION:
-  name: Module Validation Strategy
-  status: Active
+  name: "Module Validation Strategy"
+  status: "Active"
   cross_references:
-    - REQ-MODULE_VALIDATION
+    - "REQ-MODULE_VALIDATION"
   rationale:
-    why: To eliminate bugs related to code complexity by ensuring each module works correctly in isolation
+    why: "To eliminate bugs related to code complexity by ensuring each module works correctly in isolation"
     problems_solved:
-      - Integration complexity causing difficult-to-debug issues
-      - Bugs discovered too late in development cycle
-      - Module contracts not properly validated
+      - "Integration complexity causing difficult-to-debug issues"
+      - "Bugs discovered too late in development cycle"
+      - "Module contracts not properly validated"
     benefits:
-      - Bugs caught early before integration
-      - Reduced integration complexity
-      - Easier debugging by isolating issues
-      - Enables parallel module development
-      - Clear module boundaries and contracts
+      - "Bugs caught early before integration"
+      - "Reduced integration complexity"
+      - "Easier debugging by isolating issues"
+      - "Enables parallel module development"
+      - "Clear module boundaries and contracts"
   alternatives_considered:
-    - name: Big Bang Integration
+    - name: "Big Bang Integration"
       pros:
-        - Faster initial integration
+        - "Faster initial integration"
       cons:
-        - Too complex to debug
-        - Bugs compound during integration
-        - Difficult to isolate issues
-      rejected_reason: Makes debugging too difficult and bugs compound
-    - name: Minimal Validation
+        - "Too complex to debug"
+        - "Bugs compound during integration"
+        - "Difficult to isolate issues"
+      rejected_reason: "Makes debugging too difficult and bugs compound"
+    - name: "Minimal Validation"
       pros:
-        - Faster development cycle
+        - "Faster development cycle"
       cons:
-        - Insufficient to catch complexity bugs
-        - Doesn't validate contracts properly
-      rejected_reason: Insufficient validation leads to integration issues
-    - name: Post-Integration Validation Only
+        - "Insufficient to catch complexity bugs"
+        - "Doesn't validate contracts properly"
+      rejected_reason: "Insufficient validation leads to integration issues"
+    - name: "Post-Integration Validation Only"
       pros:
-        - All validation done at once
+        - "All validation done at once"
       cons:
-        - Doesn't catch module-level bugs early
-        - Increases debugging complexity
-      rejected_reason: Bugs discovered too late, making fixes expensive
+        - "Doesn't catch module-level bugs early"
+        - "Increases debugging complexity"
+      rejected_reason: "Bugs discovered too late, making fixes expensive"
   implementation_approach:
-    summary: Independent module validation before integration with comprehensive testing strategy
+    summary: "Independent module validation before integration with comprehensive testing strategy"
     details:
-      - Identify modules and document boundaries before development
-      - Define module interfaces and contracts explicitly
-      - Specify validation criteria for each module
-      - Unit test modules with mocked dependencies
-      - Integration test with test doubles (mocks, stubs, fakes)
-      - Validate contracts (input/output validation)
-      - Test edge cases and error handling
-      - Document validation results before integration
-      - Only integrate after validation passes
+      - "Identify modules and document boundaries before development"
+      - "Define module interfaces and contracts explicitly"
+      - "Specify validation criteria for each module"
+      - "Unit test modules with mocked dependencies"
+      - "Integration test with test doubles (mocks, stubs, fakes)"
+      - "Validate contracts (input/output validation)"
+      - "Test edge cases and error handling"
+      - "Document validation results before integration"
+      - "Only integrate after validation passes"
   traceability:
     requirements:
-      - REQ-MODULE_VALIDATION
+      - "REQ-MODULE_VALIDATION"
     implementation:
-      - IMPL-MODULE_VALIDATION
+      - "IMPL-MODULE_VALIDATION"
     tests:
-      - testModuleName_IndependentValidation_REQ_MODULE_VALIDATION
+      - "testModuleName_IndependentValidation_REQ_MODULE_VALIDATION"
     code_annotations:
-      - IMPL-MODULE_VALIDATION
-      - REQ-MODULE_VALIDATION
+      - "IMPL-MODULE_VALIDATION"
+      - "REQ-MODULE_VALIDATION"
   related_decisions:
     depends_on:
-      - REQ-MODULE_VALIDATION
+      - "REQ-MODULE_VALIDATION"
     informs:
-      - IMPL-MODULE_VALIDATION
+      - "IMPL-MODULE_VALIDATION"
     see_also: []
-  detail_file: architecture-decisions/ARCH-MODULE_VALIDATION.yaml
+  detail_file: "architecture-decisions/ARCH-MODULE_VALIDATION.yaml"
   metadata:
     created:
       date: 2025-12-18T00:00:00.000Z
-      author: AI Agent
+      author: "AI Agent"
     last_updated:
       date: 2026-02-06T00:00:00.000Z
-      author: AI Agent
-      reason: Restructured to v1.5.0 schema with machine-parseable fields
+      author: "AI Agent"
+      reason: "Restructured to v1.5.0 schema with machine-parseable fields"
     last_validated:
       date: 2026-02-06T00:00:00.000Z
-      validator: AI Agent
-      result: pass
+      validator: "AI Agent"
+      result: "pass"
 ARCH-FEEDBACK_STORAGE:
-  name: Feedback Storage for TIED Reporting
-  status: Active
+  name: "Feedback Storage for TIED Reporting"
+  status: "Active"
   cross_references:
-    - REQ-FEEDBACK_TO_TIED
+    - "REQ-FEEDBACK_TO_TIED"
   rationale:
-    why: Store user and project feedback in a single file under the TIED tree so it is versioned with the project and exportable for reporting to the TIED project
+    why: "Store user and project feedback in a single file under the TIED tree so it is versioned with the project and exportable for reporting to the TIED project"
     problems_solved:
-      - No standard location for feedback entries
-      - Feedback not tied to project context (TIED base path)
+      - "No standard location for feedback entries"
+      - "Feedback not tied to project context (TIED base path)"
     benefits:
-      - Single file tied/feedback.yaml; no new index type in REQ/ARCH/IMPL sense
-      - Same base path resolution as existing MCP tools (getBasePath())
-      - Entries have id, type, title, description, optional context, created_at
+      - "Single file tied/feedback.yaml; no new index type in REQ/ARCH/IMPL sense"
+      - "Same base path resolution as existing MCP tools (getBasePath())"
+      - "Entries have id, type, title, description, optional context, created_at"
   alternatives_considered:
-    - name: New YAML index (e.g. feedback.yaml as index)
+    - name: "New YAML index (e.g. feedback.yaml as index)"
       pros:
-        - Consistent with requirements.yaml pattern
+        - "Consistent with requirements.yaml pattern"
       cons:
-        - Feedback is not a traceability index; different schema (entries array)
-      rejected_reason: Keep feedback as a separate artifact; schema is list of entries, not token-keyed records
-    - name: Store in requirements or implementation index
+        - "Feedback is not a traceability index; different schema (entries array)"
+      rejected_reason: "Keep feedback as a separate artifact; schema is list of entries, not token-keyed records"
+    - name: "Store in requirements or implementation index"
       pros:
-        - No new file
+        - "No new file"
       cons:
-        - Pollutes REQ/IMPL with non-traceability data
-      rejected_reason: Feedback is not a requirement or implementation decision
+        - "Pollutes REQ/IMPL with non-traceability data"
+      rejected_reason: "Feedback is not a requirement or implementation decision"
   implementation_approach:
-    summary: One file {TIED_BASE_PATH}/feedback.yaml with top-level key 'entries' (array of objects)
+    summary: "One file {TIED_BASE_PATH}/feedback.yaml with top-level key 'entries' (array of objects)"
     details:
-      - Use getBasePath() from yaml-loader for path resolution
-      - 'Each entry: id, type (feature_request | bug_report | methodology_improvement), title, description, context (optional), created_at (ISO 8601)'
-      - 'MCP tools: tied_feedback_add (append), tied_feedback_export (markdown or JSON)'
+      - "Use getBasePath() from yaml-loader for path resolution"
+      - "Each entry: id, type (feature_request | bug_report | methodology_improvement), title, description, context (optional), created_at (ISO 8601)"
+      - "MCP tools: tied_feedback_add (append), tied_feedback_export (markdown or JSON)"
   traceability:
     requirements:
-      - REQ-FEEDBACK_TO_TIED
+      - "REQ-FEEDBACK_TO_TIED"
     implementation:
-      - IMPL-MCP_FEEDBACK_TOOLS
+      - "IMPL-MCP_FEEDBACK_TOOLS"
     tests:
-      - feedback.test.ts
+      - "feedback.test.ts"
     code_annotations:
-      - ARCH-FEEDBACK_STORAGE
-      - IMPL-MCP_FEEDBACK_TOOLS
+      - "ARCH-FEEDBACK_STORAGE"
+      - "IMPL-MCP_FEEDBACK_TOOLS"
   related_decisions:
     depends_on:
-      - REQ-FEEDBACK_TO_TIED
+      - "REQ-FEEDBACK_TO_TIED"
     informs:
-      - IMPL-MCP_FEEDBACK_TOOLS
+      - "IMPL-MCP_FEEDBACK_TOOLS"
     see_also: []
-  detail_file: architecture-decisions/ARCH-FEEDBACK_STORAGE.yaml
+  detail_file: "architecture-decisions/ARCH-FEEDBACK_STORAGE.yaml"
   metadata:
     created:
       date: 2026-03-03T00:00:00.000Z
-      author: AI Agent
+      author: "AI Agent"
     last_updated:
       date: 2026-03-03T00:00:00.000Z
-      author: AI Agent
-      reason: Initial creation
+      author: "AI Agent"
+      reason: "Initial creation"
     last_validated:
       date: 2026-03-03T00:00:00.000Z
-      validator: AI Agent
-      result: pass
+      validator: "AI Agent"
+      result: "pass"
 ARCH-TREEGREP_DEFAULT_SEARCH_ROOT:
-  name: Default search root uses process cwd
-  status: Active
+  name: "Default search root uses process cwd"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
   rationale:
-    why: Search traversal needs one resolved directory root; when the user omits or empties the root option, that root is the process cwd.
+    why: "Search traversal needs one resolved directory root; when the user omits or empties the root option, that root is the process cwd."
     problems_solved:
-      - Undefined behavior for missing root
+      - "Undefined behavior for missing root"
     benefits:
-      - Matches common CLI expectations
-      - Summary can always cite an absolute effective path
+      - "Matches common CLI expectations"
+      - "Summary can always cite an absolute effective path"
   alternatives_considered:
-    - name: Default to script location
+    - name: "Default to script location"
       pros:
-        - Stable when invoked from elsewhere
+        - "Stable when invoked from elsewhere"
       cons:
-        - Surprising vs shell tools
-      rejected_reason: Cwd is the conventional anchor for interactive directory tools
+        - "Surprising vs shell tools"
+      rejected_reason: "Cwd is the conventional anchor for interactive directory tools"
   implementation_approach:
-    summary: After parsing CLI/API options, if root is absent or empty string, set effective_root to the absolute path of Dir.pwd (language equivalent). Pass effective_root to the file walker and include it in the run summary.
+    summary: "After parsing CLI/API options, if root is absent or empty string, set effective_root to the absolute path of Dir.pwd (language equivalent). Pass effective_root to the file walker and include it in the run summary."
     details:
-      - Do not resolve shell aliases or environment-variable syntax in paths for this decision; literal user path handling is separate
-      - Normalize to absolute path in summary for clarity
+      - "Do not resolve shell aliases or environment-variable syntax in paths for this decision; literal user path handling is separate"
+      - "Normalize to absolute path in summary for clarity"
   traceability:
     requirements:
-      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
     implementation:
-      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+      - "IMPL-TREEGREP_DEFAULT_SEARCH_ROOT"
     tests:
-      - test_effective_search_root_empty_string_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
-      - test_pipeline_effective_search_root_then_attach_summary_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
-      - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
+      - "test_effective_search_root_empty_string_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT"
+      - "test_pipeline_effective_search_root_then_attach_summary_REQ_TREEGREP_DEFAULT_SEARCH_ROOT"
+      - "test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT"
     code_annotations:
-      - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
-      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
-      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - "ARCH-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - "IMPL-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
   related_decisions:
     depends_on:
-      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - "REQ-TREEGREP_DEFAULT_SEARCH_ROOT"
     informs:
-      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+      - "IMPL-TREEGREP_DEFAULT_SEARCH_ROOT"
     see_also:
-      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - "ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT"
   metadata:
     created:
       date: "2026-03-21T00:00:00.000Z"
-      author: AI Agent
+      author: "AI Agent"
     last_updated:
       date: "2026-03-23T12:00:00.000Z"
-      author: AI Agent
-      reason: S13 index sync [PROC-AGENT_REQ_CHECKLIST]
-  detail_file: architecture-decisions/ARCH-TREEGREP_DEFAULT_SEARCH_ROOT.yaml
-  decision: Use the process current working directory as the sole search root when the user omits the root option or supplies an empty string; normalize to an absolute path and surface that path in the run summary.
+      author: "AI Agent"
+      reason: "S13 index sync [PROC-AGENT_REQ_CHECKLIST]"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_DEFAULT_SEARCH_ROOT.yaml"
+  decision: "Use the process current working directory as the sole search root when the user omits the root option or supplies an empty string; normalize to an absolute path and surface that path in the run summary."
 ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT:
-  name: Explicit search root limits traversal
-  status: Active
+  name: "Explicit search root limits traversal"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
   rationale:
-    why: A user-provided root must define the sole subtree for enumeration and matching.
+    why: "A user-provided root must define the sole subtree for enumeration and matching."
     problems_solved:
-      - Leaking matches outside the chosen folder
+      - "Leaking matches outside the chosen folder"
     benefits:
-      - Canonical root path in summary
-      - Stable semantics for relative vs absolute inputs
+      - "Canonical root path in summary"
+      - "Stable semantics for relative vs absolute inputs"
   alternatives_considered:
-    - name: Search from root but prefer matches under user path
+    - name: "Search from root but prefer matches under user path"
       pros:
-        - Simpler walker
+        - "Simpler walker"
       cons:
-        - Violates only-under-root rule
-      rejected_reason: REQ requires strict subtree containment
+        - "Violates only-under-root rule"
+      rejected_reason: "REQ requires strict subtree containment"
   implementation_approach:
-    summary: 'Resolve the user string to a canonical absolute directory path: relative paths join with process cwd then realpath; absolute paths realpath. The file walker receives only this directory and never ascends above it. Summary uses the same canonical path string.'
+    summary: "Resolve the user string to a canonical absolute directory path: relative paths join with process cwd then realpath; absolute paths realpath. The file walker receives only this directory and never ascends above it. Summary uses the same canonical path string."
     details:
-      - Prefix/subpath checks use canonical paths to avoid .. or symlink edge-case leaks (follow separate symlink policy REQ)
-      - Same canonical directory from relative vs absolute inputs must yield identical traversal
+      - "Prefix/subpath checks use canonical paths to avoid .. or symlink edge-case leaks (follow separate symlink policy REQ)"
+      - "Same canonical directory from relative vs absolute inputs must yield identical traversal"
   traceability:
     requirements:
-      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
     implementation:
-      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - "IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT"
     tests:
-      - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
+      - "test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT"
     code_annotations:
-      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
-      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
-      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - "ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - "IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
   related_decisions:
     depends_on:
-      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - "REQ-TREEGREP_EXPLICIT_SEARCH_ROOT"
     informs:
-      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - "IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT"
     see_also:
-      - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
-      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
-      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
-      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+      - "ARCH-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - "ARCH-TREEGREP_MISSING_SEARCH_ROOT"
+      - "ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY"
+      - "ARCH-TREEGREP_FILENAME_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-21T00:00:00.000Z"
-      author: AI Agent
-      reason: S05 see_also filename ARCH
-  detail_file: architecture-decisions/ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
-  decision: Resolve a user-supplied non-empty path to a canonical absolute directory (relative paths joined with process cwd, then realpath); bind the file walker to that directory only; use the same canonical path in the run summary.
+      author: "AI Agent"
+      reason: "S05 see_also filename ARCH"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml"
+  decision: "Resolve a user-supplied non-empty path to a canonical absolute directory (relative paths joined with process cwd, then realpath); bind the file walker to that directory only; use the same canonical path in the run summary."
 ARCH-TREEGREP_MISSING_SEARCH_ROOT:
-  name: Missing explicit search root is a hard failure
-  status: Active
+  name: "Missing explicit search root is a hard failure"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_MISSING_SEARCH_ROOT
-    - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+    - "REQ-TREEGREP_MISSING_SEARCH_ROOT"
+    - "IMPL-TREEGREP_MISSING_SEARCH_ROOT"
   rationale:
-    why: Resolution must distinguish missing paths from successful empty match sets.
+    why: "Resolution must distinguish missing paths from successful empty match sets."
     problems_solved:
-      - Indistinguishable zero-hit success vs bad path
+      - "Indistinguishable zero-hit success vs bad path"
     benefits:
-      - Clear operator signal
-      - No traversal under an invalid root
+      - "Clear operator signal"
+      - "No traversal under an invalid root"
   alternatives_considered:
-    - name: Return zero matches with a warning
+    - name: "Return zero matches with a warning"
       pros:
-        - Non-throwing scripts
+        - "Non-throwing scripts"
       cons:
-        - Violates fail-fast expectation
-        - Hides typos
-      rejected_reason: REQ requires run failure
+        - "Violates fail-fast expectation"
+        - "Hides typos"
+      rejected_reason: "REQ requires run failure"
   implementation_approach:
-    summary: After expanding the user root against process cwd, canonical directory resolution that requires an existing directory must surface failure as a typed error whose message includes the user-supplied root string. The search pipeline must not attach an effective root to the summary or invoke file callbacks when resolution fails.
+    summary: "After expanding the user root against process cwd, canonical directory resolution that requires an existing directory must surface failure as a typed error whose message includes the user-supplied root string. The search pipeline must not attach an effective root to the summary or invoke file callbacks when resolution fails."
     details:
-      - ENOENT from realpath-style resolution maps to this failure
-      - Relative and absolute user spellings both go through expand + canonicalize
+      - "ENOENT from realpath-style resolution maps to this failure"
+      - "Relative and absolute user spellings both go through expand + canonicalize"
   traceability:
     requirements:
-      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+      - "REQ-TREEGREP_MISSING_SEARCH_ROOT"
     implementation:
-      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      - "IMPL-TREEGREP_MISSING_SEARCH_ROOT"
     tests:
-      - test_effective_search_root_missing_absolute_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
-      - test_effective_search_root_missing_relative_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
-      - test_pipeline_missing_explicit_root_aborts_before_traverse_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - "test_effective_search_root_missing_absolute_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT"
+      - "test_effective_search_root_missing_relative_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT"
+      - "test_pipeline_missing_explicit_root_aborts_before_traverse_REQ_TREEGREP_MISSING_SEARCH_ROOT"
     code_annotations:
-      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
-      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
-      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+      - "ARCH-TREEGREP_MISSING_SEARCH_ROOT"
+      - "IMPL-TREEGREP_MISSING_SEARCH_ROOT"
+      - "REQ-TREEGREP_MISSING_SEARCH_ROOT"
   related_decisions:
     depends_on:
-      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+      - "REQ-TREEGREP_MISSING_SEARCH_ROOT"
     informs:
-      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      - "IMPL-TREEGREP_MISSING_SEARCH_ROOT"
     see_also:
-      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
-      - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
+      - "ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - "ARCH-TREEGREP_DEFAULT_SEARCH_ROOT"
   metadata:
     created:
       date: "2026-03-21T00:00:00.000Z"
-      author: AI Agent
-  detail_file: architecture-decisions/ARCH-TREEGREP_MISSING_SEARCH_ROOT.yaml
+      author: "AI Agent"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_MISSING_SEARCH_ROOT.yaml"
 ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY:
-  name: Explicit search root must resolve to a directory
-  status: Active
+  name: "Explicit search root must resolve to a directory"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
-    - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+    - "REQ-TREEGREP_SEARCH_ROOT_DIRECTORY"
+    - "IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY"
   rationale:
-    why: Traversal is defined only from a directory root; files are not valid roots.
+    why: "Traversal is defined only from a directory root; files are not valid roots."
     problems_solved:
-      - Undefined traversal from a file node
+      - "Undefined traversal from a file node"
     benefits:
-      - Single clear precondition for the walker
+      - "Single clear precondition for the walker"
   alternatives_considered:
-    - name: Implicitly use the file's parent directory
+    - name: "Implicitly use the file's parent directory"
       pros:
-        - Fewer errors
+        - "Fewer errors"
       cons:
-        - Out of scope; surprising scope expansion
-      rejected_reason: REQ excludes auto-conversion to parent
+        - "Out of scope; surprising scope expansion"
+      rejected_reason: "REQ excludes auto-conversion to parent"
   implementation_approach:
-    summary: After successful path canonicalization of the user root, require the resolved path to be a directory (platform directory test on the canonical path). If not, fail with a typed error whose message states that a directory is required. Symlinks are followed during canonicalization; a symlink to a directory passes the directory check.
+    summary: "After successful path canonicalization of the user root, require the resolved path to be a directory (platform directory test on the canonical path). If not, fail with a typed error whose message states that a directory is required. Symlinks are followed during canonicalization; a symlink to a directory passes the directory check."
     details:
-      - Do not substitute parent of a file for the user path
+      - "Do not substitute parent of a file for the user path"
   traceability:
     requirements:
-      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - "REQ-TREEGREP_SEARCH_ROOT_DIRECTORY"
     implementation:
-      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - "IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY"
     tests:
-      - test_effective_search_root_file_path_requires_directory_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
-      - test_effective_search_root_symlink_to_directory_resolves_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
-      - test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - "test_effective_search_root_file_path_requires_directory_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY"
+      - "test_effective_search_root_symlink_to_directory_resolves_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY"
+      - "test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY"
     code_annotations:
-      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
-      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
-      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - "ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY"
+      - "IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY"
+      - "REQ-TREEGREP_SEARCH_ROOT_DIRECTORY"
   related_decisions:
     depends_on:
-      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - "REQ-TREEGREP_SEARCH_ROOT_DIRECTORY"
     informs:
-      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - "IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY"
     see_also:
-      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
-      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+      - "ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - "ARCH-TREEGREP_MISSING_SEARCH_ROOT"
   metadata:
     created:
       date: "2026-03-21T00:00:00.000Z"
-      author: AI Agent
-  detail_file: architecture-decisions/ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml
+      author: "AI Agent"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml"
 ARCH-TREEGREP_FILENAME_TEXT_MATCH:
-  name: File-name literal text match on base name
-  status: Active
+  name: "File-name literal text match on base name"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_FILENAME_TEXT_MATCH
-    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+    - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
+    - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+    - "ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
+    - "ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
   rationale:
-    why: Name filtering must be a separate concern from directory traversal so matching rules stay testable and composable.
+    why: "Name filtering must be a separate concern from directory traversal so matching rules stay testable and composable."
     problems_solved:
-      - Mixing traversal and match logic in one unit
+      - "Mixing traversal and match logic in one unit"
     benefits:
-      - 'Clear contract: walker yields paths; matcher filters by basename'
-      - Literal substring semantics without regex engine
+      - "Clear contract: walker yields paths; matcher filters by basename"
+      - "Literal substring semantics without regex engine"
   alternatives_considered:
-    - name: Match on full path strings
+    - name: "Match on full path strings"
       pros:
-        - Simpler for some glob-like queries
+        - "Simpler for some glob-like queries"
       cons:
-        - Violates REQ boundary; path separators and roots complicate literals
-      rejected_reason: REQ-TREEGREP_FILENAME_TEXT_MATCH out of scope for full path
-    - name: Embed name filter inside Find.find callback only
+        - "Violates REQ boundary; path separators and roots complicate literals"
+      rejected_reason: "REQ-TREEGREP_FILENAME_TEXT_MATCH out of scope for full path"
+    - name: "Embed name filter inside Find.find callback only"
       pros:
-        - Fewer types
+        - "Fewer types"
       cons:
-        - Harder to unit-test match rules without filesystem
-      rejected_reason: Prefer pure basename+query function for module validation
+        - "Harder to unit-test match rules without filesystem"
+      rejected_reason: "Prefer pure basename+query function for module validation"
   implementation_approach:
-    summary: 'After effective search root is resolved, traversal enumerates file paths. A dedicated component applies the file-name text query: if the query is non-empty after strip-empty rules, keep only paths where File.basename(path) matches the query as a literal substring per case mode (ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH / ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH); if the query is empty, pass all file paths through. Results expose paths of matching files. Composition with ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT: name filter does not widen scope beyond traversed files.'
+    summary: "After effective search root is resolved, traversal enumerates file paths. A dedicated component applies the file-name text query: if the query is non-empty after strip-empty rules, keep only paths where File.basename(path) matches the query as a literal substring per case mode (ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH / ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH); if the query is empty, pass all file paths through. Results expose paths of matching files. Composition with ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT: name filter does not widen scope beyond traversed files."
     details:
-      - Baseline literal substring on basename; case policy in sibling ARCH decisions
-      - Integration may wrap traverse_for_search callback or post-process yielded paths
+      - "Baseline literal substring on basename; case policy in sibling ARCH decisions"
+      - "Integration may wrap traverse_for_search callback or post-process yielded paths"
   traceability:
     requirements:
-      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
     tests:
-      - test_query_report_matches_report_txt_not_notes_md_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_query_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_query_does_not_match_directory_segment_in_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_empty_string_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_whitespace_only_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_traverse_with_report_query_returns_report_not_notes_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_traverse_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_traverse_empty_filename_query_collects_all_files_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - "test_query_report_matches_report_txt_not_notes_md_REQ_TREEGREP_FILENAME_TEXT_MATCH"
+      - "test_query_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH"
+      - "test_query_does_not_match_directory_segment_in_path_REQ_TREEGREP_FILENAME_TEXT_MATCH"
+      - "test_empty_string_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH"
+      - "test_whitespace_only_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH"
+      - "test_traverse_with_report_query_returns_report_not_notes_REQ_TREEGREP_FILENAME_TEXT_MATCH"
+      - "test_traverse_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH"
+      - "test_traverse_empty_filename_query_collects_all_files_REQ_TREEGREP_FILENAME_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - "ARCH-TREEGREP_FILENAME_TEXT_MATCH"
+      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
   related_decisions:
     depends_on:
-      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
     informs:
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
     see_also:
-      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
-      - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
-      - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - "ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT"
+      - "ARCH-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - "ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
+      - "ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T00:30:00.000Z"
-      author: AI Agent
-      reason: S05 ARCH index traceability [PROC-AGENT_REQ_CHECKLIST]
-  decision: Apply literal substring matching on File.basename only; empty query is a no-op filter; compose after subtree traversal from the search root.
-  detail_file: architecture-decisions/ARCH-TREEGREP_FILENAME_TEXT_MATCH.yaml
+      author: "AI Agent"
+      reason: "S05 ARCH index traceability [PROC-AGENT_REQ_CHECKLIST]"
+  decision: "Apply literal substring matching on File.basename only; empty query is a no-op filter; compose after subtree traversal from the search root."
+  detail_file: "architecture-decisions/ARCH-TREEGREP_FILENAME_TEXT_MATCH.yaml"
 ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH:
-  name: Case-sensitive basename literal substring
-  status: Active
+  name: "Case-sensitive basename literal substring"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-    - REQ-TREEGREP_FILENAME_TEXT_MATCH
-    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    - "REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
+    - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
+    - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+    - "ARCH-TREEGREP_FILENAME_TEXT_MATCH"
   traceability:
     requirements:
-      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - "REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
+      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
     tests:
-      - test_report_lowercase_query_does_not_match_Report_txt_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - test_Report_query_matches_Report_txt_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - test_non_letter_query_matched_literally_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - test_default_case_sensitive_true_matches_explicit_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - test_traverse_Report_txt_case_sensitive_report_vs_Report_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - "test_report_lowercase_query_does_not_match_Report_txt_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
+      - "test_Report_query_matches_Report_txt_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
+      - "test_non_letter_query_matched_literally_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
+      - "test_default_case_sensitive_true_matches_explicit_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
+      - "test_traverse_Report_txt_case_sensitive_report_vs_Report_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - "ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
+      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - "REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
   related_decisions:
     depends_on:
-      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - "REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
     informs:
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
     see_also:
-      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
-      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
-  detail_file: architecture-decisions/ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH.yaml
+      - "ARCH-TREEGREP_FILENAME_TEXT_MATCH"
+      - "ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
+      - "ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH"
+      - "ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH.yaml"
   metadata:
     last_updated:
       date: "2026-03-22T00:30:00.000Z"
-      author: AI Agent
-      reason: S05 full ARCH index [PROC-AGENT_REQ_CHECKLIST]
+      author: "AI Agent"
+      reason: "S05 full ARCH index [PROC-AGENT_REQ_CHECKLIST]"
   rationale:
-    why: Case sensitivity is a mode on the same basename literal matcher; keep one implementation module with an explicit flag.
+    why: "Case sensitivity is a mode on the same basename literal matcher; keep one implementation module with an explicit flag."
     problems_solved:
-      - Duplicating traversal and basename logic
+      - "Duplicating traversal and basename logic"
     benefits:
-      - Single keep_path? entry point; Ruby String#include? gives exact codepoint case for the sensitive branch
+      - "Single keep_path? entry point; Ruby String#include? gives exact codepoint case for the sensitive branch"
   alternatives_considered:
-    - name: Separate matcher module for case modes
+    - name: "Separate matcher module for case modes"
       pros:
-        - Clear separation
+        - "Clear separation"
       cons:
-        - Duplicated empty-query and basename rules
-      rejected_reason: Extend FilenameTextMatch with case_sensitive keyword default true
+        - "Duplicated empty-query and basename rules"
+      rejected_reason: "Extend FilenameTextMatch with case_sensitive keyword default true"
   implementation_approach:
-    summary: 'FilenameTextMatch.keep_path?(path, query, case_sensitive: true) uses basename.include?(query). When false, see ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH (downcase substring). Non-letters literal in sensitive branch.'
+    summary: "FilenameTextMatch.keep_path?(path, query, case_sensitive: true) uses basename.include?(query). When false, see ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH (downcase substring). Non-letters literal in sensitive branch."
     details:
-      - Locale-specific folding explicitly out of scope per REQ
-  decision: Sensitive mode applies exact-case literal substring on File.basename via keep_path? with case_sensitive true; insensitive mode is specified under ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH.
+      - "Locale-specific folding explicitly out of scope per REQ"
+  decision: "Sensitive mode applies exact-case literal substring on File.basename via keep_path? with case_sensitive true; insensitive mode is specified under ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH."
 ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH:
-  name: Case-insensitive basename substring
-  status: Active
+  name: "Case-insensitive basename substring"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-    - REQ-TREEGREP_FILENAME_TEXT_MATCH
-    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    - "REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
+    - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
+    - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+    - "ARCH-TREEGREP_FILENAME_TEXT_MATCH"
   traceability:
     requirements:
-      - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+      - "REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
+      - "REQ-TREEGREP_FILENAME_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
     tests:
-      - test_report_query_matches_Report_txt_when_insensitive_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-      - test_insensitive_still_reports_actual_basename_string_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-      - test_traverse_Report_txt_insensitive_query_report_returns_actual_path_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - "test_report_query_matches_Report_txt_when_insensitive_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
+      - "test_insensitive_still_reports_actual_basename_string_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
+      - "test_traverse_Report_txt_insensitive_query_report_returns_actual_path_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - "ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
+      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - "REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
   related_decisions:
     depends_on:
-      - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - "REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
     informs:
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
     see_also:
-      - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
-      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
-  detail_file: architecture-decisions/ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH.yaml
+      - "ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
+      - "ARCH-TREEGREP_FILENAME_TEXT_MATCH"
+      - "ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH"
+      - "ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH.yaml"
   metadata:
     last_updated:
       date: "2026-03-22T00:30:00.000Z"
-      author: AI Agent
-      reason: S05 full ARCH index [PROC-AGENT_REQ_CHECKLIST]
+      author: "AI Agent"
+      reason: "S05 full ARCH index [PROC-AGENT_REQ_CHECKLIST]"
   rationale:
-    why: Same keep_path? entry point as sensitive mode; insensitive compares downcased basename and query without rewriting emitted paths.
+    why: "Same keep_path? entry point as sensitive mode; insensitive compares downcased basename and query without rewriting emitted paths."
     problems_solved:
-      - Splitting traversal from case policy
+      - "Splitting traversal from case policy"
     benefits:
-      - One module; boolean filter; traversed paths unchanged
+      - "One module; boolean filter; traversed paths unchanged"
   alternatives_considered:
-    - name: Return normalized basename from matcher
+    - name: "Return normalized basename from matcher"
       pros:
-        - Uniform display spelling
+        - "Uniform display spelling"
       cons:
-        - Violates REQ boundary — actual path must be preserved
-      rejected_reason: Matcher returns only boolean; callers emit traversed path
+        - "Violates REQ boundary — actual path must be preserved"
+      rejected_reason: "Matcher returns only boolean; callers emit traversed path"
   implementation_approach:
-    summary: 'keep_path?(path, q, case_sensitive: false) uses File.basename(path).downcase.include?(q.downcase). Locale tailoring out of scope; ranking out of scope.'
+    summary: "keep_path?(path, q, case_sensitive: false) uses File.basename(path).downcase.include?(q.downcase). Locale tailoring out of scope; ranking out of scope."
     details:
-      - Traversal callbacks append the same path string Find yields; no case rewrite in FilenameTextMatch
-  decision: Insensitive mode ignores letter case via downcase on basename and query; traversal-supplied paths are the result strings.
+      - "Traversal callbacks append the same path string Find yields; no case rewrite in FilenameTextMatch"
+  decision: "Insensitive mode ignores letter case via downcase on basename and query; traversal-supplied paths are the result strings."
 ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH:
-  name: Smart-case basename substring policy
-  status: Active
+  name: "Smart-case basename substring policy"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
-    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-  detail_file: architecture-decisions/ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH.yaml
+    - "REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH"
+    - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+    - "ARCH-TREEGREP_FILENAME_TEXT_MATCH"
+    - "ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH"
+    - "ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH.yaml"
 ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH:
-  name: Regex basename match policy
-  status: Active
+  name: "Regex basename match policy"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
-    - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-  detail_file: architecture-decisions/ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH.yaml
+    - "REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH"
+    - "REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
+    - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+    - "ARCH-TREEGREP_FILENAME_TEXT_MATCH"
+    - "ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH.yaml"
   metadata:
     last_updated:
       date: "2026-03-22T15:00:00.000Z"
-      author: AI Agent
-      reason: S05 ARCH index cross_refs invalid-regex sibling [PROC-AGENT_REQ_CHECKLIST]
+      author: "AI Agent"
+      reason: "S05 ARCH index cross_refs invalid-regex sibling [PROC-AGENT_REQ_CHECKLIST]"
 ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH:
-  name: Invalid file-name regex handling
-  status: Active
-  decision: 'Compile file-name patterns with Regexp.new; rescue RegexpError and re-raise as Treegrep::FilenameTextMatch::InvalidFilenameRegexError including wording that the file-name regex is invalid. FilenameTextMatch.filename_regexp! performs compile + wrap; keep_path?(regex: true) uses filename_regexp! or a caller-supplied Regexp (regexp:). Callers should compile once before traversal so failure happens before emitting matches.'
-  detail_file: architecture-decisions/ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH.yaml
+  name: "Invalid file-name regex handling"
+  status: "Active"
+  decision: "Compile file-name patterns with Regexp.new; rescue RegexpError and re-raise as Treegrep::FilenameTextMatch::InvalidFilenameRegexError including wording that the file-name regex is invalid. FilenameTextMatch.filename_regexp! performs compile + wrap; keep_path?(regex: true) uses filename_regexp! or a caller-supplied Regexp (regexp:). Callers should compile once before traversal so failure happens before emitting matches."
+  detail_file: "architecture-decisions/ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH.yaml"
   cross_references:
-    - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-    - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
-    - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    - "REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
+    - "REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH"
+    - "ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH"
+    - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+    - "ARCH-TREEGREP_FILENAME_TEXT_MATCH"
   rationale:
-    why: Typed, user-facing errors align with SearchRoot invalid-root errors and satisfy REQ wording.
+    why: "Typed, user-facing errors align with SearchRoot invalid-root errors and satisfy REQ wording."
     problems_solved:
-      - Opaque RegexpError without file-name context
+      - "Opaque RegexpError without file-name context"
     benefits:
-      - Predictable failure; library/CLI can rescue InvalidFilenameRegexError
+      - "Predictable failure; library/CLI can rescue InvalidFilenameRegexError"
   alternatives_considered:
-    - name: Propagate raw RegexpError only
+    - name: "Propagate raw RegexpError only"
       pros:
-        - No wrapper type
+        - "No wrapper type"
       cons:
-        - Message does not name file-name context
-      rejected_reason: REQ requires explicit invalid file-name regex wording
+        - "Message does not name file-name context"
+      rejected_reason: "REQ requires explicit invalid file-name regex wording"
   implementation_approach:
-    summary: filename_regexp! wraps Regexp.new; rescue → InvalidFilenameRegexError; keep_path?(regex:, regexp:) uses compiled regexp; compile-before-traverse for fail-fast.
+    summary: "filename_regexp! wraps Regexp.new; rescue → InvalidFilenameRegexError; keep_path?(regex:, regexp:) uses compiled regexp; compile-before-traverse for fail-fast."
     details:
-      - 'Constraints: do not repair invalid patterns'
-      - 'Empty/whitespace pattern: ArgumentError from filename_regexp!; strip-empty no-op remains in keep_path?'
+      - "Constraints: do not repair invalid patterns"
+      - "Empty/whitespace pattern: ArgumentError from filename_regexp!; strip-empty no-op remains in keep_path?"
   traceability:
     requirements:
-      - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - "REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
     tests:
-      - test_open_bracket_filename_regexp_bang_raises_invalid_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-      - test_keep_path_regex_mode_invalid_pattern_raises_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-      - test_filename_regexp_bang_empty_raises_argument_error_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-      - test_traverse_invalid_filename_regex_raises_empty_collected_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - "test_open_bracket_filename_regexp_bang_raises_invalid_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
+      - "test_keep_path_regex_mode_invalid_pattern_raises_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
+      - "test_filename_regexp_bang_empty_raises_argument_error_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
+      - "test_traverse_invalid_filename_regex_raises_empty_collected_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - "ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
+      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - "REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
   related_decisions:
     depends_on:
-      - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - "REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH"
     informs:
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
     see_also:
-      - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
-      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - "ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH"
+      - "ARCH-TREEGREP_FILENAME_TEXT_MATCH"
+      - "ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT"
   metadata:
     last_updated:
       date: "2026-03-22T15:00:00.000Z"
-      author: AI Agent
-      reason: S05 ARCH index parity [PROC-AGENT_REQ_CHECKLIST]
+      author: "AI Agent"
+      reason: "S05 ARCH index parity [PROC-AGENT_REQ_CHECKLIST]"
 ARCH-TREEGREP_CONTENT_TEXT_MATCH:
-  name: Content literal text match in file bodies
-  status: Active
+  name: "Content literal text match in file bodies"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_CONTENT_TEXT_MATCH
-    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
-    - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+    - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+    - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+    - "REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH"
   traceability:
     requirements:
-      - REQ-TREEGREP_CONTENT_TEXT_MATCH
-      - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
+      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
     tests:
-      - test_user_id_query_matches_line_REQ_TREEGREP_CONTENT_TEXT_MATCH
-      - test_traverse_user_id_query_returns_hit_with_path_line_REQ_TREEGREP_CONTENT_TEXT_MATCH
+      - "test_user_id_query_matches_line_REQ_TREEGREP_CONTENT_TEXT_MATCH"
+      - "test_traverse_user_id_query_returns_hit_with_path_line_REQ_TREEGREP_CONTENT_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_CONTENT_TEXT_MATCH
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-      - REQ-TREEGREP_CONTENT_TEXT_MATCH
-      - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
-      - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
-  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_TEXT_MATCH.yaml
+      - "ARCH-TREEGREP_CONTENT_TEXT_MATCH"
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_TEXT_MATCH"
+      - "ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_CONTENT_TEXT_MATCH.yaml"
 ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH:
-  name: Case-sensitive content literal substring
-  status: Active
+  name: "Case-sensitive content literal substring"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
-    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    - "REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
+    - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
   traceability:
     requirements:
-      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - "REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
     tests:
-      - test_token_query_does_not_match_Token_line_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
-      - test_Token_query_matches_Token_line_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
-      - test_matching_line_is_original_file_content_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
-      - test_default_case_sensitive_true_same_as_explicit_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
-      - test_non_letter_query_matched_literally_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
-      - test_traverse_Token_line_token_query_no_hit_Token_query_hit_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
+      - "test_token_query_does_not_match_Token_line_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
+      - "test_Token_query_matches_Token_line_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
+      - "test_matching_line_is_original_file_content_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
+      - "test_default_case_sensitive_true_same_as_explicit_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
+      - "test_non_letter_query_matched_literally_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
+      - "test_traverse_Token_line_token_query_no_hit_Token_query_hit_REQ_TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-      - REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
-  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH.yaml
+      - "ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH.yaml"
 ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH:
-  name: Case-insensitive content literal substring
-  status: Active
+  name: "Case-insensitive content literal substring"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
-    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    - "REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
+    - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
   traceability:
     requirements:
-      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - "REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
     tests:
-      - test_token_query_matches_Token_line_when_insensitive_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
-      - test_traverse_Token_line_insensitive_token_query_finds_original_line_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
+      - "test_token_query_matches_Token_line_when_insensitive_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
+      - "test_traverse_Token_line_insensitive_token_query_finds_original_line_REQ_TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-      - REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
-  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH.yaml
+      - "ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH.yaml"
 ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH:
-  name: Smart-case content literal substring policy
-  status: Active
+  name: "Smart-case content literal substring policy"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
-    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
-  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH.yaml
+    - "REQ-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
+    - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH.yaml"
 ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH:
-  name: Max file size gate for content literal scan
-  status: Active
+  name: "Max file size gate for content literal scan"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
-    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH
-  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH.yaml
+    - "REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH"
+    - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_CASE_SENSITIVE_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_CASE_INSENSITIVE_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_SMART_CASE_TEXT_MATCH"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH.yaml"
 ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH:
-  name: Content body regex match policy
-  status: Active
+  name: "Content body regex match policy"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
-    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
-    - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+    - "REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+    - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
+    - "REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
   traceability:
     requirements:
-      - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
-      - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+      - "REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
     tests:
-      - test_port_digit_class_matches_line_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
-      - test_regex_matching_no_line_returns_empty_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
-      - test_dot_in_regex_matches_any_char_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
-      - test_regexp_keyword_uses_passed_regexp_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
-      - test_traverse_content_regex_port_digit_finds_line_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH
+      - "test_port_digit_class_matches_line_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+      - "test_regex_matching_no_line_returns_empty_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+      - "test_dot_in_regex_matches_any_char_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+      - "test_regexp_keyword_uses_passed_regexp_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+      - "test_traverse_content_regex_port_digit_finds_line_REQ_TREEGREP_CONTENT_REGEX_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-      - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
-      - ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
-      - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
-  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH.yaml
+      - "ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+      - "ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH.yaml"
 ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH:
-  name: Invalid content regex handling
-  status: Active
+  name: "Invalid content regex handling"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
-    - REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH
-    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+    - "REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
+    - "REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_REGEX_TEXT_MATCH"
+    - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_TEXT_MATCH"
   traceability:
     requirements:
-      - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+      - "REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
     tests:
-      - test_open_paren_content_regexp_bang_raises_invalid_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
-      - test_matches_in_file_regex_mode_invalid_pattern_raises_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
-      - test_invalid_regex_raises_before_any_line_read_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
-      - test_content_regexp_bang_valid_returns_regexp_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
-      - test_content_regexp_bang_empty_raises_argument_error_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
-      - test_invalid_regex_raises_even_when_file_over_max_bytes_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
-      - test_traverse_invalid_content_regex_raises_empty_hits_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
+      - "test_open_paren_content_regexp_bang_raises_invalid_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
+      - "test_matches_in_file_regex_mode_invalid_pattern_raises_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
+      - "test_invalid_regex_raises_before_any_line_read_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
+      - "test_content_regexp_bang_valid_returns_regexp_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
+      - "test_content_regexp_bang_empty_raises_argument_error_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
+      - "test_invalid_regex_raises_even_when_file_over_max_bytes_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
+      - "test_traverse_invalid_content_regex_raises_empty_hits_REQ_TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-      - REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH
-  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH.yaml
+      - "ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_CONTENT_INVALID_REGEX_TEXT_MATCH.yaml"
 ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH:
-  name: Default binary skip for content scan
-  status: Active
+  name: "Default binary skip for content scan"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
-    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
+    - "REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+    - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_TEXT_MATCH"
   traceability:
     requirements:
-      - REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - "REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
     tests:
-      - test_nul_byte_file_skipped_default_policy_even_when_query_matches_later_line_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
-      - test_include_binary_searches_file_with_nul_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
-      - test_invalid_utf8_prefix_skipped_by_default_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
-      - test_plain_utf8_text_not_skipped_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
-      - test_regex_mode_respects_binary_skip_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
-      - test_traverse_skips_binary_body_hits_text_sibling_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
+      - "test_nul_byte_file_skipped_default_policy_even_when_query_matches_later_line_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "test_include_binary_searches_file_with_nul_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "test_invalid_utf8_prefix_skipped_by_default_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "test_plain_utf8_text_not_skipped_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "test_regex_mode_respects_binary_skip_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "test_traverse_skips_binary_body_hits_text_sibling_REQ_TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-      - REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH
-  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH.yaml
+      - "ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_CONTENT_DEFAULT_BINARY_SKIP_TEXT_MATCH.yaml"
 ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
-  name: Search run contract for optional name and content queries
-  status: Active
+  name: "Search run contract for optional name and content queries"
+  status: "Active"
   cross_references:
-    - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-    - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
-    - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
-    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
-    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
-    - ARCH-TREEGREP_CONTENT_TEXT_MATCH
-    - ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
-    - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
-    - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
-    - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+    - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+    - "REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+    - "REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
+    - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+    - "IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+    - "IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
+    - "ARCH-TREEGREP_FILENAME_TEXT_MATCH"
+    - "ARCH-TREEGREP_CONTENT_TEXT_MATCH"
+    - "ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+    - "ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
+    - "ARCH-TREEGREP_DEFAULT_SEARCH_ROOT"
+    - "ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT"
   rationale:
-    why: File-name and content matchers intentionally treat empty queries as no-op filters inside their modules; a separate orchestration decision is required so a full run cannot complete successfully with both inactive.
+    why: "File-name and content matchers intentionally treat empty queries as no-op filters inside their modules; a separate orchestration decision is required so a full run cannot complete successfully with both inactive."
     problems_solved:
-      - Ad hoc traverse callbacks can list every file when both queries are empty
-      - Unclear ordering between name filter and content scan for valid runs
+      - "Ad hoc traverse callbacks can list every file when both queries are empty"
+      - "Unclear ordering between name filter and content scan for valid runs"
     benefits:
-      - Single place to validate run inputs before I/O
-      - Preserves unit-testable primitives in FilenameTextMatch and ContentTextMatch
+      - "Single place to validate run inputs before I/O"
+      - "Preserves unit-testable primitives in FilenameTextMatch and ContentTextMatch"
   alternatives_considered:
-    - name: Change FilenameTextMatch and ContentTextMatch to reject empty queries globally
+    - name: "Change FilenameTextMatch and ContentTextMatch to reject empty queries globally"
       pros:
-        - Forces callers to think about queries
+        - "Forces callers to think about queries"
       cons:
-        - Breaks composition patterns that rely on empty name meaning no name filter while content is active
-        - Conflates module-level predicate with run-level policy
-      rejected_reason: Keep primitives aligned with existing filename and content REQs; enforce run contract at orchestration boundary
+        - "Breaks composition patterns that rely on empty name meaning no name filter while content is active"
+        - "Conflates module-level predicate with run-level policy"
+      rejected_reason: "Keep primitives aligned with existing filename and content REQs; enforce run contract at orchestration boundary"
   implementation_approach:
-    summary: 'Treegrep::SearchRun validates at least one active query before traversal (EmptySearchQueriesError). Treegrep::SearchRoot#traverse_for_search_after_validating_queries runs validate then traverse_for_search ([IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]). Callers combine traversal with Treegrep::SearchMatch.path_matches_search_run? for dual-query runs: match_logic :and follows ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH / REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH; :or follows ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH / REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH. Single-query modes apply only ARCH-TREEGREP_FILENAME_TEXT_MATCH or ARCH-TREEGREP_CONTENT_TEXT_MATCH (no redundant dimension).'
+    summary: "Treegrep::SearchRun validates at least one active query before traversal (EmptySearchQueriesError). Treegrep::SearchRoot#traverse_for_search_after_validating_queries runs validate then traverse_for_search ([IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]). Callers combine traversal with Treegrep::SearchMatch.path_matches_search_run? for dual-query runs: match_logic :and follows ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH / REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH; :or follows ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH / REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH. Single-query modes apply only ARCH-TREEGREP_FILENAME_TEXT_MATCH or ARCH-TREEGREP_CONTENT_TEXT_MATCH (no redundant dimension)."
     details:
-      - 'Production: lib/treegrep/search_run.rb, lib/treegrep/search_root.rb, lib/treegrep/search_match.rb ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH], [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]).'
-      - Reuse Treegrep::SearchRoot.traverse_for_search; do not change root resolution error mapping.
-      - Invalid regex and binary-skip policies remain in existing content/filename ARCH slices.
+      - "Production: lib/treegrep/search_run.rb, lib/treegrep/search_root.rb, lib/treegrep/search_match.rb ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH], [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH])."
+      - "Reuse Treegrep::SearchRoot.traverse_for_search; do not change root resolution error mapping."
+      - "Invalid regex and binary-skip policies remain in existing content/filename ARCH slices."
   traceability:
     requirements:
-      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
-      - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+      - "REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
     tests:
-      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
-      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
-      - test_validate_search_run_queries_wired_into_search_root_before_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_name_query_active_false_for_empty_and_whitespace_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_name_query_active_true_when_non_empty_after_strip_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_content_query_active_matches_content_filter_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_validate_raises_when_both_queries_inactive_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_validate_no_raise_when_only_name_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_validate_no_raise_when_only_content_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_validated_traverse_both_queries_inactive_raises_before_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_validated_traverse_name_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_validated_traverse_content_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - "test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION"
+      - "test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION"
+      - "test_validate_search_run_queries_wired_into_search_root_before_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "test_name_query_active_false_for_empty_and_whitespace_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "test_name_query_active_true_when_non_empty_after_strip_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "test_content_query_active_matches_content_filter_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "test_validate_raises_when_both_queries_inactive_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "test_validate_no_raise_when_only_name_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "test_validate_no_raise_when_only_content_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "test_validated_traverse_both_queries_inactive_raises_before_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "test_validated_traverse_name_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "test_validated_traverse_content_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
-      - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+      - "ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+      - "ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
   related_decisions:
     depends_on:
-      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
     informs:
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
     see_also:
-      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
-      - ARCH-TREEGREP_CONTENT_TEXT_MATCH
-      - ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
-      - ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
-      - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
-      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
-  decision: Validate at orchestration layer that at least one of file-name or content query is active before traversal; single-query modes use only the corresponding matcher; both inactive fails fast without listing the whole tree; dual-query AND/OR union and intersection are specified in sibling ARCH/REQ pairs composed via Treegrep::SearchMatch.
+      - "ARCH-TREEGREP_FILENAME_TEXT_MATCH"
+      - "ARCH-TREEGREP_CONTENT_TEXT_MATCH"
+      - "ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+      - "ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
+      - "ARCH-TREEGREP_DEFAULT_SEARCH_ROOT"
+      - "ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT"
+  decision: "Validate at orchestration layer that at least one of file-name or content query is active before traversal; single-query modes use only the corresponding matcher; both inactive fails fast without listing the whole tree; dual-query AND/OR union and intersection are specified in sibling ARCH/REQ pairs composed via Treegrep::SearchMatch."
   metadata:
     last_updated:
       date: "2026-03-22T01:00:00.000Z"
-      author: AI Agent
-      reason: S05 [PROC-AGENT_REQ_CHECKLIST] index parity with ARCH detail
-  detail_file: architecture-decisions/ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
+      author: "AI Agent"
+      reason: "S05 [PROC-AGENT_REQ_CHECKLIST] index parity with ARCH detail"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml"
 ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH:
-  name: Combined name and content AND match orchestration
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH.yaml
+  name: "Combined name and content AND match orchestration"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH.yaml"
 ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH:
-  name: Combined name and content OR match orchestration
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH.yaml
+  name: "Combined name and content OR match orchestration"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH.yaml"
 ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
-  name: Session summary content (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml
+  name: "Session summary content (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - "REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - "IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
     tests:
-      - test_summary_reports_root_queries_exclusions_git_and_count_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
-      - test_summary_omits_unset_optional_sections_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
-      - test_summary_warning_count_when_warnings_present_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
-      - test_summary_warning_count_from_unreadable_skipped_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
-      - test_summary_path_filters_and_time_bounds_when_set_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
-      - test_summary_output_options_sort_absolute_output_mode_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - "test_summary_reports_root_queries_exclusions_git_and_count_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
+      - "test_summary_omits_unset_optional_sections_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
+      - "test_summary_warning_count_when_warnings_present_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
+      - "test_summary_warning_count_from_unreadable_skipped_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
+      - "test_summary_path_filters_and_time_bounds_when_set_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
+      - "test_summary_output_options_sort_absolute_output_mode_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
-      - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
-      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - "ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
+      - "IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-21T00:00:00.000Z"
-      author: AI Agent
-      reason: S05 [PROC-AGENT_REQ_CHECKLIST] ARCH index traceability
+      author: "AI Agent"
+      reason: "S05 [PROC-AGENT_REQ_CHECKLIST] ARCH index traceability"
 ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
-  name: Concise usage help (architecture)
-  status: Active
+  name: "Concise usage help (architecture)"
+  status: "Active"
   traceability:
     requirements:
-      - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - "REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - "IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH"
     tests:
-      - test_concise_usage_mentions_main_queries_and_filters_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
-      - test_bin_help_flag_prints_usage_and_exits_zero_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
-      - test_bin_short_h_prints_usage_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - "test_concise_usage_mentions_main_queries_and_filters_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH"
+      - "test_bin_help_flag_prints_usage_and_exits_zero_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH"
+      - "test_bin_short_h_prints_usage_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
-      - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
-      - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
-  detail_file: architecture-decisions/ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH.yaml
+      - "ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH"
+      - "REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH"
+      - "IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH.yaml"
   metadata:
     last_updated:
       date: "2026-03-21T00:00:00.000Z"
-      author: AI Agent
-      reason: S05 [PROC-AGENT_REQ_CHECKLIST] ARCH index traceability
+      author: "AI Agent"
+      reason: "S05 [PROC-AGENT_REQ_CHECKLIST] ARCH index traceability"
 ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
-  name: Absolute path formatting for search output (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH.yaml
+  name: "Absolute path formatting for search output (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - "REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
-      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - "IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH"
+      - "IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-      - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
-      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - "ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH"
+      - "REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH"
+      - "IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH:
-  name: 'Architecture: invert content match'
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH.yaml
+  name: "Architecture: invert content match"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
+      - "REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
-      - REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+      - "ARCH-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_INVERT_MATCH_TEXT_MATCH"
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH:
-  name: Whole-word literal content match (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH.yaml
+  name: "Whole-word literal content match (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
+      - "REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
-      - REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - "ARCH-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH"
+      - "REQ-TREEGREP_CONTENT_WHOLE_WORD_TEXT_MATCH"
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH:
-  name: 'Architecture: count-only text output'
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH.yaml
+  name: "Architecture: count-only text output"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - "REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH
-      - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - "ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH"
+      - "REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_CREATED_TIME_BOUNDS:
-  name: Created-time bounds (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_CREATED_TIME_BOUNDS.yaml
+  name: "Created-time bounds (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_CREATED_TIME_BOUNDS.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_CREATED_TIME_BOUNDS
+      - "REQ-TREEGREP_CREATED_TIME_BOUNDS"
     implementation:
-      - IMPL-TREEGREP_CREATED_TIME_BOUNDS
+      - "IMPL-TREEGREP_CREATED_TIME_BOUNDS"
     code_annotations:
-      - ARCH-TREEGREP_CREATED_TIME_BOUNDS
-      - REQ-TREEGREP_CREATED_TIME_BOUNDS
-      - IMPL-TREEGREP_CREATED_TIME_BOUNDS
+      - "ARCH-TREEGREP_CREATED_TIME_BOUNDS"
+      - "REQ-TREEGREP_CREATED_TIME_BOUNDS"
+      - "IMPL-TREEGREP_CREATED_TIME_BOUNDS"
   metadata:
     last_updated:
       date: "2026-03-23T03:00:00.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] detail sync — probe lifecycle constraint
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] detail sync — probe lifecycle constraint"
 ARCH-TREEGREP_DATE_ONLY_TIME_BOUND:
-  name: Date-only bound interpretation (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_DATE_ONLY_TIME_BOUND.yaml
+  name: "Date-only bound interpretation (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_DATE_ONLY_TIME_BOUND.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_DATE_ONLY_TIME_BOUND
+      - "REQ-TREEGREP_DATE_ONLY_TIME_BOUND"
     implementation:
-      - IMPL-TREEGREP_DATE_ONLY_TIME_BOUND
+      - "IMPL-TREEGREP_DATE_ONLY_TIME_BOUND"
     code_annotations:
-      - ARCH-TREEGREP_DATE_ONLY_TIME_BOUND
-      - REQ-TREEGREP_DATE_ONLY_TIME_BOUND
-      - IMPL-TREEGREP_DATE_ONLY_TIME_BOUND
+      - "ARCH-TREEGREP_DATE_ONLY_TIME_BOUND"
+      - "REQ-TREEGREP_DATE_ONLY_TIME_BOUND"
+      - "IMPL-TREEGREP_DATE_ONLY_TIME_BOUND"
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      date: "2026-03-22T18:00:00.000Z"
+      author: "AI Agent"
+      reason: "S05 [PROC-AGENT_REQ_CHECKLIST] ARCH detail aligned to REQ-TREEGREP_DATE_ONLY_TIME_BOUND"
 ARCH-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME:
-  name: Exclude directory by exact basename (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME.yaml
+  name: "Exclude directory by exact basename (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
+      - "REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME"
     implementation:
-      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
+      - "IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME"
     code_annotations:
-      - ARCH-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
-      - REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
-      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
+      - "ARCH-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME"
+      - "REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME"
+      - "IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH:
-  name: Relative-path directory exclusion (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH.yaml
+  name: "Relative-path directory exclusion (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+      - "REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH"
     implementation:
-      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+      - "IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH"
     code_annotations:
-      - ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
-      - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
-      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+      - "ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH"
+      - "REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH"
+      - "IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX:
-  name: Relative-path regex directory exclusion (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX.yaml
+  name: "Relative-path regex directory exclusion (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - "REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX"
     implementation:
-      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - "IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX"
     code_annotations:
-      - ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
-      - REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
-      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - "ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX"
+      - "REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX"
+      - "IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX"
   metadata:
     last_updated:
       date: "2026-03-22"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] traceability.tests include composition + Phase H guard
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] traceability.tests include composition + Phase H guard"
 ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
-  name: Exclude file extensions (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS.yaml
+  name: "Exclude file extensions (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - "REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS"
     implementation:
-      - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - "IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS"
     code_annotations:
-      - ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS
-      - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
-      - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - "ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS"
+      - "REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS"
+      - "IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME:
-  name: Multiple exclude directory basenames (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME.yaml
+  name: "Multiple exclude directory basenames (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME
+      - "REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME"
     implementation:
-      - IMPL-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME
+      - "IMPL-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME"
     code_annotations:
-      - ARCH-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME
-      - REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME
-      - IMPL-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME
+      - "ARCH-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME"
+      - "REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME"
+      - "IMPL-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH:
-  name: Inverted file-name match (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH.yaml
+  name: "Inverted file-name match (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH
+      - "REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - "ARCH-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH"
+      - "REQ-TREEGREP_FILENAME_INVERT_MATCH_TEXT_MATCH"
+      - "IMPL-TREEGREP_FILENAME_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH:
-  name: 'Architecture: follow symlinks enabled'
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH.yaml
+  name: "Architecture: follow symlinks enabled"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
-      - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+      - "REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH"
+      - "REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT"
     implementation:
-      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - "IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT"
     code_annotations:
-      - ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
-      - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
-      - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
-      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - "ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH"
+      - "REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH"
+      - "REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT"
+      - "IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH:
-  name: Commit-range + commit_snapshot unsupported (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH.yaml
+  name: "Commit-range + commit_snapshot unsupported (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+      - "REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - "IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
-      - REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - "ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH:
-  name: Git commit range scope (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH.yaml
+  name: "Git commit range scope (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - "REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - "IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
-      - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - "ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH:
-  name: Commit scopes exclude deleted paths by default (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH.yaml
+  name: "Commit scopes exclude deleted paths by default (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+      - "REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
-      - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - "ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH:
-  name: Commit scopes include deleted paths for path match (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH.yaml
+  name: "Commit scopes include deleted paths for path match (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - "REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
-      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - "ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH:
-  name: Commit scopes include rename/copy paths by default (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH.yaml
+  name: "Commit scopes include rename/copy paths by default (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - "REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
-      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - "ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH:
-  name: Commit scopes working-tree content (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH.yaml
+  name: "Commit scopes working-tree content (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - "REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
-      - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - "ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH:
-  name: Git modified unstaged scope (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH.yaml
+  name: "Git modified unstaged scope (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - "REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - "IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
-      - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - "ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH:
-  name: Git specific commit scope (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH.yaml
+  name: "Git specific commit scope (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+      - "REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - "IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
-      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - "ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH:
-  name: Specific-commit snapshot content (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH.yaml
+  name: "Specific-commit snapshot content (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - "REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+      - "IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
-      - REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+      - "ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH:
-  name: Git staged-and-modified scope (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH.yaml
+  name: "Git staged-and-modified scope (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
+      - "REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - "IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
-      - REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - "ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
-  name: Git staged scope (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH.yaml
+  name: "Git staged scope (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - "REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - "IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
-      - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - "ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
-  name: Git tracked scope (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH.yaml
+  name: "Git tracked scope (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - "REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
-      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - "ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH:
-  name: Git untracked scope (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH.yaml
+  name: "Git untracked scope (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - "REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - "IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
-      - REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - "ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH"
+      - "REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH"
+      - "IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
-  name: Hidden paths excluded by default (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT.yaml
+  name: "Hidden paths excluded by default (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - "REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT"
     implementation:
-      - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - "IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT"
     code_annotations:
-      - ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
-      - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
-      - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - "ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT"
+      - "REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT"
+      - "IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS:
-  name: Include file extensions (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS.yaml
+  name: "Include file extensions (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - "REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS"
     implementation:
-      - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - "IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS"
     code_annotations:
-      - ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS
-      - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS
-      - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - "ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS"
+      - "REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS"
+      - "IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_INCLUDE_HIDDEN_FILES:
-  name: Include hidden paths when requested (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_INCLUDE_HIDDEN_FILES.yaml
+  name: "Include hidden paths when requested (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_INCLUDE_HIDDEN_FILES.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
+      - "REQ-TREEGREP_INCLUDE_HIDDEN_FILES"
     implementation:
-      - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - "IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT"
     code_annotations:
-      - ARCH-TREEGREP_INCLUDE_HIDDEN_FILES
-      - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
-      - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - "ARCH-TREEGREP_INCLUDE_HIDDEN_FILES"
+      - "REQ-TREEGREP_INCLUDE_HIDDEN_FILES"
+      - "IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH:
-  name: JSON search output (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH.yaml
+  name: "JSON search output (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - "REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
-      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - "IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH"
+      - "IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH
-      - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
-      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - "ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH"
+      - "REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH"
+      - "IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH:
-  name: Maximum search depth (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH.yaml
+  name: "Maximum search depth (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - "REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH"
     implementation:
-      - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - "IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH"
     code_annotations:
-      - ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH
-      - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
-      - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - "ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH"
+      - "REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH"
+      - "IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH:
-  name: 'Architecture: maximum result count'
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH.yaml
+  name: "Architecture: maximum result count"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH
+      - "REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH
-      - REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - "ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH"
+      - "REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH:
-  name: Minimum search depth (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH.yaml
+  name: "Minimum search depth (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+      - "REQ-TREEGREP_MINIMUM_SEARCH_DEPTH"
     implementation:
-      - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+      - "IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH"
     code_annotations:
-      - ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH
-      - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
-      - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+      - "ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH"
+      - "REQ-TREEGREP_MINIMUM_SEARCH_DEPTH"
+      - "IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
-  name: Modified-time lower bound (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND.yaml
+  name: "Modified-time lower bound (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - "REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND"
     implementation:
-      - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - "IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND"
     code_annotations:
-      - ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND
-      - REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND
-      - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - "ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND"
+      - "REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND"
+      - "IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_MODIFIED_TIME_RANGE:
-  name: Modified-time closed range (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_MODIFIED_TIME_RANGE.yaml
+  name: "Modified-time closed range (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_MODIFIED_TIME_RANGE.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_MODIFIED_TIME_RANGE
+      - "REQ-TREEGREP_MODIFIED_TIME_RANGE"
     implementation:
-      - IMPL-TREEGREP_MODIFIED_TIME_RANGE
+      - "IMPL-TREEGREP_MODIFIED_TIME_RANGE"
     code_annotations:
-      - ARCH-TREEGREP_MODIFIED_TIME_RANGE
-      - REQ-TREEGREP_MODIFIED_TIME_RANGE
-      - IMPL-TREEGREP_MODIFIED_TIME_RANGE
+      - "ARCH-TREEGREP_MODIFIED_TIME_RANGE"
+      - "REQ-TREEGREP_MODIFIED_TIME_RANGE"
+      - "IMPL-TREEGREP_MODIFIED_TIME_RANGE"
+    tests:
+      - "test/treegrep/search_root_modified_time_range_test.rb"
+      - "test/treegrep/search_run_search_root_composition_test.rb"
+      - "test/treegrep/s11_phase_h_test.rb"
   metadata:
     last_updated:
-      date: "2025-03-22"
-      author: AI Agent
-      reason: S05 [PROC-AGENT_REQ_CHECKLIST] after ARCH detail expansion.
+      date: "2026-03-23T10:30:00.000Z"
+      author: "AI Agent"
+      reason: "S13 [PROC-TIED_DEV_CYCLE] index traceability.tests aligned to ARCH detail"
 ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
-  name: Modified-time upper bound (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND.yaml
+  name: "Modified-time upper bound (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND.yaml"
   traceability:
     tests:
-      - test/treegrep/search_root_modified_time_upper_bound_test.rb
-      - test/treegrep/search_run_search_root_composition_test.rb
-      - test/treegrep/s11_phase_h_test.rb
+      - "test/treegrep/search_root_modified_time_upper_bound_test.rb"
+      - "test/treegrep/search_run_search_root_composition_test.rb"
+      - "test/treegrep/s11_phase_h_test.rb"
   metadata:
     last_updated:
       date: "2026-03-23T16:30:00.000Z"
-      author: AI Agent
-      reason: S13 [PROC-TIED_DEV_CYCLE] — index traceability.tests synced to detail
+      author: "AI Agent"
+      reason: "S13 [PROC-TIED_DEV_CYCLE] — index traceability.tests synced to detail"
 ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH:
-  name: 'Architecture: permission fail (strict)'
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH.yaml
+  name: "Architecture: permission fail (strict)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - "REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - "IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
-      - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
-      - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
+      - "ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
+      - "REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
+      - "IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH:
-  name: 'Architecture: permission silent skip'
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH.yaml
+  name: "Architecture: permission silent skip"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - "REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - "IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
-      - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
-      - IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      - "ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
+      - "REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
+      - "IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
-  name: 'Architecture: permission warn-and-continue'
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH.yaml
+  name: "Architecture: permission warn-and-continue"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - "REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - "IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
-      - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
-      - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - "ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
+      - "REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
+      - "IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
-  name: Creation-time sort for search match lists (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH.yaml
+  name: "Creation-time sort for search match lists (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
+      - "REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
-      - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
-      - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+      - "IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH"
+      - "IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH"
+      - "IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
-      - REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
-      - IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH
-      - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
-      - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+      - "ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH"
+      - "REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH"
+      - "IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH"
+      - "IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH"
+      - "IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH:
-  name: Modified-time sort for search match lists (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH.yaml
+  name: "Modified-time sort for search match lists (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
+      - "REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
-      - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
-      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - "IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH"
+      - "IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH"
+      - "IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
-      - REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
-      - IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH
-      - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
-      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - "ARCH-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH"
+      - "REQ-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH"
+      - "IMPL-TREEGREP_SORT_RESULTS_MODIFIED_TIME_TEXT_MATCH"
+      - "IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH"
+      - "IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH:
-  name: Path sort for search match lists (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH.yaml
+  name: "Path sort for search match lists (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
+      - "REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
-      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
-      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - "IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH"
+      - "IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH"
+      - "IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
-      - REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
-      - IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH
-      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
-      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - "ARCH-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH"
+      - "REQ-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH"
+      - "IMPL-TREEGREP_SORT_RESULTS_PATH_TEXT_MATCH"
+      - "IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH"
+      - "IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT:
-  name: 'Architecture: symlink traversal default off'
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT.yaml
+  name: "Architecture: symlink traversal default off"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+      - "REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT"
     implementation:
-      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - "IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT"
     code_annotations:
-      - ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
-      - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
-      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - "ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT"
+      - "REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT"
+      - "IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH:
-  name: Text output for content matches (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH.yaml
+  name: "Text output for content matches (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+      - "REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - "IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
-      - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
-      - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - "ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH"
+      - "REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH"
+      - "IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "IMPL-TREEGREP_CONTENT_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH:
-  name: Text output for filename-only matches (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH.yaml
+  name: "Text output for filename-only matches (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      - "REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - "IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
-      - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
-      - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - "ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH"
+      - "REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH"
+      - "IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH"
+      - "IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"
 ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH:
-  name: YAML search output (architecture)
-  status: Active
-  detail_file: architecture-decisions/ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH.yaml
+  name: "YAML search output (architecture)"
+  status: "Active"
+  detail_file: "architecture-decisions/ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH.yaml"
   traceability:
     requirements:
-      - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - "REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH"
     implementation:
-      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - "IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH"
     code_annotations:
-      - ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH
-      - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
-      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - "ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH"
+      - "REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH"
+      - "IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH"
   metadata:
     last_updated:
       date: "2026-03-22T09:21:07.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)"

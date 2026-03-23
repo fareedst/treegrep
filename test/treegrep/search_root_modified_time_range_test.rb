@@ -87,6 +87,29 @@ class SearchRootModifiedTimeRangeTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE]
+  # [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND] [ARCH-TREEGREP_DATE_ONLY_TIME_BOUND] [REQ-TREEGREP_DATE_ONLY_TIME_BOUND]
+  # How: validate_modified_time_closed_range! — OUTPUT: raise InvalidModifiedTimeRangeError before Find when lower > upper;
+  #      after_time/before_time date-only strings are coerced (DATE_ONLY) then compared (RANGE). Message includes coerced
+  #      lower/upper Time (S09.GREEN: lib/treegrep/search_root.rb validate_modified_time_closed_range!).
+  def test_invalid_range_date_only_strings_error_message_lists_both_calendar_bounds_REQ_TREEGREP_MODIFIED_TIME_RANGE
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "x.txt"), "x")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      err = assert_raises(Treegrep::SearchRoot::InvalidModifiedTimeRangeError) do
+        Treegrep::SearchRoot.traverse_for_search(
+          effective,
+          after_time: "2026-06-01",
+          before_time: "2026-01-01",
+          time_field: :modified
+        ) { |_p| flunk "traverse should not run" }
+      end
+      assert_includes err.message, "2026-06-01"
+      assert_includes err.message, "2026-01-01"
+    end
+  end
+
+  # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE]
   # How: Equal after and before bounds are valid (closed degenerate interval).
   def test_equal_after_and_before_bounds_allowed_REQ_TREEGREP_MODIFIED_TIME_RANGE
     Dir.mktmpdir do |tmpdir|

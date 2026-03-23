@@ -10,6 +10,10 @@ once versions are published.
 
 ### Added
 
+- **`Treegrep::SearchRoot::InvalidModifiedTimeRangeError`** — raised when both modified-time bounds are active but the coerced lower instant is after the coerced upper instant; message includes coerced lower/upper strings (including date-only coercion cases). Enforced in **`traverse_for_search`** / **`traverse_for_search_after_validating_queries`** before directory walk (**`REQ-TREEGREP_MODIFIED_TIME_RANGE`**).
+- Minitest **`search_root_modified_time_range_test.rb`** — closed modified-time window; invalid range before walk; equal bounds; date-only invalid-range diagnostics; traverse ordering vs **`SearchRun`** validation.
+- Minitest **`search_run_search_root_composition_test.rb`** — **`traverse_for_search_after_validating_queries`** invokes the same closed-range check as **`traverse_for_search`** for conflicting date-only **`after_time`** / **`before_time`** with **`time_field: :modified`** (raises before the file callback).
+- **TIED** — **`REQ-` / `ARCH-` / `IMPL-TREEGREP_MODIFIED_TIME_RANGE`** and indexes aligned with **`lib/treegrep/search_root.rb`** and the tests above (including Phase H / Phase I / S13 sync and **`tied_validate_consistency`**).
 - Minitest **`search_root_created_time_bounds_test.rb`** — **`time_field: :created`**: filtering and closed bounds; probe **`File.write`** failure propagates; regression ensuring **`CreatedTimeUnavailableError`** is not masked by probe cleanup **`unlink`** errors; invalid range; validated traverse.
 - Minitest **`search_run_search_root_composition_test.rb`** — **`traverse_for_search`** invokes **`ensure_created_time_supported_if_needed!`** with expanded root and time kwargs (**`TRAVERSE_FOR_SEARCH_ENSURE_CREATED`**); validated traverse forwards **`:created`** **`after_time` / `before_time` / `time_field`** unchanged.
 - **TIED** — **`REQ-` / `ARCH-` / `IMPL-TREEGREP_CREATED_TIME_BOUNDS`** detail and indexes aligned with the implementation (**`s11_phase_h`**, **`s12_phase_i`**, **S13** sync, **`tied_validate_consistency`**).
@@ -46,6 +50,7 @@ once versions are published.
 
 ### Changed
 
+- **README** — **Time bounds and permission behavior during traversal** documents **modified-time closed range** validation (**`InvalidModifiedTimeRangeError`**, coerced lower/upper ordering, date-only cases, validated traverse entry point).
 - **README** — **Time bounds and permission behavior during traversal** documents **`:created`** probe/cleanup semantics (**`CreatedTimeUnavailableError`** vs cleanup **`Errno`**, probe **`File.write`** propagation).
 - **README** — **Time bounds and permission behavior during traversal** clarifies **`:silent_skip`** (**no** append to **`unreadable_skipped`** on time-metadata **`EACCES`/`EPERM`**) vs **`:warn_and_continue`**; **Search run query validation** notes composition coverage for **`each_matching_path_after_validating_queries`** → **`match_transport_for_each_matching_path`** → **`traverse_for_search`** (**`[]`** vs **`nil`** for **`unreadable_skipped`**).
 - **TIED** — **`REQ-TREEGREP_PERMISSION_*`** detail and requirements-index **`traceability.tests`** / **`validation_criteria`** aligned with mtime-permission and match-transport composition tests; **`IMPL-TREEGREP_PERMISSION_SILENT_SKIP`** detail gains **`s11_phase_h`**, **`code_locations`**, **`s12_phase_i`**, **`s13_tied_code_test_sync`**; implementation indexes refreshed (**S13**). Broader checklist passes (**composition**, Phase H, Phase I, **`tied_validate_consistency`**) remain documented on modified-time and name-or-content IMPLs.

@@ -1,0 +1,256 @@
+# CITDP record — Modified-time closed range (REQ/ARCH/IMPL); InvalidModifiedTimeRangeError; validated traverse; checklist S02–S15
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_MODIFIED_TIME_RANGE
+  title: |
+    Enforce coerced lower ≤ coerced upper when both modified-time bounds are active before Find.find; raise InvalidModifiedTimeRangeError with
+    diagnostic message (coerced instants, including date-only coercion); cover unit, SearchRun-validated traverse composition, Phase H IMPL YAML guards,
+    S12–S13 TIED sync, README/CHANGELOG, and CITDP persistence.
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_MODIFIED_TIME_RANGE
+    primary_architecture:
+      - ARCH-TREEGREP_MODIFIED_TIME_RANGE
+    primary_implementation:
+      - IMPL-TREEGREP_MODIFIED_TIME_RANGE
+    tied_tokens_affected:
+      - REQ-TREEGREP_MODIFIED_TIME_RANGE
+      - ARCH-TREEGREP_MODIFIED_TIME_RANGE
+      - IMPL-TREEGREP_MODIFIED_TIME_RANGE
+      - REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+      - REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+      - REQ-TREEGREP_DATE_ONLY_TIME_BOUND
+      - REQ-TREEGREP_CREATED_TIME_BOUNDS
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - ARCH-TREEGREP_DATE_ONLY_TIME_BOUND
+      - IMPL-TREEGREP_DATE_ONLY_TIME_BOUND
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Close REQ-TREEGREP_MODIFIED_TIME_RANGE: validate_modified_time_closed_range! after coercion and created-time probe ordering; fail before walk when both bounds
+      non-nil and lower > upper; error message lists coerced lower and upper for operator diagnostics; date-only strings covered; composition via
+      traverse_for_search_after_validating_queries exercises same ordering hook as traverse_for_search.
+    current_behavior_at_session_start: |
+      Range validation and tests partially present; IMPL-TREEGREP_MODIFIED_TIME_RANGE detail lacked full S11/s12/s13 blocks; s11_phase_h_test.rb did not list IMPL-RANGE;
+      REQ index traceability.tests incomplete; error message for invalid range needed coerced-bound substrings for date-only cases.
+    desired_behavior: |
+      Single PRE hook shared by both traverse entry points; InvalidModifiedTimeRangeError before Find.find; Minitest covers calendar example, invalid range,
+      equal bounds, date-only diagnostics, validated-traverse path; TIED REQ/ARCH/IMPL + indexes + semantic-tokens aligned; tied_validate_consistency ok true;
+      README/CHANGELOG document closed-range error; no multi-document corruption in TIED detail files.
+    unchanged_behavior: |
+      Half-open interval semantics remain out of scope; coerce_time_bound owned by DATE_ONLY IMPL; tied/methodology/** read-only; traverse_for_search without validate unchanged for callers that skip SearchRun gate.
+    non_goals: |
+      Full CLI search; changing LOWER/UPPER per-file gate math beyond ordering with RANGE PRE.
+    success_criteria: |
+      Full Minitest green; ruby -c clean; tied_validate_consistency ok true; IMPL testability line unquoted for S11 YAML guard regex; CITDP YAML under docs/citdp with yq one path per invocation.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRoot
+        path: lib/treegrep/search_root.rb
+        tied_tokens:
+          - IMPL-TREEGREP_MODIFIED_TIME_RANGE
+          - IMPL-TREEGREP_CREATED_TIME_BOUNDS
+          - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
+          - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
+        change_note: InvalidModifiedTimeRangeError; validate_modified_time_closed_range!; traverse ordering hook after CREATED ensure + RANGE PRE before Find.
+      - module: Treegrep::SearchRun
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        change_note: Validated traverse delegates to SearchRoot after validate_search_run_queries! — range check runs inside traverse_for_search.
+      - module: Minitest
+        path: test/treegrep/
+        tied_tokens:
+          - REQ-TREEGREP_MODIFIED_TIME_RANGE
+        change_note: search_root_modified_time_range_test.rb; search_run_search_root_composition_test.rb (invalid date-only range via validated traverse); s11_phase_h_test.rb adds IMPL-RANGE to guard lists.
+      - module: TIED project YAML
+        path: tied/
+        tied_tokens:
+          - REQ-TREEGREP_MODIFIED_TIME_RANGE
+          - ARCH-TREEGREP_MODIFIED_TIME_RANGE
+          - IMPL-TREEGREP_MODIFIED_TIME_RANGE
+        change_note: Detail traceability.tests; index traceability.tests paths; s11_phase_h + s12_phase_i + s13_tied_code_test_sync on IMPL-RANGE; requirements.yaml merged --- repair.
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: Closed-range validation bullet; CHANGELOG Unreleased Added/Changed for error type and tests.
+    module_boundaries:
+      this_change: SearchRoot closed-range PRE + error type; cross-IMPL ordering with LOWER/UPPER/DATE_ONLY/CREATED; composition with NAME_OR validated entry.
+      does_not_touch: Filename/content matcher cores; bin/treegrep beyond help.
+    coupling_assessment: |
+      RANGE composes with DATE_ONLY coercion outputs and CREATED probe ordering — essence_pseudocode and traverse comments must stay aligned with IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND traverse block.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_EDIT_LOOP
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+    risks:
+      - id: RISK-S07-MTIME-RANGE-001
+        summary: |
+          Date-only coercion can yield surprising calendar ordering at boundaries — invalid range errors must remain understandable via coerced instant substrings.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_DATE_ONLY_TIME_BOUND
+          - REQ-TREEGREP_MODIFIED_TIME_RANGE
+        mitigation: |
+          format() diagnostic message in validate_modified_time_closed_range!; tests assert date substrings in message.
+      - id: RISK-S07-YAML-001
+        summary: |
+          yq -i -P with multiple paths in one command merges YAML documents and corrupts TIED detail files.
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - PROC-YAML_EDIT_LOOP
+        mitigation: |
+          One absolute path per yq invocation; restore single-document REQ detail if accidental --- append detected.
+      - id: RISK-S07-REQ-INDEX-001
+        summary: |
+          MCP yaml_index_update for some REQ tokens may return token not found — index must still be updated to avoid drift.
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - PROC-YAML_DB_OPERATIONS
+        mitigation: |
+          Direct index patch when MCP rejects; re-run tied_validate_consistency.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-23T12:00:00.000Z"
+      step_completed: S15
+      note: |
+        S15 CITDP persistence for modified-time closed range; primary treegrep/docs/citdp. TIED root via MCP is treegrep/tied (not stdd).
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      Unit — search_root_modified_time_range_test.rb (closed window, invalid range, equal bounds, date-only message, traverse-after-validate without SearchRun).
+      Composition — search_run_search_root_composition_test.rb invalid date-only range before callback. Phase H — s11_phase_h_test.rb includes IMPL-TREEGREP_MODIFIED_TIME_RANGE YAML fields.
+    impl_block_testability:
+      - block_ref: validate_modified_time_closed_range!
+        maps_to_tests: search_root_modified_time_range_test.rb
+      - block_ref: traverse_for_search ordering hook — RANGE PRE
+        maps_to_tests: search_root_modified_time_range_test.rb; search_run_search_root_composition_test.rb
+    e2e_only_blocks: []
+    e2e_only_note: |
+      No UI; IMPL-RANGE s11_phase_h e2e_only false; Phase H satisfied by s11_phase_h_test.rb + composition.
+    regression_suite:
+      command: |
+        ruby -Ilib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      note: |
+        Session gate — 368 runs, 0 failures (9 skips).
+  tdd_sequence_planned:
+    description: |
+      S09 RED/GREEN — invalid range error message lists coerced bounds for date-only strings; S09.SYNC token comments; S10 composition test for validated traverse;
+      S11 IMPL-RANGE s11_phase_h + guard list; S12 suite + tied_validate_consistency + s12_phase_i; S13 REQ/ARCH/IMPL sync + requirements.yaml --- fix + REQ detail restore;
+      S14 README/CHANGELOG; S15 CITDP.
+    steps:
+      - order: 1
+        maps_to_checklist: S09.RED
+        content: Failing test for error message containing coerced calendar instants when date-only bounds conflict.
+      - order: 2
+        maps_to_checklist: S09.GREEN
+        content: validate_modified_time_closed_range! raises with format(coerced lower, coerced upper).
+      - order: 3
+        maps_to_checklist: S09.SYNC
+        content: Three-way alignment IMPL / tests / comments; remove wrong CREATED token from range-only procedure if any.
+      - order: 4
+        maps_to_checklist: S10
+        content: Composition test traverse_for_search_after_validating_queries → InvalidModifiedTimeRangeError for date-only invalid range.
+      - order: 5
+        maps_to_checklist: S11
+        content: IMPL-RANGE testability integration; S11 E2E boundary line; s11_phase_h_test.rb token list.
+      - order: 6
+        maps_to_checklist: S12
+        content: Full suite; ruby -c; tied_validate_consistency; tied_verify; IMPL code_locations + s12_phase_i.
+      - order: 7
+        maps_to_checklist: S13
+        content: REQ/ARCH/IMPL traceability; index tests; semantic-tokens metadata; repair REQ detail + requirements index single-document.
+      - order: 8
+        maps_to_checklist: S14
+        content: README closed-range bullet; CHANGELOG Unreleased.
+      - order: 9
+        maps_to_checklist: S15
+        content: Persist this CITDP; SUB-YAML one path.
+  tdd_sequence_executed:
+    checklist_steps: S09–S15
+    s09_unit: |
+      search_root_modified_time_range_test.rb — six REQ-scoped methods including date-only message and traverse ordering.
+    s10_composition: |
+      search_run_search_root_composition_test.rb — test_validated_traverse_invalid_date_only_range_raises_with_diagnostics_REQ_TREEGREP_MODIFIED_TIME_RANGE.
+    s11_e2e: |
+      Not applicable — Phase H YAML contract via s11_phase_h_test.rb; no browser/OS E2E.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      368 runs, 1325 assertions, 0 failures, 0 errors (9 skips).
+    lint: |
+      ruby -c on lib/treegrep/*.rb, bin/treegrep — Syntax OK; no project RuboCop. yq -i -P once per changed TIED or CITDP path (single path per invocation).
+    token_validation:
+      tools:
+        - yaml_index_validate (MCP tied-yaml)
+        - tied_validate_consistency (MCP tied-yaml, include_pseudocode true)
+      result: ok true
+    external_documentation: |
+      README — modified-time closed range + InvalidModifiedTimeRangeError; CHANGELOG [Unreleased] — error type, tests, TIED bullets.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-23"
+    readme: |
+      Time bounds — modified-time closed range validation, error type, validated traverse entry point.
+    changelog: |
+      Added InvalidModifiedTimeRangeError, range tests, composition, TIED REQ/ARCH/IMPL; Changed README time bounds.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-23"
+    summary: |
+      REQ/ARCH/IMPL detail traceability; indexes; semantic-tokens; repaired requirements.yaml stray document separator; restored REQ-TREEGREP_MODIFIED_TIME_RANGE detail after accidental multi-file yq merge;
+      IMPL testability unquoted for S11 regex; canonical TIED root treegrep/tied.
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        Checklist template paths reference /Users/fareed/Documents/dev/chatgpt/stdd/tied/; MCP TIED_BASE_PATH and edits used /Users/fareed/Documents/dev/ruby/treegrep/tied/.
+      - |
+        yq -i -P with multiple file paths merged documents into REQ-TREEGREP_MODIFIED_TIME_RANGE.yaml — restored single-document file by rewrite; requirements.yaml required removal of stray --- between REQ index and IMPL-TIED_FILES.
+      - |
+        MCP yaml_index_update for REQ-TREEGREP_MODIFIED_TIME_RANGE returned token not found — requirements index traceability.tests patched directly.
+      - |
+        yq -P quoted testability integration — broke s11_phase_h_test.rb regex; fixed unquoted testability on IMPL-RANGE detail.
+    tied_stack_updates_required:
+      - None at closure; LEAP completed for error message and IMPL essence alignment in session.
+    record_status: |
+      CITDP persisted — primary /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_MODIFIED_TIME_RANGE.yaml.
+      Optional mirror under /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/ if a separate stdd checkout is maintained (not written by this agent).
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_MODIFIED_TIME_RANGE.yaml
+    storage_path_checklist_mirror: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_MODIFIED_TIME_RANGE.yaml
+    policy_note: |
+      tied/docs/citdp-policy.md not present in this repo snapshot; CITDP files live under docs/citdp/ outside tied/ and are not tied-yaml MCP index records.
+    sub_yaml: |
+      CALL SUB-YAML — yq -i -P on this CITDP path alone (one invocation).

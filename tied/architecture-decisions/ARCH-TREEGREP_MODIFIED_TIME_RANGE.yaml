@@ -1,48 +1,49 @@
 ARCH-TREEGREP_MODIFIED_TIME_RANGE:
-  name: Modified-time closed range (architecture)
-  status: Active
+  name: "Modified-time closed range (architecture)"
+  status: "Active"
   cross_references:
     requirements:
-      - REQ-TREEGREP_MODIFIED_TIME_RANGE
+      - "REQ-TREEGREP_MODIFIED_TIME_RANGE"
     implementation:
-      - IMPL-TREEGREP_MODIFIED_TIME_RANGE
+      - "IMPL-TREEGREP_MODIFIED_TIME_RANGE"
   rationale:
-    why: With both after_time and before_time and time_field :modified, the traversal layer must enforce a well-formed closed interval so enumeration never runs under contradictory coerced bounds.
+    why: "With both after_time and before_time and time_field :modified, the traversal layer must enforce a well-formed closed interval so enumeration never runs under contradictory coerced bounds."
     problems_solved:
-      - Ambiguous or silent outcomes when coerced lower > coerced upper
-      - Callers or matchers re-implementing range consistency
+      - "Ambiguous or silent outcomes when coerced lower > coerced upper"
+      - "Callers or matchers re-implementing range consistency"
     benefits:
-      - Fail-fast invalid-range error (InvalidModifiedTimeRangeError) before Find.find
-      - Same validation ordering as lower/upper/created composition in SearchRoot
+      - "Fail-fast invalid-range error (InvalidModifiedTimeRangeError) before Find.find"
+      - "Same validation ordering as lower/upper/created composition in SearchRoot"
   constraints:
-    - Reuses coerced instants from ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND, ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND, and ARCH-TREEGREP_DATE_ONLY_TIME_BOUND
-    - Runs in traversal PRE after optional ARCH-TREEGREP_CREATED_TIME_BOUNDS probe when applicable, before Find.find
-  decision: Treegrep::SearchRoot validates coerced lower <= coerced upper when both modified-time bounds are active; on violation raise InvalidModifiedTimeRangeError and do not walk.
+    - "Reuses coerced instants from ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND, ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND, and ARCH-TREEGREP_DATE_ONLY_TIME_BOUND"
+    - "Runs in traversal PRE after optional ARCH-TREEGREP_CREATED_TIME_BOUNDS probe when applicable, before Find.find"
+  decision: "Treegrep::SearchRoot validates coerced lower <= coerced upper when both modified-time bounds are active; on violation raise InvalidModifiedTimeRangeError and do not walk."
   related_decisions:
     see_also:
-      - ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND
-      - ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND
-      - ARCH-TREEGREP_DATE_ONLY_TIME_BOUND
-      - ARCH-TREEGREP_CREATED_TIME_BOUNDS
+      - "ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND"
+      - "ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND"
+      - "ARCH-TREEGREP_DATE_ONLY_TIME_BOUND"
+      - "ARCH-TREEGREP_CREATED_TIME_BOUNDS"
   traceability:
     tests:
-      - test/treegrep/search_root_modified_time_range_test.rb
-      - test/treegrep/search_run_search_root_composition_test.rb
+      - "test/treegrep/search_root_modified_time_range_test.rb"
+      - "test/treegrep/search_run_search_root_composition_test.rb"
+      - "test/treegrep/s11_phase_h_test.rb"
   implementation_approach:
-    summary: Single validate_modified_time_closed_range! hook after bound coercion and created-time probe, before Find.find; shared by traverse_for_search and traverse_for_search_after_validating_queries.
+    summary: "Single validate_modified_time_closed_range! hook after bound coercion and created-time probe, before Find.find; shared by traverse_for_search and traverse_for_search_after_validating_queries."
     details:
-      - If either bound is nil after coercion helpers, skip validation
-      - 'Both non-nil: require lower Time <= upper Time or raise InvalidModifiedTimeRangeError'
+      - "If either bound is nil after coercion helpers, skip validation"
+      - "Both non-nil: require lower Time <= upper Time or raise InvalidModifiedTimeRangeError"
   alternatives_considered:
-    - name: Defer range check to callers
+    - name: "Defer range check to callers"
       pros:
-        - Smaller SearchRoot
+        - "Smaller SearchRoot"
       cons:
-        - Duplication and drift across entry points
-        - Validated traverse could miss the check
-      rejected_reason: Central PRE validation keeps one invariant and matches REQ-TREEGREP_MODIFIED_TIME_RANGE
+        - "Duplication and drift across entry points"
+        - "Validated traverse could miss the check"
+      rejected_reason: "Central PRE validation keeps one invariant and matches REQ-TREEGREP_MODIFIED_TIME_RANGE"
   metadata:
     last_updated:
-      date: "2025-03-22"
-      author: AI Agent
-      reason: S05 [PROC-AGENT_REQ_CHECKLIST] ARCH detail parity and REQ alignment
+      date: "2026-03-23"
+      author: "AI Agent"
+      reason: "S13 [PROC-AGENT_REQ_CHECKLIST] ARCH traceability + Phase H guard file"

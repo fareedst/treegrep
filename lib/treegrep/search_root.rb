@@ -749,14 +749,15 @@ module Treegrep
     end
 
     # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE]
-    # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
     # How: When both bounds are present, require lower <= upper (closed range); else InvalidModifiedTimeRangeError before Find.
+    #      Message includes coerced lower/upper instants so date-only inputs are diagnosable ([REQ-TREEGREP_MODIFIED_TIME_RANGE]; S09.GREEN).
     def validate_modified_time_closed_range!(lower_bound, upper_bound)
       return if lower_bound.nil? || upper_bound.nil?
       return if lower_bound <= upper_bound
 
       raise InvalidModifiedTimeRangeError,
-            "Invalid time range: after_time is after before_time"
+            format("Invalid time range: after_time is after before_time (coerced lower %s > coerced upper %s)",
+                   lower_bound, upper_bound)
     end
 
     # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]

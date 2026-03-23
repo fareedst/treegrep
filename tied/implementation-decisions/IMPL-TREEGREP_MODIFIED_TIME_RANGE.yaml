@@ -1,6 +1,9 @@
 IMPL-TREEGREP_MODIFIED_TIME_RANGE:
   name: Modified-time closed range (implementation)
   status: Active
+  testability: integration
+  test_coverage_note: |
+    test/treegrep/search_root_modified_time_range_test.rb; S10 test/treegrep/search_run_search_root_composition_test.rb (validated traverse invalid date-only range); Phase H test/treegrep/s11_phase_h_test.rb.
   cross_references:
     requirements:
       - REQ-TREEGREP_MODIFIED_TIME_RANGE
@@ -13,18 +16,96 @@ IMPL-TREEGREP_MODIFIED_TIME_RANGE:
   essence_pseudocode: |-
     # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE] Summary: When both bounds non-nil, require lower <= upper before walk; else InvalidModifiedTimeRangeError.
     # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE] How: Contract — INPUT: lower Time or nil, upper Time or nil (non-nil values are coerced instants from modified/created bound helpers per [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND] [ARCH-TREEGREP_DATE_ONLY_TIME_BOUND] [REQ-TREEGREP_DATE_ONLY_TIME_BOUND]). OUTPUT: void or raise. CONTROL: after ensure_created_time_supported_if_needed! ([IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]), before Find — same ordering slot as [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] traverse PRE.
+    # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE] How: S11 E2E boundary: none — no native GUI, window server, or OS dialog; closed-range validation and validated-traverse composition are library Ruby invocable from Minitest; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
     #
     # function validate_modified_time_closed_range!(lower, upper)
     #   # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE]
-    #   # How: PRECONDITION: each argument is nil or Time. RETURN if either nil; RAISE InvalidModifiedTimeRangeError if lower > upper.
+    #   # How: PRECONDITION: each argument is nil or Time. RETURN if either nil; RAISE InvalidModifiedTimeRangeError if lower > upper; message includes coerced lower and upper Time strings for operator diagnostics ([REQ-TREEGREP_MODIFIED_TIME_RANGE] LEAP S09.GREEN).
     #
     # function traverse_for_search ordering hook
     #   # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE]
     #   # [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
     #   # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]
-    #   # How: Cross-IMPL composition — recompute lower/upper from modified/created helpers; CALL ensure_created_time_supported_if_needed! then validate_modified_time_closed_range! then continue to Find; ordering must match LOWER traverse essence (no duplicate validation ordering).
+    #   # How: Contract — INPUT: caller time kwargs and expanded search root (same as traverse). OUTPUT: void (fall through to Find) or PROPAGATE any exception from coercion, ensure_created_time_supported_if_needed!, or validate_modified_time_closed_range!. Cross-IMPL composition — recompute lower/upper from modified/created helpers; CALL ensure_created_time_supported_if_needed! then validate_modified_time_closed_range! then continue to Find; ordering must match LOWER traverse essence (no duplicate validation ordering).
+  s11_phase_h:
+    process_tokens:
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-AGENT_REQ_CHECKLIST
+    ui_only_behavior_identified: false
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; closed-range validation and SearchRun-validated traverse binding are library Ruby invocable from Minitest without UI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    composition_authoritative_for_bindings: true
+    composition_tests:
+      - test/treegrep/search_root_modified_time_range_test.rb
+      - test/treegrep/search_run_search_root_composition_test.rb
+    phase_h_tests:
+      - test/treegrep/s11_phase_h_test.rb
   metadata:
     last_updated:
-      date: "2026-03-23T03:00:00.000Z"
+      date: "2026-03-23T10:00:00.000Z"
       author: AI Agent
-      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] validate block token line
+      reason: S13 [PROC-TIED_DEV_CYCLE] IMPL synced to lib/treegrep/search_root.rb + Minitest; s13_tied_code_test_sync closed
+  traceability:
+    requirements:
+      - REQ-TREEGREP_MODIFIED_TIME_RANGE
+    architecture:
+      - ARCH-TREEGREP_MODIFIED_TIME_RANGE
+    tests:
+      - test_closed_range_example_only_b_eligible_REQ_TREEGREP_MODIFIED_TIME_RANGE
+      - test_after_after_before_raises_invalid_modified_time_range_REQ_TREEGREP_MODIFIED_TIME_RANGE
+      - test_traverse_after_validate_invalid_range_raises_REQ_TREEGREP_MODIFIED_TIME_RANGE
+      - test_equal_after_and_before_bounds_allowed_REQ_TREEGREP_MODIFIED_TIME_RANGE
+      - test_invalid_range_date_only_strings_error_message_lists_both_calendar_bounds_REQ_TREEGREP_MODIFIED_TIME_RANGE
+      - test_validated_traverse_invalid_date_only_range_raises_with_diagnostics_REQ_TREEGREP_MODIFIED_TIME_RANGE
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+    code_annotations:
+      - IMPL-TREEGREP_MODIFIED_TIME_RANGE
+  code_locations:
+    files:
+      - path: lib/treegrep/search_root.rb
+        description: InvalidModifiedTimeRangeError; validate_modified_time_closed_range! (coerced lower/upper diagnostics); traverse_for_search ordering hook after CREATED ensure + before Find ([IMPL-TREEGREP_CREATED_TIME_BOUNDS] [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] cross-IMPL composition)
+    functions:
+      - name: validate_modified_time_closed_range!
+        file: lib/treegrep/search_root.rb
+        description: Closed-range PRE — RAISE when both bounds non-nil and lower > upper
+      - name: traverse_for_search
+        file: lib/treegrep/search_root.rb
+        description: Ordering hook — CALL validate_modified_time_closed_range! after coerced bounds; composed with LOWER/UPPER/DATE_ONLY/CREATED
+  s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    full_test_suite:
+      command: ruby -Ilib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      runs: 368
+      assertions: 1325
+      failures: 0
+    lint:
+      ruby: ruby -c on lib/treegrep/search_root.rb lib/treegrep/search_run.rb test/treegrep/search_run_search_root_composition_test.rb test/treegrep/search_root_modified_time_range_test.rb — Syntax OK; no project .rubocop.yml (Ruby-only repo)
+    token_validation:
+      tied_validate_consistency: ok true (S12)
+      yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
+    three_way_alignment:
+      impl_token: IMPL-TREEGREP_MODIFIED_TIME_RANGE
+      verdict: validate_modified_time_closed_range! + traverse ordering comments in lib/treegrep/search_root.rb align essence_pseudocode; traceability.tests match Minitest; s11_phase_h.e2e_only false with quoted e2e_only_reason
+      e2e_only_blocks: none
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      treegrep_search_root: Unit — search_root_modified_time_range_test.rb (closed range, date-only message, traverse-after-validate without SearchRun)
+      composition: search_run_search_root_composition_test.rb — traverse_for_search_after_validating_queries → invalid date-only range raises before callback (S10 binding with IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH)
+      phase_h: s11_phase_h_test.rb — IMPL YAML guard lists include IMPL-TREEGREP_MODIFIED_TIME_RANGE
+  s13_tied_code_test_sync:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-LEAP
+      - PROC-TIED_DEV_CYCLE
+    tied_verify:
+      req: REQ-TREEGREP_MODIFIED_TIME_RANGE
+      impl: IMPL-TREEGREP_MODIFIED_TIME_RANGE
+      note: 'S13: REQ/ARCH/IMPL detail traceability aligned; search_root_modified_time_range_test.rb + search_run_search_root_composition_test.rb + s11_phase_h_test.rb; validate_modified_time_closed_range! matches essence_pseudocode'
+    block_comments_in_code: lib/treegrep/search_root.rb — InvalidModifiedTimeRangeError; validate_modified_time_closed_range! How; traverse_for_search ordering hook ([IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE])
+    consistency: tied_validate_consistency ok true after S13 ([PROC-TIED_DEV_CYCLE] steps 8-9)

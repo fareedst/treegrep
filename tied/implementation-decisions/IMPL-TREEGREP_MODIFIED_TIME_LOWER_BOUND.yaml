@@ -19,7 +19,8 @@ IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
     # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND] How: S11 E2E boundary: none (no native GUI); mtime gates from Minitest; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
     #
     # function modified_time_lower_bound_time(after_time, time_field)
-    #   # How: nil unless after_time set and time_field == :modified; else CALL coerce_time_bound(after_time, :lower) — cross-IMPL [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND] [ARCH-TREEGREP_DATE_ONLY_TIME_BOUND] [REQ-TREEGREP_DATE_ONLY_TIME_BOUND].
+    #   # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]
+    #   # How: nil unless after_time set and time_field == :modified; else CALL coerce_time_bound(after_time, :lower) — cross-IMPL dependency [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND] [ARCH-TREEGREP_DATE_ONLY_TIME_BOUND] [REQ-TREEGREP_DATE_ONLY_TIME_BOUND].
     #
     # function coerce_time_bound (delegates to DATE_ONLY IMPL)
     #   # [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND] [ARCH-TREEGREP_DATE_ONLY_TIME_BOUND] [REQ-TREEGREP_DATE_ONLY_TIME_BOUND]
@@ -76,9 +77,9 @@ IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND:
         description: after_time + :modified → coerced lower bound via DATE_ONLY delegation
   metadata:
     last_updated:
-      date: "2026-03-23T00:55:00.000Z"
+      date: "2026-03-23T05:00:00.000Z"
       author: AI Agent
-      reason: S12 [PROC-AGENT_REQ_CHECKLIST] Phase I — full suite 362/1283, ruby -c lint, tied_validate_consistency ok; s12_phase_i metrics refresh
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] IMPL detail persisted (essence_pseudocode complete; token comments)
   s12_phase_i:
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST

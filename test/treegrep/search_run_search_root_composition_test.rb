@@ -158,6 +158,30 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
     end
   end
 
+  # [IMPL-TREEGREP_MODIFIED_TIME_RANGE] [ARCH-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_MODIFIED_TIME_RANGE]
+  # [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND] [ARCH-TREEGREP_DATE_ONLY_TIME_BOUND] [REQ-TREEGREP_DATE_ONLY_TIME_BOUND]
+  # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # How: VALIDATED_TRAVERSE_THIN_WRAPPER — validate_search_run_queries! then traverse_for_search; date-only after/before
+  #      strings coerced then validate_modified_time_closed_range!; invalid range raises InvalidModifiedTimeRangeError with
+  #      coerced-bound diagnostics before match_callback (Phase G; no UI).
+  def test_validated_traverse_invalid_date_only_range_raises_with_diagnostics_REQ_TREEGREP_MODIFIED_TIME_RANGE
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "x.txt"), "x")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      err = assert_raises(Treegrep::SearchRoot::InvalidModifiedTimeRangeError) do
+        Treegrep::SearchRoot.traverse_for_search_after_validating_queries(
+          effective, "x", "",
+          after_time: "2026-06-01",
+          before_time: "2026-01-01",
+          time_field: :modified
+        ) { |_p| flunk "traverse should not run" }
+      end
+      assert_includes err.message, "2026-06-01"
+      assert_includes err.message, "2026-01-01"
+    end
+  end
+
   # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
   # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]
   # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND]

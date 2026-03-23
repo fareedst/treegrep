@@ -1,20 +1,30 @@
 REQ-TREEGREP_DATE_ONLY_TIME_BOUND:
-  name: "Date-only time filter interpretation"
-  category: "Functional"
-  priority: "P1"
-  status: "Implemented"
-  description: "coerce_time_bound(value, :lower|:upper): Time unchanged; Date → Time.new(y,m,d,0,0,0) or end-of-day 23:59:59.999999999 local; String → Date.parse then same; InvalidTimeBoundError on empty or parse failure."
+  name: Date-only time filter interpretation
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: 'coerce_time_bound(value, :lower|:upper): Time unchanged; Date → Time.new(y,m,d,0,0,0) or end-of-day 23:59:59.999999999 local; String → Date.parse then same; InvalidTimeBoundError on empty or parse failure.'
   boundary_conditions:
-    - "Equality at inclusive bounds unchanged (mtime/birthtime vs coerced bound)"
+    - Equality at inclusive bounds unchanged (mtime/birthtime vs coerced bound)
+    - Invalid or unparseable calendar date in a time-bound string fails the run with InvalidTimeBoundError before traversal begins
   out_of_scope:
-    - "Time-zone conversion from explicit offsets in input strings"
+    - Time-zone conversion from explicit offsets in input strings
   satisfaction_criteria:
-    - criterion: "Date-only lower bound includes the full local calendar day from midnight"
-    - criterion: "Date-only upper bound includes the full local calendar day through last supported subsecond of 23:59:59"
+    - criterion: Date-only lower bound includes the full local calendar day from midnight
+    - criterion: Date-only upper bound includes the full local calendar day through last supported subsecond of 23:59:59
   example_acceptance:
-    given: "a.txt mtime 2026-01-01 08:00 and b.txt 2025-12-31 23:00 local"
-    when: "after_time 2026-01-01 on modified"
-    then: "a eligible, b not"
+    given: a.txt mtime 2026-01-01 08:00 and b.txt 2025-12-31 23:00 local
+    when: after_time 2026-01-01 on modified
+    then: a eligible, b not
   validation_criteria:
-    - method: "Automated test"
-      coverage: "REQ examples with TZ=UTC; Date vs string; invalid string"
+    - method: Automated test
+      coverage: REQ examples 1-2 with TZ=UTC; Date vs string parity; invalid string raises InvalidTimeBoundError
+  example_acceptance_2:
+    given: a.txt mtime 2026-01-01 20:00 and b.txt 2026-01-02 00:00 local
+    when: before_time 2026-01-01 on modified time
+    then: a.txt remains eligible and b.txt does not
+  metadata:
+    last_updated:
+      date: "2026-03-22T12:00:00.000Z"
+      author: AI Agent
+      reason: 'S04 [PROC-AGENT_REQ_CHECKLIST]: [29] second scenario + invalid-date boundary; validation_criteria coverage'
