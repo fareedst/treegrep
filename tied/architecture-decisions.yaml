@@ -1,3 +1,4 @@
+---
 ARCH-TIED_STRUCTURE:
   name: TIED Project Structure
   status: Active
@@ -56,14 +57,14 @@ ARCH-TIED_STRUCTURE:
   detail_file: architecture-decisions/ARCH-TIED_STRUCTURE.yaml
   metadata:
     created:
-      date: 2025-12-18T00:00:00.000Z
+      date: 2025-12-18 00:00:00.000000000 Z
       author: AI Agent
     last_updated:
-      date: 2026-02-06T00:00:00.000Z
+      date: 2026-02-06 00:00:00.000000000 Z
       author: AI Agent
       reason: Restructured to v1.5.0 schema with machine-parseable fields
     last_validated:
-      date: 2026-02-06T00:00:00.000Z
+      date: 2026-02-06 00:00:00.000000000 Z
       validator: AI Agent
       result: pass
 ARCH-MODULE_VALIDATION:
@@ -137,14 +138,14 @@ ARCH-MODULE_VALIDATION:
   detail_file: architecture-decisions/ARCH-MODULE_VALIDATION.yaml
   metadata:
     created:
-      date: 2025-12-18T00:00:00.000Z
+      date: 2025-12-18 00:00:00.000000000 Z
       author: AI Agent
     last_updated:
-      date: 2026-02-06T00:00:00.000Z
+      date: 2026-02-06 00:00:00.000000000 Z
       author: AI Agent
       reason: Restructured to v1.5.0 schema with machine-parseable fields
     last_validated:
-      date: 2026-02-06T00:00:00.000Z
+      date: 2026-02-06 00:00:00.000000000 Z
       validator: AI Agent
       result: pass
 ARCH-FEEDBACK_STORAGE:
@@ -199,14 +200,14 @@ ARCH-FEEDBACK_STORAGE:
   detail_file: architecture-decisions/ARCH-FEEDBACK_STORAGE.yaml
   metadata:
     created:
-      date: 2026-03-03T00:00:00.000Z
+      date: 2026-03-03 00:00:00.000000000 Z
       author: AI Agent
     last_updated:
-      date: 2026-03-03T00:00:00.000Z
+      date: 2026-03-03 00:00:00.000000000 Z
       author: AI Agent
       reason: Initial creation
     last_validated:
-      date: 2026-03-03T00:00:00.000Z
+      date: 2026-03-03 00:00:00.000000000 Z
       validator: AI Agent
       result: pass
 ARCH-TREEGREP_DEFAULT_SEARCH_ROOT:

@@ -1,7 +1,9 @@
 IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
   name: Git tracked scope (implementation)
   status: Active
-  testability: unit
+  testability: integration
+  test_coverage_note: |
+    test/treegrep/search_run_test.rb (validate_git_scope!); git_tracked_scope_test.rb / git_untracked_scope_test.rb; S10 search_run_search_root_composition_test.rb (TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE); Phase H s11_phase_h_test.rb.
   cross_references:
     - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
     - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
@@ -52,16 +54,18 @@ IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
   essence_pseudocode: |
     # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]
     # Summary: Hub for VALIDATE_GIT_SCOPE, shared GIT_REPOSITORY_TOPLEVEL / GIT_PATH_RELATIVE_TO_TOPLEVEL, TRAVERSE_FOR_SEARCH Git gate ordering (elsif: at most one scope set); subprocess failures raise typed errors ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
+    # S11 E2E boundary: none — git subprocesses, SearchRun.validate_git_scope! entry (TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE), and temp repos are Minitest-simulable; no native GUI, window server, WKWebView, Electron shell, or OS file dialog — not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]).
     # Composition: SearchRoot.traverse_for_search — after VALIDATE_GIT_SCOPE at most one scope *set is non-nil (mutually exclusive elsif); git_toplevel from that load; per-file git gate runs before depth/extension/hidden/time/permission ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS]). Shared data: rel_git string from GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel); pre: symlink file skip when follow_symlinks false; post: match_callback only if all gates pass.
     # Cross-IMPL: Fragment IMPLs (untracked, staged, …) document scope-specific set builders; this hub owns the single TRAVERSE ordering and VALIDATE_GIT_SCOPE. VALIDATE_INCLUDE_DELETED / VALIDATE_INCLUDE_RENAMED mirror IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH and IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH — keep identical ([PROC-IMPL_CODE_TEST_SYNC]).
-    # How: Contract — INPUT git_scope, commit_ref, commit_range, include_*, effective_root, traverse kwargs, walk paths; OUTPUT normalized git_scope_n or RAISE; one (Set, toplevel_path) from scope builders; rel_git or nil; DATA exactly one *set after load; CONTROL git elsif then non-git gates.
+    # How: Contract — INPUT/OUTPUT/DATA/CONTROL lines spell hub traverse and helper I/O; subprocess failures raise NotAGitRepositoryError or typed SearchRun errors ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
     # Contract:
-    # INPUT: git_scope, commit_ref, commit_range, include_deleted, include_renamed, effective_root, traverse kwargs, walk paths
-    # OUTPUT: normalized git_scope_n symbol or RAISE; (Set, toplevel_path) from scope builders; rel_git forward-slash string or nil
-    # DATA: tracked_set OR untracked_set OR … OR commit_range_set — exactly one non-nil after load (mutually exclusive elsif); git_toplevel from that load
-    # CONTROL: Git file gate uses elsif chain matching SearchRoot; after Git gate, depth/extension/hidden/time/permission (sibling IMPLs)
+    # INPUT: git_scope, commit_ref, commit_range, include_deleted, include_renamed, effective_root, traverse kwargs, walk paths from depth_first_walk(effective_root) (walk mechanics — IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT])
+    # OUTPUT: git_scope_n normalized symbol or RAISE from VALIDATE_GIT_SCOPE; when git_scope active, one (Set, toplevel_path) from scope-specific builder; per candidate file rel_git forward-slash string or nil from GIT_PATH_RELATIVE_TO_TOPLEVEL; traverse side effect CALL match_callback(path) once per eligible regular file after all gates; max_results cap and break live in SearchRun composition when present ([REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH])
+    # DATA: tracked_set OR untracked_set OR … OR commit_range_set — at most one non-nil after mutually exclusive elsif load; git_toplevel from that load; rel_git per file
+    # CONTROL: Ordering — directory prune and hidden/exclude-dir rules; regular file only; symlink file skip when follow_symlinks false; then Git membership elsif chain; then min_depth, max_depth, include_extensions, exclude_extensions, hidden, time_bounds, permission_behavior per sibling IMPLs; directory read / permission edge behavior — [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
 
-    # How: Canonical VALIDATE_GIT_SCOPE — sibling IMPLs reference this block; do not duplicate branches ([REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
+    # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]
+    # How: VALIDATE_GIT_SCOPE — single canonical branch table in hub; emits git_scope_n for every supported scope; sibling fragment IMPLs must not duplicate branches ([REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
     FUNCTION VALIDATE_GIT_SCOPE(git_scope, commit_ref, commit_range):
       IF git_scope IS nil OR :all THEN RETURN nil END IF
       IF git_scope IS :tracked THEN RETURN :tracked END IF
@@ -94,16 +98,16 @@ IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
       RAISE InvalidSearchRunOptionError
 
     # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]
-    # How: Shared GIT_REPOSITORY_TOPLEVEL — Open3 git -C search_root rev-parse --show-toplevel; empty or non-success → NotAGitRepositoryError; fragment IMPLs reference same algorithm ([IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]).
+    # How: Shared GIT_REPOSITORY_TOPLEVEL — Open3 with SearchRoot GIT_OPEN3_ENV (GIT_TERMINAL_PROMPT=0); git -C search_root rev-parse --show-toplevel; empty or non-success → NotAGitRepositoryError; fragment IMPLs reference same algorithm ([IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]).
     FUNCTION GIT_REPOSITORY_TOPLEVEL(search_root_expanded) -> toplevel_path:
-      CALL git -C search_root_expanded rev-parse --show-toplevel
+      CALL git -C search_root_expanded rev-parse --show-toplevel WITH ENV GIT_OPEN3_ENV
       RAISE NotAGitRepositoryError ON non-success OR empty stdout
       RETURN File.expand_path(stdout stripped)
 
-    # How: ls-files -z at toplevel; non-success → NotAGitRepositoryError (e.g. git ls-files failed); split NUL into Set ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
+    # How: ls-files -z at toplevel via GIT_OPEN3_ENV; non-success → NotAGitRepositoryError (e.g. git ls-files failed); split NUL into Set ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
     FUNCTION GIT_TRACKED_RELATIVE_PATHS_SET(search_root_expanded) -> (Set, toplevel_path):
       top := GIT_REPOSITORY_TOPLEVEL(search_root_expanded)
-      CALL git -C top ls-files -z
+      CALL git -C top ls-files -z WITH ENV GIT_OPEN3_ENV
       RAISE NotAGitRepositoryError ON git exit non-success
       RETURN (split output by NUL to Set omitting empties, top)
 
@@ -115,9 +119,15 @@ IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
       RETURN rel with backslashes replaced by "/"
       ON ArgumentError RETURN nil
 
-    # How: After symlink file skip when follow_symlinks false: at most one scope set is non-nil — use ELSIF chain matching SearchRoot; CALL GIT_UNTRACKED_RELATIVE_PATHS_SET / GIT_STAGED_* / … only via the branch that matches git_scope_n (cross-IMPL fragments documented per scope IMPL).
+    # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]
+    # How: Phase G composition — TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE: SearchRoot.traverse_for_search forwards git_scope, commit_ref, commit_range to SearchRun.validate_git_scope! (same contract as VALIDATE_GIT_SCOPE below); :untracked and sibling scopes before set load ([PROC-IMPL_CODE_TEST_SYNC] Phase G).
+    PROCEDURE TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE(git_scope, commit_ref, commit_range):
+      RETURN CALL SearchRun.validate_git_scope!(git_scope, commit_ref: commit_ref, commit_range: commit_range)
+
+    # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]
+    # How: TRAVERSE_FOR_SEARCH — orchestrates fragment set builders and per-file Git gate. Ordering: TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE (SearchRun.validate_git_scope!) → (optional) VALIDATE_INCLUDE_* for commit scopes only → mutually exclusive elsif loads exactly one Set + git_toplevel via CALL GIT_TRACKED_RELATIVE_PATHS_SET (this IMPL) OR CALL GIT_UNTRACKED_RELATIVE_PATHS_SET ([IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]) OR GIT_STAGED_RELATIVE_PATHS_SET ([IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]) OR GIT_MODIFIED_UNSTAGED_RELATIVE_PATHS_SET ([IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]) OR GIT_STAGED_AND_MODIFIED_RELATIVE_PATHS_SET ([IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH]) OR GIT_SPECIFIC_COMMIT_RELATIVE_PATHS_SET ([IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH]) OR GIT_COMMIT_RANGE_RELATIVE_PATHS_SET ([IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]). Shared DATA: same git_toplevel for path mapping. PRE (walk body): directory prune; regular file only; symlink file skip when follow_symlinks false. POST: per-file elsif Git membership using GIT_PATH_RELATIVE_TO_TOPLEVEL; then sibling gates; CALL match_callback(path).
     PROCEDURE TRAVERSE_FOR_SEARCH(..., git_scope: nil, commit_ref: nil, commit_range: nil, include_deleted: nil, include_renamed: nil):
-      git_scope_n := VALIDATE_GIT_SCOPE(git_scope, commit_ref, commit_range)
+      git_scope_n := TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE(git_scope, commit_ref, commit_range)
       IF git_scope_n IS :specific_commit OR git_scope_n IS :commit_range THEN
         include_deleted_flag := VALIDATE_INCLUDE_DELETED(include_deleted)
         include_renamed_flag := VALIDATE_INCLUDE_RENAMED(include_renamed)
@@ -137,6 +147,8 @@ IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
         IF directory THEN prune dirs per exclude/hidden rules END IF
         IF NOT regular file THEN CONTINUE END IF
         IF NOT follow_symlinks AND path is symlink file THEN CONTINUE END IF
+        # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]
+        # How: Per-file Git membership elsif — rel_git shared; each branch enforces the REQ for that scope when its Set is active (untracked branch pairs with [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] and IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH path set).
         IF tracked_set IS NOT nil THEN
           rel_git := GIT_PATH_RELATIVE_TO_TOPLEVEL(path, git_toplevel)
           CONTINUE IF rel_git IS nil OR NOT tracked_set.contains(rel_git)
@@ -161,3 +173,62 @@ IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
         END IF
         APPLY min_depth, max_depth, include_extensions, exclude_extensions, hidden, time_bounds, permission_behavior per sibling IMPLs
         CALL match_callback(path)
+  s11_phase_h:
+    process_tokens:
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-AGENT_REQ_CHECKLIST
+    ui_only_behavior_identified: false
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; git_scope validation and git child processes are library Ruby invocable from Minitest ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    composition_authoritative_for_bindings: true
+    composition_tests:
+      - test/treegrep/search_run_test.rb
+      - test/treegrep/git_tracked_scope_test.rb
+      - test/treegrep/git_untracked_scope_test.rb
+      - test/treegrep/search_run_search_root_composition_test.rb
+    phase_h_tests:
+      - test/treegrep/s11_phase_h_test.rb
+  code_locations:
+    files:
+      - path: lib/treegrep/search_run.rb
+        description: validate_git_scope!; VALIDATE_INCLUDE_DELETED/RENAMED; typed git errors for hub scopes
+      - path: lib/treegrep/search_root.rb
+        description: GIT_OPEN3_ENV; git_repository_toplevel!; git_tracked_relative_paths_set!; git_path_relative_to_toplevel; traverse_for_search Git elsif gates; TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE
+    functions:
+      - name: validate_git_scope!
+        file: lib/treegrep/search_run.rb
+      - name: traverse_for_search
+        file: lib/treegrep/search_root.rb
+      - name: git_repository_toplevel!
+        file: lib/treegrep/search_root.rb
+      - name: git_tracked_relative_paths_set!
+        file: lib/treegrep/search_root.rb
+      - name: git_path_relative_to_toplevel
+        file: lib/treegrep/search_root.rb
+  traceability:
+    requirements:
+      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    architecture:
+      - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    tests:
+      - test_tracked_scope_skips_untracked_files_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - test_tracked_scope_non_git_root_raises_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - test_tracked_scope_composes_with_include_extensions_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_nil_all_tracked_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_invalid_raises_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - test_validated_traverse_forwards_git_scope_and_commit_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+  metadata:
+    last_updated:
+      date: "2026-03-23T20:15:00.000Z"
+      author: AI Agent
+      reason: S12 Phase I [PROC-AGENT_REQ_CHECKLIST] — hub IMPL traceability.tests, code_locations, three-way alignment, module_validation ([REQ-MODULE_VALIDATION])
+  s12_phase_i:
+    three_way_alignment:
+      verdict: Hub pseudocode VALIDATE_GIT_SCOPE, GIT_REPOSITORY_TOPLEVEL, GIT_TRACKED_RELATIVE_PATHS_SET, and TRAVERSE ordering align with search_run.rb and search_root.rb; tracked coverage in git_tracked_scope_test.rb and search_run_test.rb; composition and s11 as listed; e2e_only false with e2e_only_reason in s11_phase_h.
+      e2e_only_blocks: none
+    module_validation:
+      verdict: validate_git_scope! exercised in search_run_test.rb; :tracked traverse in git_tracked_scope_test.rb; TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE in search_run_search_root_composition_test.rb; Phase H YAML checks in s11_phase_h_test.rb ([REQ-MODULE_VALIDATION]).

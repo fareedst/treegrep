@@ -53,6 +53,7 @@ REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - test_validated_traverse_both_queries_inactive_raises_before_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - test_validated_traverse_name_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - test_validated_traverse_content_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_forwards_git_scope_and_commit_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     code_annotations:
       - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
@@ -72,9 +73,9 @@ REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-22T00:00:00.000Z"
+      date: "2026-03-23T14:00:00.000Z"
       author: AI Agent
-      reason: 'S04 [PROC-AGENT_REQ_CHECKLIST] LEAP: link dual-query AND/OR REQs; refresh out_of_scope and satisfaction_criterion'
+      reason: S10 Phase G — validated traverse forwards git_scope kwargs test ([PROC-AGENT_REQ_CHECKLIST])
   risk_analysis:
     - id: RISK-S07-001
       summary: Callers omit validate_search_run_queries! before traverse — both queries empty still yields full-tree listing or unintended enumeration.

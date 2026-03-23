@@ -1,3 +1,4 @@
+---
 REQ-TIED_SETUP:
   name: TIED Methodology Setup
   category: Functional
@@ -46,14 +47,14 @@ REQ-TIED_SETUP:
   detail_file: requirements/REQ-TIED_SETUP.yaml
   metadata:
     created:
-      date: 2025-11-08T00:00:00.000Z
+      date: 2025-11-08 00:00:00.000000000 Z
       author: AI Agent
     last_updated:
-      date: 2026-02-06T00:00:00.000Z
+      date: 2026-02-06 00:00:00.000000000 Z
       author: AI Agent
       reason: Restructured to v1.5.0 schema with machine-parseable fields
     last_validated:
-      date: 2026-02-06T00:00:00.000Z
+      date: 2026-02-06 00:00:00.000000000 Z
       validator: AI Agent
       result: pass
 REQ-MODULE_VALIDATION:
@@ -116,14 +117,14 @@ REQ-MODULE_VALIDATION:
   detail_file: requirements/REQ-MODULE_VALIDATION.yaml
   metadata:
     created:
-      date: 2025-01-27T00:00:00.000Z
+      date: 2025-01-27 00:00:00.000000000 Z
       author: AI Agent
     last_updated:
-      date: 2026-02-06T00:00:00.000Z
+      date: 2026-02-06 00:00:00.000000000 Z
       author: AI Agent
       reason: Restructured to v1.5.0 schema with machine-parseable fields
     last_validated:
-      date: 2026-02-06T00:00:00.000Z
+      date: 2026-02-06 00:00:00.000000000 Z
       validator: AI Agent
       result: pass
 REQ-FEEDBACK_TO_TIED:
@@ -169,14 +170,14 @@ REQ-FEEDBACK_TO_TIED:
   detail_file: requirements/REQ-FEEDBACK_TO_TIED.yaml
   metadata:
     created:
-      date: 2026-03-03T00:00:00.000Z
+      date: 2026-03-03 00:00:00.000000000 Z
       author: AI Agent
     last_updated:
-      date: 2026-03-03T00:00:00.000Z
+      date: 2026-03-03 00:00:00.000000000 Z
       author: AI Agent
       reason: Initial creation
     last_validated:
-      date: 2026-03-03T00:00:00.000Z
+      date: 2026-03-03 00:00:00.000000000 Z
       validator: AI Agent
       result: pass
 REQ-TREEGREP_DEFAULT_SEARCH_ROOT:
@@ -1019,6 +1020,7 @@ REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - test_validated_traverse_both_queries_inactive_raises_before_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - test_validated_traverse_name_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - test_validated_traverse_content_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_forwards_git_scope_and_commit_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     code_annotations:
       - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
@@ -1036,9 +1038,9 @@ REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-22T00:00:00.000Z"
+      date: "2026-03-23T14:00:00.000Z"
       author: AI Agent
-      reason: S04 [PROC-AGENT_REQ_CHECKLIST] index parity with REQ detail
+      reason: S10 Phase G — git_scope kwargs composition test in index ([PROC-AGENT_REQ_CHECKLIST])
   detail_file: requirements/REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
 REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH:
   name: Combined name and content search with AND
@@ -1650,6 +1652,7 @@ REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
       - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
     tests:
       - test_tracked_scope_skips_untracked_files_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
       - test_tracked_scope_non_git_root_raises_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
       - test_tracked_scope_composes_with_include_extensions_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
       - test_validate_git_scope_nil_all_tracked_REQ_TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
@@ -1668,6 +1671,25 @@ REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH:
   category: Functional
   priority: P1
   status: Implemented
+  description: When git_scope is :untracked, only files that Git treats as untracked and not ignored (git ls-files --others --exclude-standard relative to the repository work tree) are eligible as traversal match candidates. Tracked index paths are excluded. Ignored paths are excluded; changing .gitignore rules is out of scope. When the effective search root is not inside a Git working tree, the run fails like other Git scopes. Extension, depth, hidden, time, exclude-dir, and permission behaviors still apply after the Git gate.
+  boundary_conditions:
+    - Ignored files are not eligible (standard exclude rules apply)
+    - git_scope nil or :all applies no Git-based filter
+    - Invalid git_scope values still raise InvalidGitScopeError before traversal
+  out_of_scope:
+    - Modifying or overriding repository ignore rules from treegrep
+    - Nested repositories as separate Git projects
+    - Commit-range or history-based scopes (see REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH for staged paths)
+  satisfaction_criteria:
+    - criterion: With :untracked, an untracked file remains eligible and a tracked file in the same tree does not
+    - criterion: A file ignored by standard Git ignore rules is not eligible under :untracked
+  example_acceptance:
+    given: tracked.rb is tracked and scratch.txt is untracked
+    when: a search runs with git_scope :untracked
+    then: scratch.txt remains eligible and tracked.rb does not
+  validation_criteria:
+    - method: Automated test
+      coverage: git_untracked_scope_test.rb; SearchRun.validate_git_scope! in search_run_test.rb
   detail_file: requirements/REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH.yaml
   traceability:
     architecture:
@@ -1676,6 +1698,8 @@ REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH:
       - IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
     tests:
       - test_untracked_scope_skips_tracked_files_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - test_GIT_UNTRACKED_RELATIVE_PATHS_SET_git_uses_noninteractive_env_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
       - test_untracked_scope_non_git_root_raises_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
       - test_untracked_scope_excludes_gitignored_files_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
       - test_validate_git_scope_untracked_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
@@ -1683,11 +1707,22 @@ REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH:
       - REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
       - ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
       - IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    related_to:
+      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-23T20:25:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: S12 Phase I — merged duplicate second-document REQ block into single requirements.yaml stream ([PROC-TOKEN_VALIDATION])
 REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
   name: Hidden files and dot-directories excluded by default
   category: Functional

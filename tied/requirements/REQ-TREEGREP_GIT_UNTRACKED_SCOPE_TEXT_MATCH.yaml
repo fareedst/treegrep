@@ -29,6 +29,8 @@ REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH:
       - IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
     tests:
       - test_untracked_scope_skips_tracked_files_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - test_GIT_UNTRACKED_RELATIVE_PATHS_SET_git_uses_noninteractive_env_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+      - test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
       - test_untracked_scope_non_git_root_raises_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
       - test_untracked_scope_excludes_gitignored_files_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
       - test_validate_git_scope_untracked_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
@@ -49,6 +51,6 @@ REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH:
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-21T00:00:00.000Z"
+      date: "2026-03-23T12:00:00.000Z"
       author: AI Agent
-      reason: '[47] Untracked Git files scope; repair detail file; link staged REQ'
+      reason: S09.GREEN — traceability.tests includes GIT_UNTRACKED_RELATIVE_PATHS_SET Open3 env test ([PROC-AGENT_REQ_CHECKLIST])

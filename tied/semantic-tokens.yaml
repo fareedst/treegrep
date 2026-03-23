@@ -1,3 +1,4 @@
+---
 REQ-TIED_SETUP:
   type: REQ
   name: TIED Methodology Setup
@@ -10,8 +11,8 @@ REQ-TIED_SETUP:
   source_index: requirements.yaml
   detail_file: requirements/REQ-TIED_SETUP.yaml
   metadata:
-    registered: 2025-11-08T00:00:00.000Z
-    last_updated: 2026-02-08T00:00:00.000Z
+    registered: 2025-11-08 00:00:00.000000000 Z
+    last_updated: 2026-02-08 00:00:00.000000000 Z
 REQ-MODULE_VALIDATION:
   type: REQ
   name: Independent Module Validation Before Integration
@@ -24,8 +25,8 @@ REQ-MODULE_VALIDATION:
   source_index: requirements.yaml
   detail_file: requirements/REQ-MODULE_VALIDATION.yaml
   metadata:
-    registered: 2025-01-27T00:00:00.000Z
-    last_updated: 2026-02-08T00:00:00.000Z
+    registered: 2025-01-27 00:00:00.000000000 Z
+    last_updated: 2026-02-08 00:00:00.000000000 Z
 ARCH-TIED_STRUCTURE:
   type: ARCH
   name: TIED Project Structure
@@ -37,8 +38,8 @@ ARCH-TIED_STRUCTURE:
   source_index: architecture-decisions.yaml
   detail_file: architecture-decisions/ARCH-TIED_STRUCTURE.yaml
   metadata:
-    registered: 2025-12-18T00:00:00.000Z
-    last_updated: 2026-02-08T00:00:00.000Z
+    registered: 2025-12-18 00:00:00.000000000 Z
+    last_updated: 2026-02-08 00:00:00.000000000 Z
 ARCH-MODULE_VALIDATION:
   type: ARCH
   name: Module Validation Strategy
@@ -50,8 +51,8 @@ ARCH-MODULE_VALIDATION:
   source_index: architecture-decisions.yaml
   detail_file: architecture-decisions/ARCH-MODULE_VALIDATION.yaml
   metadata:
-    registered: 2025-12-18T00:00:00.000Z
-    last_updated: 2026-02-08T00:00:00.000Z
+    registered: 2025-12-18 00:00:00.000000000 Z
+    last_updated: 2026-02-08 00:00:00.000000000 Z
 IMPL-TIED_FILES:
   type: IMPL
   name: TIED File Creation
@@ -63,8 +64,8 @@ IMPL-TIED_FILES:
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TIED_FILES.yaml
   metadata:
-    registered: 2025-12-18T00:00:00.000Z
-    last_updated: 2026-02-08T00:00:00.000Z
+    registered: 2025-12-18 00:00:00.000000000 Z
+    last_updated: 2026-02-08 00:00:00.000000000 Z
 IMPL-MODULE_VALIDATION:
   type: IMPL
   name: Module Validation Implementation
@@ -76,8 +77,8 @@ IMPL-MODULE_VALIDATION:
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-MODULE_VALIDATION.yaml
   metadata:
-    registered: 2025-12-18T00:00:00.000Z
-    last_updated: 2026-02-08T00:00:00.000Z
+    registered: 2025-12-18 00:00:00.000000000 Z
+    last_updated: 2026-02-08 00:00:00.000000000 Z
 PROC-PROJECT_SURVEY_AND_SETUP:
   type: PROC
   name: Project Survey and Setup Process
@@ -87,10 +88,10 @@ PROC-PROJECT_SURVEY_AND_SETUP:
     - REQ-TIED_SETUP
     - ARCH-TIED_STRUCTURE
   source_index: processes.md
-  detail_file: null
+  detail_file:
   metadata:
-    registered: 2025-11-08T00:00:00.000Z
-    last_updated: 2026-02-08T00:00:00.000Z
+    registered: 2025-11-08 00:00:00.000000000 Z
+    last_updated: 2026-02-08 00:00:00.000000000 Z
 PROC-BUILD_PIPELINE_VALIDATION:
   type: PROC
   name: Build Pipeline Validation Process
@@ -99,10 +100,10 @@ PROC-BUILD_PIPELINE_VALIDATION:
   cross_references:
     - REQ-MODULE_VALIDATION
   source_index: processes.md
-  detail_file: null
+  detail_file:
   metadata:
-    registered: 2025-11-08T00:00:00.000Z
-    last_updated: 2026-02-08T00:00:00.000Z
+    registered: 2025-11-08 00:00:00.000000000 Z
+    last_updated: 2026-02-08 00:00:00.000000000 Z
 PROC-TOKEN_AUDIT:
   type: PROC
   name: Token Audit Process
@@ -110,10 +111,10 @@ PROC-TOKEN_AUDIT:
   description: Mandatory checklist ensuring every requirement → architecture → implementation → code/test path is annotated and documented
   cross_references: []
   source_index: processes.md
-  detail_file: null
+  detail_file:
   metadata:
-    registered: 2025-11-08T00:00:00.000Z
-    last_updated: 2026-02-08T00:00:00.000Z
+    registered: 2025-11-08 00:00:00.000000000 Z
+    last_updated: 2026-02-08 00:00:00.000000000 Z
 PROC-TOKEN_VALIDATION:
   type: PROC
   name: Token Validation Process
@@ -121,10 +122,10 @@ PROC-TOKEN_VALIDATION:
   description: Automated validation workflow that proves all referenced tokens exist in the registry
   cross_references: []
   source_index: processes.md
-  detail_file: null
+  detail_file:
   metadata:
-    registered: 2025-11-08T00:00:00.000Z
-    last_updated: 2026-02-08T00:00:00.000Z
+    registered: 2025-11-08 00:00:00.000000000 Z
+    last_updated: 2026-02-08 00:00:00.000000000 Z
 PROC-YAML_DB_OPERATIONS:
   type: PROC
   name: YAML Database Operations Process
@@ -134,10 +135,10 @@ PROC-YAML_DB_OPERATIONS:
     - REQ-TIED_SETUP
     - ARCH-TIED_STRUCTURE
   source_index: processes.md
-  detail_file: null
+  detail_file:
   metadata:
-    registered: 2025-11-08T00:00:00.000Z
-    last_updated: 2026-02-08T00:00:00.000Z
+    registered: 2025-11-08 00:00:00.000000000 Z
+    last_updated: 2026-02-08 00:00:00.000000000 Z
 PROC-TIED_METHODOLOGY_READONLY:
   type: PROC
   name: TIED-sourced YAML read-only in client
@@ -148,10 +149,10 @@ PROC-TIED_METHODOLOGY_READONLY:
     - ARCH-TIED_STRUCTURE
     - PROC-YAML_DB_OPERATIONS
   source_index: processes.md
-  detail_file: null
+  detail_file:
   metadata:
-    registered: 2026-03-16T00:00:00.000Z
-    last_updated: 2026-03-16T00:00:00.000Z
+    registered: 2026-03-16 00:00:00.000000000 Z
+    last_updated: 2026-03-16 00:00:00.000000000 Z
 PROC-TEST_STRATEGY:
   type: PROC
   name: Test Strategy and Coverage (minimize untested code)
@@ -161,10 +162,10 @@ PROC-TEST_STRATEGY:
     - REQ-MODULE_VALIDATION
     - IMPL-MODULE_VALIDATION
   source_index: processes.md
-  detail_file: null
+  detail_file:
   metadata:
-    registered: 2026-03-01T00:00:00.000Z
-    last_updated: 2026-03-01T00:00:00.000Z
+    registered: 2026-03-01 00:00:00.000000000 Z
+    last_updated: 2026-03-01 00:00:00.000000000 Z
 PROC-TIED_DEV_CYCLE:
   type: PROC
   name: TIED Development Cycle (session workflow)
@@ -178,10 +179,10 @@ PROC-TIED_DEV_CYCLE:
     - PROC-IMPL_PSEUDOCODE_TOKENS
     - PROC-COMMIT_MESSAGES
   source_index: processes.md
-  detail_file: null
+  detail_file:
   metadata:
-    registered: 2026-03-01T00:00:00.000Z
-    last_updated: 2026-03-05T00:00:00.000Z
+    registered: 2026-03-01 00:00:00.000000000 Z
+    last_updated: 2026-03-05 00:00:00.000000000 Z
 PROC-COMMIT_MESSAGES:
   type: PROC
   name: Commit message format and guidelines
@@ -190,10 +191,10 @@ PROC-COMMIT_MESSAGES:
   cross_references:
     - PROC-TIED_DEV_CYCLE
   source_index: processes.md
-  detail_file: null
+  detail_file:
   metadata:
-    registered: 2026-03-03T00:00:00.000Z
-    last_updated: 2026-03-03T00:00:00.000Z
+    registered: 2026-03-03 00:00:00.000000000 Z
+    last_updated: 2026-03-03 00:00:00.000000000 Z
 PROC-IMPL_PSEUDOCODE_TOKENS:
   type: PROC
   name: IMPL pseudo-code semantic token comments (most critical)
@@ -202,10 +203,10 @@ PROC-IMPL_PSEUDOCODE_TOKENS:
   cross_references:
     - PROC-TIED_DEV_CYCLE
   source_index: processes.md
-  detail_file: null
+  detail_file:
   metadata:
-    registered: 2026-03-05T00:00:00.000Z
-    last_updated: 2026-03-05T00:00:00.000Z
+    registered: 2026-03-05 00:00:00.000000000 Z
+    last_updated: 2026-03-05 00:00:00.000000000 Z
 PROC-RELEASE:
   type: PROC
   name: Release and version numbering
@@ -214,10 +215,10 @@ PROC-RELEASE:
   cross_references:
     - PROC-COMMIT_MESSAGES
   source_index: processes.md
-  detail_file: null
+  detail_file:
   metadata:
-    registered: 2026-03-03T00:00:00.000Z
-    last_updated: 2026-03-03T00:00:00.000Z
+    registered: 2026-03-03 00:00:00.000000000 Z
+    last_updated: 2026-03-03 00:00:00.000000000 Z
 REQ-FEEDBACK_TO_TIED:
   type: REQ
   name: Feedback to TIED (Feature Requests, Bug Reports, Methodology)
@@ -230,8 +231,8 @@ REQ-FEEDBACK_TO_TIED:
   source_index: requirements.yaml
   detail_file: requirements/REQ-FEEDBACK_TO_TIED.yaml
   metadata:
-    registered: 2026-03-03T00:00:00.000Z
-    last_updated: 2026-03-03T00:00:00.000Z
+    registered: 2026-03-03 00:00:00.000000000 Z
+    last_updated: 2026-03-03 00:00:00.000000000 Z
 ARCH-FEEDBACK_STORAGE:
   type: ARCH
   name: Feedback Storage for TIED Reporting
@@ -243,8 +244,8 @@ ARCH-FEEDBACK_STORAGE:
   source_index: architecture-decisions.yaml
   detail_file: architecture-decisions/ARCH-FEEDBACK_STORAGE.yaml
   metadata:
-    registered: 2026-03-03T00:00:00.000Z
-    last_updated: 2026-03-03T00:00:00.000Z
+    registered: 2026-03-03 00:00:00.000000000 Z
+    last_updated: 2026-03-03 00:00:00.000000000 Z
 IMPL-MCP_FEEDBACK_TOOLS:
   type: IMPL
   name: MCP Feedback Tools
@@ -256,8 +257,8 @@ IMPL-MCP_FEEDBACK_TOOLS:
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-MCP_FEEDBACK_TOOLS.yaml
   metadata:
-    registered: 2026-03-03T00:00:00.000Z
-    last_updated: 2026-03-03T00:00:00.000Z
+    registered: 2026-03-03 00:00:00.000000000 Z
+    last_updated: 2026-03-03 00:00:00.000000000 Z
 REQ-TREEGREP_DEFAULT_SEARCH_ROOT:
   type: REQ
   name: Default search root
@@ -1092,7 +1093,7 @@ PROC-AGENT_REQ_CHECKLIST:
     - PROC-TOKEN_AUDIT
     - REQ-MODULE_VALIDATION
   source_index: tied/docs/agent-req-implementation-checklist.md
-  detail_file: null
+  detail_file:
   metadata:
     registered: "2026-03-24T00:00:00.000Z"
     last_updated: "2026-03-24T00:00:00.000Z"
@@ -1107,7 +1108,7 @@ PROC-IMPL_CODE_TEST_SYNC:
     - PROC-TEST_STRATEGY
     - PROC-AGENT_REQ_CHECKLIST
   source_index: tied/processes.md
-  detail_file: null
+  detail_file:
   metadata:
     registered: "2026-03-24T00:00:00.000Z"
     last_updated: "2026-03-24T00:00:00.000Z"

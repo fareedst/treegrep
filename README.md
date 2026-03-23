@@ -58,6 +58,12 @@ When the normalized Git scope is **`:specific_commit`** or **`:commit_range`**, 
 
 **`Treegrep::SearchRoot.each_matching_path_after_validating_queries`** and **`count_matching_paths_after_validating_queries`** accept **`history_content_source:`**; internally they call **`SearchRun.match_transport_for_each_matching_path`**, then pass the resolved mode and **`commit_snapshot_ref`** into **`SearchMatch.path_matches_search_run?`** for each candidate path. See TIED **`REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH`**, **`REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH`**, **`REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH`**, and related **`ARCH-*` / `IMPL-*`** under **`tied/`**.
 
+### Git subprocesses during path-scoped search
+
+When **`git_scope`** (and optional **`commit_ref`** / **`commit_range`**) narrow eligibility, **`Treegrep::SearchRoot.traverse_for_search`** validates those kwargs through **`Treegrep::SearchRun.validate_git_scope!`** **before** any directory walk (the same ordering applies on **`traverse_for_search_after_validating_queries`** after run-level query validation). Composition tests assert that delegation and that validated traverse forwards the Git kwargs unchanged.
+
+All Git subprocess calls from **`SearchRoot`** use **`Open3.capture3`** with an environment that sets **`GIT_TERMINAL_PROMPT`** to **`"0"`**, so **`git`** does not block on interactive credential prompts during library-driven searches (for example **`rev-parse`**, **`ls-files`**, **`diff`**, **`diff-tree`**, **`cat-file`**). See TIED **`REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH`**, **`REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH`**, and related **`ARCH-*` / `IMPL-*`** under **`tied/`**.
+
 ### Time bounds and permission behavior during traversal
 
 `traverse_for_search` begins by normalizing options through `Treegrep::SearchRun` (for example `validate_permission_behavior!`, Git scope validators when applicable) before any directory walk.
@@ -286,6 +292,8 @@ ruby -Ilib:test test/treegrep/content_text_match_case_insensitive_test.rb
 ruby -Ilib:test test/treegrep/content_text_match_smart_case_test.rb
 ruby -Ilib:test test/treegrep/content_text_match_composition_test.rb
 ruby -Ilib:test test/treegrep/search_run_test.rb
+ruby -Ilib:test test/treegrep/git_tracked_scope_test.rb
+ruby -Ilib:test test/treegrep/git_untracked_scope_test.rb
 ruby -Ilib:test test/treegrep/count_only_search_test.rb
 ruby -Ilib:test test/treegrep/max_results_search_test.rb
 ruby -Ilib:test test/treegrep/permission_warn_continue_test.rb

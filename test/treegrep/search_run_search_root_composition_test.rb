@@ -13,6 +13,7 @@ require_relative "../../lib/treegrep/search_match"
 # - VALIDATED_TRAVERSE_THIN_WRAPPER forwards include_hidden unchanged ([IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH])
 # - EACH_MATCHING_PATH_WITH_PERMISSION forwards include_extensions / exclude_extensions into traverse_for_search (same IMPL trio)
 # - traverse_for_search → SearchRun.validate_permission_behavior! at entry (TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE)
+# - traverse_for_search → SearchRun.validate_git_scope! at entry (TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE; [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH])
 # - traverse_for_search → search_find_each → directory_child_names_or_nil (LIST_DIRECTORY_ERRORS / DIRECTORY_CHILD_NAMES_OR_NIL; [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT])
 # - traverse_for_search → ensure_created_time_supported_if_needed! before closed-range validate and Find (TRAVERSE_FOR_SEARCH_ENSURE_CREATED)
 # - each_matching_path_after_validating_queries → SearchRun.match_transport_for_each_matching_path → traverse_for_search(permission_behavior: perm, unreadable_skipped: skipped) (EACH_MATCHING_PATH_WITH_PERMISSION)
@@ -314,6 +315,59 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
         Treegrep::SearchRun.define_singleton_method(:validate_permission_behavior!, orig)
       end
       assert_equal [:silent_skip], seen
+    end
+  end
+
+  # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]
+  # How: TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE — traverse_for_search forwards git_scope, commit_ref, commit_range
+  #      to SearchRun.validate_git_scope!; assert trigger → unit called → arguments (Phase G; :untracked path [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]; no UI).
+  def test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      effective = File.realpath(tmpdir)
+      seen = []
+      orig = Treegrep::SearchRun.method(:validate_git_scope!)
+      Treegrep::SearchRun.define_singleton_method(:validate_git_scope!) do |gs, commit_ref: nil, commit_range: nil|
+        seen << [gs, commit_ref, commit_range]
+        orig.call(gs, commit_ref: commit_ref, commit_range: commit_range)
+      end
+      begin
+        assert_raises(Treegrep::SearchRoot::NotAGitRepositoryError) do
+          Treegrep::SearchRoot.traverse_for_search(effective, git_scope: :untracked) { |_| }
+        end
+      ensure
+        Treegrep::SearchRun.define_singleton_method(:validate_git_scope!, orig)
+      end
+      assert_equal [[:untracked, nil, nil]], seen
+    end
+  end
+
+  # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]
+  # How: VALIDATED_TRAVERSE_THIN_WRAPPER — after validate_search_run_queries!, inner traverse_for_search receives the same
+  #      git_scope, commit_ref, commit_range as the entrypoint (Phase G trigger → kwargs → traverse; no UI).
+  #      Stub does not call real traverse (avoids git repo setup; binding test only).
+  def test_validated_traverse_forwards_git_scope_and_commit_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "needle.txt"), "x")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      captured = nil
+      orig = Treegrep::SearchRoot.method(:traverse_for_search)
+      Treegrep::SearchRoot.define_singleton_method(:traverse_for_search) do |_effective_root, **kwargs, &_block|
+        captured = kwargs.slice(:git_scope, :commit_ref, :commit_range)
+        nil
+      end
+      begin
+        Treegrep::SearchRoot.traverse_for_search_after_validating_queries(
+          effective, "needle", "",
+          git_scope: :untracked,
+          commit_ref: "abc",
+          commit_range: "main..topic"
+        ) { |_| }
+      ensure
+        Treegrep::SearchRoot.define_singleton_method(:traverse_for_search, orig)
+      end
+      assert_equal({ git_scope: :untracked, commit_ref: "abc", commit_range: "main..topic" }, captured)
     end
   end
 

@@ -1,3 +1,4 @@
+---
 IMPL-TIED_FILES:
   name: TIED File Creation
   status: Active
@@ -53,14 +54,14 @@ IMPL-TIED_FILES:
   detail_file: implementation-decisions/IMPL-TIED_FILES.yaml
   metadata:
     created:
-      date: 2025-12-18T00:00:00.000Z
+      date: 2025-12-18 00:00:00.000000000 Z
       author: AI Agent
     last_updated:
-      date: 2026-02-06T00:00:00.000Z
+      date: 2026-02-06 00:00:00.000000000 Z
       author: AI Agent
       reason: Restructured to v1.5.0 schema with machine-parseable fields
     last_validated:
-      date: 2026-02-06T00:00:00.000Z
+      date: 2026-02-06 00:00:00.000000000 Z
       validator: AI Agent
       result: pass
 IMPL-MODULE_VALIDATION:
@@ -119,14 +120,14 @@ IMPL-MODULE_VALIDATION:
   detail_file: implementation-decisions/IMPL-MODULE_VALIDATION.yaml
   metadata:
     created:
-      date: 2025-12-18T00:00:00.000Z
+      date: 2025-12-18 00:00:00.000000000 Z
       author: AI Agent
     last_updated:
-      date: 2026-02-06T00:00:00.000Z
+      date: 2026-02-06 00:00:00.000000000 Z
       author: AI Agent
       reason: Restructured to v1.5.0 schema with machine-parseable fields
     last_validated:
-      date: 2026-02-06T00:00:00.000Z
+      date: 2026-02-06 00:00:00.000000000 Z
       validator: AI Agent
       result: pass
 IMPL-MCP_FEEDBACK_TOOLS:
@@ -192,14 +193,14 @@ IMPL-MCP_FEEDBACK_TOOLS:
   detail_file: implementation-decisions/IMPL-MCP_FEEDBACK_TOOLS.yaml
   metadata:
     created:
-      date: 2026-03-03T00:00:00.000Z
+      date: 2026-03-03 00:00:00.000000000 Z
       author: AI Agent
     last_updated:
-      date: 2026-03-03T00:00:00.000Z
+      date: 2026-03-03 00:00:00.000000000 Z
       author: AI Agent
       reason: Initial creation
     last_validated:
-      date: 2026-03-03T00:00:00.000Z
+      date: 2026-03-03 00:00:00.000000000 Z
       validator: AI Agent
       result: pass
 IMPL-TREEGREP_DEFAULT_SEARCH_ROOT:
@@ -1444,7 +1445,7 @@ IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
 IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
   name: Git tracked scope (implementation)
   status: Active
-  testability: unit
+  testability: integration
   cross_references:
     - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
     - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
@@ -1478,7 +1479,7 @@ IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH:
 IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH:
   name: Git untracked scope (implementation)
   status: Active
-  testability: unit
+  testability: integration
   cross_references:
     - ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
     - REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH

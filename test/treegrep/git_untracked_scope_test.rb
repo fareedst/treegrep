@@ -50,6 +50,44 @@ class GitUntrackedScopeTest < Minitest::Test
     end
   end
 
+  # [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]
+  # How: GIT_UNTRACKED_RELATIVE_PATHS_SET / GIT_REPOSITORY_TOPLEVEL — every `git` Open3.capture3 during :untracked
+  #      traversal uses SearchRoot GIT_OPEN3_ENV (CONTROL: non-interactive subprocess; hub + fragment [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]).
+  def test_GIT_UNTRACKED_RELATIVE_PATHS_SET_git_uses_noninteractive_env_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      init_repo!(tmpdir)
+      File.write(File.join(tmpdir, "tracked.rb"), "x")
+      assert system("git", "-C", tmpdir, "add", "tracked.rb"), "git add tracked.rb"
+      assert system("git", "-C", tmpdir, "commit", "-m", "init", "--no-verify", "-q"), "git commit"
+      File.write(File.join(tmpdir, "scratch.txt"), "y")
+
+      effective = File.realpath(tmpdir)
+      git_calls = []
+      orig = Open3.method(:capture3)
+      Open3.singleton_class.send(:define_method, :capture3) do |*args|
+        env, cmd = args.first.is_a?(Hash) ? [args.first, args.drop(1)] : [{}, args]
+        git_calls << [env, cmd] if cmd[0] == "git"
+        orig.call(*args)
+      end
+      begin
+        paths = []
+        Treegrep::SearchRoot.traverse_for_search(effective, git_scope: :untracked) do |p|
+          paths << File.basename(p)
+        end
+        assert_equal ["scratch.txt"], paths.sort
+      ensure
+        Open3.singleton_class.send(:define_method, :capture3, orig)
+      end
+
+      bad = git_calls.reject do |env, _cmd|
+        env.key?("GIT_TERMINAL_PROMPT") && env["GIT_TERMINAL_PROMPT"] == "0"
+      end
+      assert_empty bad,
+                   "expected GIT_TERMINAL_PROMPT=>0 on all git Open3.capture3 calls during :untracked traverse; " \
+                   "missing on: #{bad.map { |e, c| [e, c[0..6]] }.inspect}"
+    end
+  end
+
   # [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]
   # How: --exclude-standard omits paths ignored by .gitignore (boundary: ignored not eligible).
   def test_untracked_scope_excludes_gitignored_files_REQ_TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH

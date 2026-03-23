@@ -12,6 +12,11 @@ module Treegrep
   module SearchRoot
     TIME_BOUND_PARSE_ERRORS = [ArgumentError].tap { |a| a << Date::Error if defined?(Date::Error) }.freeze
 
+    # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]
+    # [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]
+    # How: Single Open3 env for every git child process in this module so Git never blocks on a credential TTY ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] and sibling git_scope REQs).
+    GIT_OPEN3_ENV = { "GIT_TERMINAL_PROMPT" => "0" }.freeze
+
     class InvalidSearchRootError < StandardError; end
 
     # [IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX] [REQ-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX]
@@ -164,7 +169,9 @@ module Treegrep
                             include_deleted: nil, include_renamed: nil,
                             &match_callback)
       # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
-      # How: Phase G composition — TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE: delegate permission_behavior and git-scope kwargs to SearchRun before Find-backed walk ([PROC-IMPL_CODE_TEST_SYNC]).
+      # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]
+      # How: Phase G composition — TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE: validate_permission_behavior! then
+      #      TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE (SearchRun.validate_git_scope! with git_scope, commit_ref, commit_range) before Find-backed walk ([PROC-IMPL_CODE_TEST_SYNC] Phase G).
       perm = Treegrep::SearchRun.validate_permission_behavior!(permission_behavior)
       git_scope_n = Treegrep::SearchRun.validate_git_scope!(git_scope, commit_ref: commit_ref,
                                                                            commit_range: commit_range)
@@ -826,10 +833,10 @@ module Treegrep
     # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]
     # [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]
     # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
-    # How: git -C search_root rev-parse --show-toplevel; expand path; NotAGitRepositoryError on failure ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
+    # How: git -C search_root rev-parse --show-toplevel via GIT_OPEN3_ENV; expand path; NotAGitRepositoryError on failure ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
     def git_repository_toplevel!(search_root_expanded)
       root = search_root_expanded.to_s
-      top_out, top_err, top_st = Open3.capture3("git", "-C", root, "rev-parse", "--show-toplevel")
+      top_out, top_err, top_st = Open3.capture3(GIT_OPEN3_ENV, "git", "-C", root, "rev-parse", "--show-toplevel")
       unless top_st.success? && !top_out.strip.empty?
         msg = top_err.to_s.strip
         msg = "not a git repository" if msg.empty?
@@ -843,7 +850,7 @@ module Treegrep
     # How: ls-files -z at toplevel → Set of tracked repo-relative paths ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]).
     def git_tracked_relative_paths_set!(search_root_expanded)
       top = git_repository_toplevel!(search_root_expanded)
-      ls_out, ls_err, ls_st = Open3.capture3("git", "-C", top, "ls-files", "-z")
+      ls_out, ls_err, ls_st = Open3.capture3(GIT_OPEN3_ENV, "git", "-C", top, "ls-files", "-z")
       unless ls_st.success?
         msg = ls_err.to_s.strip
         msg = "git ls-files failed" if msg.empty?
@@ -855,10 +862,10 @@ module Treegrep
     end
 
     # [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]
-    # How: ls-files --others --exclude-standard -z at toplevel → Set of untracked non-ignored paths ([REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]).
+    # How: ls-files --others --exclude-standard -z at toplevel via GIT_OPEN3_ENV → Set of untracked non-ignored paths ([REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH]).
     def git_untracked_relative_paths_set!(search_root_expanded)
       top = git_repository_toplevel!(search_root_expanded)
-      ls_out, ls_err, ls_st = Open3.capture3("git", "-C", top, "ls-files", "--others", "--exclude-standard", "-z")
+      ls_out, ls_err, ls_st = Open3.capture3(GIT_OPEN3_ENV, "git", "-C", top, "ls-files", "--others", "--exclude-standard", "-z")
       unless ls_st.success?
         msg = ls_err.to_s.strip
         msg = "git ls-files --others failed" if msg.empty?
@@ -874,7 +881,7 @@ module Treegrep
     # How: git diff --cached --name-only -z at toplevel → Set of repo-relative paths with staged changes (index vs HEAD) ([REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]).
     def git_staged_relative_paths_set!(search_root_expanded)
       top = git_repository_toplevel!(search_root_expanded)
-      out, err, st = Open3.capture3("git", "-C", top, "diff", "--cached", "--name-only", "-z")
+      out, err, st = Open3.capture3(GIT_OPEN3_ENV, "git", "-C", top, "diff", "--cached", "--name-only", "-z")
       unless st.success?
         msg = err.to_s.strip
         msg = "git diff --cached failed" if msg.empty?
@@ -889,7 +896,7 @@ module Treegrep
     # How: git diff --name-only -z at toplevel → Set of tracked repo-relative paths whose working tree differs from index ([REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]); untracked paths are not listed by this diff.
     def git_modified_unstaged_relative_paths_set!(search_root_expanded)
       top = git_repository_toplevel!(search_root_expanded)
-      out, err, st = Open3.capture3("git", "-C", top, "diff", "--name-only", "-z")
+      out, err, st = Open3.capture3(GIT_OPEN3_ENV, "git", "-C", top, "diff", "--name-only", "-z")
       unless st.success?
         msg = err.to_s.strip
         msg = "git diff --name-only failed" if msg.empty?
@@ -966,7 +973,7 @@ module Treegrep
       cmd = ["git", "-C", top, "log", "--pretty=format:", "--name-status"]
       cmd << "--" if cr.start_with?("-")
       cmd << cr
-      out, err, st = Open3.capture3({ "GIT_TERMINAL_PROMPT" => "0" }, *cmd)
+      out, err, st = Open3.capture3(GIT_OPEN3_ENV, *cmd)
       unless st.success?
         msg = err.to_s.strip
         msg = "invalid git commit range: #{cr.inspect}" if msg.empty?
@@ -986,7 +993,7 @@ module Treegrep
       top = git_repository_toplevel!(search_root_expanded)
       ref = commit_ref.to_s
       verify_arg = "#{ref}^{commit}"
-      oid_out, err_rev, st_rev = Open3.capture3("git", "-C", top, "rev-parse", "--verify", verify_arg)
+      oid_out, err_rev, st_rev = Open3.capture3(GIT_OPEN3_ENV, "git", "-C", top, "rev-parse", "--verify", verify_arg)
       unless st_rev.success?
         msg = err_rev.to_s.strip
         msg = "invalid git commit: #{ref.inspect}" if msg.empty?
@@ -994,7 +1001,7 @@ module Treegrep
       end
 
       oid = oid_out.strip
-      out, err_dt, st_dt = Open3.capture3("git", "-C", top, "diff-tree", "--root", "-M", "--no-commit-id",
+      out, err_dt, st_dt = Open3.capture3(GIT_OPEN3_ENV, "git", "-C", top, "diff-tree", "--root", "-M", "--no-commit-id",
                                           "--name-status", "-r", oid)
       unless st_dt.success?
         msg = err_dt.to_s.strip
@@ -1089,13 +1096,13 @@ module Treegrep
 
       rel_fs = rel.tr("\\", "/")
       verify_arg = "#{ref}^{commit}"
-      oid_out, _err_rev, st_rev = Open3.capture3({ "GIT_TERMINAL_PROMPT" => "0" }, "git", "-C", top, "rev-parse", "--verify",
+      oid_out, _err_rev, st_rev = Open3.capture3(GIT_OPEN3_ENV, "git", "-C", top, "rev-parse", "--verify",
                                                  verify_arg)
       return nil unless st_rev.success?
 
       oid = oid_out.strip
       spec = "#{oid}:#{rel_fs}"
-      out, _err, st = Open3.capture3({ "GIT_TERMINAL_PROMPT" => "0" }, "git", "-C", top, "cat-file", "-p", spec)
+      out, _err, st = Open3.capture3(GIT_OPEN3_ENV, "git", "-C", top, "cat-file", "-p", spec)
       return nil unless st.success?
 
       out
