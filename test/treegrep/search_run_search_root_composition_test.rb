@@ -13,6 +13,7 @@ require_relative "../../lib/treegrep/search_root"
 # - traverse_for_search → SearchRun.validate_permission_behavior! at entry (TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE)
 # - traverse_for_search → ensure_created_time_supported_if_needed! before closed-range validate and Find (TRAVERSE_FOR_SEARCH_ENSURE_CREATED)
 # - each_matching_path_after_validating_queries → SearchRun.match_transport_for_each_matching_path → traverse_for_search(permission_behavior: perm, unreadable_skipped: skipped) (EACH_MATCHING_PATH_WITH_PERMISSION)
+# - after EACH_MATCHING_PATH_WITH_PERMISSION, same unreadable_skipped Array may be passed to SearchRun.format_text_search_output(unreadable_skipped:) with listing_lines from yields (plain-text pipeline binding FORMAT_TEXT_SEARCH_OUTPUT → FORMAT_UNREADABLE_FILE_WARNINGS)
 # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
 # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
 # [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
@@ -378,6 +379,54 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
       assert_equal :warn_and_continue, tr_kw.first[:permission_behavior]
       assert tr_kw.first[:unreadable_skipped].is_a?(Array)
       assert_empty tr_kw.first[:unreadable_skipped]
+    end
+  end
+
+  # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # How: Phase G — traverse fills unreadable_skipped; caller passes the same Array into FORMAT_TEXT_SEARCH_OUTPUT with listing_lines from yields; verifies skip list reaches format_unreadable_file_warnings path (no UI).
+  def test_traverse_skipped_array_feeds_format_text_search_output_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    skip "chmod-based unreadable file test requires Unix-like permissions" if Gem.win_platform?
+
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      good = File.join(tmpdir, "good.txt")
+      secret = File.join(tmpdir, "secret.txt")
+      File.write(good, "hello world\n")
+      File.write(secret, "secret body\n")
+      File.chmod(0o000, secret)
+      begin
+        File.read(secret)
+      rescue Errno::EACCES, Errno::EPERM
+        # secret stays unreadable for traversal
+      else
+        File.chmod(0o644, secret) if File.exist?(secret)
+        skip "chmod 0 did not make file unreadable (e.g. root)"
+      end
+
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      skipped = []
+      listing = []
+      Treegrep::SearchRoot.each_matching_path_after_validating_queries(
+        effective, "", "hello",
+        permission_behavior: :warn_and_continue,
+        unreadable_skipped: skipped
+      ) { |p| listing << p }
+
+      assert_equal 1, listing.size
+      assert_operator listing.first, :end_with?, "good.txt"
+      assert_equal 1, skipped.size
+      assert_operator skipped.first, :end_with?, "secret.txt"
+
+      out = Treegrep::SearchRun.format_text_search_output(
+        count_only: false,
+        match_count: listing.size,
+        listing_lines: listing,
+        unreadable_skipped: skipped
+      )
+      assert_match(/good\.txt/, out)
+      assert_match(/Warning:.*secret/i, out)
+    ensure
+      File.chmod(0o644, secret) if File.exist?(secret)
     end
   end
 

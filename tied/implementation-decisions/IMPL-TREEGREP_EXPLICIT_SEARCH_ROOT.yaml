@@ -123,6 +123,106 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
         # How: Dispatch each enumerated file path to the matcher.
         INVOKE match_callback(file_path)
       END FOR
+  test_planning_s08:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    checklist_step: S08
+    refreshed_at: "2026-03-24"
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+    e2e_only:
+      applies: false
+      note: Symlink follow and default no-follow are library traversal — Minitest + real symlinks; no e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    impl_block_classification:
+      - block_ref: RESOLVE_EXPLICIT_SEARCH_ROOT
+        essence_construct: FUNCTION RESOLVE_EXPLICIT_SEARCH_ROOT
+        maps_to_code: Treegrep::SearchRoot.resolve_explicit_search_root
+        testability: integration
+        e2e_only: false
+      - block_ref: TRAVERSE_FOR_SEARCH
+        essence_construct: PROCEDURE TRAVERSE_FOR_SEARCH / DEPTH_FIRST_UNDER with follow_symlinks policy
+        maps_to_code: Treegrep::SearchRoot.traverse_for_search — SearchRoot.search_find_each inode stack when follow_symlinks true
+        testability: integration
+        e2e_only: false
+      - block_ref: SYMLINK_INODE_CYCLE_GUARD
+        essence_construct: (device, inode) ancestry stack during symlink directory descent
+        maps_to_code: Treegrep::SearchRoot.search_find_each — cycle termination without runaway yields
+        testability: integration
+        e2e_only: false
+    test_matrix:
+      - planned_test_name: test_default_does_not_search_through_symlink_dir_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        impl_block_ref: TRAVERSE_FOR_SEARCH
+        req_tokens:
+          - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT] [REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]'
+        testability: integration
+      - planned_test_name: test_default_linked_src_relative_to_peer_src_not_searched_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        impl_block_ref: TRAVERSE_FOR_SEARCH
+        req_tokens:
+          - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT] [REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]'
+        testability: integration
+      - planned_test_name: test_symlink_file_not_eligible_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        impl_block_ref: TRAVERSE_FOR_SEARCH
+        req_tokens:
+          - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT] [REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]'
+        testability: integration
+      - planned_test_name: test_follow_symlinks_true_searches_through_link_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        impl_block_ref: TRAVERSE_FOR_SEARCH
+        req_tokens:
+          - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+          - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH] [REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]'
+        testability: integration
+      - planned_test_name: test_follow_symlinks_linked_src_to_src_app_eligible_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        impl_block_ref: TRAVERSE_FOR_SEARCH
+        req_tokens:
+          - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH] [REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH]'
+        testability: integration
+      - planned_test_name: test_follow_symlinks_cycle_terminates_no_runaway_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        impl_block_ref: SYMLINK_INODE_CYCLE_GUARD
+        req_tokens:
+          - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH] [REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH]'
+        testability: integration
+      - planned_test_name: test_follow_symlinks_same_inode_two_distinct_path_strings_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        impl_block_ref: TRAVERSE_FOR_SEARCH
+        req_tokens:
+          - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH] [REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH]'
+        testability: integration
+    tdd_sequence:
+      - order: 1
+        title: Unit tests first
+        detail: Resolver/traverse helpers that do not need symlinks stay in search_root_test.rb; symlink-specific RED in search_root_symlink_traversal_test.rb with skip if platform cannot create links.
+      - order: 2
+        title: Unit code via TDD
+        detail: Implement search_find_each follow_symlinks and inode stack per essence; keep default no-follow path unchanged.
+      - order: 3
+        title: Composition tests first
+        detail: Pipeline tests with tmpdir symlinks — default vs follow_symlinks true; cycle and duplicate-path-string cases.
+      - order: 4
+        title: Composition code via TDD
+        detail: Wire traverse_for_search kwargs through each_matching_path_after_validating_queries; document REQ cross-refs for default vs opt-in.
+      - order: 5
+        title: E2E
+        detail: N/A ([PROC-TEST_STRATEGY]).
+      - order: 6
+        title: Validate and sync
+        detail: Full suite; tied_validate_consistency; REQ traceability.tests for symlink REQs; LEAP if walker diverges from IMPL.
+    module_boundaries:
+      reference: REQ-MODULE_VALIDATION
+      modules:
+        - name: Treegrep::SearchRoot
+          responsibility: Canonical explicit root; depth-first walk with optional symlink descent and cycle guard.
+          boundary_with: SearchRun orchestration; REQ-TREEGREP_EXPLICIT_SEARCH_ROOT + symlink REQs
+          validation_criteria:
+            - search_root_symlink_traversal_test.rb covers default, follow, cycle, and multi-path inode cases.
+            - Existing resolver/directory tests remain green (no regression on RESOLVE_EXPLICIT_SEARCH_ROOT).
   code_locations:
     files:
       - path: lib/treegrep/search_root.rb

@@ -841,9 +841,10 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
     - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
     - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
     - IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
   detail_file: implementation-decisions/IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
   testability: integration
-  test_coverage_note: Unit search_run_test.rb, count_only_search_test.rb (COUNT_MATCHING + FORMAT_TEXT_SEARCH_OUTPUT); composition search_run_search_root_composition_test.rb (validate + COUNT_MATCHING_TO_EACH_MATCHING_KWARGS_FORWARD + depth/extensions/permission/time) + search_run_validate_pipeline_contract_test.rb + name_or_content_query_pipeline_composition_test.rb; partner IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH for max_results cap; S11 Phase H; no E2E-only.
+  test_coverage_note: 'S13/S08: REQ/ARCH/IMPL traceability.tests list matches Minitest method names. Unit — search_run_test.rb, search_match_test.rb, count_only_search_test.rb (COUNT_MATCHING + FORMAT_TEXT_SEARCH_OUTPUT); composition — search_run_search_root_composition_test.rb (validate delegation + kwarg forward + COUNT_MATCHING_TO_EACH_MATCHING_KWARGS_FORWARD + traverse_skipped → format_text_search_output), search_run_validate_pipeline_contract_test.rb, name_or_content_query_pipeline_composition_test.rb; permission_warn_continue_test.rb (FORMAT_TEXT_SEARCH_OUTPUT unreadable append); Phase H — s11_phase_h_test.rb; no E2E-only harness ([PROC-TEST_STRATEGY]).'
   rationale:
     why: Implements ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH and REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH by centralizing run-level query validation without changing filename or content module empty-query semantics.
     problems_solved:
@@ -900,7 +901,6 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
     tests:
-      - test_supported_match_logics_returns_and_or_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
       - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
       - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
       - test_validate_search_run_queries_wired_into_search_root_before_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
@@ -914,6 +914,8 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - test_validated_traverse_name_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - test_validated_traverse_content_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - test_validated_traverse_forwards_time_and_permission_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_traverse_skipped_array_feeds_format_text_search_output_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_supported_match_logics_returns_and_or_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
       - test_pipeline_each_supported_match_logic_dual_query_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - test_count_only_output_three_no_paths_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
       - test_count_only_zero_matches_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
@@ -921,6 +923,9 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - test_count_matching_paths_forwards_max_results_to_each_matching_after_validating_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
       - test_format_count_only_one_match_grammar_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
       - test_format_count_only_three_matches_plural_word_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - test_format_text_search_output_appends_unreadable_warning_after_listing_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_format_text_search_output_count_only_appends_unreadable_warning_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_format_text_search_output_ignores_empty_unreadable_skipped_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
     code_annotations:
       - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
@@ -946,9 +951,9 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-24T12:00:00.000Z"
+      date: "2026-03-24"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] sync index to final code/tests ([PROC-TIED_DEV_CYCLE] steps 8-9)
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index synced to IMPL detail traceability.tests + cross_references ([PROC-TIED_DEV_CYCLE] steps 8-9)
 IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH:
   name: SearchMatch AND dual-query path evaluation
   status: Active
@@ -1697,9 +1702,9 @@ IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
   detail_file: implementation-decisions/IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22"
+      date: "2026-03-24"
       author: AI Agent
-      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] IMPL index persisted; detail authoritative post S06.5a
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED index sync to final detail/tests ([PROC-TIED_DEV_CYCLE] steps 8-9)
 IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
   name: Creation-time sort for search results (implementation)
   status: Active

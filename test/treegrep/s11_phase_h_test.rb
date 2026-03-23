@@ -8,7 +8,12 @@ require "minitest/autorun"
 # when behavior requires UI-only invocation (native OS menus, visual rendering, platform surfaces that cannot
 # be simulated below E2E). This repository ships bin/treegrep for --help/-h only (plain Ruby); that path is
 # covered by subprocess tests in concise_usage_help_test.rb — still not e2e_only because no GUI/native dialog
-# constraint applies. Count-only search output ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] /
+# constraint applies. Permission warn-and-continue + plain-text FORMAT_TEXT_SEARCH_OUTPUT
+# ([REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] /
+# [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]) — unit/integration in permission_warn_continue_test.rb plus S10
+# test_traverse_skipped_array_feeds_format_text_search_output_* in search_run_search_root_composition_test.rb
+# (same unreadable_skipped Array from traverse into format_text_search_output); chmod/FS is simulable in Minitest,
+# not a native OS menu or renderer — not e2e_only. Count-only search output ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] /
 # IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH COUNT_MATCHING + FORMAT_TEXT_SEARCH_OUTPUT) — count_only_search_test.rb
 # (unit/integration) plus search_run_search_root_composition_test.rb (S10 kwargs forward to each_matching_path_after_validating_queries);
 # no OS dialog or renderer — not e2e_only. Session summary + search pipeline bindings are covered by session_summary_pipeline_composition_test.rb (S10).
@@ -46,6 +51,7 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
   # created-time bounds ([REQ-TREEGREP_CREATED_TIME_BOUNDS] / IMPL-TREEGREP_CREATED_TIME_BOUNDS) in search_root_created_time_bounds_test.rb plus TRAVERSE_FOR_SEARCH_ENSURE_CREATED in the same composition file;
   # min/max search depth ([REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH] / IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH) in search_root_max_depth_test.rb plus validated min_depth/max_depth forward in search_run_search_root_composition_test.rb;
   # modified-time lower + upper + closed range + permission traverse slices ([REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_RANGE] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]) in search_root_modified_time_lower_bound_test.rb, search_root_modified_time_upper_bound_test.rb, search_root_modified_time_range_test.rb, and the same composition file;
+  # permission skipped-path → plain-text output ([REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] / IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH + FORMAT_TEXT_SEARCH_OUTPUT in IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH) — test_traverse_skipped_array_feeds_format_text_search_output_* in search_run_search_root_composition_test.rb (S10); composition suffices — no window server or GUI to drive;
   # session summary pipeline in session_summary_pipeline_composition_test.rb; bin/treegrep help via subprocess in concise_usage_help_test.rb.
   # Include/exclude extension IMPLs ([REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]) —
   # search_root_include_extensions_test.rb, search_root_exclude_extensions_test.rb, S10 extension forwarding + pipeline path_filters.

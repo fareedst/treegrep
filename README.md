@@ -87,6 +87,8 @@ For **plain-text, count-only** lines (no paths, no content hit lines), format th
 
 Composition tests assert **`max_results`** and **`permission_behavior`** are forwarded from **`count_matching_paths_after_validating_queries`** into **`each_matching_path_after_validating_queries`**. See TIED **`REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH`**, **`REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH`**, and related **`ARCH-*` / `IMPL-*`** under `tied/`.
 
+For **`count_only: false`**, you may pass **`unreadable_skipped:`** with the same array (or list) the traversal filled under **`:warn_and_continue`**. **`format_text_search_output`** delegates to **`Treegrep::SearchRun.format_unreadable_file_warnings`**, which coerces entries to strings, **strips** leading/trailing whitespace, **drops** all-blank entries, **sorts** the remaining paths lexicographically, and returns **`nil`** when nothing remains—so whitespace-only placeholders do not produce a warning line. When a warning line is present, it is appended after the listing (or alone if the listing is empty).
+
 ### Depth bounds (`min_depth` / `max_depth`)
 
 `traverse_for_search` and `traverse_for_search_after_validating_queries` accept optional **`min_depth`** and **`max_depth`** (each `nil` or a non-negative `Integer`). Depth is the number of path segments in the file’s path relative to the **expanded** search root (a file directly under the root is depth `0`). Files shallower than `min_depth` or strictly deeper than `max_depth` are skipped before your callback runs.
@@ -228,6 +230,15 @@ Pass **`include_hidden: true`** to disable only this gate; **other** traversal f
 
 Composition tests assert that **`traverse_for_search_after_validating_queries`** forwards **`include_hidden`** unchanged into **`traverse_for_search`**. See TIED **`REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT`**, **`REQ-TREEGREP_INCLUDE_HIDDEN_FILES`**, and related **`ARCH-*` / `IMPL-*`** under `tied/`.
 
+### Symbolic links (`follow_symlinks`)
+
+**`traverse_for_search`**, **`traverse_for_search_after_validating_queries`**, **`each_matching_path_after_validating_queries`**, and **`count_matching_paths_after_validating_queries`** accept **`follow_symlinks:`** (default **`false`**).
+
+- **`follow_symlinks: false`** (default) — the walk does **not** recurse into **symbolic link directories**, and **symbolic link regular files** are **not** yielded to your callback (they are not match candidates). This avoids surprise paths, duplicates, and cycles through dependency or build symlinks. The **effective search root** may itself be a symlink to a directory; children under that resolved root are still traversed normally.
+- **`follow_symlinks: true`** — symlink directories are followed; symlink files may appear as candidates. The implementation tracks **`(device, inode)`** ancestors to stop on symlink cycles instead of walking indefinitely.
+
+See TIED **`REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT`**, **`REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH`**, and related **`ARCH-*` / `IMPL-*`** under `tied/`. Minitest **`search_root_symlink_traversal_test.rb`** contrasts default behavior with **`follow_symlinks: true`**.
+
 ## Running tests
 
 From the repository root (loads every file matching `test/treegrep/*_test.rb`, same entry point as the TIED “full suite” checks):
@@ -256,11 +267,13 @@ ruby -Ilib:test test/treegrep/content_text_match_composition_test.rb
 ruby -Ilib:test test/treegrep/search_run_test.rb
 ruby -Ilib:test test/treegrep/count_only_search_test.rb
 ruby -Ilib:test test/treegrep/max_results_search_test.rb
+ruby -Ilib:test test/treegrep/permission_warn_continue_test.rb
 ruby -Ilib:test test/treegrep/search_run_search_root_composition_test.rb
 ruby -Ilib:test test/treegrep/search_root_modified_time_lower_bound_test.rb
 ruby -Ilib:test test/treegrep/search_root_modified_time_upper_bound_test.rb
 ruby -Ilib:test test/treegrep/search_root_min_depth_test.rb
 ruby -Ilib:test test/treegrep/search_root_max_depth_test.rb
+ruby -Ilib:test test/treegrep/search_root_symlink_traversal_test.rb
 ruby -Ilib:test test/treegrep/search_root_include_extensions_test.rb
 ruby -Ilib:test test/treegrep/search_root_exclude_extensions_test.rb
 ruby -Ilib:test test/treegrep/search_root_hidden_files_test.rb

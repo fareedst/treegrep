@@ -1936,9 +1936,9 @@ REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
   detail_file: requirements/REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-24"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S04 [PROC-AGENT_REQ_CHECKLIST] — REQ token registry row verified
 REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
   type: REQ
   name: Sort search results by file creation time
@@ -2667,9 +2667,9 @@ ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
   detail_file: architecture-decisions/ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH.yaml
   metadata:
     last_updated:
-      date: "2026-03-22T09:21:07.000Z"
+      date: "2026-03-24"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens sync
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST] — ARCH token registry row verified
 ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
   type: ARCH
   name: Creation-time sort for search match lists (architecture)

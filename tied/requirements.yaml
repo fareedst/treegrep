@@ -1345,6 +1345,7 @@ REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH:
     tests:
       - test_follow_symlinks_linked_src_to_src_app_eligible_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
       - test_follow_symlinks_cycle_terminates_no_runaway_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+      - test_follow_symlinks_same_inode_two_distinct_path_strings_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
       - test_follow_symlinks_true_searches_through_link_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
     code_annotations:
       - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
@@ -1352,9 +1353,9 @@ REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH:
       - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-23T12:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: '[42] boundary test multi-path same inode'
 REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH:
   name: Commit-range scope rejects history_content_source commit_snapshot
   category: Functional
@@ -1926,11 +1927,16 @@ REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
     tests:
       - test_fail_fast_raises_on_unreadable_content_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - test_warn_and_continue_yields_good_and_collects_secret_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_format_text_search_output_appends_unreadable_warning_after_listing_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_format_text_search_output_count_only_appends_unreadable_warning_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_format_text_search_output_ignores_empty_unreadable_skipped_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - test_no_unreadable_no_warning_line_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_format_unreadable_file_warnings_absent_when_all_paths_blank_after_strip_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - test_invalid_permission_behavior_raises_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - test_matches_in_file_unreadable_symbol_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - test_traverse_for_search_delegates_permission_behavior_to_search_run_validate_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - test_each_matching_path_forwards_match_transport_perm_and_skipped_to_traverse_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_traverse_skipped_array_feeds_format_text_search_output_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - test_modified_lower_bound_warn_continue_skips_unreadable_mtime_REQ_TREEGREP_MODIFIED_TIME_LOWER_BOUND
     code_annotations:
       - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
@@ -1938,9 +1944,9 @@ REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
       - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-23"
+      date: "2026-03-24"
       author: AI Agent
-      reason: S13 [PROC-TIED_DEV_CYCLE] — requirements index traceability.tests synced to detail ([PROC-AGENT_REQ_CHECKLIST] S13)
+      reason: S04 [PROC-AGENT_REQ_CHECKLIST] — index row verified against detail; no new REQ token required
 REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH:
   name: Sort search results by file creation time
   category: Functional
@@ -2035,6 +2041,7 @@ REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT:
       - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
     tests:
       - test_default_does_not_search_through_symlink_dir_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+      - test_default_linked_src_relative_to_peer_src_not_searched_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
       - test_symlink_file_not_eligible_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
       - test_follow_symlinks_true_searches_through_link_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
     code_annotations:
@@ -2043,9 +2050,9 @@ REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT:
       - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
   metadata:
     last_updated:
-      date: "2026-03-22T09:19:52.000Z"
+      date: "2026-03-23T00:00:00.000Z"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] index sync from detail (missing index record)
+      reason: '[41] traceability: add linked_src→src default test'
 REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH:
   name: Text output lists path, line, and text for content matches
   category: Functional

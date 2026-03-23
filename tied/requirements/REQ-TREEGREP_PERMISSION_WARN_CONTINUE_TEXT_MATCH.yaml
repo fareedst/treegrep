@@ -16,6 +16,7 @@ REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
     - Retrying with elevated permissions
   satisfaction_criteria:
     - criterion: With warn_and_continue, matches from readable files are returned while unreadable files are skipped and listed for warnings
+    - criterion: Each skipped unreadable path counts as one warning (session summary warning_count and plain-text optional append via format_text_search_output)
     - criterion: With fail_fast or default, permission errors from content I/O still propagate
   example_acceptance:
     given: good.txt readable and secret.txt unreadable
@@ -23,7 +24,7 @@ REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
     then: Matches from good.txt are returned and a warning reports secret.txt was skipped
   validation_criteria:
     - method: Automated test
-      coverage: permission_warn_continue_test.rb; ContentTextMatch.matches_in_file; SearchRoot.each_matching_path_after_validating_queries / traverse_for_search; SearchRun.validate_permission_behavior! / match_transport_for_each_matching_path; SearchRun.format_unreadable_file_warnings; search_run_search_root_composition_test.rb; search_root_modified_time_lower_bound_test.rb (mtime EACCES warn branch)
+      coverage: permission_warn_continue_test.rb; ContentTextMatch.matches_in_file; SearchRoot.each_matching_path_after_validating_queries / traverse_for_search; SearchRun.validate_permission_behavior! / match_transport_for_each_matching_path; SearchRun.format_unreadable_file_warnings; SearchRun.format_text_search_output(unreadable_skipped:); search_run_search_root_composition_test.rb; search_root_modified_time_lower_bound_test.rb (mtime EACCES warn branch)
   traceability:
     architecture:
       - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
@@ -32,11 +33,16 @@ REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
     tests:
       - test_fail_fast_raises_on_unreadable_content_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - test_warn_and_continue_yields_good_and_collects_secret_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_format_text_search_output_appends_unreadable_warning_after_listing_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_format_text_search_output_count_only_appends_unreadable_warning_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_format_text_search_output_ignores_empty_unreadable_skipped_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - test_no_unreadable_no_warning_line_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_format_unreadable_file_warnings_absent_when_all_paths_blank_after_strip_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - test_invalid_permission_behavior_raises_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - test_matches_in_file_unreadable_symbol_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - test_traverse_for_search_delegates_permission_behavior_to_search_run_validate_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - test_each_matching_path_forwards_match_transport_perm_and_skipped_to_traverse_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_traverse_skipped_array_feeds_format_text_search_output_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
       - test_modified_lower_bound_warn_continue_skips_unreadable_mtime_REQ_TREEGREP_MODIFIED_TIME_LOWER_BOUND
     code_annotations:
       - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
@@ -53,6 +59,36 @@ REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH:
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-23"
+      date: "2026-03-24"
       author: AI Agent
-      reason: S13 [PROC-TIED_DEV_CYCLE] — traceability.tests + validation coverage aligned to code/tests ([PROC-AGENT_REQ_CHECKLIST] S13)
+      reason: S07 [PROC-AGENT_REQ_CHECKLIST] risk_analysis with tied_token_references and mitigations
+  risk_analysis:
+    - id: RISK-S07-006
+      summary: Non-permission I/O errors (disk, network FS) could be misclassified as skippable unreadable paths if rescue logic broadens beyond EACCES/EPERM.
+      severity: high
+      likelihood: low
+      tied_token_references:
+        - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      mitigation: Keep rescue set explicit and documented in IMPL pseudo-code; RED tests for fail_fast on non-permission errors; code review on ContentTextMatch / traverse error paths.
+    - id: RISK-S07-007
+      summary: Skipped-path accumulation or format_text_search_output(unreadable_skipped:) could drift so session summary warning_count disagrees with appended warning lines or omits skips.
+      severity: medium
+      likelihood: low
+      tied_token_references:
+        - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+        - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+      mitigation: Unit tests for count-only and listing append; single source for skip collection in match transport; LEAP if output formatters change.
+    - id: RISK-S07-008
+      summary: Warning output reveals paths users may not want echoed (existence of protected files) when warn_and_continue is enabled.
+      severity: medium
+      likelihood: medium
+      tied_token_references:
+        - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      mitigation: Document tradeoff in REQ/ARCH; optional behavior remains explicit opt-in; scripts can use JSON output if plain-text warnings are noisy.

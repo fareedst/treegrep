@@ -32,6 +32,7 @@ REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH:
     tests:
       - test_follow_symlinks_linked_src_to_src_app_eligible_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
       - test_follow_symlinks_cycle_terminates_no_runaway_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+      - test_follow_symlinks_same_inode_two_distinct_path_strings_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
       - test_follow_symlinks_true_searches_through_link_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
     code_annotations:
       - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
@@ -46,6 +47,33 @@ REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH:
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-22T16:00:00.000Z"
+      date: "2026-03-24"
       author: AI Agent
-      reason: '[42] Follow symlinks enabled'
+      reason: S07 [PROC-AGENT_REQ_CHECKLIST] risk_analysis with tied_token_references and mitigations
+  risk_analysis:
+    - id: RISK-S07-009
+      summary: Cycle or duplicate traversal if (device, inode) ancestry tracking fails on unusual mounts, inode reuse, or platform differences.
+      severity: high
+      likelihood: low
+      tied_token_references:
+        - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        - ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      mitigation: Keep inode-stack behavior covered by search_root_symlink_traversal_test.rb; add regression tests when bug reports cite a platform; document boundary that canonical single-path output is out of scope.
+    - id: RISK-S07-010
+      summary: Same file content reachable via multiple symlink paths yields duplicate path strings in results or inflated counts unless consumers dedupe.
+      severity: medium
+      likelihood: high
+      tied_token_references:
+        - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        - ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+      mitigation: REQ boundary documents distinct path strings; callers dedupe or post-process if needed; tests assert two distinct strings for same inode when applicable.
+    - id: RISK-S07-011
+      summary: Opt-in follow_symlinks traverses outside user mental model of the tree (symlink to sensitive or huge subtrees).
+      severity: high
+      likelihood: medium
+      tied_token_references:
+        - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+        - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      mitigation: Default remains no-follow per REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT; document flag in help; users set explicit search root.

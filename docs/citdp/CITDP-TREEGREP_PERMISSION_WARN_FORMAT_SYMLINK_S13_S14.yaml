@@ -1,0 +1,284 @@
+# CITDP record — Unreadable warning normalization; traverse_skipped→format_text_search_output composition;
+# symlink default/follow REQ coverage; S13 TIED sync; S14 README/CHANGELOG
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_PERMISSION_WARN_FORMAT_SYMLINK_S13_S14
+  title: |
+    SearchRun normalizes unreadable skip lists for plain-text warnings (strip, drop blank-after-strip, sort; nil when empty);
+    private normalized_unreadable_warning_paths; RED test for whitespace-only paths; composition test that the same unreadable_skipped
+    array from traverse feeds format_text_search_output; symlink traversal tests and REQ/TIED alignment for default no-follow vs
+    follow_symlinks true; S13 IMPL index/detail + cross_references for NAME_OR_CONTENT and PERMISSION IMPLs; S14 README symlink section
+    and CHANGELOG Fixed/Documentation for warning formatting and symlink behavior.
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+      - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+    primary_implementation:
+      - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    tied_tokens_affected:
+      - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+      - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+      - ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+      - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Harden plain-text unreadable warnings so callers cannot trigger a warning line from all-whitespace skip entries; keep
+      format_text_search_output consistent with FORMAT_UNREADABLE_FILE_WARNINGS pseudo; prove pipeline wiring from traverse-filled
+      unreadable_skipped to formatter; document and trace symlink default/opt-in; refresh TIED indexes and external docs.
+    current_behavior_at_session_start: |
+      format_unreadable_file_warnings could format arrays containing only blank strings; composition coverage for listing + warning
+      append from real traverse skip list was thin; README lacked a dedicated symlink subsection; symlink REQ traceability and tests
+      were being aligned.
+    desired_behavior: |
+      normalized_unreadable_warning_paths strips, omits empty-after-strip, sorts; format_unreadable_file_warnings returns nil when none
+      remain; unit test RED/GREEN for ["  ", "\t", ""]; composition test documents traverse_skipped→format_text_search_output binding;
+      search_root_symlink_traversal_test.rb and REQ YAML list matching methods; tied_validate_consistency ok true; README/CHANGELOG
+      describe normalization and follow_symlinks defaults.
+    unchanged_behavior: |
+      :fail_fast / :warn_and_continue / :silent_skip semantics for traversal except documented warning formatting edge; symlink
+      walk logic unchanged in intent; tied/methodology/** read-only ([PROC-TIED_METHODOLOGY_READONLY]).
+    non_goals: |
+      Full CLI search in bin/treegrep; changing default follow_symlinks; new REQ tokens beyond alignment of existing symlink REQs.
+    success_criteria: |
+      Full Minitest suite green; ruby -c on lib/test/bin; yq -i -P per changed YAML path; tied_validate_consistency ok true;
+      CITDP YAML under docs/citdp/ validated alone.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRun
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        change_note: |
+          normalized_unreadable_warning_paths (private); format_unreadable_file_warnings delegates; format_text_search_output unchanged
+          contract aside from normalized warning path.
+      - module: Minitest
+        path: test/treegrep/
+        tied_tokens: []
+        change_note: |
+          permission_warn_continue_test.rb — blank-after-strip absent warning; search_run_search_root_composition_test.rb —
+          traverse_skipped feeds format_text_search_output; search_root_symlink_traversal_test.rb — default vs follow_symlinks true
+          (skip when symlinks unsupported).
+      - module: TIED project YAML
+        path: tied/
+        tied_tokens:
+          - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+          - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+          - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+          - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        change_note: |
+          REQ risk_analysis / validation_criteria / traceability where refreshed; IMPL test_planning_s08, s11_phase_h, s12_phase_i,
+          s13_tied_code_test_sync; implementation-decisions.yaml index rows for PERMISSION + NAME_OR_CONTENT IMPLs.
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: |
+          Symbolic links section; count-only/plain-text unreadable_skipped normalization; Running tests lists; CHANGELOG Fixed +
+          Documentation [Unreleased].
+    module_boundaries:
+      this_change: SearchRun formatters; composition tests; symlink tests; TIED project YAML; root README/CHANGELOG.
+      does_not_touch: Git scope engines; ContentTextMatch line scan core; tied/methodology/**.
+    coupling_assessment: |
+      format_text_search_output depends on format_unreadable_file_warnings; each_matching_path_after_validating_queries must pass the
+      same unreadable_skipped reference the formatter consumes; IMPL cross_references link NAME_OR_CONTENT to PERMISSION for pipeline
+      traceability.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_EDIT_LOOP
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+    risks:
+      - id: RISK-S07-WARN-FMT-001
+        summary: |
+          yq -i -P with multiple file paths merges YAML documents — corrupts TIED or CITDP files.
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - PROC-YAML_EDIT_LOOP
+        mitigation: |
+          One absolute path per yq invocation; psych or yq parse smoke after edits.
+      - id: RISK-S07-WARN-FMT-002
+        summary: |
+          Composition tests comparing absolute paths fail on macOS /private vs symlinked tmp paths.
+        severity: low
+        likelihood: medium
+        tied_token_references: []
+        mitigation: |
+          Use end_with? on basenames or assert_match on suffix instead of full path equality.
+      - id: RISK-S07-WARN-FMT-003
+        summary: |
+          Checklist template paths cite stdd/tied while workspace TIED root is treegrep/tied — wrong-tree edits.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - PROC-AGENT_REQ_CHECKLIST
+        mitigation: |
+          Confirm workspace root; use MCP tied_config_get_base_path or treegrep/tied for mutations.
+      - id: RISK-S07-WARN-FMT-004
+        summary: |
+          Symlink-dependent tests skip on environments without symlink support — coverage gap on those hosts.
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        mitigation: |
+          Document skip reason in test; run on POSIX CI with symlinks enabled.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-24T12:00:00.000Z"
+      step_completed: S15
+      note: |
+        S15 CITDP persistence for permission warning normalization + symlink doc/trace + S13/S14 closure; primary treegrep/docs/citdp.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      Unit — permission_warn_continue_test.rb for format_unreadable_file_warnings boundaries including blank-after-strip absent warning.
+      Composition — search_run_search_root_composition_test.rb for unreadable_skipped array shared between traverse pipeline and
+      format_text_search_output (no UI). Symlink — search_root_symlink_traversal_test.rb contrasts default vs follow_symlinks true.
+      Phase H — s11_phase_h_test.rb for IMPL YAML field contracts on touched IMPLs.
+    impl_block_testability:
+      - block_ref: FORMAT_UNREADABLE_FILE_WARNINGS / normalized_unreadable_warning_paths
+        maps_to_tests: permission_warn_continue_test.rb
+      - block_ref: FORMAT_TEXT_SEARCH_OUTPUT (unreadable_skipped append)
+        maps_to_tests: permission_warn_continue_test.rb; search_run_search_root_composition_test.rb
+      - block_ref: TRAVERSE / symlink gates
+        maps_to_tests: search_root_symlink_traversal_test.rb
+    e2e_only_blocks: []
+    e2e_only_note: |
+      No browser or OS UI E2E; Phase H and composition satisfy testability for this slice.
+    regression_suite:
+      command: |
+        ruby -Ilib:test -e 'Dir.glob("test/treegrep/*_test.rb").sort.each { |f| load f }'
+      note: |
+        Session gate — 393 runs, 1484 assertions, 0 failures, 0 errors, 9 skips.
+  tdd_sequence_planned:
+    description: |
+      S09 RED→GREEN→REFACTOR for format_unreadable_file_warnings; S09.SYNC three-way alignment where applicable; S10 composition for
+      traverse_skipped→formatter; S11 Phase H on IMPL YAML; S12 full suite + tied_validate_consistency; S13 TIED index/detail;
+      S14 README/CHANGELOG; S15 CITDP.
+    steps:
+      - order: 1
+        maps_to_checklist: S09.RED
+        content: Failing test for absent warning when all paths blank after strip.
+      - order: 2
+        maps_to_checklist: S09.GREEN
+        content: Implement normalized_unreadable_warning_paths and delegate format_unreadable_file_warnings.
+      - order: 3
+        maps_to_checklist: S09.REFACTOR
+        content: Private helper + filter_map style; keep token comments on blocks.
+      - order: 4
+        maps_to_checklist: S10
+        content: Composition test — same unreadable_skipped from each_matching_path feeds format_text_search_output.
+      - order: 5
+        maps_to_checklist: S11
+        content: s11_phase_h fields / guard list for PERMISSION and NAME_OR_CONTENT IMPLs; symlink IMPL notes as applicable.
+      - order: 6
+        maps_to_checklist: S12
+        content: Full suite, ruby -c, tied_validate_consistency, s12_phase_i on IMPLs.
+      - order: 7
+        maps_to_checklist: S13
+        content: yaml_index_update + yaml_detail_update; SUB-YAML on touched TIED paths; consistency ok true.
+      - order: 8
+        maps_to_checklist: S14
+        content: README symlink section + unreadable normalization; CHANGELOG Fixed + Documentation.
+      - order: 9
+        maps_to_checklist: S15
+        content: Persist this CITDP; SUB-YAML one path.
+  tdd_sequence_executed:
+    checklist_steps: S09–S15
+    s09_unit: |
+      permission_warn_continue_test.rb — test_format_unreadable_file_warnings_absent_when_all_paths_blank_after_strip_* plus existing
+      warning presence cases.
+    s10_composition: |
+      search_run_search_root_composition_test.rb — test_traverse_skipped_array_feeds_format_text_search_output_* documents binding.
+    s11_e2e: |
+      Phase H only — s11_phase_h_test.rb; no dedicated UI E2E.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      393 runs, 1484 assertions, 0 failures, 0 errors, 9 skips (symlink skips where unsupported).
+    lint: |
+      ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep; yq -i -P one path per invocation on changed TIED and CITDP YAML.
+    token_validation:
+      tools:
+        - yaml_index_validate (MCP tied-yaml)
+        - tied_validate_consistency (MCP tied-yaml, include_pseudocode true)
+      result: ok true (post-session)
+    external_documentation: |
+      README — Symbolic links (follow_symlinks); plain-text unreadable_skipped normalization; Running tests entries. CHANGELOG —
+      Fixed format_unreadable_file_warnings; Documentation bullets for README updates.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-24"
+    readme: |
+      New ### Symbolic links (follow_symlinks); count-only section extended with unreadable_skipped / format_unreadable_file_warnings
+      behavior; permission_warn_continue_test.rb and search_root_symlink_traversal_test.rb in Running tests.
+    changelog: |
+      [Unreleased] Documentation + Fixed entries for warning normalization and README symlink/unreadable coverage.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-24"
+    summary: |
+      IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH and IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH — detail updates
+      (test_coverage_note, s13_tied_code_test_sync, metadata); implementation-decisions.yaml index rows (cross_references,
+      traceability.tests, last_updated); SUB-YAML per file; tied_validate_consistency ok true.
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        Checklist template absolute paths referenced /Users/fareed/Documents/dev/chatgpt/stdd/tied/; all TIED mutations used
+        /Users/fareed/Documents/dev/ruby/treegrep/tied (workspace root).
+      - |
+        macOS /private/tmp vs user-visible tmp required relaxing path equality in composition tests.
+    tied_stack_updates_required:
+      - None at closure — warning normalization implemented under existing REQ/ARCH/IMPL tokens without new tokens.
+    record_status: |
+      CITDP persisted at docs/citdp/CITDP-TREEGREP_PERMISSION_WARN_FORMAT_SYMLINK_S13_S14.yaml; ready for S16 checklist closeout.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-24"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_PERMISSION_WARN_FORMAT_SYMLINK_S13_S14.yaml
+    storage_path_checklist_mirror: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_PERMISSION_WARN_FORMAT_SYMLINK_S13_S14.yaml
+    policy_note: |
+      tied/docs/citdp-policy.md is not present in this repository; CITDP files live under docs/citdp/ outside tied/ and are not
+      tied-yaml MCP index/detail data.
+    sub_yaml: |
+      CALL SUB-YAML — yq -i -P on this CITDP file only (one path per invocation).

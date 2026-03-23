@@ -125,7 +125,7 @@ REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
   s08_test_planning:
     primary_impl_detail: implementation-decisions/IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH.yaml
     section: test_planning_s08
-    summary: All IMPL blocks classified unit or integration; no e2e_only. Test matrix and TDD sequence (1–6) recorded under IMPL test_planning_s08 per [PROC-AGENT_REQ_CHECKLIST] S08.
+    summary: S08 refreshed 2026-03-24 — FORMAT_TEXT_SEARCH_OUTPUT_UNREADABLE_APPEND matrix rows; companion S08 on IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH, IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT (symlink REQs), IMPL-TREEGREP_TEXT_OUTPUT_* (delegation rows). All blocks unit or integration; no e2e_only. TDD sequence (1–6) per [PROC-AGENT_REQ_CHECKLIST] S08.
   s13_tied_code_test_sync:
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST

@@ -19,9 +19,9 @@ REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT:
     - criterion: Default traversal does not enter symlink directories or yield symlink files
     - criterion: follow_symlinks true may traverse symlink directories to reach files
   example_acceptance:
-    given: linked_src is a symlink to an external tree containing app.rb
-    when: A name search runs with default symlink behavior
-    then: app.rb is not found through the link
+    given: linked_src is a symlink to src; src/app.rb exists only through the link path under the root (no duplicate non-link path)
+    when: A file-name search for 'app' runs with default symlink behavior
+    then: The linked path is not searched
   validation_criteria:
     - method: Automated test
       coverage: search_root_symlink_traversal_test.rb; SearchRoot.search_find_each; traverse_for_search follow_symlinks
@@ -32,6 +32,7 @@ REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT:
       - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
     tests:
       - test_default_does_not_search_through_symlink_dir_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+      - test_default_linked_src_relative_to_peer_src_not_searched_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
       - test_symlink_file_not_eligible_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
       - test_follow_symlinks_true_searches_through_link_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
     code_annotations:
@@ -48,6 +49,25 @@ REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT:
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-22T14:00:00.000Z"
+      date: "2026-03-24"
       author: AI Agent
-      reason: '[41] Follow symlinks disabled by default'
+      reason: S07 [PROC-AGENT_REQ_CHECKLIST] risk_analysis with tied_token_references and mitigations
+  risk_analysis:
+    - id: RISK-S07-012
+      summary: Users expect symlink-following like find(1) or other grep tools and miss matches under symlinked directories, silently omitting expected hits.
+      severity: medium
+      likelihood: high
+      tied_token_references:
+        - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        - ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      mitigation: Document default and follow_symlinks in REQ/CLI help; automated tests contrasting default vs follow_symlinks true; cross-link related REQs.
+    - id: RISK-S07-013
+      summary: Vendor or build trees laid out only behind symlinks appear empty under default search, breaking CI or local workflows.
+      severity: medium
+      likelihood: medium
+      tied_token_references:
+        - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+      mitigation: Release notes and examples; test matrix includes follow_symlinks true for linked_src scenarios.

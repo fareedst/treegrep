@@ -748,9 +748,19 @@ module Treegrep
     end
 
     # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
-    # How: nil when no paths; else one warning line listing skipped unreadable files ([REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] no-warning boundary).
+    # How: Sub-step of FORMAT_UNREADABLE_FILE_WARNINGS — coerce to array, strip each path, omit blanks, sort lexicographically (pure; no I/O).
+    def normalized_unreadable_warning_paths(paths)
+      Array(paths).filter_map do |p|
+        s = p.to_s.strip
+        s unless s.empty?
+      end.sort
+    end
+    private :normalized_unreadable_warning_paths
+
+    # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # How: FORMAT_UNREADABLE_FILE_WARNINGS — nil when normalized list empty; else one warning line ([REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] no-warning boundary).
     def format_unreadable_file_warnings(paths)
-      arr = Array(paths).map(&:to_s).reject(&:empty?).sort
+      arr = normalized_unreadable_warning_paths(paths)
       return nil if arr.empty?
 
       n = arr.size
@@ -761,13 +771,18 @@ module Treegrep
     # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]
     # [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]
     # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
-    # How: When count_only, text output is only the match count line — listing_lines ignored ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]); when false, join listing_lines (path-per-line for filename-only [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]; path:line:text for content hits [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]).
-    def format_text_search_output(count_only:, match_count:, listing_lines: nil)
-      if count_only
-        format_count_only_match_line(match_count)
-      else
-        Array(listing_lines).join("\n")
-      end
+    # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+    # How: When count_only, text output is only the match count line — listing_lines ignored ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]); when false, join listing_lines (path-per-line for filename-only [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]; path:line:text for content hits [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]). Optional unreadable_skipped — when non-empty, append FORMAT_UNREADABLE_FILE_WARNINGS line ([REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] session summary warning_count uses same path list via build_session_summary_content).
+    def format_text_search_output(count_only:, match_count:, listing_lines: nil, unreadable_skipped: nil)
+      base = if count_only
+               format_count_only_match_line(match_count)
+             else
+               Array(listing_lines).join("\n")
+             end
+      w = format_unreadable_file_warnings(unreadable_skipped)
+      return base if w.nil?
+
+      base.empty? ? w : "#{base}\n#{w}"
     end
 
     # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]

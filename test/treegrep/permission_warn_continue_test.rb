@@ -157,6 +157,54 @@ class PermissionWarnContinueTest < Minitest::Test
   end
 
   # [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+  # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]
+  # How: FORMAT_TEXT_SEARCH_OUTPUT — optional unreadable_skipped appends one warning line after listing ([REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] composition).
+  def test_format_text_search_output_appends_unreadable_warning_after_listing_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    listing = ["/tmp/good.txt:1:hello"]
+    skipped = ["/tmp/secret.txt"]
+    out = Treegrep::SearchRun.format_text_search_output(
+      count_only: false,
+      match_count: 0,
+      listing_lines: listing,
+      unreadable_skipped: skipped
+    )
+    assert_includes out, "/tmp/good.txt:1:hello"
+    assert_match(/Warning:.*secret\.txt/i, out)
+    assert_operator out, :include?, "\n"
+  end
+
+  # [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+  # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]
+  # How: count_only true still appends unreadable warning when paths were skipped (warning aggregates with match count line).
+  def test_format_text_search_output_count_only_appends_unreadable_warning_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    out = Treegrep::SearchRun.format_text_search_output(
+      count_only: true,
+      match_count: 1,
+      unreadable_skipped: ["/x/secret.txt"]
+    )
+    assert_includes out, "1 match"
+    assert_match(/Warning:.*secret\.txt/i, out)
+    assert_operator out, :include?, "\n"
+  end
+
+  # [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+  # How: Empty unreadable_skipped does not add a trailing line to FORMAT_TEXT_SEARCH_OUTPUT.
+  def test_format_text_search_output_ignores_empty_unreadable_skipped_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    out = Treegrep::SearchRun.format_text_search_output(
+      count_only: true,
+      match_count: 2,
+      unreadable_skipped: []
+    )
+    assert_equal "2 matches", out
+  end
+
+  # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+  # How: FORMAT_UNREADABLE_FILE_WARNINGS — after normalizing entries, no usable path strings remain → OUTPUT absent (nil), same effect as empty list (no user-facing warning line).
+  def test_format_unreadable_file_warnings_absent_when_all_paths_blank_after_strip_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    assert_nil Treegrep::SearchRun.format_unreadable_file_warnings(["  ", "\t", ""])
+  end
+
+  # [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
   # How: Boundary — no unreadable files → format_unreadable_file_warnings is nil.
   def test_no_unreadable_no_warning_line_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
     good = File.join(@dir, "good.txt")

@@ -38,6 +38,29 @@ class SearchRootSymlinkTraversalTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT] [REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]
+  # How: Example 1 — linked_src → src (relative); src/app.rb lives only under the symlink path from project root (no project/src); default name search for app does not traverse the link.
+  def test_default_linked_src_relative_to_peer_src_not_searched_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      src = File.join(tmpdir, "src")
+      Dir.mkdir(src)
+      File.write(File.join(src, "app.rb"), "# app\n")
+      project = File.join(tmpdir, "project")
+      Dir.mkdir(project)
+      link = File.join(project, "linked_src")
+      skip "symlinks not supported in this environment" unless try_symlink(File.join("..", "src"), link)
+
+      effective = Treegrep::SearchRoot.effective_search_root("project", process_cwd)
+      paths = []
+      Treegrep::SearchRoot.each_matching_path_after_validating_queries(
+        effective, "app", ""
+      ) { |p| paths << p }
+
+      assert_empty paths, "must not reach app.rb only visible via linked_src → src when follow_symlinks is default false"
+    end
+  end
+
+  # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT] [REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]
   # How: Boundary — symlink file is not yielded.
   def test_symlink_file_not_eligible_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
     Dir.mktmpdir do |tmpdir|
@@ -129,6 +152,35 @@ class SearchRootSymlinkTraversalTest < Minitest::Test
       refute_empty hits
       inodes = hits.map { |p| st = File.stat(p); [st.dev, st.ino] }.uniq
       assert_equal 1, inodes.size, "x.txt hits should be one inode, got #{hits.inspect}"
+    end
+  end
+
+  # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH] [REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH]
+  # How: [42] Boundary — same file inode reachable via two symlink paths; each searched path string is reported (no canonical dedupe).
+  def test_follow_symlinks_same_inode_two_distinct_path_strings_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      ext = File.join(tmpdir, "ext")
+      Dir.mkdir(ext)
+      File.write(File.join(ext, "app.rb"), "# app\n")
+      project = File.join(tmpdir, "project")
+      Dir.mkdir(project)
+      l1 = File.join(project, "link1")
+      l2 = File.join(project, "link2")
+      skip "symlinks not supported in this environment" unless try_symlink(File.join("..", "ext"), l1)
+      skip "symlinks not supported in this environment" unless try_symlink(File.join("..", "ext"), l2)
+
+      effective = Treegrep::SearchRoot.effective_search_root("", File.realpath(project))
+      paths = []
+      Treegrep::SearchRoot.each_matching_path_after_validating_queries(
+        effective, "app", "", follow_symlinks: true
+      ) { |p| paths << p }
+
+      assert_equal 2, paths.size, "expected one match per symlink path, got #{paths.inspect}"
+      assert_equal paths.size, paths.uniq.size
+      inodes = paths.map { |p| st = File.stat(p); [st.dev, st.ino] }.uniq
+      assert_equal 1, inodes.size
+      assert(paths.any? { |p| p.include?("link1") })
+      assert(paths.any? { |p| p.include?("link2") })
     end
   end
 end
