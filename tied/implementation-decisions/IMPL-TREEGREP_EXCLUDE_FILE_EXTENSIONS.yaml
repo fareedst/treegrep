@@ -1,6 +1,9 @@
 IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
   name: Exclude file extensions (implementation)
   status: Active
+  testability: integration
+  test_coverage_note: |
+    test/treegrep/search_root_exclude_extensions_test.rb; S10 search_run_search_root_composition_test.rb (extension kwargs forwarding); session_summary_pipeline_composition_test.rb (path_filters); Phase H test/treegrep/s11_phase_h_test.rb.
   cross_references:
     requirements:
       - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
@@ -12,20 +15,122 @@ IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
     - 'traverse_for_search_after_validating_queries(..., include_extensions: nil, exclude_extensions: nil, include_hidden: false, ...)'
     - normalized_exclude_extension_suffixes (private)
     - normalized_extension_suffix_gate (private, shared with IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS)
+  code_locations:
+    files:
+      - path: lib/treegrep/search_root.rb
+        description: traverse_for_search; traverse_for_search_after_validating_queries; normalized_extension_suffix_gate; normalized_exclude_extension_suffixes
+    functions:
+      - name: normalized_extension_suffix_gate
+        file: lib/treegrep/search_root.rb
+      - name: normalized_exclude_extension_suffixes
+        file: lib/treegrep/search_root.rb
+      - name: traverse_for_search
+        file: lib/treegrep/search_root.rb
+      - name: traverse_for_search_after_validating_queries
+        file: lib/treegrep/search_root.rb
+  related_decisions:
+    depends_on: []
+    composed_with:
+      - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+      - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    see_also: []
   essence_pseudocode: |
     # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
-    # Optional exclude_extensions: normalize via shared gate with [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS]; after include gate, skip file if basename end_with? any excluded suffix; [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] unless include_hidden.
-    #
+    # Summary: Optional exclude_extensions — shared normalization with [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS]; deny-list runs after include allow-list so the same basename suffix is excluded when both lists match; hidden gate follows extension gates unless include_hidden ([IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]).
+    # S11 E2E boundary: none — no native GUI, window server, WKWebView, Electron shell, or OS file dialog; extension gates and validated-traverse / pipeline composition are library Ruby invocable from Minitest; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
+
     # function normalized_extension_suffix_gate(extension_list)
     #   # [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS]
     #   # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
-    #   # Shared strip, leading-dot suffix, skip lone ".", uniq freeze; empty -> nil.
-    #
+    #   INPUT: extension_list nil OR false OR array-like of string-like entries; nil/false → OUTPUT nil before Array() (no gate).
+    #   OUTPUT: nil OR frozen list of dotted suffix strings; if no valid suffixes remain after normalization return nil.
+    #   How: Same as normalized_extension_suffix_gate under [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] — falsy (nil/false) → nil before Array(); else strip, leading dot, skip blank and lone ".", uniq, freeze.
+
     # function normalized_exclude_extension_suffixes(exclude_extensions)
     #   # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
-    #   # Delegate to normalized_extension_suffix_gate.
-    #
-    # procedure traverse_for_search(..., exclude_extensions: nil, include_hidden: false, ...)
+    #   INPUT: exclude_extensions (same shape as normalized_extension_suffix_gate).
+    #   OUTPUT: same as normalized_extension_suffix_gate.
+    #   How: RETURN normalized_extension_suffix_gate(exclude_extensions).
+
+    # procedure traverse_for_search(..., include_extensions: nil, exclude_extensions: nil, include_hidden: false, ...)
     #   # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
+    #   # [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS]
+    #   # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
+    #   # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
     #   # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
-    #   # On file: if include_suffixes require match; if exclude_suffixes skip when any end_with? — order implements exclusion wins over include for same suffix; then hidden gate.
+    #   # How (PRE — cross-IMPL): CALL normalized_include_extension_suffixes from [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS] before deny-list so allow-list and deny-list share one walk.
+    #   PRE: LET include_ext_suffixes := normalized_include_extension_suffixes(include_extensions); LET exclude_ext_suffixes := normalized_exclude_extension_suffixes(exclude_extensions).
+    #   # How (ORDER — same gates as lines above): after git-scope + depth from [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH].
+    #   ORDER for each regular file: apply include allow-list then exclude deny-list so exclusion wins on overlap; THEN hidden segment gate unless include_hidden; then time bounds and callback per other IMPLs.
+    #   # How (Git supplemental — same shared DATA as main walk): after depth gates on commit-only paths missing from disk.
+    #   # [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
+    #   # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH] [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
+    #   # [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]
+    #   Git supplemental paths missing from worktree: same include_ext_suffixes and exclude_ext_suffixes and ordering as the regular walk after the depth and Git-scope gates above.
+
+    # procedure traverse_for_search_after_validating_queries(..., exclude_extensions: nil, include_extensions: nil, ...)
+    #   # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
+    #   # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+    #   How: CALL validate_search_run_queries! then CALL traverse_for_search with identical traverse kwargs including exclude_extensions and include_extensions.
+
+    # COMPOSITION / COLLISION — Treegrep::SearchRoot traversal ([IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS])
+    # How: composed_with IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS (shared gate + include-before-exclude ordering), IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH, IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH, IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT, IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH — shared DATA include_ext_suffixes and exclude_ext_suffixes per traverse_for_search call; PRE depth/Git then extension pair then hidden; POST match_callback only for paths clearing all gates; exclude gate never re-normalizes without include companion in the same procedure.
+  s11_phase_h:
+    process_tokens:
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-AGENT_REQ_CHECKLIST
+    ui_only_behavior_identified: false
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; exclude_extensions traversal and S10 composition bindings are library Ruby invocable from Minitest without UI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    composition_authoritative_for_bindings: true
+    composition_tests:
+      - test/treegrep/search_root_exclude_extensions_test.rb
+      - test/treegrep/search_run_search_root_composition_test.rb
+      - test/treegrep/session_summary_pipeline_composition_test.rb
+    phase_h_tests:
+      - test/treegrep/s11_phase_h_test.rb
+  traceability:
+    requirements:
+      - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+    architecture:
+      - ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+    tests:
+      - test_exclude_python_keeps_rb_and_readme_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_exclude_wins_when_same_extension_in_include_and_exclude_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_empty_exclude_extensions_list_does_not_filter_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_traverse_after_validate_forwards_exclude_extensions_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_validated_traverse_forwards_include_exclude_extension_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_each_matching_path_forwards_include_exclude_extensions_to_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+  metadata:
+    last_updated:
+      date: "2026-03-22T00:00:00.000Z"
+      author: AI Agent
+      reason: S12 Phase I — full suite + lint + tied_validate_consistency; traceability.tests + code_locations + s12_phase_i ([PROC-AGENT_REQ_CHECKLIST] Phase I)
+  s12_phase_i:
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    full_test_suite:
+      method: ruby -Ilib:test -e 'Dir.glob("test/treegrep/*_test.rb").sort.each { |f| load f }'
+      runs: 375
+      assertions: 1400
+      failures: 0
+    lint:
+      ruby: ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep — Syntax OK; no project .rubocop.yml
+      tied_yaml: yq -i -P one file per invocation on changed tied/**/*.yaml ([PROC-YAML_EDIT_LOOP])
+    token_validation:
+      tied_validate_consistency: ok true — MCP tied_validate_consistency include_pseudocode true ([PROC-TOKEN_VALIDATION])
+    three_way_alignment:
+      verdict: Shared normalized_extension_suffix_gate + traverse ordering use matching IMPL/ARCH/REQ include+exclude tokens in essence, search_root.rb, and tests; s11_phase_h e2e_only false with e2e_only_reason.
+      e2e_only_blocks: none
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      note: SearchRoot exclude_extensions — unit isolation in search_root_exclude_extensions_test.rb; shared gate tested with include IMPL; S10 kwargs forwarding; Phase H s11_phase_h_test.rb asserts IMPL YAML fields.

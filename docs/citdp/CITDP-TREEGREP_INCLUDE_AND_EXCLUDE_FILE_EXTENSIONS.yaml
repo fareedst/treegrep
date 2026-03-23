@@ -1,0 +1,262 @@
+# CITDP record — REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS + REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS (traverse, Git supplemental, pipeline, session path_filters, TIED, docs)
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_INCLUDE_AND_EXCLUDE_FILE_EXTENSIONS
+  title: |
+    Include/exclude file extension gates on SearchRoot traversal: normalized dotted basename suffixes; nil/false = no gate (fixes bogus .false from Array(false));
+    same gates on Git supplemental paths (specific_commit + include_deleted); forward include_extensions/exclude_extensions through validated traverse and each_matching_path_after_validating_queries;
+    session summary path_filters echo caller literals for non-empty arrays; TIED REQ/ARCH/IMPL + composition tests + README/CHANGELOG.
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+    primary_implementation:
+      - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Harden and document optional include_extensions and exclude_extensions: shared normalized_extension_suffix_gate treats false like nil before Array();
+      traverse ordering include then exclude (exclude wins on overlap); Git supplemental deleted paths use same suffix lists after depth/Git gates;
+      build_session_summary_content path_filters carry non-empty caller arrays as literals; composition tests prove forwarding and pipeline alignment.
+    current_behavior_at_session_start: |
+      Extension normalization existed but passing false could flow through Array(false) and yield a useless .false suffix filter; composition/session coverage for extension kwargs was incomplete relative to IMPL traceability claims.
+    desired_behavior: |
+      Falsy false disables the gate; full Minitest coverage for include-only, exclude, Git supplemental + include_deleted, validated traverse and each_matching_path forwarding, session path_filters alignment;
+      IMPL detail + index with traceability.tests, code_locations, s11_phase_h, s12_phase_i; S13 index sync; README Extension include/exclude section; CHANGELOG Added/Changed/Fixed.
+    unchanged_behavior: |
+      Basename end_with? semantics for dotted suffixes; exclude wins on overlap with include; tied/methodology/** read-only ([PROC-TIED_METHODOLOGY_READONLY]); bin/treegrep remains help-only.
+    non_goals: |
+      New CLI flags for extension lists in this slice; rewriting unrelated traverse slices.
+    success_criteria: |
+      Full Minitest green; ruby -c clean; tied_validate_consistency ok true; README/CHANGELOG updated; CITDP YAML stored and yq-validated.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRoot
+        path: lib/treegrep/search_root.rb
+        tied_tokens:
+          - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+          - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+        change_note: normalized_extension_suffix_gate early return for falsy; traverse + validated helpers + Git supplemental extension gates.
+      - module: Treegrep::SearchRun
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        change_note: build_session_summary_content path_filters for include_extensions/exclude_extensions when non-empty.
+      - module: Minitest
+        path: test/treegrep/search_root_include_extensions_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS
+        change_note: Include gate; validated traverse forwarding; Git specific_commit + include_deleted on supplemental paths; false means no gate.
+      - module: Minitest
+        path: test/treegrep/search_root_exclude_extensions_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+        change_note: Exclude gate and interaction with include list where applicable.
+      - module: Minitest composition
+        path: test/treegrep/search_run_search_root_composition_test.rb
+        tied_tokens:
+          - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+          - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        change_note: traverse_for_search_after_validating_queries and each_matching_path_after_validating_queries forward extension kwargs unchanged.
+      - module: Minitest composition
+        path: test/treegrep/session_summary_pipeline_composition_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        change_note: Pipeline + build_session_summary_content align path_filters.include_extensions with traversal kwargs.
+      - module: Phase H guard
+        path: test/treegrep/s11_phase_h_test.rb
+        tied_tokens:
+          - REQ-MODULE_VALIDATION
+        change_note: IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS and IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS on guard lists; testability / S11 boundary fields.
+      - module: TIED project YAML
+        path: tied/
+        tied_tokens:
+          - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+          - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+          - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        change_note: Detail metadata, implementation-decisions.yaml index, S11/S12/S13 sync.
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: Extension section; keyword forwarding; running-tests list; Unreleased changelog.
+    module_boundaries:
+      this_change: SearchRoot extension gate + SearchRun summary path_filters + tests + TIED project YAML + root docs.
+      does_not_touch: tied/methodology/**; bin/treegrep search execution.
+    coupling_assessment: |
+      Include and exclude share normalized_extension_suffix_gate; ordering fixed in traverse; session summary must accept same kwargs as pipeline for path_filters consistency.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-22"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_EDIT_LOOP
+      - PROC-IMPL_PSEUDOCODE_TOKENS
+    risks:
+      - id: RISK-S07-CITDP-EXT-001
+        summary: |
+          Callers pass non-array truthy values other than false and accidentally enable odd suffix lists.
+        severity: low
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS
+          - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+        mitigation: |
+          Document supported shapes in README; tests cover array-like string lists and falsy nil/false.
+      - id: RISK-S07-CITDP-EXT-002
+        summary: |
+          yq -i -P with multiple YAML paths merges documents and corrupts TIED or CITDP files.
+        severity: high
+        likelihood: medium
+        tied_token_references:
+          - PROC-YAML_EDIT_LOOP
+        mitigation: |
+          One absolute path per yq invocation; restore from git if corrupted.
+      - id: RISK-S07-CITDP-EXT-003
+        summary: |
+          Session path_filters literals diverge from traverse-normalized suffixes if callers pass inconsistent strings.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        mitigation: |
+          Document that path_filters echo caller literals while traversal applies dotted normalization; composition test uses matching kwargs.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-22"
+      step_completed: S15
+      note: |
+        S15 persistence for include/exclude extension REQ slice; primary copy under treegrep/docs/citdp; checklist-required path stdd/docs/citdp when that workspace exists.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-22"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      Unit/integration in search_root_include_extensions_test and search_root_exclude_extensions_test; Phase G composition in search_run_search_root_composition_test and session_summary_pipeline_composition_test;
+      Phase H YAML guard; full regression suite for unrelated drift.
+    impl_block_testability:
+      - block: normalized_extension_suffix_gate
+        testability: unit
+      - block: traverse extension include/exclude ordering
+        testability: integration
+      - block: COMPOSITION_PIPELINE_SESSION_SUMMARY + extension kwargs
+        testability: integration
+    e2e_only_blocks: []
+    e2e_only_note: |
+      No UI E2E; s11_phase_h_test documents e2e_only false for Treegrep IMPLs under guard.
+    regression_suite:
+      command: |
+        ruby -Itest -e 'Dir["test/treegrep/**/*_test.rb"].sort.each { |f| load f }'
+      note: |
+        375 runs / 1400 assertions / 0 failures at S12 closure (9 skips); run before merge.
+  tdd_sequence_planned:
+    description: |
+      S09 RED → GREEN for unit tests; S10 composition for validated traverse and session pipeline; S11 Phase H on IMPL YAML; strict order when adding production code.
+    steps:
+      - order: 1
+        maps_to_checklist: S09.RED
+        content: Failing or new unit tests for include gate, false-as-nil, Git supplemental + include_deleted + include list.
+      - order: 2
+        maps_to_checklist: S09.GREEN
+        content: Production change to normalized_extension_suffix_gate and traverse comments as needed.
+      - order: 3
+        maps_to_checklist: S10
+        content: Composition tests forwarding include_extensions/exclude_extensions; session path_filters alignment test.
+      - order: 4
+        maps_to_checklist: S11
+        content: Extend s11_phase_h_test IMPL lists; IMPL detail testability and S11 boundary lines.
+      - order: 5
+        maps_to_checklist: S12–S16
+        content: Full suite, lint, tied_validate_consistency; S13 TIED index sync; S14 README/CHANGELOG; S15 CITDP.
+  tdd_sequence_executed:
+    checklist_steps: S09–S11
+    s09_unit: |
+      search_root_include_extensions_test.rb and search_root_exclude_extensions_test.rb cover gates, false, Git supplemental paths.
+    s10_composition: |
+      search_run_search_root_composition_test.rb asserts extension kwargs forwarded on validated traverse and each_matching_path_after_validating_queries;
+      session_summary_pipeline_composition_test.rb asserts path_filters alignment for include_extensions.
+    s11_e2e: |
+      Not applicable — Phase H decision test only; include/exclude IMPLs added to guard lists.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      375 runs, 0 failures, 0 errors (session closure; 9 skips).
+    lint: |
+      ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep; yq -i -P once per changed TIED YAML path and per CITDP file (single path per invocation).
+    token_validation:
+      tools:
+        - yaml_index_validate (MCP tied-yaml)
+        - tied_validate_consistency (MCP tied-yaml, include_pseudocode true)
+      result: ok true
+    external_documentation: |
+      README Extension include/exclude during traversal; keyword forwarding; running-tests entries; CHANGELOG [Unreleased] Added/Changed/Fixed.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-22"
+    readme: |
+      New section Extension include/exclude during traversal; keyword forwarding lists include_extensions/exclude_extensions; running tests lists include/exclude/session composition files.
+    changelog: |
+      Unreleased Added for tests and TIED; Changed for README running-tests; Fixed for false treated as nil for extension gates.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-22"
+    summary: |
+      implementation-decisions.yaml and IMPL detail YAML for include/exclude extensions and session summary updated (traceability.tests, code_locations, s11_phase_h, s12_phase_i, metadata);
+      MCP yaml_index_update; yq per file; tied_validate_consistency ok; TIED_BASE_PATH treegrep/tied.
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        Checklist template paths reference stdd/tied; treegrep session used /Users/fareed/Documents/dev/ruby/treegrep/tied for MCP and files.
+      - |
+        Multi-file yq -i -P merged YAML documents into one file — repaired by restoring single-document files and never passing multiple paths to one yq -i.
+      - |
+        Large yaml_index_update payload for session IMPL failed once — split into metadata then traceability.tests updates.
+    tied_stack_updates_required:
+      - None required for closure; optional future tightening of pseudocode validation gates.
+    record_status: |
+      CITDP persisted for TREEGREP_INCLUDE_AND_EXCLUDE_FILE_EXTENSIONS; SUB-YAML (yq -i -P) passed on stored absolute paths.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-22"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_INCLUDE_AND_EXCLUDE_FILE_EXTENSIONS.yaml
+    storage_path_checklist_required: /Users/fareed/Documents/dev/chatgpt/stdd/docs/citdp/CITDP-TREEGREP_INCLUDE_AND_EXCLUDE_FILE_EXTENSIONS.yaml
+    policy_note: |
+      citdp-policy.md not vendored in treegrep; CITDP lives outside tied/ and is not tied-yaml MCP index data. Record created for substantive REQ slice per checklist S15.
+    sub_yaml: |
+      CALL SUB-YAML — run yq -i -P once per absolute CITDP path (stdd and treegrep mirror); tied_validate_consistency not required solely for CITDP-only SUB-YAML when no TIED files changed in this step.

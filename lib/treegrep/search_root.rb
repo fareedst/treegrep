@@ -524,9 +524,9 @@ module Treegrep
 
     # [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS]
     # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
-    # How: Shared suffix list for include_extensions and exclude_extensions — nil → nil; empty or all-blank → nil; degenerate "." skipped; bare "rb" → ".rb"; uniq freeze; empty after drops → nil.
+    # How: Shared suffix list for include_extensions and exclude_extensions — falsy (nil/false) → nil (no gate); empty or all-blank → nil; degenerate "." skipped; bare "rb" → ".rb"; uniq freeze; empty after drops → nil.
     def normalized_extension_suffix_gate(extension_list)
-      return nil if extension_list.nil?
+      return nil unless extension_list
 
       suffixes = Array(extension_list).filter_map do |raw|
         s = raw.to_s.strip

@@ -10,6 +10,16 @@ once versions are published.
 
 ### Added
 
+- **Extension filters** — README section **Extension include/exclude during traversal** documents **`include_extensions`** / **`exclude_extensions`** (`nil` / **`false`** = no gate; normalization; exclude wins on overlap; Git supplemental deleted paths; session **`path_filters`** literals). **Keyword forwarding** notes composition coverage for extension kwargs.
+- Minitest **`search_root_include_extensions_test.rb`** — include-only traversal; validated traverse forwarding; Git **specific_commit** + **include_deleted** + include list on supplemental paths; **`false`** means no gate.
+- Minitest **`search_run_search_root_composition_test.rb`** — **`traverse_for_search_after_validating_queries`** and **`each_matching_path_after_validating_queries`** forward **`include_extensions`** / **`exclude_extensions`** unchanged into **`traverse_for_search`**.
+- Minitest **`session_summary_pipeline_composition_test.rb`** — pipeline + **`build_session_summary_content`** align **`path_filters.include_extensions`** with traversal when the same kwargs are used.
+- Minitest **`s11_phase_h_test.rb`** — Phase H guard lists **`IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS`** and **`IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS`**.
+- **TIED** — IMPL detail + **`implementation-decisions.yaml`** index for include/exclude extensions: **`traceability.tests`**, **`code_locations`**, **`s11_phase_h`**, **`s12_phase_i`**; session summary IMPL index **`traceability.tests`** completed for pipeline cases; **`tied_validate_consistency`** passes (**S13** sync).
+
+### Changed
+
+- **README** — **Running tests** lists **`search_root_include_extensions_test.rb`**, **`search_root_exclude_extensions_test.rb`**, and **`session_summary_pipeline_composition_test.rb`**.
 - **Depth bounds** — README documents optional **`min_depth`** / **`max_depth`** on **`traverse_for_search`** and **`traverse_for_search_after_validating_queries`** (relative segment depth from the expanded root, **`InvalidMinDepthError`** / **`InvalidMaxDepthError`** / **`InvalidSearchDepthRangeError`**, Git supplemental paths with the same gates). Running-tests list includes **`search_root_min_depth_test.rb`** and **`search_root_max_depth_test.rb`**.
 - Minitest **`search_root_max_depth_test.rb`** — regression for Git commit-scope paths missing from the worktree with **`max_depth: 0`** (nested deleted paths excluded); existing cases cover **`max_depth`**, min/max range, and validated-traverse forwarding.
 - Minitest **`search_run_search_root_composition_test.rb`** — **`traverse_for_search_after_validating_queries`** forwards **`min_depth`** and **`max_depth`** unchanged (**`IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH`**, **`IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH`**, **`IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH`**).
@@ -48,13 +58,6 @@ once versions are published.
 - Minitest: `test/treegrep/search_run_test.rb` (unit), `test/treegrep/search_run_search_root_composition_test.rb` and `test/treegrep/search_run_validate_pipeline_contract_test.rb` (composition / source contract for the validate-before-traverse pipeline)
 - `Treegrep::SearchMatch` in `lib/treegrep/search_match.rb` — `SUPPORTED_MATCH_LOGICS` (`%i[and or].freeze`), `supported_match_logics`, and `path_matches_search_run?(path, filename_query, content_query, match_logic: :and, filename_match_options: {}, content_match_options: {})` composing `FilenameTextMatch` and `ContentTextMatch`; dual-query `:and` intersection, `:or` union with basename short-circuit before content reads; `UnsupportedMatchLogicError` when both queries are active and `match_logic` is not `:and` or `:or`; `ArgumentError` when both queries are inactive (callers should validate with `SearchRun` before traversal)
 - Minitest: `test/treegrep/search_match_test.rb` (unit), `test/treegrep/name_or_content_query_pipeline_composition_test.rb` (pipeline × each `supported_match_logics` entry)
-
-### Fixed
-
-- **`time_field: :created`** — when the birthtime probe path raises **`CreatedTimeUnavailableError`**, a failing probe cleanup **`unlink`** (for example **`Errno::EACCES`**) no longer becomes the outer exception; the semantic “created time unavailable” error remains visible.
-
-### Changed
-
 - **README** — new **Depth bounds (`min_depth` / `max_depth`)** section (kwargs, errors, Git scopes, TIED cross-references); **Running tests** lists min/max depth test files.
 - **README** — **Time bounds and permission behavior during traversal** documents **modified-time closed range** validation (**`InvalidModifiedTimeRangeError`**, coerced lower/upper ordering, date-only cases, validated traverse entry point).
 - **README** — **Time bounds and permission behavior during traversal** documents **`:created`** probe/cleanup semantics (**`CreatedTimeUnavailableError`** vs cleanup **`Errno`**, probe **`File.write`** propagation).
@@ -67,3 +70,8 @@ once versions are published.
 - **Behavior:** `effective_search_root` rejects `nil` `process_cwd` with `InvalidSearchRootError` (message references `process_cwd`) instead of raising `TypeError` from `File.realpath`.
 - **Behavior:** `effective_search_root` rejects an existing `process_cwd` that is not a directory (e.g. a file path) with `InvalidSearchRootError` before default-branch `File.realpath`, so a file cannot be mistaken for the search root.
 - **Documentation / API clarity:** Run-level “at least one active query” policy is enforced only when using `SearchRun.validate_search_run_queries!` or `traverse_for_search_after_validating_queries`; `traverse_for_search` by itself still enumerates files regardless of query strings (callers compose filename/content matchers as before).
+
+### Fixed
+
+- **`include_extensions: false` / `exclude_extensions: false`** — treated like **`nil`** (no gate) in shared suffix normalization, fixing bogus **`.false`** basename filtering from `Array(false)` (**`REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS`** / **`REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS`**).
+- **`time_field: :created`** — when the birthtime probe path raises **`CreatedTimeUnavailableError`**, a failing probe cleanup **`unlink`** (for example **`Errno::EACCES`**) no longer becomes the outer exception; the semantic “created time unavailable” error remains visible.

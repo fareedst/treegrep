@@ -6,6 +6,8 @@ require_relative "../../lib/treegrep/search_root"
 # Composition bindings (Phase G [PROC-IMPL_CODE_TEST_SYNC]):
 # - traverse_for_search_after_validating_queries → SearchRun.validate_search_run_queries! → traverse_for_search (VALIDATED_TRAVERSE_THIN_WRAPPER)
 # - VALIDATED_TRAVERSE_THIN_WRAPPER forwards min_depth / max_depth unchanged ([IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH])
+# - VALIDATED_TRAVERSE_THIN_WRAPPER forwards include_extensions / exclude_extensions unchanged ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH])
+# - EACH_MATCHING_PATH_WITH_PERMISSION forwards include_extensions / exclude_extensions into traverse_for_search (same IMPL trio)
 # - traverse_for_search → SearchRun.validate_permission_behavior! at entry (TRAVERSE_FOR_SEARCH_ENTRY_SEARCHRUN_VALIDATE)
 # - traverse_for_search → ensure_created_time_supported_if_needed! before closed-range validate and Find (TRAVERSE_FOR_SEARCH_ENSURE_CREATED)
 # - each_matching_path_after_validating_queries → SearchRun.match_transport_for_each_matching_path → traverse_for_search(permission_behavior: perm, unreadable_skipped: skipped) (EACH_MATCHING_PATH_WITH_PERMISSION)
@@ -165,6 +167,67 @@ class SearchRunSearchRootValidateTraverseCompositionTest < Minitest::Test
       end
       assert_equal 1, captured[:min_depth]
       assert_equal 3, captured[:max_depth]
+    end
+  end
+
+  # [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS]
+  # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
+  # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # How: VALIDATED_TRAVERSE_THIN_WRAPPER — after validate_search_run_queries!, inner traverse_for_search receives the same include_extensions and exclude_extensions (Phase G trigger → kwargs → traverse; no UI).
+  def test_validated_traverse_forwards_include_exclude_extension_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "a.txt"), "x")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      captured = nil
+      orig = Treegrep::SearchRoot.method(:traverse_for_search)
+      Treegrep::SearchRoot.define_singleton_method(:traverse_for_search) do |effective_root, **kwargs, &block|
+        captured = kwargs.dup
+        orig.call(effective_root, **kwargs, &block)
+      end
+      begin
+        Treegrep::SearchRoot.traverse_for_search_after_validating_queries(
+          effective, "a", "",
+          include_extensions: %w[.rb .js],
+          exclude_extensions: %w[.bak]
+        ) { |_| }
+      ensure
+        Treegrep::SearchRoot.define_singleton_method(:traverse_for_search, orig)
+      end
+      assert_equal %w[.rb .js], captured[:include_extensions]
+      assert_equal %w[.bak], captured[:exclude_extensions]
+    end
+  end
+
+  # [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_INCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS]
+  # [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS] [REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS]
+  # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
+  # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
+  # How: EACH_MATCHING_PATH — after validate + match_transport, traverse_for_search receives caller include_extensions and exclude_extensions unchanged (Phase G; no UI).
+  def test_each_matching_path_forwards_include_exclude_extensions_to_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "hit.rb"), "needle")
+      File.write(File.join(tmpdir, "hit.py"), "needle")
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      captured = nil
+      orig = Treegrep::SearchRoot.method(:traverse_for_search)
+      Treegrep::SearchRoot.define_singleton_method(:traverse_for_search) do |effective_root, **kwargs, &block|
+        captured = kwargs.slice(:include_extensions, :exclude_extensions)
+        orig.call(effective_root, **kwargs, &block)
+      end
+      begin
+        Treegrep::SearchRoot.each_matching_path_after_validating_queries(
+          effective, "hit", "needle",
+          include_extensions: %w[.rb],
+          exclude_extensions: %w[.tmp],
+          permission_behavior: :silent_skip
+        ) { |_| }
+      ensure
+        Treegrep::SearchRoot.define_singleton_method(:traverse_for_search, orig)
+      end
+      assert_equal %w[.rb], captured[:include_extensions]
+      assert_equal %w[.tmp], captured[:exclude_extensions]
     end
   end
 

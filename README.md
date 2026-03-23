@@ -43,7 +43,7 @@ File-name and content matchers treat an empty or whitespace-only query as “no 
 - **`Treegrep::SearchRun.content_query_active?(content_query)`** — same predicate as `ContentTextMatch.content_filter_active?` (delegates to it).
 - **`Treegrep::SearchRun.validate_search_run_queries!(filename_query, content_query)`** — raises **`Treegrep::SearchRun::EmptySearchQueriesError`** if both queries are inactive; no-op when at least one is active.
 - **`Treegrep::SearchRoot.traverse_for_search_after_validating_queries(effective_root, filename_query, content_query, &block)`** — calls `validate_search_run_queries!` then `traverse_for_search`. **`traverse_for_search` alone** does not perform this check; use the validated helper (or call `validate_search_run_queries!` yourself) when you want that contract.
-- **Keyword forwarding** — after validation, `traverse_for_search_after_validating_queries` passes through the same optional traversal keywords as `traverse_for_search` (for example `after_time`, `before_time`, `time_field`, `permission_behavior`, `unreadable_skipped`, directory excludes, depth, extensions, hidden files, symlink following, and Git scope kwargs) without remapping. Composition tests assert `after_time`, `before_time`, `time_field`, `permission_behavior`, and `unreadable_skipped` are forwarded unchanged. For **`each_matching_path_after_validating_queries`**, composition tests assert **`SearchRun.match_transport_for_each_matching_path`** receives the caller’s permission kwargs and forwards the normalized **`permission_behavior`** and **`unreadable_skipped`** reference into **`traverse_for_search`** (empty array allocated only for **`:warn_and_continue`** when the caller passed `nil`; **`:silent_skip`** keeps `unreadable_skipped` **`nil`** through that binding).
+- **Keyword forwarding** — after validation, `traverse_for_search_after_validating_queries` passes through the same optional traversal keywords as `traverse_for_search` (for example `after_time`, `before_time`, `time_field`, `permission_behavior`, `unreadable_skipped`, directory excludes, depth, **`include_extensions`** / **`exclude_extensions`**, hidden files, symlink following, and Git scope kwargs) without remapping. Composition tests assert `after_time`, `before_time`, `time_field`, `permission_behavior`, **`include_extensions`**, **`exclude_extensions`**, and `unreadable_skipped` are forwarded unchanged. For **`each_matching_path_after_validating_queries`**, composition tests assert **`SearchRun.match_transport_for_each_matching_path`** receives the caller’s permission kwargs and forwards the normalized **`permission_behavior`** and **`unreadable_skipped`** reference into **`traverse_for_search`** (empty array allocated only for **`:warn_and_continue`** when the caller passed `nil`; **`:silent_skip`** keeps `unreadable_skipped` **`nil`** through that binding).
 
 ### Time bounds and permission behavior during traversal
 
@@ -174,6 +174,20 @@ Invalid regexp sources raise **`Treegrep::SearchRoot::InvalidExcludeDirRegexErro
 
 For JSON/YAML session payloads, **`Treegrep::SearchRun.build_session_summary_content`** accepts the same optional exclusion kwargs; when `exclude_dir_relative_path_regexes` is a non-empty array, the summary includes string patterns under `exclusions.exclude_dir_relative_path_regexes` (Regexp objects are serialized via `.source`).
 
+### Extension include/exclude during traversal
+
+`traverse_for_search` (and callers that forward the same keywords) accept optional **`include_extensions:`** and **`exclude_extensions:`**, each `nil`, **falsy `false`**, or an **array-like** list of string-like entries:
+
+- **`nil` or `false`** — no extension gate for that keyword (same as omitting the keyword). Using **`false`** avoids the previous mis-normalization where `Array(false)` would have produced a useless **`.false`** basename suffix filter.
+- **Empty array, or all-blank entries** — treated as no gate (after normalization drops blanks and degenerate `"."` alone).
+- **Non-empty lists** — each entry is stripped, given a leading **`.`** when absent (e.g. `"rb"` → `".rb"`), de-duplicated, and frozen. A file’s **basename** must **end with** at least one include suffix when `include_extensions` is active; it is skipped if its basename **ends with** any exclude suffix when `exclude_extensions` is active. **Exclude wins** when the same suffix would satisfy both lists.
+
+**Git scopes** — paths from **specific commit** / **commit range** workflows that are **missing from the worktree** (for example deleted files when **`include_deleted:`** is set) use the **same** include/exclude suffix lists and ordering as the regular directory walk, after shared depth and Git gates.
+
+For session summaries, **`build_session_summary_content`** copies non-empty **`include_extensions`** / **`exclude_extensions`** arrays into **`path_filters`** as **caller string literals** (not re-normalized), while traversal still applies the dotted suffix rules above.
+
+See TIED **`REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS`**, **`REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS`**, and related **`ARCH-*` / `IMPL-*`** under `tied/`.
+
 ## Running tests
 
 From the repository root:
@@ -205,6 +219,9 @@ ruby -Ilib:test test/treegrep/search_root_modified_time_lower_bound_test.rb
 ruby -Ilib:test test/treegrep/search_root_modified_time_upper_bound_test.rb
 ruby -Ilib:test test/treegrep/search_root_min_depth_test.rb
 ruby -Ilib:test test/treegrep/search_root_max_depth_test.rb
+ruby -Ilib:test test/treegrep/search_root_include_extensions_test.rb
+ruby -Ilib:test test/treegrep/search_root_exclude_extensions_test.rb
+ruby -Ilib:test test/treegrep/session_summary_pipeline_composition_test.rb
 ruby -Ilib:test test/treegrep/search_run_validate_pipeline_contract_test.rb
 ruby -Ilib:test test/treegrep/search_match_test.rb
 ruby -Ilib:test test/treegrep/name_or_content_query_pipeline_composition_test.rb

@@ -1263,13 +1263,15 @@ IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
     - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
     - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
     - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+    - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
   source_index: implementation-decisions.yaml
   detail_file: implementation-decisions/IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml
   metadata:
     last_updated:
       date: "2026-03-22"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] registry sync — pipeline exclude regex composition
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens cross_refs for path_filters / extension IMPLs
 REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
   type: REQ
   name: Concise CLI usage help
