@@ -1,0 +1,265 @@
+# CITDP record — Session summary git string strip + output_options count_only; agent REQ checklist closure
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+  title: |
+    Session summary (build_session_summary_content): strip optional Git string fields (commit_ref, commit_range, history_content_source)
+    before emit; omit keys when blank after strip (fixes whitespace-only history_content_source); private session_summary_git_assign_stripped!;
+    output_options includes count_only when true; REQ/ARCH/IMPL traceability and checklist S06–S14 (tests, TIED sync, README/CHANGELOG).
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    primary_implementation:
+      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+    tied_tokens_new: []
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Close gap between essence_pseudocode step 13 and Ruby: history_content_source was emitted for whitespace-only strings while commit_ref/commit_range used strip semantics.
+      Align session summary OUTPUT with CONTRACT; add composition coverage for git-tracked pipeline; document count_only in output_options; keep REQ/ARCH/IMPL indexes and external docs in sync.
+    current_behavior_at_session_start: |
+      build_session_summary_content could set git["history_content_source"] for non-empty strings that are blank after strip; output_options already evolving toward count_only true-only alignment with FORMAT_TEXT_SEARCH_OUTPUT.
+    desired_behavior: |
+      Shared strip helper for git string keys; omit key when stripped value empty; pipeline test for tracked scope + whitespace history_content_source; full TIED traceability; Phase I suite green; README/CHANGELOG describe Git strip and output_options.count_only.
+    unchanged_behavior: |
+      Traverse and match pipeline semantics outside session summary builder; tied/methodology read-only ([PROC-TIED_METHODOLOGY_READONLY]).
+    non_goals: |
+      New CLI surface; changing Git subprocess eligibility sets; rewriting unrelated IMPLs.
+    success_criteria: |
+      Unit + composition + Phase H tests pass; tied_validate_consistency ok true; REQ/ARCH/IMPL detail and indexes list aligned traceability.tests; CITDP stored under docs/citdp with yq -i -P.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::SearchRun — session summary
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        change_note: build_session_summary_content step 13; session_summary_git_assign_stripped!; output_options count_only branch.
+      - module: SearchRoot pipeline composition
+        path: lib/treegrep/search_root.rb
+        tied_tokens:
+          - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        change_note: Comment/traceability for Phase G composition tests only (no logic change required for this slice).
+      - module: Minitest — unit and composition
+        path: test/treegrep/session_summary_content_test.rb, test/treegrep/session_summary_pipeline_composition_test.rb, test/treegrep/json_yaml_output_composition_test.rb, test/treegrep/s11_phase_h_test.rb
+        tied_tokens:
+          - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        change_note: RED/GREEN unit test; Phase G pipeline test; output_mode composition; Phase H YAML field guards.
+      - module: TIED project YAML
+        path: tied/requirements/, tied/architecture-decisions/, tied/implementation-decisions/, tied/*.yaml indexes
+        tied_tokens:
+          - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+          - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+          - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        change_note: essence_pseudocode, traceability, test_planning_s08, s09–s14 checklist fields, cross_references.
+      - module: External documentation
+        path: README.md, CHANGELOG.md
+        tied_tokens: []
+        change_note: Session summary section — Git strip/omit; output_options.count_only.
+    module_boundaries:
+      this_change: SearchRun summary builder + tests + TIED + README/CHANGELOG.
+      does_not_touch: Git scope validators beyond kwargs forwarded into summary; methodology YAML.
+    coupling_assessment: |
+      Session summary echoes raw path_filters while SearchRoot normalizes extensions — documented in COMPOSITION_PIPELINE_SESSION_SUMMARY and RSK-SESSION-SUMMARY-01; git strip behavior tied to REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH alignment in REQ satisfaction criterion.
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+    risks:
+      - id: RSK-SESSION-SUMMARY-01
+        summary: |
+          Caller builds summary without same traverse pipeline — path_filters may not describe gates applied.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+          - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+          - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+        mitigation: |
+          Composition tests for include/exclude alignment; essence_pseudocode ordering note.
+      - id: RSK-SESSION-SUMMARY-02
+        summary: |
+          silent_skip regression could emit warning_count in summary.
+        severity: high
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+          - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        mitigation: |
+          Step 4 invariant; unit test test_summary_silent_skip_omits_warning_count.
+      - id: RSK-SESSION-SUMMARY-03
+        summary: |
+          Drift among pseudocode, Ruby, and tests.
+        severity: medium
+        likelihood: medium
+        tied_token_references:
+          - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        mitigation: |
+          PROC-LEAP; tied_validate_consistency include_pseudocode true.
+      - id: RSK-SESSION-SUMMARY-04
+        summary: |
+          Cross-IMPL change to validate_permission_behavior.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        mitigation: |
+          IMPL cross_references; test_summary_invalid_permission_behavior_raises.
+      - id: RSK-SESSION-SUMMARY-05
+        summary: |
+          SERIALIZE_OPTIONS_MAP TypeError surprises for non-Hash opts.
+        severity: low
+        likelihood: medium
+        tied_token_references:
+          - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+        mitigation: |
+          Unit test TypeError contract; public_api documents nil-or-Hash.
+      - id: RSK-SESSION-SUMMARY-06
+        summary: |
+          output_options count_only vs text formatter cardinality confusion.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+        mitigation: |
+          Step 14 cross-ref; composition test_composition_validate_output_mode_aligns_session_summary_output_mode_string.
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-23T00:00:00.000Z"
+      step_completed: S15
+      note: |
+        CITDP persistence for session summary REQ/IMPL checklist; primary storage treegrep/docs/citdp.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      Unit tests for CONTRACT, BUILD_SESSION_SUMMARY_CONTENT, SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP; composition for COMPOSITION_PIPELINE_SESSION_SUMMARY;
+      Phase H s11_phase_h_test.rb for e2e_only registry; full suite as Phase I gate.
+    impl_block_testability:
+      - block_ref: CONTRACT
+        testability: unit
+      - block_ref: BUILD_SESSION_SUMMARY_CONTENT
+        testability: unit
+      - block_ref: SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP
+        testability: unit
+      - block_ref: COMPOSITION_PIPELINE_SESSION_SUMMARY
+        testability: integration
+    e2e_only_blocks: []
+    e2e_only_note: |
+      e2e_only false — library + Minitest; no native UI harness ([REQ-MODULE_VALIDATION]).
+    regression_suite:
+      command: |
+        ruby -I lib -e 'Dir["test/**/*_test.rb"].sort.each { |f| load f }'
+      recorded_result: |
+        427 runs, 1798 assertions, 0 failures, 9 skips (S12 Phase I).
+  tdd_sequence_planned:
+    description: |
+      Strict TDD per [PROC-TIED_DEV_CYCLE]: unit RED/GREEN/REFACTOR for step 13 git strip; composition Phase G; Phase H guard; S12 validation; S13 TIED sync; S14 docs.
+    steps:
+      - order: 1
+        maps_to_checklist: S09.RED
+        content: |
+          Failing unit test — git map omits history_content_source when whitespace-only (maps to BUILD_SESSION_SUMMARY_CONTENT step 13 OUTPUT).
+      - order: 2
+        maps_to_checklist: S09.GREEN
+        content: |
+          Minimal Ruby — strip/omit; REFACTOR session_summary_git_assign_stripped!; SUB-LEAP-MICRO pseudocode + code comments.
+      - order: 3
+        maps_to_checklist: S09.SYNC
+        content: |
+          Three-way alignment IMPL/ARCH/REQ token sets for step 13 slice.
+      - order: 4
+        maps_to_checklist: S10
+        content: |
+          Composition test test_pipeline_git_tracked_whitespace_history_content_source_omitted_in_summary; SearchRoot pipeline binding.
+      - order: 5
+        maps_to_checklist: S11
+        content: |
+          Phase H — s11_phase_h_test.rb; no UI E2E harness.
+      - order: 6
+        maps_to_checklist: S12–S16
+        content: |
+          Full suite + ruby -c; tied_validate_consistency; S13 REQ/ARCH/index sync; S14 README/CHANGELOG; S15 CITDP.
+  tdd_sequence_executed:
+    checklist_steps: S09–S14
+    s09_unit: |
+      RED test_summary_git_omits_history_content_source_when_whitespace_only; GREEN + REFACTOR session_summary_git_assign_stripped!; SYNC pseudocode step 13 and PROC-LEAP.
+    s10_composition: |
+      session_summary_pipeline_composition_test.rb Phase G git tracked + whitespace history_content_source; json_yaml_output_composition_test output_mode alignment.
+    s11_e2e: |
+      Not applicable — Phase H YAML/tests only.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: |
+      Full suite green; ruby -c on all lib and test Ruby files.
+    lint: |
+      yq -i -P once per changed TIED YAML file; CITDP record one path per yq invocation.
+    token_validation:
+      tools:
+        - tied_validate_consistency (MCP tied-yaml, include_detail_files true, include_pseudocode true)
+      result: ok true at S12/S13 checkpoints.
+    external_documentation: |
+      S14 README session summary — Git strip/omit; output_options.count_only. CHANGELOG Unreleased — Changed + Documentation bullets.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-23"
+    summary: |
+      REQ and ARCH detail traceability.tests aligned with IMPL (git unit + pipeline tests); related_to REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH;
+      ARCH constraints for git strip; IMPL test_planning_s08 restored when MCP shallow-merge dropped nested keys; indexes via MCP; canonical treegrep/tied.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-23"
+    readme: |
+      Session summary subsection — Git optional fields strip/omit; output_options keywords including count_only true-only.
+    changelog: |
+      Unreleased Documentation + Changed entries for build_session_summary_content and README.
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        MCP yaml_detail_update merged shallow objects — test_planning_s08 and once essence_pseudocode representation required restore or follow-up StrReplace; prefer targeted MCP updates or single-key merges for nested checklist blocks.
+      - |
+        Checklist template paths sometimes cite stdd/tied; effective TIED root is workspace treegrep/tied (MCP tied_config_get_base_path).
+    tied_stack_updates_required:
+      - |
+        None beyond REQ/ARCH/IMPL alignment completed in S13; PROC-LEAP already applied for step 13 and tests.
+    record_status: |
+      CITDP persisted for TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH; primary file docs/citdp/CITDP-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-23"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml
+    policy_note: |
+      CITDP lives under project docs/citdp (not tied-yaml MCP index). Optional mirrors elsewhere are policy-specific.
+    sub_yaml: |
+      CALL SUB-YAML — yq -i -P on this absolute path only; never multiple YAML paths in one yq -i -P command.

@@ -207,4 +207,50 @@ class SessionSummaryPipelineCompositionTest < Minitest::Test
       assert_equal paths.size, sum["result_count"]
     end
   end
+
+  # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]
+  # [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]
+  # [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH]
+  # [PROC-IMPL_CODE_TEST_SYNC]
+  # How: COMPOSITION_PIPELINE_SESSION_SUMMARY — each_matching_path_after_validating_queries with git_scope :tracked then build_session_summary_content with aligned kwargs; forwarded history_content_source that is whitespace-only must not appear in summary git map (BUILD_SESSION_SUMMARY_CONTENT step 13; no UI).
+  def test_pipeline_git_tracked_whitespace_history_content_source_omitted_in_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      system("git", "init", tmpdir, out: File::NULL, err: File::NULL)
+      process_cwd = File.realpath(tmpdir)
+      File.write(File.join(tmpdir, "tracked.rb"), "needle")
+      system("git", "-C", tmpdir, "add", "tracked.rb", out: File::NULL, err: File::NULL)
+      system("git", "-C", tmpdir, "-c", "user.email=t@e", "-c", "user.name=T", "commit", "-m", "m",
+             out: File::NULL, err: File::NULL)
+      effective = Treegrep::SearchRoot.effective_search_root("", process_cwd)
+      fn_opts = { regex: false, smart_case: false }
+      co_opts = { regex: false, smart_case: false }
+      hcs = "   \t  "
+
+      paths = []
+      Treegrep::SearchRoot.each_matching_path_after_validating_queries(
+        effective, "", "needle",
+        git_scope: :tracked,
+        history_content_source: hcs,
+        filename_match_options: fn_opts,
+        content_match_options: co_opts
+      ) { |p| paths << p }
+
+      assert_equal 1, paths.size
+      assert paths.first.end_with?("tracked.rb")
+
+      sum = Treegrep::SearchRun.build_session_summary_content(
+        effective, "", "needle",
+        match_count: paths.size,
+        git_scope: :tracked,
+        history_content_source: hcs,
+        filename_match_options: fn_opts,
+        content_match_options: co_opts
+      )
+
+      assert_equal "tracked", sum["git"]["scope"]
+      refute sum["git"].key?("history_content_source"),
+             "Phase G: summary git map must omit blank-after-strip history_content_source when kwargs match pipeline"
+      assert_equal paths.size, sum["result_count"]
+    end
+  end
 end

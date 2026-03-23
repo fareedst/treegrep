@@ -220,6 +220,8 @@ If `process_cwd` names an **existing path that is not a directory** (for example
 
 - **`filename_match_options`** and **`content_match_options`** must be **`nil`**, omitted, or a **`Hash`**. The internal serializer **`Treegrep::SearchRun.session_summary_serialize_options_map(opts)`** accepts only **`nil`** (empty map) or a **`Hash`**; any other **`opts`** raises **`TypeError`**. Symbol keys become strings; **`Regexp`** values become **`#source`** strings; booleans pass through.
 - Normal call sites pass **`{}`** or omit these kwargs; passing a non-hash truthy value (for example an empty **`String`**) is invalid and now fails fast instead of being treated as an empty map.
+- **Git block (`git`)** — When **`git_scope`** is set, optional **`commit_ref`**, **`commit_range`**, and **`history_content_source`** are normalized with **`String#strip`**. If the stripped value is empty, that key is **omitted** from the emitted **`git`** map (whitespace-only strings no longer produce a key). See TIED **`REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH`** and **`REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH`**.
+- **`output_options`** — Keywords **`sort_results`**, **`absolute_paths`**, **`output_mode`**, and **`count_only`** are consumed from the kwargs passed into **`build_session_summary_content`**; **`count_only`** appears under **`output_options`** only when **`true`** (aligned with count-only text cardinality; **`REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH`**).
 
 ### Directory exclusion during traversal
 

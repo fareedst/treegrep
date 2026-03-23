@@ -617,7 +617,7 @@ module Treegrep
 
     # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
     # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
-    # How: Caller merges into run_summary after a successful search; omits unset optional sections; warning_count only if > 0 ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]). permission_behavior :silent_skip — never emit warning_count (no reporting of skipped paths [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]).
+    # How: Caller merges into run_summary after a successful search; omits unset optional sections; warning_count only if > 0 ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]). output_options may record sort_results, absolute_paths, output_mode, count_only (true only) for active text/structured modes ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]). permission_behavior :silent_skip — never emit warning_count (no reporting of skipped paths [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]).
     # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
     # How: COMPOSITION_PIPELINE_SESSION_SUMMARY — after SearchRoot.each_matching_path_after_validating_queries, pass the same filename_query, content_query, match_logic, and matcher option hashes; match_count must equal collected path count ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
     def build_session_summary_content(effective_root, filename_query, content_query, match_count:, warning_count: nil, **kwargs)
@@ -625,6 +625,7 @@ module Treegrep
       sort_results = kw.delete(:sort_results)
       absolute_paths = kw.delete(:absolute_paths)
       output_mode = kw.delete(:output_mode)
+      count_only = kw.delete(:count_only)
 
       exclude_dir_names = kw[:exclude_dir_names]
       exclude_dir_relative_paths = kw[:exclude_dir_relative_paths]
@@ -716,15 +717,16 @@ module Treegrep
 
       out["permission_behavior"] = perm.to_s if perm != :fail_fast
 
+      # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
+      # [PROC-IMPL_CODE_TEST_SYNC] [PROC-LEAP]
+      # How: Step 13 git map — stripped string fields share session_summary_git_assign_stripped! (S09.REFACTOR); history_content_source still gated when falsy ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
       unless git_scope.nil?
         git = { "scope" => git_scope.to_s }
-        cr = commit_ref.to_s.strip
-        git["commit_ref"] = cr unless cr.empty?
-        crg = commit_range.to_s.strip
-        git["commit_range"] = crg unless crg.empty?
+        session_summary_git_assign_stripped!(git, "commit_ref", commit_ref)
+        session_summary_git_assign_stripped!(git, "commit_range", commit_range)
         git["include_deleted"] = include_deleted unless include_deleted.nil?
         git["include_renamed"] = include_renamed unless include_renamed.nil?
-        git["history_content_source"] = history_content_source.to_s if history_content_source
+        session_summary_git_assign_stripped!(git, "history_content_source", history_content_source) if history_content_source
         out["git"] = git
       end
 
@@ -732,12 +734,22 @@ module Treegrep
       oo["sort_results"] = sort_results.to_s unless sort_results.nil?
       oo["absolute_paths"] = true if absolute_paths == true
       oo["output_mode"] = output_mode.to_s if output_mode
+      oo["count_only"] = true if count_only == true
       out["output_options"] = oo unless oo.empty?
 
       out["warning_count"] = warns if warns.positive?
 
       out
     end
+
+    # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
+    # [PROC-IMPL_CODE_TEST_SYNC] [PROC-LEAP]
+    # How: BUILD_SESSION_SUMMARY_CONTENT step 13 — set git[string_key] only when raw.to_s.strip is non-empty (commit_ref, commit_range, history_content_source when caller passes truthy raw; S09.REFACTOR).
+    def session_summary_git_assign_stripped!(git, string_key, raw)
+      s = raw.to_s.strip
+      git[string_key] = s unless s.empty?
+    end
+    private :session_summary_git_assign_stripped!
 
     # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
     # How: SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP — opts must be nil or a Hash (Map CONTRACT); non-Hash raises TypeError; string keys via transform_keys; values via transform_values (Symbol→string; booleans; Regexp→source; else pass-through) ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).

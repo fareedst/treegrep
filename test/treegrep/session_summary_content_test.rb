@@ -6,6 +6,25 @@ require_relative "../../lib/treegrep/search_run"
 
 # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
 class SessionSummaryContentTest < Minitest::Test
+  # --- Group: BUILD_SESSION_SUMMARY_CONTENT git block (step 13) ---
+  # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
+  # [PROC-IMPL_CODE_TEST_SYNC] [PROC-LEAP]
+  # How: Step 13 — IF history_content_source SET STRING after strip; blank-after-strip must not emit a key (same hygiene as commit_ref / commit_range; essence_pseudocode step 13; Phase F three-way alignment S09.SYNC).
+  def test_summary_git_omits_history_content_source_when_whitespace_only_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      effective = Treegrep::SearchRoot.effective_search_root("", File.realpath(tmpdir))
+      sum = Treegrep::SearchRun.build_session_summary_content(
+        effective, "a", "",
+        match_count: 0,
+        git_scope: :tracked,
+        history_content_source: "   \t  ",
+        filename_match_options: { regex: false, smart_case: false }
+      )
+      refute sum["git"].key?("history_content_source"),
+             "OUTPUT git map must omit history_content_source when blank after strip (essence_pseudocode step 13; CONTRACT git)"
+    end
+  end
+
   # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
   # How: Example 1 — root, content query, exclude_dirs, git tracked, result count ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
   def test_summary_reports_root_queries_exclusions_git_and_count_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
@@ -184,6 +203,8 @@ class SessionSummaryContentTest < Minitest::Test
   end
 
   # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
+  # [IMPL-TREEGREP_COUNT_ONLY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]
+  # How: Text output modes — count_only recorded when true ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] aligns with FORMAT_TEXT_SEARCH_OUTPUT).
   def test_summary_output_options_sort_absolute_output_mode_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
     Dir.mktmpdir do |tmpdir|
       effective = Treegrep::SearchRoot.effective_search_root("", File.realpath(tmpdir))
@@ -198,6 +219,21 @@ class SessionSummaryContentTest < Minitest::Test
       assert_equal "path", sum["output_options"]["sort_results"]
       assert_equal true, sum["output_options"]["absolute_paths"]
       assert_equal "json", sum["output_options"]["output_mode"]
+    end
+  end
+
+  # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
+  # [IMPL-TREEGREP_COUNT_ONLY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]
+  def test_summary_output_options_count_only_true_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      effective = Treegrep::SearchRoot.effective_search_root("", File.realpath(tmpdir))
+      sum = Treegrep::SearchRun.build_session_summary_content(
+        effective, "a", "",
+        match_count: 3,
+        count_only: true,
+        filename_match_options: { regex: false, smart_case: false }
+      )
+      assert_equal true, sum["output_options"]["count_only"]
     end
   end
 end

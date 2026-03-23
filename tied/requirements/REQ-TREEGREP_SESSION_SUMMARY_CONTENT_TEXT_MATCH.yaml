@@ -3,7 +3,7 @@ REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
   category: Functional
   priority: P1
   status: Implemented
-  description: After a successful search, callers can merge a structured Hash into run_summary (or equivalent) that reports the effective search root, active filename and content queries with activity flags and match_logic, optional filename_match_options and content_match_options when non-empty, optional exclusions (directory names, relative paths, relative path regex sources), optional time_bounds (after, before, field), optional path_filters (min_depth, max_depth, include_extensions, exclude_extensions, include_hidden, follow_symlinks), optional max_results, optional permission_behavior when not default fail_fast, optional git block when git_scope is set (scope, commit_ref, commit_range, include_deleted, include_renamed, history_content_source), optional output_options when sort_results, absolute_paths, or output_mode are passed, result_count always, and warning_count only when greater than zero. When permission_behavior is silent_skip ([REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]), warning_count is omitted even if unreadable_skipped is non-empty or warning_count is supplied; otherwise warns derive from explicit warning_count or unreadable_skipped length. Unset optional sections are omitted. Performance timing in the summary is out of scope.
+  description: After a successful search, callers can merge a structured Hash into run_summary (or equivalent) that reports the effective search root, active filename and content queries with activity flags and match_logic, optional filename_match_options and content_match_options when non-empty, optional exclusions (directory names, relative paths, relative path regex sources), optional time_bounds (after, before, field), optional path_filters (min_depth, max_depth, include_extensions, exclude_extensions, include_hidden, follow_symlinks), optional max_results, optional permission_behavior when not default fail_fast, optional git block when git_scope is set (scope, commit_ref, commit_range, include_deleted, include_renamed, history_content_source), optional output_options when sort_results, absolute_paths, output_mode, or count_only (true only) are passed, result_count always, and warning_count only when greater than zero. When permission_behavior is silent_skip ([REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]), warning_count is omitted even if unreadable_skipped is non-empty or warning_count is supplied; otherwise warns derive from explicit warning_count or unreadable_skipped length. Unset optional sections are omitted. Performance timing in the summary is out of scope.
   boundary_conditions:
     - warning_count omitted when zero
     - permission_behavior silent_skip forces warning_count omitted (warns treated as zero)
@@ -16,19 +16,18 @@ REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
     - criterion: Non-default filters appear under exclusions, time_bounds, path_filters, git, output_options as applicable
     - criterion: warning_count appears only when warnings > 0
     - criterion: silent_skip never emits warning_count in the summary map ([REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH])
+    - criterion: When count_only is true, summary output_options includes count_only true aligned with count-only text output ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH])
+    - criterion: Git optional string fields (commit_ref, commit_range, history_content_source) omit keys when blank after strip ([REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] alignment via session summary git map)
   example_acceptance:
     given: root path, content query, exclude_dir_names, git_scope tracked
     when: build_session_summary_content succeeds
     then: summary includes those effective settings and result_count
   validation_criteria:
     - method: Automated test
-      coverage: session_summary_content_test.rb; SearchRun.build_session_summary_content; test_summary_silent_skip_omits_warning_count_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
+      coverage: session_summary_content_test.rb; session_summary_pipeline_composition_test.rb; SearchRun.build_session_summary_content; test_summary_git_omits_history_content_source_when_whitespace_only; test_pipeline_git_tracked_whitespace_history_content_source_omitted_in_summary; test_summary_silent_skip_omits_warning_count_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
   traceability:
-    architecture:
-      - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
-    implementation:
-      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
     tests:
+      - test_summary_git_omits_history_content_source_when_whitespace_only_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_reports_root_queries_exclusions_git_and_count_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_omits_unset_optional_sections_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_warning_count_when_warnings_present_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
@@ -36,6 +35,7 @@ REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
       - test_summary_silent_skip_omits_warning_count_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
       - test_summary_path_filters_and_time_bounds_when_set_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_output_options_sort_absolute_output_mode_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_output_options_count_only_true_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_invalid_permission_behavior_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_non_integer_warning_count_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_filename_match_options_regexp_value_serializes_to_source_string_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
@@ -45,9 +45,14 @@ REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
       - test_pipeline_exclude_dir_relative_path_regexes_align_paths_and_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_pipeline_include_extensions_align_paths_and_summary_path_filters_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_pipeline_exclude_extensions_align_paths_and_summary_path_filters_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_git_tracked_whitespace_history_content_source_omitted_in_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
       - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
       - test_composition_validate_output_mode_aligns_session_summary_output_mode_string_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    architecture:
+      - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
     code_annotations:
       - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
@@ -61,9 +66,11 @@ REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
       - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
       - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
       - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
     supersedes: []
   metadata:
     last_updated:
-      date: "2026-03-24T20:00:00.000Z"
+      date: "2026-03-23"
       author: AI Agent
-      reason: S10 [PROC-AGENT_REQ_CHECKLIST] Phase G — composition test validate_output_mode ↔ session summary output_options ([PROC-IMPL_CODE_TEST_SYNC])
+      reason: 'S13 [PROC-AGENT_REQ_CHECKLIST]: traceability.tests aligned with IMPL + full suite; git history_content_source blank-after-strip ([PROC-LEAP] [PROC-TIED_DEV_CYCLE])'

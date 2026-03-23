@@ -959,12 +959,8 @@ ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
   status: Active
   detail_file: architecture-decisions/ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH.yaml
   traceability:
-    requirements:
-      - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
-      - REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
-    implementation:
-      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
     tests:
+      - test_summary_git_omits_history_content_source_when_whitespace_only_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_reports_root_queries_exclusions_git_and_count_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_omits_unset_optional_sections_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_warning_count_when_warnings_present_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
@@ -972,6 +968,7 @@ ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
       - test_summary_silent_skip_omits_warning_count_REQ_TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH
       - test_summary_path_filters_and_time_bounds_when_set_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_output_options_sort_absolute_output_mode_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_summary_output_options_count_only_true_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_invalid_permission_behavior_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_non_integer_warning_count_raises_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_summary_filename_match_options_regexp_value_serializes_to_source_string_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
@@ -981,17 +978,15 @@ ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH:
       - test_pipeline_exclude_dir_relative_path_regexes_align_paths_and_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_pipeline_include_extensions_align_paths_and_summary_path_filters_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_pipeline_exclude_extensions_align_paths_and_summary_path_filters_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_pipeline_git_tracked_whitespace_history_content_source_omitted_in_summary_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
       - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
-    code_annotations:
-      - ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
-      - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
-      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - test_composition_validate_output_mode_aligns_session_summary_output_mode_string_REQ_TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
   metadata:
     last_updated:
-      date: "2026-03-24"
+      date: "2026-03-23"
       author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] — SESSION_SUMMARY_SERIALIZE_OPTIONS_MAP TypeError test in index traceability ([PROC-TIED_DEV_CYCLE])
+      reason: 'S13 [PROC-AGENT_REQ_CHECKLIST]: traceability.tests sync with ARCH detail + REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH ([PROC-TIED_DEV_CYCLE] steps 8-9)'
 ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
   name: Concise usage help (architecture)
   status: Active
