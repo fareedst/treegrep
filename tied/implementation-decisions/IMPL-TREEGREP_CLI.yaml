@@ -1,0 +1,77 @@
+IMPL-TREEGREP_CLI:
+  name: Treegrep CLI implementation
+  status: Active
+  testability: integration
+  module: Treegrep::CLI
+  cross_references:
+    - ARCH-TREEGREP_CLI
+    - REQ-TREEGREP_CLI
+  public_api:
+    - Treegrep::CLI.run
+    - Treegrep::CLI.help_text
+    - bin/treegrep
+  implementation_approach:
+    summary: lib/treegrep/cli.rb parses argv with OptionParser, resolves SearchRoot.effective_search_root, builds matcher and traversal kwargs, then calls SearchRun collectors / format_json_search_output / format_yaml_search_output or count_matching_paths_after_validating_queries. Help prints UsageHelp.concise_usage_text plus cli_synopsis_and_flags ([REQ-TREEGREP_CLI] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
+    details:
+      - lib/treegrep/cli.rb
+      - bin/treegrep
+  code_locations:
+    files:
+      - path: lib/treegrep/cli.rb
+        description: OptionParser; kwargs mapping; run_search
+      - path: bin/treegrep
+        description: exit Treegrep::CLI.run(ARGV)
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_CLI] [ARCH-TREEGREP_CLI] [REQ-TREEGREP_CLI]
+    # Summary: PARSE argv to options and optional PATH; HELP prints help_text and exits 0; VALIDATE at least one active query; RUN search via SearchRun/SearchRoot; exit 1 usage, 2 on StandardError from library ([REQ-TREEGREP_CLI]).
+    # S11 E2E boundary: plain Ruby CLI; cli_test.rb and usage_help_bin_composition_test.rb subprocess tests; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] Phase H).
+
+    # How: CONTRACT - argv to stdout/stderr and integer exit ([REQ-TREEGREP_CLI]).
+    CONTRACT:
+      INPUT: ARGV list of strings
+      OUTPUT: Printed results or errors; process exit 0 | 1 | 2
+
+    # How: PROCEDURE CLI_RUN - orchestrates parse, root resolution, and search branches ([REQ-TREEGREP_CLI]).
+    PROCEDURE CLI_RUN(argv):
+      PARSE argv into opts and paths via OptionParser
+      IF opts.help THEN PRINT help_text; RETURN 0
+      IF more than one positional path THEN warn; RETURN 1
+      RESOLVE effective_root from opts.root or paths.first or default cwd
+      IF neither name nor content query active THEN warn; RETURN 1
+      BUILD search_kw from opts (pipeline keys only; sort_results and absolute_paths merged only for output collectors)
+      IF count mode THEN count_matching_paths_after_validating_queries; PRINT format_text_search_output count_only; RETURN 0
+      IF format json THEN PRINT format_json_search_output with merged output kwargs
+      IF format yaml THEN PRINT format_yaml_search_output with merged output kwargs
+      ELSE collect text listing lines; PRINT format_text_search_output
+      RETURN 0
+    END PROCEDURE
+
+    # How: RESCUE - OptionParser errors RETURN 1; EmptySearchQueriesError RETURN 1; other StandardError warn and RETURN 2 ([REQ-TREEGREP_CLI]).
+  traceability:
+    tests:
+      - test_content_only_text_line_REQ_TREEGREP_CLI
+      - test_name_only_lists_path_REQ_TREEGREP_CLI
+      - test_json_format_REQ_TREEGREP_CLI
+      - test_count_only_REQ_TREEGREP_CLI
+      - test_invalid_content_regex_exit_error_REQ_TREEGREP_CLI
+      - test_cli_run_help_and_invalid_option_exit_codes
+  test_planning_s08:
+    impl_block_classification:
+      - block_ref: CLI_RUN
+        essence_construct: PROCEDURE CLI_RUN
+        maps_to_code: Treegrep::CLI.run
+        testability: integration
+        e2e_only: false
+  s11_phase_h:
+    e2e_only: false
+    e2e_only_reason: N/A - CLI covered by Minitest and ruby bin/treegrep subprocess (cli_test.rb, usage_help_bin_composition_test.rb). No UI harness ([REQ-MODULE_VALIDATION] [PROC-IMPL_CODE_TEST_SYNC] Phase H).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+  s12_phase_i:
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      note: CLI integration tests in test/treegrep/cli_test.rb
+  metadata:
+    last_updated:
+      date: "2026-03-23T00:00:00.000Z"
+      author: AI Agent
+      reason: IMPL-TREEGREP_CLI initial

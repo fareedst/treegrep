@@ -1004,6 +1004,23 @@ ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
       date: "2026-03-21T00:00:00.000Z"
       author: AI Agent
       reason: S05 [PROC-AGENT_REQ_CHECKLIST] ARCH index traceability
+ARCH-TREEGREP_CLI:
+  name: Treegrep CLI architecture
+  status: Active
+  traceability:
+    requirements:
+      - REQ-TREEGREP_CLI
+    implementation:
+      - IMPL-TREEGREP_CLI
+    tests:
+      - test_content_only_text_line_REQ_TREEGREP_CLI
+      - test_json_format_REQ_TREEGREP_CLI
+  detail_file: architecture-decisions/ARCH-TREEGREP_CLI.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-23T00:00:00.000Z"
+      author: AI Agent
+      reason: ARCH-TREEGREP_CLI index
 ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
   name: Absolute path formatting for search output (architecture)
   status: Active

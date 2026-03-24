@@ -585,9 +585,10 @@ module Treegrep
     end
 
     # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
-    # How: FORMAT_JSON_SEARCH_OUTPUT — JSON.generate on build_json_search_document; OUTPUT UTF-8 JSON String (valid JSON, including zero matches) ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
+    # How: FORMAT_JSON_SEARCH_OUTPUT — coerce Hash/String leaves to UTF-8 for JSON.generate (paths may be ASCII-8BIT with UTF-8 bytes); ascii_only false preserves Unicode in output ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
     def format_json_search_output(effective_root, filename_query, content_query, **kwargs)
-      JSON.generate(build_json_search_document(effective_root, filename_query, content_query, **kwargs))
+      doc = build_json_search_document(effective_root, filename_query, content_query, **kwargs)
+      JSON.generate(json_document_string_tree_utf8(doc), ascii_only: false)
     end
 
     # [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]
@@ -806,6 +807,41 @@ module Treegrep
       base.empty? ? w : "#{base}\n#{w}"
     end
 
+    # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+    # How: Deep-copy tree for JSON.generate — only String leaves normalized so the json gem does not warn on BINARY-encoded UTF-8 path bytes ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
+    def json_document_string_tree_utf8(value)
+      case value
+      when Hash
+        value.transform_values { |v| json_document_string_tree_utf8(v) }
+      when Array
+        value.map { |e| json_document_string_tree_utf8(e) }
+      when String
+        json_scalar_utf8_for_generate(value)
+      else
+        value
+      end
+    end
+
+    # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
+    # How: Match FilenameTextMatch-style handling — force UTF-8 when binary holds valid UTF-8; scrub or transcode otherwise ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
+    def json_scalar_utf8_for_generate(s)
+      str = s.to_s
+      if str.encoding == Encoding::UTF_8
+        return str if str.valid_encoding?
+
+        return str.scrub
+      end
+      d = str.dup
+      if d.encoding == Encoding::ASCII_8BIT
+        d.force_encoding(Encoding::UTF_8)
+        return d if d.valid_encoding?
+
+        return str.encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
+      end
+
+      str.encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
+    end
+
     # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]
     # How: Integer(match_count) then "#{n} #{noun}" with noun = match|matches (FORMAT_TEXT_SEARCH_OUTPUT count_only branch; same grammar as format_unreadable_file_warnings).
     def format_count_only_match_line(match_count)
@@ -813,6 +849,6 @@ module Treegrep
       noun = n == 1 ? "match" : "matches"
       "#{n} #{noun}"
     end
-    private :format_count_only_match_line
+    private :json_document_string_tree_utf8, :json_scalar_utf8_for_generate, :format_count_only_match_line
   end
 end

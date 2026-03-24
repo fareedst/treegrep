@@ -5,11 +5,14 @@ Ruby library for resolving a search root (current working directory by default o
 ## Requirements
 
 - Ruby 3.x (stdlib only; no gems required for the current module)
+- Optional: [`Gemfile`](Gemfile) / [`Gemfile.lock`](Gemfile.lock) pin a Ruby version for local tooling; they do not add runtime gem dependencies.
 
 ## Project layout
 
-- `bin/treegrep` — minimal CLI: when `Treegrep::UsageHelp.help_requested?(ARGV)` is true (`--help` or `-h`), prints `Treegrep::UsageHelp.concise_usage_text` and exits successfully; otherwise warns on stderr and exits non-zero (no search is executed)
-- `lib/treegrep/usage_help.rb` — `Treegrep::UsageHelp.concise_usage_text` and `Treegrep::UsageHelp.help_requested?(argv)` (shared by the CLI and tests)
+- `docs/real-world-uses.md` — scenario-oriented CLI examples (Git scopes, filters, JSON output); complements the reference sections below
+- `bin/treegrep` — CLI entry: `exit Treegrep::CLI.run(ARGV)` (`--help` / `-h` print `Treegrep::CLI.help_text`, which embeds `UsageHelp.concise_usage_text` plus a flag reference)
+- `lib/treegrep/cli.rb` — `Treegrep::CLI.run`, `Treegrep::CLI.help_text` — stdlib `OptionParser` mapping to `SearchRoot` / `SearchRun`
+- `lib/treegrep/usage_help.rb` — `Treegrep::UsageHelp.concise_usage_text` and `Treegrep::UsageHelp.help_requested?(argv)` (embedded in CLI help and tests)
 - `lib/treegrep/search_root.rb` — `Treegrep::SearchRoot` — effective root resolution, depth-first file traversal (custom walker with optional symlink follow and cycle guard), filters above, Git-scoped path gates, permission handling, and composition helpers that validate queries before traverse
 - `lib/treegrep/search_run.rb` — `Treegrep::SearchRun` — run-level validation (at least one active name or content query unless using APIs that intentionally allow both empty), option validation for output mode, sort order, Git parameters, permissions, max results, and formatters for text/JSON/YAML output and session summaries
 - `lib/treegrep/search_match.rb` — `Treegrep::SearchMatch` — per-path decision when combining file-name and content queries: `path_matches_search_run?` with `match_logic: :and` (intersection) or `:or` (union, with a file-name short-circuit before content reads); `SUPPORTED_MATCH_LOGICS` / `supported_match_logics`; public singletons `content_hits_for_search_run_path` (raw content hits for a path, same transport as the run-level content branch) and `content_path_passes_content_gate?` (boolean gate on those hits, including `invert_match` and `nil` suppressed-scan semantics); raises `UnsupportedMatchLogicError` for other symbols when both queries are active, and `ArgumentError` if both queries are inactive (call `validate_search_run_queries!` before traversing)
@@ -125,17 +128,17 @@ For **`count_only: false`**, you may pass **`unreadable_skipped:`** with the sam
 
 Composition tests assert that **`traverse_for_search_after_validating_queries`** forwards **`min_depth`** and **`max_depth`** unchanged into **`traverse_for_search`**. See TIED **`REQ-TREEGREP_MINIMUM_SEARCH_DEPTH`**, **`REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH`**, and related **`ARCH-*` / `IMPL-*`** detail files under `tied/`.
 
-### Command-line helper
+### Command-line interface
 
-The repository includes `bin/treegrep` for a **short usage summary** only. It does not parse search arguments yet.
+`bin/treegrep` runs searches using the same pipeline as the library. At least one of `--name` / `-n` or `--content` / `-e` must be non-empty. Optional positional `PATH` (or `--root`) sets the search root; default is the current working directory.
 
 ```bash
 ruby bin/treegrep --help
-# or
-ruby bin/treegrep -h
+ruby bin/treegrep -e "pattern" --format json
+ruby bin/treegrep -n ".rb" -e "def" ./src
 ```
 
-Any other invocation exits with a message to use `--help`. For real searches, use the Ruby API under `lib/treegrep/`.
+Exit codes: **0** success, **1** usage or missing query, **2** validation or runtime error. Full flags (Git scopes, time bounds, depth, matchers, JSON/YAML, `--count`, and others) are listed in `--help`. For programmatic use, see `lib/treegrep/`. For recipe-style commands (pre-commit Git scopes, excluding `node_modules`, `jq` with JSON output), see [`docs/real-world-uses.md`](docs/real-world-uses.md).
 
 ### Dual-query path matching (`SearchMatch`)
 
@@ -311,6 +314,7 @@ ruby -Ilib:test test/treegrep/content_text_match_case_insensitive_test.rb
 ruby -Ilib:test test/treegrep/content_text_match_smart_case_test.rb
 ruby -Ilib:test test/treegrep/content_text_match_composition_test.rb
 ruby -Ilib:test test/treegrep/search_run_test.rb
+ruby -Ilib:test test/treegrep/cli_test.rb
 ruby -Ilib:test test/treegrep/concise_usage_help_test.rb
 ruby -Ilib:test test/treegrep/usage_help_bin_composition_test.rb
 ruby -Ilib:test test/treegrep/git_tracked_scope_test.rb

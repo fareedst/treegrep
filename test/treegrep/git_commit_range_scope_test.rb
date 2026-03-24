@@ -12,7 +12,13 @@ require_relative "../../lib/treegrep/search_root"
 # REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH — commit_snapshot + :commit_range → UnsupportedSearchRunOptionError
 class GitCommitRangeScopeTest < Minitest::Test
   def setup
+    @__warn_verbose = $VERBOSE
+    $VERBOSE = nil
     skip "git not available" unless git_available?
+  end
+
+  def teardown
+    $VERBOSE = @__warn_verbose if instance_variable_defined?(:@__warn_verbose)
   end
 
   def git_available?

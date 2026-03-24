@@ -728,7 +728,7 @@ module Treegrep
       return unless time_field == :created
       return if after_time.nil? && before_time.nil?
 
-      probe = File.join(expanded_search_root.to_s, ".treegrep_created_probe.#{$PID}.#{rand(1_000_000)}")
+      probe = File.join(expanded_search_root.to_s, ".treegrep_created_probe.#{Process.pid}.#{rand(1_000_000)}")
       begin
         File.write(probe, "")
         read_birthtime_for_bounds!(probe)

@@ -1341,6 +1341,55 @@ IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
     last_updated:
       date: "2026-03-21T00:00:00.000Z"
       reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] semantic-tokens persist
+REQ-TREEGREP_CLI:
+  type: REQ
+  name: Treegrep command-line search interface
+  category: Functional
+  status: Implemented
+  description: Treegrep::CLI maps argv to SearchRoot/SearchRun; exit 0/1/2 ([REQ-TREEGREP_CLI]).
+  cross_references:
+    - ARCH-TREEGREP_CLI
+    - IMPL-TREEGREP_CLI
+    - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    - REQ-TIED_SETUP
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_CLI.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-23T00:00:00.000Z"
+      author: AI Agent
+      reason: REQ-TREEGREP_CLI semantic token
+ARCH-TREEGREP_CLI:
+  type: ARCH
+  name: Treegrep CLI architecture
+  status: Active
+  description: CLI module + thin bin; OptionParser to library kwargs ([ARCH-TREEGREP_CLI]).
+  cross_references:
+    - REQ-TREEGREP_CLI
+    - IMPL-TREEGREP_CLI
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_CLI.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-23T00:00:00.000Z"
+      author: AI Agent
+      reason: ARCH-TREEGREP_CLI semantic token
+IMPL-TREEGREP_CLI:
+  type: IMPL
+  name: Treegrep CLI implementation
+  status: Active
+  description: lib/treegrep/cli.rb; Treegrep::CLI.run ([IMPL-TREEGREP_CLI]).
+  cross_references:
+    - REQ-TREEGREP_CLI
+    - ARCH-TREEGREP_CLI
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_CLI.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-23T00:00:00.000Z"
+      author: AI Agent
+      reason: IMPL-TREEGREP_CLI semantic token
 REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
   type: REQ
   name: Absolute path output for search matches

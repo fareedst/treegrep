@@ -1110,20 +1110,24 @@ IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
   public_api:
     - UsageHelp.concise_usage_text
     - UsageHelp.help_requested?
+    - Treegrep::CLI.help_text
     - bin/treegrep --help
     - bin/treegrep -h
   implementation_approach:
-    summary: lib/treegrep/usage_help.rb defines concise_usage_text and help_requested?; bin/treegrep delegates Treegrep::UsageHelp.help_requested?(ARGV), prints help on match ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
+    summary: UsageHelp strings; bin/treegrep calls Treegrep::CLI.run; help output embeds concise_usage_text via CLI.help_text ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CLI]).
     details:
       - lib/treegrep/usage_help.rb
+      - lib/treegrep/cli.rb
       - bin/treegrep
-      - REQ-MODULE_VALIDATION — concise_usage_help_test.rb + usage_help_bin_composition_test.rb (S10); no search on help ([PROC-AGENT_REQ_CHECKLIST]).
+      - REQ-MODULE_VALIDATION — concise_usage_help_test.rb + usage_help_bin_composition_test.rb (S10) ([PROC-AGENT_REQ_CHECKLIST]).
   code_locations:
     files:
       - path: lib/treegrep/usage_help.rb
         description: UsageHelp.concise_usage_text; UsageHelp.help_requested?
+      - path: lib/treegrep/cli.rb
+        description: CLI.help_text embeds concise_usage_text
       - path: bin/treegrep
-        description: UsageHelp.help_requested?(ARGV); print concise_usage_text on help
+        description: exit Treegrep::CLI.run(ARGV)
     functions:
       - name: concise_usage_text
         file: lib/treegrep/usage_help.rb
@@ -1136,6 +1140,43 @@ IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
       date: "2026-03-22T00:00:00.000Z"
       author: AI Agent
       reason: S12 Phase I — s12_phase_i; code_locations + module_validation in detail ([PROC-AGENT_REQ_CHECKLIST] Phase I)
+IMPL-TREEGREP_CLI:
+  name: Treegrep CLI implementation
+  status: Active
+  testability: integration
+  module: Treegrep::CLI
+  traceability:
+    tests:
+      - test_content_only_text_line_REQ_TREEGREP_CLI
+      - test_name_only_lists_path_REQ_TREEGREP_CLI
+      - test_json_format_REQ_TREEGREP_CLI
+      - test_count_only_REQ_TREEGREP_CLI
+      - test_invalid_content_regex_exit_error_REQ_TREEGREP_CLI
+      - test_cli_run_help_and_invalid_option_exit_codes
+  detail_file: implementation-decisions/IMPL-TREEGREP_CLI.yaml
+  cross_references:
+    - ARCH-TREEGREP_CLI
+    - REQ-TREEGREP_CLI
+  public_api:
+    - Treegrep::CLI.run
+    - Treegrep::CLI.help_text
+    - bin/treegrep
+  implementation_approach:
+    summary: lib/treegrep/cli.rb; bin/treegrep exits Treegrep::CLI.run(ARGV) ([REQ-TREEGREP_CLI]).
+    details:
+      - lib/treegrep/cli.rb
+      - bin/treegrep
+  code_locations:
+    files:
+      - path: lib/treegrep/cli.rb
+        description: Treegrep::CLI.run; OptionParser; SearchRun/SearchRoot wiring
+      - path: bin/treegrep
+        description: exit Treegrep::CLI.run(ARGV)
+  metadata:
+    last_updated:
+      date: "2026-03-23T00:00:00.000Z"
+      author: AI Agent
+      reason: IMPL-TREEGREP_CLI index
 IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
   name: Absolute path output (implementation)
   status: Active

@@ -15,7 +15,7 @@
 | **DO** | Use the MCP tools in § 3 for every mutation of those files. |
 | **DO NOT** | Use `apply_patch`, `Write`, or bulk search-replace on those paths when an MCP tool can perform the same operation. |
 | **NEVER** | Create or edit `methodology/**` under the TIED base path; that tree is read-only in client projects (`[PROC-TIED_METHODOLOGY_READONLY]`). MCP rejects writes to methodology-owned tokens—**do not “fix” that by direct file edit**. |
-| **Exception** | If **no** MCP tool can perform the operation, document a one-line exception (what is missing), then direct-edit the minimal file, run `yq -i -P <file>` on that file only (one path per command; multiple paths merge documents), and run `tied_validate_consistency`. Treat the gap as a candidate for a new tool ([ai-agent-tied-mcp-usage.md](ai-agent-tied-mcp-usage.md) § 3). |
+| **Exception** | If **no** MCP tool can perform the operation, document a one-line exception (what is missing), then direct-edit the minimal file, run `lint_yaml <file>` per [PROC-YAML_EDIT_LOOP] (`processes.md`), and run `tied_validate_consistency`. Treat the gap as a candidate for a new tool ([ai-agent-tied-mcp-usage.md](ai-agent-tied-mcp-usage.md) § 3). |
 
 **Why**: The server emits **safe YAML** (e.g. quoting values that contain `:`). Model-authored patches often break syntax, indentation, or duplicate keys.
 
@@ -83,7 +83,7 @@ Pass that object as a **string** in `updates` or `record` per the tool descripto
 Align with `[PROC-YAML_EDIT_LOOP]` and **SUB-YAML** in [agent-req-implementation-checklist.md](agent-req-implementation-checklist.md):
 
 1. Prefer **MCP** for the mutation (§ 1).
-2. On any path you **direct-edited** (exception only), run `yq -i -P <file>` until it passes—**one file per invocation**; never pass multiple YAML paths to a single `yq -i -P` command.
+2. On any path you **direct-edited** (exception only), run `lint_yaml` until it passes; never use raw multi-argument `yq` pretty-print on multiple paths in one process (see `processes.md` `[PROC-YAML_EDIT_LOOP]`).
 3. Run **`tied_validate_consistency`** before marking TIED work complete (and when the checklist calls for it).
 
 ---

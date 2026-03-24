@@ -3,15 +3,9 @@
 
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
 
-require "treegrep/usage_help"
+require "treegrep/cli"
 
-# [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
-# How: Delegates HELP_REQUESTED? to UsageHelp — same as FUNCTION HELP_REQUESTED? in essence_pseudocode ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
+# [IMPL-TREEGREP_CLI] [ARCH-TREEGREP_CLI] [REQ-TREEGREP_CLI]
+# How: Thin entry — Treegrep::CLI.run(ARGV) maps argv to SearchRoot / SearchRun.
 
-if Treegrep::UsageHelp.help_requested?(ARGV)
-  print Treegrep::UsageHelp.concise_usage_text
-  exit 0
-end
-
-warn "treegrep: use --help or -h for usage."
-exit 1
+exit Treegrep::CLI.run(ARGV)

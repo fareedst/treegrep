@@ -8,8 +8,19 @@ once versions are published.
 
 ## [Unreleased]
 
+### Added
+
+- **`Treegrep::CLI`** ([`lib/treegrep/cli.rb`](lib/treegrep/cli.rb)) — command-line interface via stdlib **`OptionParser`**: **`Treegrep::CLI.run`**, **`Treegrep::CLI.help_text`** (concise usage plus flag reference); maps queries, traversal filters, Git scopes, time bounds, matchers, and text / JSON / YAML output to **`SearchRoot`** / **`SearchRun`**. **`bin/treegrep`** uses **`exit Treegrep::CLI.run(ARGV)`**. Minitest **`test/treegrep/cli_test.rb`**; composition coverage in **`usage_help_bin_composition_test.rb`**. TIED **`REQ-TREEGREP_CLI`**, **`ARCH-TREEGREP_CLI`**, **`IMPL-TREEGREP_CLI`**.
+- **[`docs/real-world-uses.md`](docs/real-world-uses.md)** — user-facing recipe guide (everyday search, Git scopes, depth/time, JSON/`jq`, cardinality, permissions, and links to the README for edge-case semantics).
+- **[`Gemfile`](Gemfile)** / **[`Gemfile.lock`](Gemfile.lock)** — Ruby version pin for local development (**no** runtime gem dependencies for the library).
+
+### Changed
+
+- **Agent / process docs** — **`AGENTS.md`**, **`ai-principles.md`**, **`tied/processes.md`**, **`agent-preload-contract.yaml`**, and selected **`tied/docs/*`** procedure files: YAML validation guidance now references **`lint_yaml`** per **`[PROC-YAML_EDIT_LOOP]`** instead of raw multi-argument **`yq`** pretty-print (aligned with methodology updates).
+
 ### Documentation
 
+- **README** — **Project layout** lists **`docs/real-world-uses.md`** and optional **`Gemfile`** / **`Gemfile.lock`**; **Command-line interface** points to the real-world guide; **Running tests** lists **`cli_test.rb`**. **Requirements** notes the Gemfile pins Ruby only.
 - **README** — **Concise CLI help (`Treegrep::UsageHelp`)** documents **`help_requested?(argv)`**, **`bin/treegrep`** delegating to **`UsageHelp`** before printing **`concise_usage_text`**, and **Running tests** entries for **`concise_usage_help_test.rb`** and **`usage_help_bin_composition_test.rb`** (Phase G: subprocess stdout equals library text). TIED **`REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH`** / **`IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH`**.
 - **README** — **Session summary content (`build_session_summary_content`)** documents **Git** optional string fields (**`commit_ref`**, **`commit_range`**, **`history_content_source`**) strip/omit when blank after strip, and **`output_options`** recording **`count_only`** only when **`true`**. TIED **`REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH`**, **`REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH`**, **`REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH`**.
 - **README** — **Structured JSON and YAML search output** documents optional **`absolute_paths:`** on structured formatters and listing collectors: **`SearchRun.validate_absolute_paths!`**, **`InvalidAbsolutePathsFlagError`**, **`match_path_for_output`** (**`File.expand_path`**, no **`File.realpath`**), stripping **`:absolute_paths`** before **`SearchRoot`** traversal, unchanged content hit line fields, and session-summary **`output_options`** echo. **Running tests** lists **`absolute_paths_output_search_test.rb`** (with **`search_run_search_root_composition_test.rb`** for Phase G kwargs). TIED **`REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH`** / **`ARCH-*`** / **`IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH`**.

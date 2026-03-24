@@ -1,0 +1,20 @@
+ARCH-TREEGREP_CLI:
+  name: Treegrep CLI architecture
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_CLI
+    implementation:
+      - IMPL-TREEGREP_CLI
+  rationale: Isolate argv parsing and exit-code policy in lib/treegrep/cli.rb (Treegrep::CLI); keep bin/treegrep as a one-line require and exit status pass-through. Map flags to the same keyword arguments accepted by SearchRoot.each_matching_path_after_validating_queries and SearchRun output helpers so behavior stays identical to programmatic use.
+  constraints:
+    - Stdlib only (OptionParser); no new runtime gems
+  traceability:
+    tests:
+      - test_content_only_text_line_REQ_TREEGREP_CLI
+      - test_json_format_REQ_TREEGREP_CLI
+  metadata:
+    last_updated:
+      date: "2026-03-23T00:00:00.000Z"
+      author: AI Agent
+      reason: ARCH for Treegrep::CLI

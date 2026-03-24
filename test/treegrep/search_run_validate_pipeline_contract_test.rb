@@ -11,7 +11,7 @@ class ValidateSearchRunQueriesPipelineContractTest < Minitest::Test
   # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
   # How: traverse_for_search_after_validating_queries must call SearchRun.validate_search_run_queries! before traverse_for_search (TRAVERSE_FOR_SEARCH).
   def test_validate_search_run_queries_wired_into_search_root_before_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-    body = File.read(SEARCH_ROOT_LIB)
+    body = File.read(SEARCH_ROOT_LIB, encoding: Encoding::UTF_8)
     assert_match(
       /validate_search_run_queries!/,
       body,

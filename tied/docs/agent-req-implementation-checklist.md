@@ -293,7 +293,7 @@ LOOP FOR each IMPL block classified as unit or integration in S08:
    ```
    Nested blocks follow the same rules: same token set comments only *how*; different token set names that set.
 3. Run tests. IF tests fail THEN iterate on production code only (do not add new tests in GREEN).
-4. Run language-specific lint: Rust → `bun run lint:rust`; TypeScript → `bunx tsc -b` or `bun run lint:ts`; Swift → `swift build && swift test`; YAML → run `yq -i -P <file>` once per changed file (never multiple paths in one command). IF lint fails THEN fix before proceeding.
+4. Run language-specific lint: Rust → `bun run lint:rust`; TypeScript → `bunx tsc -b` or `bun run lint:ts`; Swift → `swift build && swift test`; YAML → run `lint_yaml` on changed files per [PROC-YAML_EDIT_LOOP] (`processes.md`). IF lint fails THEN fix before proceeding.
 
 **Branch**: IF GREEN reveals the pseudo-code is incomplete, wrong, or requires a new dependency THEN **CALL SUB-LEAP-MICRO**. Do not silently diverge.
 
@@ -391,7 +391,7 @@ END LOOP (repeat S09.RED → S09.GREEN → S09.REFACTOR → S09.SYNC
 
 **Tasks**:
 1. Run the **full test suite** (unit, composition, E2E). All must pass.
-2. Run **lint** for each language in scope: Rust → `bun run lint:rust`; TypeScript → `bunx tsc -b`; Swift → `swift build && swift test`; YAML → run `yq -i -P <file>` once per changed file (never multiple paths in one command).
+2. Run **lint** for each language in scope: Rust → `bun run lint:rust`; TypeScript → `bunx tsc -b`; Swift → `swift build && swift test`; YAML → run `lint_yaml` on changed files per [PROC-YAML_EDIT_LOOP] (`processes.md`).
 3. Run **`[PROC-TOKEN_VALIDATION]`**: `./scripts/validate_tokens.sh` (stub; see `tied/docs/token-validation.md`) or **`tied_validate_consistency`** (MCP). This project uses MCP for validation; fix any issues before proceeding.
 4. **Final three-way alignment audit**: for every IMPL touched, verify pseudo-code / test / code carry the same token set with logically corresponding descriptions. Document remaining `e2e_only` blocks and confirm each has `e2e_only_reason`.
 5. **Update IMPL detail metadata** for each changed IMPL detail file:
@@ -503,11 +503,11 @@ END LOOP (repeat S09.RED → S09.GREEN → S09.REFACTOR → S09.SYNC
 
 **Invoked by**: Any step that creates or modifies TIED YAML (S04, S05, S06, S09.SYNC, S10, S12, S13, S15).
 
-**Goals**: Ensure every TIED YAML file is syntactically valid and canonically formatted before use. **Mutations** to project-owned TIED YAML go through MCP when a tool exists ([yaml-update-mcp-runbook.md](yaml-update-mcp-runbook.md)). `yq -i -P` accepts exactly one path per command; multiple paths merge documents and corrupt files.
+**Goals**: Ensure every TIED YAML file is syntactically valid and canonically formatted before use. **Mutations** to project-owned TIED YAML go through MCP when a tool exists ([yaml-update-mcp-runbook.md](yaml-update-mcp-runbook.md)). Agents use **`lint_yaml`** per [PROC-YAML_EDIT_LOOP] (`processes.md`); it may accept multiple paths but must process each file independently—never raw multi-argument `yq` pretty-print, which merges documents and corrupts files.
 
 **Tasks**:
 1. **Mutation path**: IF you are creating, updating, or deleting project-owned files under the TIED base path, use tied-yaml MCP tools per [yaml-update-mcp-runbook.md](yaml-update-mcp-runbook.md). Do not bypass with `apply_patch`/`Write` when the same operation is supported by MCP.
-2. Run `yq -i -P <file>` separately on each changed file (required for any **direct-edited** file; MCP-written files may still be normalized this way if your workflow runs it on all touched paths). One invocation per file only. This validates syntax and canonicalizes formatting in place.
+2. Run `lint_yaml` on each changed file, or one `lint_yaml` invocation with multiple paths if your wrapper implements per-file safe passes (required for any **direct-edited** file; MCP-written files may still be normalized this way if your workflow runs it on all touched paths). This validates syntax and canonicalizes formatting in place.
 3. IF validation fails THEN fix the YAML error and repeat step 2. The file is not valid for use until this passes.
 4. Run `tied_validate_consistency` (MCP) for cross-file traceability before marking TIED work complete (and when the calling step requires it).
 5. IF consistency check fails THEN fix the issue in the TIED stack (prefer MCP) and **RETURN** to the calling step to re-validate.

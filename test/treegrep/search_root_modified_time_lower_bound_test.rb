@@ -6,11 +6,14 @@ require_relative "../../lib/treegrep/search_root"
 # REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND — optional modified mtime lower bound during traversal
 class SearchRootModifiedTimeLowerBoundTest < Minitest::Test
   def setup
+    @__warn_verbose = $VERBOSE
+    $VERBOSE = nil
     @__tz_was = ENV.fetch("TZ", nil)
     ENV["TZ"] = "UTC"
   end
 
   def teardown
+    $VERBOSE = @__warn_verbose if instance_variable_defined?(:@__warn_verbose)
     if @__tz_was
       ENV["TZ"] = @__tz_was
     else

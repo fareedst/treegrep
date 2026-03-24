@@ -70,4 +70,18 @@ class ConciseUsageHelpBinTest < Minitest::Test
       end
     end
   end
+
+  # [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
+  # How: BIN_MAIN ELSE — non-help argv exits 1; stderr hints --help/-h (PROCEDURE BIN_MAIN in essence_pseudocode).
+  def test_bin_non_help_exits_one_with_stderr_hint_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+    bin = treegrep_bin_or_skip
+
+    Dir.mktmpdir do |tmpdir|
+      Dir.chdir(tmpdir) do
+        out = `ruby #{bin} some-arg 2>&1`
+        assert_equal 1, $?.exitstatus, out
+        assert_match(/--help|-h/, out.downcase)
+      end
+    end
+  end
 end

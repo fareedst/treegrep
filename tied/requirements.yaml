@@ -1105,6 +1105,27 @@ REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
   validation_criteria:
     - method: Automated test
       coverage: concise_usage_help_test.rb; usage_help_bin_composition_test.rb (Phase G); UsageHelp; bin/treegrep
+REQ-TREEGREP_CLI:
+  name: Treegrep command-line search interface
+  category: Functional
+  priority: P1
+  status: Implemented
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_CLI
+    implementation:
+      - IMPL-TREEGREP_CLI
+    tests:
+      - test_content_only_text_line_REQ_TREEGREP_CLI
+      - test_name_only_lists_path_REQ_TREEGREP_CLI
+      - test_json_format_REQ_TREEGREP_CLI
+      - test_count_only_REQ_TREEGREP_CLI
+      - test_invalid_content_regex_exit_error_REQ_TREEGREP_CLI
+      - test_cli_run_help_and_invalid_option_exit_codes
+  detail_file: requirements/REQ-TREEGREP_CLI.yaml
+  validation_criteria:
+    - method: Automated test
+      coverage: test/treegrep/cli_test.rb; lib/treegrep/cli.rb; bin/treegrep
 REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
   name: Absolute path output for search matches
   category: Functional

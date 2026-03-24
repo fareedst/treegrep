@@ -110,7 +110,7 @@ agent_preload:
   discovery_already_done:
     ruby_files_present: true
     ruby_test_files_present: true
-    gemfile_present: false
+    gemfile_present: true
     semantic_tokens_present: true
     grep_patterns_satisfied:
       token_scan_in_sources: true

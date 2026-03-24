@@ -138,6 +138,7 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
       IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
       IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      IMPL-TREEGREP_CLI
       IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
       IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
       IMPL-TREEGREP_MODIFIED_TIME_RANGE
@@ -149,7 +150,7 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
       IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
     ].each do |token|
       path = File.join(impl_dir, "#{token}.yaml")
-      body = File.read(path)
+      body = File.read(path, encoding: Encoding::UTF_8)
       refute_match(/^\s*testability:\s+e2e_only\s*$/m, body,
                    "#{token}: must not be e2e_only without UI-only surface (S11 Phase H)")
     end
@@ -186,6 +187,7 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
       IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
       IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      IMPL-TREEGREP_CLI
       IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
       IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
       IMPL-TREEGREP_MODIFIED_TIME_RANGE
@@ -199,7 +201,7 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
     tokens.each do |token|
       path = File.join(impl_dir, "#{token}.yaml")
       assert File.file?(path), "expected IMPL detail at #{path}"
-      body = File.read(path)
+      body = File.read(path, encoding: Encoding::UTF_8)
       assert_match(/^\s*testability:\s+integration\s*$/m, body,
                    "#{token}: testability must be integration (no e2e_only surface) for S11")
       assert_includes body, "S11 E2E boundary:",
