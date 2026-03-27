@@ -1,0 +1,75 @@
+IMPL-TREEGREP_BYTE_SIZE_PARSE:
+  name: Byte size string parse
+  status: Active
+  testability: unit
+  module: Treegrep::ByteSizeParse
+  cross_references:
+    - ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+    - REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+  public_api:
+    - Treegrep::ByteSizeParse.parse_cap
+  implementation_approach:
+    summary: parse_cap strips string; unlimited/none -> 0; pure digits -> Integer; else longest binary suffix match (kib, mib, gib, tib, kb, mb, gb, tb, k, m, g, t) with multiplier 1024^n.
+    details:
+      - lib/treegrep/byte_size_parse.rb
+  code_locations:
+    files:
+      - path: lib/treegrep/byte_size_parse.rb
+        description: SUFFIX_MULTIPLIER; parse_cap
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_BYTE_SIZE_PARSE] [ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]
+    # Summary: Parse human byte cap strings to Integer; 0 means no cap for CLI forwarding; invalid input raises for IMPL-TREEGREP_CLI OptionParser to map to usage exit.
+    # S11 E2E boundary: byte_size_parse_test.rb, cli_byte_size_parse_composition_test.rb; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] Phase H).
+
+    # [IMPL-TREEGREP_BYTE_SIZE_PARSE] [ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]
+    # How: PARSE_CAP — called only from IMPL-TREEGREP_CLI when parsing --max-content-file-bytes / --max-content-size; no other IMPL depends on this module.
+    FUNCTION PARSE_CAP(str) -> Integer:
+      # How: reject empty after strip.
+      IF strip empty THEN RAISE END IF
+      # How: reserved words for unlimited / no cap (CLI forwards omit keyword).
+      IF lower in unlimited, none THEN RETURN 0 END IF
+      # How: negative bare decimal string — RAISE; message includes "negative" for usage diagnostics.
+      IF bare string matches -\d+ THEN RAISE negative END IF
+      # How: decimal integer bytes without suffix.
+      IF all digits THEN RETURN Integer(str) END IF
+      # How: binary IEC suffix — longest match first (K/M/G/T and KiB/MiB/… variants).
+      FOR suffix in SORTED_SUFFIXES:
+        IF str endswith suffix THEN RETURN num * MULTIPLIER[suffix] END IF
+      # How: suffix not recognized — caller maps to usage error.
+      RAISE invalid
+    END FUNCTION
+  traceability:
+    tests:
+      - test_1g_equals_one_gib_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_512m_and_100k_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_raw_integer_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_zero_and_unlimited_mean_no_cap_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_invalid_suffix_raises_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_PARSE_CAP_negative_bare_integer_rejects_with_negative_hint_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_cli_max_content_flag_value_matches_parse_cap_delegation_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+  metadata:
+    last_updated:
+      date: "2026-03-27T02:00:00.000Z"
+      author: AI Agent
+      reason: S12 [PROC-AGENT_REQ_CHECKLIST] Phase I — final validation; module_validation; tied_validate_consistency ok
+  test_planning_s08:
+    impl_block_classification:
+      - block_ref: PARSE_CAP
+        essence_construct: FUNCTION PARSE_CAP
+        maps_to_code: Treegrep::ByteSizeParse.parse_cap
+        testability: unit
+        e2e_only: false
+    tdd_sequence_note: 'S08: unit-first for PARSE_CAP; no e2e_only — see IMPL-TREEGREP_CLI.test_planning_s08 for full TDD order.'
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      note: ByteSizeParse validated alone before CLI integration ([IMPL-TREEGREP_BYTE_SIZE_PARSE]).
+  s11_phase_h:
+    e2e_only: false
+    e2e_only_reason: N/A — Treegrep::ByteSizeParse.parse_cap is pure Ruby; covered by unit tests and CLI composition tests; no native OS dialog, window server, or visual renderer ([REQ-MODULE_VALIDATION] [PROC-IMPL_CODE_TEST_SYNC] Phase H).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+  s12_phase_i:
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      status: passed
+      evidence: 'Unit: test/treegrep/byte_size_parse_test.rb (PARSE_CAP). Composition: test/treegrep/cli_byte_size_parse_composition_test.rb delegates to parse_cap. Full suite 470 runs 0 failures (S12).'
+      boundaries: Treegrep::ByteSizeParse has no SearchRoot/SearchRun; validated before CLI integration.

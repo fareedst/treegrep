@@ -1122,10 +1122,21 @@ REQ-TREEGREP_CLI:
       - test_count_only_REQ_TREEGREP_CLI
       - test_invalid_content_regex_exit_error_REQ_TREEGREP_CLI
       - test_cli_run_help_and_invalid_option_exit_codes
+      - test_text_style_grouped_content_shows_path_header_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+      - test_text_style_invalid_argument_exit_usage_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
   detail_file: requirements/REQ-TREEGREP_CLI.yaml
   validation_criteria:
     - method: Automated test
       coverage: test/treegrep/cli_test.rb; lib/treegrep/cli.rb; bin/treegrep
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+      - REQ-TREEGREP_VERSION_METADATA
+      - REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+    related_to: []
 REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
   name: Absolute path output for search matches
   category: Functional
@@ -2236,3 +2247,93 @@ REQ-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY:
       date: "2026-03-23T14:25:00.000Z"
       author: AI Agent
       reason: '[PROC-AGENT_REQ_CHECKLIST] S05 REQ index sync'
+REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH:
+  name: 'CLI scripting contract: stderr header and color control'
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: On normal search runs (not --help / --version), emit a one-line report header to stderr first (tool name, version, build date from Treegrep::Version). Match and structured output go to stdout only. --no-header / --quiet-header suppress the stderr header without changing stdout. NO_COLOR (non-empty) or --no-color disables ANSI in text mode; default color-capable when stdout is a tty and env/flag allow. JSON/YAML payloads remain free of ANSI.
+  traceability:
+    tests:
+      - test_content_only_text_line_REQ_TREEGREP_CLI
+      - test_no_header_suppresses_stderr_report_line_matches_stdout_unchanged
+      - test_stdout_text_color_disabled_when_no_color_flag
+      - test_stdout_text_color_disabled_when_no_color_env_set
+      - test_stdout_text_color_follows_tty_when_env_and_flag_allow
+      - test_version_prints_line_and_exits_ok_no_search_query
+    architecture:
+      - ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+      - IMPL-TREEGREP_CLI
+  related_requirements:
+    depends_on:
+      - REQ-TREEGREP_CLI
+      - REQ-TREEGREP_VERSION_METADATA
+    related_to: []
+  detail_file: requirements/REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH.yaml
+REQ-TREEGREP_VERSION_METADATA:
+  name: Canonical version and build metadata
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: Treegrep::Version defines STRING and BUILD_DATE and version_line used by --version, help footer, and stderr report header (same strings everywhere).
+  traceability:
+    tests:
+      - test_cli_run_help_and_invalid_option_exit_codes
+      - test_version_prints_line_and_exits_ok_no_search_query
+    architecture:
+      - ARCH-TREEGREP_VERSION_METADATA
+    implementation:
+      - IMPL-TREEGREP_VERSION_METADATA
+  related_requirements:
+    depends_on:
+      - REQ-TREEGREP_CLI
+    related_to: []
+  detail_file: requirements/REQ-TREEGREP_VERSION_METADATA.yaml
+REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH:
+  name: Decorated text listing (optional grouped style)
+  category: Functional
+  priority: P2
+  status: Implemented
+  traceability:
+    tests:
+      - test_grouped_content_multiple_hits_one_file_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+      - test_grouped_content_two_files_blank_separator_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+      - test_escape_text_listing_body_for_grouped_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+      - test_validate_text_style_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+      - test_filename_only_grouped_inserts_blank_lines_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+      - test_grouped_content_no_ansi_when_text_color_false_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+      - test_grouped_content_includes_ansi_when_text_color_true_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+      - test_text_style_grouped_content_shows_path_header_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+      - test_text_style_invalid_argument_exit_usage_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+  detail_file: requirements/REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH.yaml
+REQ-TREEGREP_DECORATED_HELP_DISPLAY:
+  name: Decorated CLI help display
+  status: Implemented
+  priority: P2
+  cross_references:
+    architecture:
+      - ARCH-TREEGREP_DECORATED_HELP_DISPLAY
+    implementation:
+      - IMPL-TREEGREP_DECORATED_HELP_DISPLAY
+  detail_file: requirements/REQ-TREEGREP_DECORATED_HELP_DISPLAY.yaml
+REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX:
+  name: CLI content scan size limit UX
+  status: Implemented
+  type: REQ
+  category: Functional
+  priority: P1
+  cross_references:
+    - ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+    - IMPL-TREEGREP_CLI
+    - IMPL-TREEGREP_BYTE_SIZE_PARSE
+    - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    - REQ-TREEGREP_CLI
+    - REQ-TREEGREP_CONTENT_TEXT_MATCH
+  detail_file: requirements/REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-27T03:00:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] sync TIED to tests

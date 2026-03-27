@@ -1,0 +1,60 @@
+REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX:
+  name: CLI content scan size limit UX
+  category: Functional
+  priority: P1
+  status: Implemented
+  description: CLI expresses content scan byte cap with human-readable suffixes (binary K/M/G/T), documents skip-when-size>=cap semantics, applies a default cap when --max-content-file-bytes is omitted for content searches, and allows disabling the cap via 0 or unlimited.
+  satisfaction_criteria:
+    - criterion: Human suffixes parse to the same byte cap as raw integers; 1G equals 1 GiB (1073741824).
+    - criterion: Invalid suffix strings yield a clear usage error.
+    - criterion: Help documents cap semantics, examples, default, and opt-out.
+    - criterion: Unset cap in argv applies product default for content queries unless user explicitly sets the flag.
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+    implementation:
+      - IMPL-TREEGREP_CLI
+      - IMPL-TREEGREP_BYTE_SIZE_PARSE
+    tests:
+      - test_1g_equals_one_gib_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_512m_and_100k_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_raw_integer_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_zero_and_unlimited_mean_no_cap_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_invalid_suffix_raises_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_PARSE_CAP_negative_bare_integer_rejects_with_negative_hint_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_parse_argv_1g_suffix_maps_to_one_gib_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_parse_argv_max_content_size_alias_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_invalid_max_content_size_exit_usage_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_apply_default_1gib_when_content_and_no_flag_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_opt_out_unlimited_omits_max_content_in_match_options_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_help_mentions_content_cap_semantics_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_cli_max_content_flag_value_matches_parse_cap_delegation_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - test_cli_default_cap_flows_to_content_match_options_after_apply_default_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+    code_annotations:
+      - REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - IMPL-TREEGREP_CLI
+      - IMPL-TREEGREP_BYTE_SIZE_PARSE
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_CLI
+      - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_CONTENT_TEXT_MATCH
+  rationale:
+    why: CLI users need discoverable human-readable byte caps and a safe default without changing the core library omit-means-no-cap contract for programmatic callers.
+    problems_solved:
+      - Integer-only flags hard to read and easy to mis-type
+      - CLI had no documented default cap for content scans when the flag was omitted
+    benefits:
+      - Binary IEC-style suffixes align with user expectations (e.g. 1G = 1 GiB)
+      - Help and concise usage explain semantics, default 1 GiB, and opt-out via 0 or unlimited
+  validation_criteria:
+    - method: Automated test
+      coverage: test/treegrep/cli_test.rb; test/treegrep/byte_size_parse_test.rb; test/treegrep/cli_byte_size_parse_composition_test.rb (Phase G); test/treegrep/cli_help_layout_test.rb; usage_help_bin_composition_test.rb as applicable
+  metadata:
+    last_updated:
+      date: "2026-03-27T03:00:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] sync REQ traceability.tests and validation_criteria to code/tests

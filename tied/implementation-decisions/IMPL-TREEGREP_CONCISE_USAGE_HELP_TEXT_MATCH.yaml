@@ -36,6 +36,7 @@ IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
     # Summary: CONCISE_USAGE_TEXT returns static help copy; BIN_MAIN prints help and exits without search, or warns and exits when help was not requested ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
     # S11 E2E boundary: none — bin/treegrep is plain Ruby; concise_usage_help_test.rb subprocess tests cover --help/-h (exit 0), BIN_MAIN ELSE (exit 1 + stderr via test_bin_non_help_exits_one_with_stderr_hint_REQ_TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH), and usage_help_bin_composition_test.rb Phase G (stdout == concise_usage_text) (no native GUI, window server, or OS dialog); not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
 
+    # [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
     # How: CONTRACT — argv, exit codes, and static help boundaries; no SearchRoot/SearchRun ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]).
     CONTRACT:
       INPUT: CONCISE_USAGE_TEXT — none. BIN_MAIN — argv (list of command-line strings). HELP_REQUESTED predicate uses same argv.
@@ -60,7 +61,8 @@ IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
     END FUNCTION
 
     # [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
-    # How: Thin bin delegates to [IMPL-TREEGREP_CLI]; help branch prints CLI.help_text which embeds CONCISE_USAGE_TEXT ([REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CLI]).
+    # [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [IMPL-TREEGREP_CLI] [ARCH-TREEGREP_CLI] [REQ-TREEGREP_CLI] [IMPL-TREEGREP_DECORATED_HELP_DISPLAY] [ARCH-TREEGREP_DECORATED_HELP_DISPLAY] [REQ-TREEGREP_DECORATED_HELP_DISPLAY] [ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]
+    # How: Cross-IMPL — BIN_MAIN delegates to CLI_RUN ([IMPL-TREEGREP_CLI]); help prints CLI.help_text = concise_usage_text + CliHelp.synopsis_and_flags_body ([IMPL-TREEGREP_DECORATED_HELP_DISPLAY]); ORDER: concise first, --- CLI usage ---, SYNOPSIS_AND_FLAGS_BODY (includes content cap UX per [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]); SHARED_DATA: ARGV only; PRE: none; POST: help exits 0 before search.
     PROCEDURE BIN_MAIN(argv):
       EXIT process with status CLI_RUN(argv) from [IMPL-TREEGREP_CLI]
     END PROCEDURE
@@ -77,9 +79,9 @@ IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH:
       - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
   metadata:
     last_updated:
-      date: "2026-03-23T00:00:00.000Z"
+      date: "2026-03-26T20:00:00.000Z"
       author: AI Agent
-      reason: SUB-LEAP-MICRO — essence_pseudocode S11 + implementation_approach + s11_phase_h + s12 Phase I aligned to tests/code ([PROC-LEAP] [PROC-AGENT_REQ_CHECKLIST] S09.GREEN).
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] persist IMPL detail; essence_pseudocode authoritative; SUB-YAML
   test_planning_s08:
     impl_block_classification:
       - block_ref: CONCISE_USAGE_TEXT

@@ -916,6 +916,58 @@ ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH:
   metadata:
     registered: "2026-03-21T12:45:00.000Z"
     last_updated: "2026-03-21T12:45:00.000Z"
+REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX:
+  type: REQ
+  name: CLI content scan size limit UX
+  category: Functional
+  status: Implemented
+  description: Human-readable byte caps, help text, default 1 GiB when omitted, 0/unlimited opt-out ([REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]).
+  cross_references:
+    - ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+    - IMPL-TREEGREP_CLI
+    - IMPL-TREEGREP_BYTE_SIZE_PARSE
+    - REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    - REQ-TREEGREP_CLI
+    - REQ-TREEGREP_CONTENT_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX.yaml
+  metadata:
+    registered: "2026-03-26T00:00:00.000Z"
+    last_updated:
+      date: "2026-03-26T12:00:00.000Z"
+      reason: S04 [PROC-AGENT_REQ_CHECKLIST] cross-refs + dedupe
+ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX:
+  type: ARCH
+  name: CLI content scan size limit UX
+  status: Active
+  description: 'CLI: ByteSizeParse for --max-content-file-bytes / --max-content-size; default 1 GiB when content active and flag omitted; forwards positive Integer to matches_in_file per ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH ([ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]).'
+  cross_references:
+    - REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+    - IMPL-TREEGREP_CLI
+    - IMPL-TREEGREP_BYTE_SIZE_PARSE
+    - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    - ARCH-TREEGREP_CLI
+    - ARCH-TREEGREP_DECORATED_HELP_DISPLAY
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX.yaml
+  metadata:
+    registered: "2026-03-26T00:00:00.000Z"
+    last_updated:
+      date: "2026-03-26T14:00:00.000Z"
+      reason: S05 [PROC-AGENT_REQ_CHECKLIST]
+IMPL-TREEGREP_BYTE_SIZE_PARSE:
+  type: IMPL
+  name: Byte size string parse
+  status: Active
+  description: Treegrep::ByteSizeParse.parse_cap ([IMPL-TREEGREP_BYTE_SIZE_PARSE]).
+  cross_references:
+    - ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+    - REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+    - IMPL-TREEGREP_CLI
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_BYTE_SIZE_PARSE.yaml
+  metadata:
+    registered: "2026-03-26T00:00:00.000Z"
 REQ-TREEGREP_CONTENT_REGEX_TEXT_MATCH:
   type: REQ
   name: Content regex match
@@ -1353,6 +1405,8 @@ REQ-TREEGREP_CLI:
     - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
     - REQ-TIED_SETUP
+    - REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+    - REQ-TREEGREP_VERSION_METADATA
   source_index: requirements.yaml
   detail_file: requirements/REQ-TREEGREP_CLI.yaml
   metadata:
@@ -3708,3 +3762,144 @@ PROC-LEAP:
     registered: "2026-03-23T00:00:00.000Z"
     last_updated: "2026-03-23T00:00:00.000Z"
     reason: S09.SYNC [PROC-TOKEN_AUDIT] register PROC cited in essence_pseudocode step 13
+REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH:
+  type: REQ
+  name: CLI scripting contract stderr header and color
+  category: Functional
+  status: Implemented
+  description: stderr report header; --no-header; NO_COLOR/--no-color; text_color ([REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH]).
+  cross_references:
+    - ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+    - IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+    - REQ-TREEGREP_CLI
+    - REQ-TREEGREP_VERSION_METADATA
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH.yaml
+REQ-TREEGREP_VERSION_METADATA:
+  type: REQ
+  name: Canonical version and build metadata
+  category: Functional
+  status: Implemented
+  description: Treegrep::Version STRING, BUILD_DATE, version_line ([REQ-TREEGREP_VERSION_METADATA]).
+  cross_references:
+    - ARCH-TREEGREP_VERSION_METADATA
+    - IMPL-TREEGREP_VERSION_METADATA
+    - REQ-TREEGREP_CLI
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_VERSION_METADATA.yaml
+ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH:
+  type: ARCH
+  name: CLI scripting contract architecture
+  category: Architecture
+  status: Active
+  description: stderr vs stdout; color policy ([ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH]).
+  cross_references:
+    - REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH.yaml
+ARCH-TREEGREP_VERSION_METADATA:
+  type: ARCH
+  name: Version metadata architecture
+  category: Architecture
+  status: Active
+  description: Single Version module ([ARCH-TREEGREP_VERSION_METADATA]).
+  cross_references:
+    - REQ-TREEGREP_VERSION_METADATA
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_VERSION_METADATA.yaml
+IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH:
+  type: IMPL
+  name: CLI scripting contract implementation
+  category: Implementation
+  status: Active
+  description: emit_stderr_report_header; stdout_text_color_enabled?; format_text_search_output text_color ([IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH]).
+  cross_references:
+    - REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+    - ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+    - IMPL-TREEGREP_CLI
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH.yaml
+IMPL-TREEGREP_VERSION_METADATA:
+  type: IMPL
+  name: Version metadata implementation
+  category: Implementation
+  status: Active
+  description: lib/treegrep/version.rb ([IMPL-TREEGREP_VERSION_METADATA]).
+  cross_references:
+    - REQ-TREEGREP_VERSION_METADATA
+    - ARCH-TREEGREP_VERSION_METADATA
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_VERSION_METADATA.yaml
+REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH:
+  type: REQ
+  name: Decorated text listing optional grouped style
+  category: Functional
+  status: Implemented
+  description: CLI defaults grouped listing; --text-style plain for legacy path:line:text; optional grouped headers and TAB-separated escaped bodies; filename blank separators; color order ([REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]).
+  cross_references:
+    - ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+    - IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+    - REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+    - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH.yaml
+ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH:
+  type: ARCH
+  name: Decorated text listing architecture
+  category: Architecture
+  status: Accepted
+  description: Plain vs grouped layout; CLI default grouped; escape rules; color gating ([ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]).
+  cross_references:
+    - REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+    - IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH.yaml
+IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH:
+  type: IMPL
+  name: Decorated text listing implementation
+  category: Implementation
+  status: Active
+  description: SearchRun grouped listing; CLI --text-style (default grouped) ([IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]).
+  cross_references:
+    - ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+    - REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+    - REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+    - IMPL-TREEGREP_CLI
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH.yaml
+REQ-TREEGREP_DECORATED_HELP_DISPLAY:
+  type: REQ
+  name: Decorated CLI help display
+  category: Functional
+  status: Implemented
+  description: Sectioned fixed-column --help; concise usage labels; examples block; plain text for pipe/pager ([REQ-TREEGREP_DECORATED_HELP_DISPLAY]).
+  cross_references:
+    - ARCH-TREEGREP_DECORATED_HELP_DISPLAY
+    - IMPL-TREEGREP_DECORATED_HELP_DISPLAY
+    - REQ-TREEGREP_CLI
+    - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+  source_index: requirements.yaml
+  detail_file: requirements/REQ-TREEGREP_DECORATED_HELP_DISPLAY.yaml
+ARCH-TREEGREP_DECORATED_HELP_DISPLAY:
+  type: ARCH
+  name: Decorated CLI help architecture
+  category: Architecture
+  status: Accepted
+  description: CliHelp SECTION_ROWS; no tty width; GNU-style option alignment ([ARCH-TREEGREP_DECORATED_HELP_DISPLAY]).
+  cross_references:
+    - REQ-TREEGREP_DECORATED_HELP_DISPLAY
+    - IMPL-TREEGREP_DECORATED_HELP_DISPLAY
+  source_index: architecture-decisions.yaml
+  detail_file: architecture-decisions/ARCH-TREEGREP_DECORATED_HELP_DISPLAY.yaml
+IMPL-TREEGREP_DECORATED_HELP_DISPLAY:
+  type: IMPL
+  name: Decorated CLI help implementation
+  category: Implementation
+  status: Active
+  description: lib/treegrep/cli_help.rb synopsis_and_flags_body; CLI delegates ([IMPL-TREEGREP_DECORATED_HELP_DISPLAY]).
+  cross_references:
+    - ARCH-TREEGREP_DECORATED_HELP_DISPLAY
+    - REQ-TREEGREP_DECORATED_HELP_DISPLAY
+    - IMPL-TREEGREP_CLI
+  source_index: implementation-decisions.yaml
+  detail_file: implementation-decisions/IMPL-TREEGREP_DECORATED_HELP_DISPLAY.yaml

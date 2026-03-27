@@ -1,0 +1,20 @@
+REQ-TREEGREP_DECORATED_HELP_DISPLAY:
+  name: "Decorated CLI help display"
+  satisfaction_criteria:
+    - criterion: "cli_synopsis_and_flags and concise usage use consistent indentation and grouped sections (Queries, Output, Filters, Git, etc.)"
+    - criterion: "Flag rows use a fixed-width left column aligned with OptionParser options; orders 1–3 flags appear in the correct section (e.g. Output)"
+    - criterion: "Help is plain text (no ANSI); usable when stdout is not a tty (pipe/pager)"
+    - criterion: "Optional short examples block lists common non-interactive invocations"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "test/treegrep/cli_help_layout_test.rb; usage_help_bin_composition_test.rb"
+  traceability:
+    tests:
+      - "test_help_sections_grouped_REQ_TREEGREP_DECORATED_HELP_DISPLAY"
+      - "test_help_flag_columns_aligned_REQ_TREEGREP_DECORATED_HELP_DISPLAY"
+      - "test_help_plain_text_no_ansi_pager_safe_REQ_TREEGREP_DECORATED_HELP_DISPLAY"
+      - "test_orders_1_to_3_flags_listed_under_output_REQ_TREEGREP_DECORATED_HELP_DISPLAY"
+    architecture:
+      - "ARCH-TREEGREP_DECORATED_HELP_DISPLAY"
+    implementation:
+      - "IMPL-TREEGREP_DECORATED_HELP_DISPLAY"

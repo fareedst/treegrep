@@ -1,0 +1,22 @@
+IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH:
+  name: "CLI scripting contract implementation"
+  status: "Active"
+  testability: "integration"
+  module: "Treegrep::CLI"
+  cross_references:
+    - "ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH"
+    - "REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH"
+    - "IMPL-TREEGREP_CLI"
+    - "IMPL-TREEGREP_VERSION_METADATA"
+  implementation_approach:
+    summary: "stderr header via warn(Version.version_line); flags parsed in OptionParser."
+    details:
+      - "lib/treegrep/cli.rb"
+  code_locations:
+    files:
+      - path: "lib/treegrep/cli.rb"
+        description: "emit_stderr_report_header; stdout_text_color_enabled?; run_search"
+  essence_pseudocode: "# [IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH] [ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH] [REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH]\n# Summary: EMIT stderr header before search stdout; COLOR policy for text ([REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH]).\n\n# [IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH] [ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH] [REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH] How: RUN_SEARCH first line — unless no_header, WARN report line ([REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH]).\nPROCEDURE RUN_SEARCH:\n  IF NOT opts[:no_header] THEN EMIT_STDERR_REPORT_HEADER END IF\n  LET text_color := STDOUT_TEXT_COLOR_ENABLED(opts)\n  PRINT formatted matches to stdout only\nEND PROCEDURE\n\n# [IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH] [REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH] How: NO_COLOR or --no-color → false; else tty ([REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH]).\nFUNCTION STDOUT_TEXT_COLOR_ENABLED(opts) -> Boolean:\n  RETURN false IF opts[:no_color] OR ENV[\"NO_COLOR\"] non-empty\n  RETURN $stdout.tty?\nEND FUNCTION\n"
+  traceability:
+    tests:
+      - "test_no_header_suppresses_stderr_report_line_matches_stdout_unchanged"

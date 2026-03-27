@@ -97,6 +97,9 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
   # Adding a fake “E2E” would duplicate S10 without naming a platform constraint (violates Phase H intent).
   # Max file size for content scan ([REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH] / IMPL-TREEGREP_CONTENT_TEXT_MATCH)
   # is still unit + composition (traverse callback passes max_content_file_bytes) — no window server or GUI.
+  # CLI content cap UX ([REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] [ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] /
+  # [IMPL-TREEGREP_BYTE_SIZE_PARSE] [IMPL-TREEGREP_CLI]) — byte_size_parse_test.rb (unit), cli_test.rb,
+  # cli_byte_size_parse_composition_test.rb (S10); OptionParser + parse_cap is Ruby-invokable — not e2e_only (no UI harness).
   # Git history / snapshot ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] /
   # IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH) —
   # search_run_test.rb (unit) plus test_each_matching_path_wires_history_snapshot_* in search_run_search_root_composition_test.rb (S10); composition suffices — no UI harness.
@@ -138,7 +141,9 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
       IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
       IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      IMPL-TREEGREP_DECORATED_HELP_DISPLAY
       IMPL-TREEGREP_CLI
+      IMPL-TREEGREP_BYTE_SIZE_PARSE
       IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
       IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
       IMPL-TREEGREP_MODIFIED_TIME_RANGE
@@ -187,7 +192,9 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
       IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH
       IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
       IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      IMPL-TREEGREP_DECORATED_HELP_DISPLAY
       IMPL-TREEGREP_CLI
+      IMPL-TREEGREP_BYTE_SIZE_PARSE
       IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
       IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
       IMPL-TREEGREP_MODIFIED_TIME_RANGE
@@ -202,8 +209,8 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
       path = File.join(impl_dir, "#{token}.yaml")
       assert File.file?(path), "expected IMPL detail at #{path}"
       body = File.read(path, encoding: Encoding::UTF_8)
-      assert_match(/^\s*testability:\s+integration\s*$/m, body,
-                   "#{token}: testability must be integration (no e2e_only surface) for S11")
+      assert_match(/^\s*testability:\s+"?(unit|integration)"?\s*$/m, body,
+                   "#{token}: testability must be unit or integration (no e2e_only surface) for S11")
       assert_includes body, "S11 E2E boundary:",
                       "#{token}: essence_pseudocode must document S11 E2E boundary (Phase H)"
       assert_match(/^\s*e2e_only:\s+false\s*$/m, body,

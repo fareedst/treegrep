@@ -1,0 +1,12 @@
+ARCH-TREEGREP_DECORATED_HELP_DISPLAY:
+  name: "Decorated CLI help: layout and sections"
+  decision: "Help body is assembled from a single source of truth (section title + [left column string, description] rows) with programmatic padding to a global max left width; no terminal width or tty detection for layout. Concise usage uses the same section vocabulary (Queries, Filters) where applicable. Examples are plain-text lines under an Examples heading."
+  rationale: "Fixed columns and explicit sections keep help aligned with OptionParser as flags grow; pager-safe plain text avoids scripting surprises."
+  consequences:
+    - "New CLI flags are added to SECTION_ROWS in lib/treegrep/cli_help.rb under the correct section"
+    - "Tests assert section presence, column alignment from data, and absence of ANSI in help_text"
+  traceability:
+    requirements:
+      - "REQ-TREEGREP_DECORATED_HELP_DISPLAY"
+    implementation:
+      - "IMPL-TREEGREP_DECORATED_HELP_DISPLAY"

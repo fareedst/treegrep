@@ -26,6 +26,7 @@ module Treegrep
   # [IMPL-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [ARCH-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH] [REQ-TREEGREP_SORT_RESULTS_CREATED_TIME_TEXT_MATCH]
   # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
   # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
+  # [IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]
   module SearchRun
     # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
     # How: VALIDATE_SEARCH_RUN_QUERIES — typed failure when both queries inactive ([REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]).
@@ -55,6 +56,10 @@ module Treegrep
     # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
     # How: absolute_paths must be true, false, or nil ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).
     class InvalidAbsolutePathsFlagError < StandardError; end
+
+    # [IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]
+    # How: text_style must be nil, :plain, or :grouped ([REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]).
+    class InvalidTextStyleError < StandardError; end
 
     # [IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]
     # How: history_content_source :commit_snapshot with git_scope :commit_range — explicitly unsupported until range snapshot semantics exist ([REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]).
@@ -144,6 +149,66 @@ module Treegrep
       raise InvalidSortResultsError,
             "sort_results must be nil, :path, :modified, or :created (got #{sort_results.inspect})"
     end
+
+    # [IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]
+    # How: nil or :plain → :plain; :grouped → :grouped ([REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]).
+    def validate_text_style!(text_style)
+      return :plain if text_style.nil? || text_style == :plain
+
+      return :grouped if text_style == :grouped
+
+      raise InvalidTextStyleError,
+            "text_style must be nil, :plain, or :grouped (got #{text_style.inspect})"
+    end
+
+    # [IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]
+    # How: Backslash first, then control chars — grouped body stays one physical line ([REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]).
+    def escape_text_listing_body_for_grouped(line_text)
+      s = line_text.to_s
+      # Block form avoids replacement-string backslash rules for doubling literal `\` ([REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]).
+      s.gsub("\\") { "\\\\" }.gsub("\r", "\\r").gsub("\n", "\\n").gsub("\t", "\\t")
+    end
+
+    # [IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]
+    # [IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH] [ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH] [REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH]
+    # How: Group by path; blank line between files; path header + indented line_number TAB escaped body; optional ANSI when text_color ([REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH]).
+    def build_grouped_content_listing_lines(records, text_color: false)
+      lines = []
+      prev_path = nil
+      Array(records).each do |rec|
+        p = rec["path"].to_s
+        if p != prev_path
+          lines << "" unless prev_path.nil?
+          lines << format_grouped_content_path_line(p, text_color: text_color)
+          prev_path = p
+        end
+        lines << format_grouped_content_hit_line(rec["line_number"], rec["line"], text_color: text_color)
+      end
+      lines
+    end
+
+    TEXT_ANSI_RESET = "\e[0m"
+    TEXT_ANSI_BOLD = "\e[1m"
+    TEXT_ANSI_DIM = "\e[2m"
+    TEXT_ANSI_CYAN = "\e[36m"
+    private_constant :TEXT_ANSI_RESET, :TEXT_ANSI_BOLD, :TEXT_ANSI_DIM, :TEXT_ANSI_CYAN
+
+    def format_grouped_content_path_line(path, text_color: false)
+      return path unless text_color
+
+      "#{TEXT_ANSI_CYAN}#{TEXT_ANSI_BOLD}#{path}#{TEXT_ANSI_RESET}"
+    end
+    private :format_grouped_content_path_line
+
+    def format_grouped_content_hit_line(line_number, line_text, text_color: false)
+      body = escape_text_listing_body_for_grouped(line_text)
+      num = line_number.to_i
+      base = "  #{num}\t#{body}"
+      return base unless text_color
+
+      "  #{TEXT_ANSI_DIM}#{num}#{TEXT_ANSI_RESET}\t#{body}"
+    end
+    private :format_grouped_content_hit_line
 
     # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
     # How: nil/false → false; true → true ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).
@@ -437,8 +502,9 @@ module Treegrep
     end
 
     # [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]
+    # [IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]
     # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
-    # How: Requires active name query and inactive content query; EACH_MATCHING_PATH yields paths; string paths deduped ([REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]).
+    # How: Requires active name query and inactive content query; EACH_MATCHING_PATH yields paths; string paths deduped ([REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]). text_style :grouped inserts blank lines between paths ([REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]).
     def collect_filename_only_text_listing_lines(effective_root, filename_query, content_query, **kwargs)
       unless name_query_active?(filename_query) && !content_query_active?(content_query)
         raise ArgumentError,
@@ -448,6 +514,8 @@ module Treegrep
       require_relative "search_root" unless defined?(Treegrep::SearchRoot)
 
       kw = kwargs.dup
+      text_style = validate_text_style!(kw.delete(:text_style))
+      kw.delete(:text_color)
       sort_results = validate_sort_results!(kw.delete(:sort_results))
       absolute_paths = validate_absolute_paths!(kw.delete(:absolute_paths))
 
@@ -459,7 +527,17 @@ module Treegrep
       end
 
       lines = uniq_text_listing_lines(lines)
-      sort_filename_listing_lines(lines, sort_results)
+      lines = sort_filename_listing_lines(lines, sort_results)
+      return lines if text_style != :grouped
+
+      # [IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]
+      # How: One path per line with blank separator rows between paths ([REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]).
+      out = []
+      lines.each_with_index do |p, i|
+        out << "" if i.positive?
+        out << p
+      end
+      out
     end
 
     # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
@@ -479,6 +557,8 @@ module Treegrep
       kw = kwargs.dup
       sort_results = validate_sort_results!(kw.delete(:sort_results))
       absolute_paths = validate_absolute_paths!(kw.delete(:absolute_paths))
+      kw.delete(:text_style)
+      kw.delete(:text_color)
       fn = kw.delete(:filename_match_options) || {}
       co = kw.delete(:content_match_options) || {}
       ml = kw.delete(:match_logic) || :and
@@ -522,12 +602,22 @@ module Treegrep
     end
 
     # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
+    # [IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]
     # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
     # [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]
-    # How: Delegates to collect_content_match_hit_records then path:line:text lines ([REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]).
+    # How: Delegates to collect_content_match_hit_records; plain → path:line:text; grouped → path headers + escaped hit lines ([REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]).
     def collect_content_match_text_listing_lines(effective_root, filename_query, content_query, **kwargs)
-      collect_content_match_hit_records(effective_root, filename_query, content_query, **kwargs).map do |rec|
-        format_content_match_text_line(rec["path"], rec["line_number"], rec["line"])
+      kw = kwargs.dup
+      text_style = validate_text_style!(kw.delete(:text_style))
+      text_color = kw.delete(:text_color) == true
+      records = collect_content_match_hit_records(effective_root, filename_query, content_query, **kw)
+      case text_style
+      when :grouped
+        build_grouped_content_listing_lines(records, text_color: text_color)
+      else
+        records.map do |rec|
+          format_content_match_text_line(rec["path"], rec["line_number"], rec["line"])
+        end
       end
     end
 
@@ -545,6 +635,8 @@ module Treegrep
       kw = kwargs.dup
       sort_results = validate_sort_results!(kw.delete(:sort_results))
       absolute_paths = validate_absolute_paths!(kw.delete(:absolute_paths))
+      kw.delete(:text_style)
+      kw.delete(:text_color)
 
       paths = []
       Treegrep::SearchRoot.each_matching_path_after_validating_queries(
@@ -795,7 +887,9 @@ module Treegrep
     # [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]
     # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]
     # How: When count_only, text output is only the match count line — listing_lines ignored ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]); when false, join listing_lines (path-per-line for filename-only [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]; path:line:text for content hits [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]). Optional unreadable_skipped — when non-empty, append FORMAT_UNREADABLE_FILE_WARNINGS line ([REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] session summary warning_count uses same path list via build_session_summary_content).
-    def format_text_search_output(count_only:, match_count:, listing_lines: nil, unreadable_skipped: nil)
+    # [IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH] [ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH] [REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH]
+    # How: text_color — when false, no ANSI in returned string; when true, decoration may apply in text mode only (structured output never uses this path [REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH]).
+    def format_text_search_output(count_only:, match_count:, listing_lines: nil, unreadable_skipped: nil, text_color: false)
       base = if count_only
                format_count_only_match_line(match_count)
              else

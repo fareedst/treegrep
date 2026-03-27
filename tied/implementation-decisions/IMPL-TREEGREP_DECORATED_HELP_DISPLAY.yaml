@@ -1,0 +1,71 @@
+IMPL-TREEGREP_DECORATED_HELP_DISPLAY:
+  name: CliHelp synopsis formatting
+  implementation_approach:
+    summary: lib/treegrep/cli_help.rb defines SECTION_ROWS and EXAMPLES_BLOCK; synopsis_and_flags_body pads each left cell to global max width with a two-space gap before descriptions. Treegrep::CLI#cli_synopsis_and_flags delegates to CliHelp.synopsis_and_flags_body ([REQ-TREEGREP_DECORATED_HELP_DISPLAY]).
+    details:
+      - lib/treegrep/cli_help.rb
+      - lib/treegrep/cli.rb (cli_synopsis_and_flags)
+      - lib/treegrep/usage_help.rb (concise section labels)
+  code_locations:
+    files:
+      - path: lib/treegrep/cli_help.rb
+        description: SECTION_ROWS, synopsis_and_flags_body
+      - path: lib/treegrep/cli.rb
+        description: help_text embeds CliHelp output
+  essence_pseudocode: |
+    # [IMPL-TREEGREP_DECORATED_HELP_DISPLAY] [ARCH-TREEGREP_DECORATED_HELP_DISPLAY] [REQ-TREEGREP_DECORATED_HELP_DISPLAY]
+    # Summary: DATA SECTION_ROWS of sections and flag rows; COMPUTE max left width; EMIT Usage banner, each section title, padded rows, EXAMPLES_BLOCK, exit codes — plain text only ([REQ-TREEGREP_DECORATED_HELP_DISPLAY]).
+    # S11 E2E boundary: cli_help_layout_test.rb, usage_help_bin_composition_test.rb --help; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] Phase H).
+
+    # [IMPL-TREEGREP_DECORATED_HELP_DISPLAY] [ARCH-TREEGREP_DECORATED_HELP_DISPLAY] [REQ-TREEGREP_DECORATED_HELP_DISPLAY]
+    # How: CONTRACT — static layout data to one help string ([REQ-TREEGREP_DECORATED_HELP_DISPLAY]).
+    CONTRACT:
+      INPUT: none (reads static SECTION_ROWS, EXAMPLES_BLOCK, fixed Usage/requirement lines)
+      OUTPUT: multiline String (plain text, no ANSI)
+
+    # [IMPL-TREEGREP_DECORATED_HELP_DISPLAY] [ARCH-TREEGREP_DECORATED_HELP_DISPLAY] [REQ-TREEGREP_DECORATED_HELP_DISPLAY] [IMPL-TREEGREP_CLI] [ARCH-TREEGREP_CLI] [REQ-TREEGREP_CLI] [ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]
+    # How: Cross-IMPL composition — SYNOPSIS_AND_FLAGS_BODY is consumed by Treegrep::CLI#help_text (IMPL-TREEGREP_CLI) after UsageHelp.concise_usage_text; SECTION_ROWS includes content cap flag rows; ORDER: caller concatenates concise + synopsis; SHARED_DATA: static strings only; PRE/POST: none at this module.
+
+    # [IMPL-TREEGREP_DECORATED_HELP_DISPLAY] [ARCH-TREEGREP_DECORATED_HELP_DISPLAY] [REQ-TREEGREP_DECORATED_HELP_DISPLAY]
+    # How: FUNCTION SYNOPSIS_AND_FLAGS_BODY — builds fixed-column help string from SECTION_ROWS ([REQ-TREEGREP_DECORATED_HELP_DISPLAY]).
+    FUNCTION SYNOPSIS_AND_FLAGS_BODY():
+      max_left := MAX length of left strings in SECTION_ROWS
+      EMIT "Usage: treegrep [options] [--] [PATH]" and requirement line
+      FOR each (title, rows) in SECTION_ROWS:
+        EMIT title
+        FOR each (left, desc) in rows:
+          IF left empty THEN EMIT continuation indent + desc
+          ELSE EMIT left + PAD to max_left + gap + desc
+      EMIT EXAMPLES_BLOCK
+      EMIT exit codes line
+      RETURN joined lines
+    END FUNCTION
+  traceability:
+    tests:
+      - test_help_sections_grouped_REQ_TREEGREP_DECORATED_HELP_DISPLAY
+      - test_help_flag_columns_aligned_REQ_TREEGREP_DECORATED_HELP_DISPLAY
+      - test_help_plain_text_no_ansi_pager_safe_REQ_TREEGREP_DECORATED_HELP_DISPLAY
+      - test_orders_1_to_3_flags_listed_under_output_REQ_TREEGREP_DECORATED_HELP_DISPLAY
+  cross_references:
+    - ARCH-TREEGREP_DECORATED_HELP_DISPLAY
+    - REQ-TREEGREP_DECORATED_HELP_DISPLAY
+    - IMPL-TREEGREP_CLI
+  s11_phase_h:
+    e2e_only: false
+    e2e_only_reason: Help output verified in Minitest and ruby bin/treegrep --help; no UI harness ([REQ-MODULE_VALIDATION] [PROC-IMPL_CODE_TEST_SYNC] Phase H).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+  s12_phase_i:
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      note: cli_help_layout_test.rb validates layout data and help_text invariants
+  metadata:
+    last_updated:
+      date: "2026-03-26T20:00:00.000Z"
+      author: AI Agent
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] persist IMPL detail; essence_pseudocode authoritative; SUB-YAML
+  status: Active
+  testability: integration
+  module: Treegrep::CliHelp
+  public_api:
+    - Treegrep::CliHelp.synopsis_and_flags_body
+    - Treegrep::CliHelp::SECTION_ROWS

@@ -10,7 +10,7 @@ ruby bin/treegrep [options] ...
 
 If `treegrep` is installed as an executable on your `PATH`, substitute `treegrep` for `ruby bin/treegrep`.
 
-For exact coercion rules (time strings, Git edge cases, permission behavior, commit snapshot content), see the [README](../README.md).
+For exact coercion rules (time strings, Git edge cases, permission behavior, commit snapshot content), see the [API reference](api.md). For the CLI overview and full `--help` snapshot, see the [README](../README.md).
 
 ---
 
@@ -28,7 +28,7 @@ ruby bin/treegrep -e "fetchUser" --exclude-dir node_modules --exclude-dir vendor
 ruby bin/treegrep -e "TODO" --exclude-dir-regex '^(\.git|dist|build)/' .
 ```
 
-See [README: Directory exclusion during traversal](../README.md#directory-exclusion-during-traversal).
+See [API: Directory exclusion during traversal](api.md#directory-exclusion-during-traversal).
 
 ---
 
@@ -42,7 +42,7 @@ See [README: Directory exclusion during traversal](../README.md#directory-exclus
 ruby bin/treegrep -e "deprecated" --include-ext rb --include-ext md
 ```
 
-See [README: Extension include/exclude during traversal](../README.md#extension-includeexclude-during-traversal).
+See [API: Extension include/exclude during traversal](api.md#extension-includeexclude-during-traversal).
 
 ---
 
@@ -60,7 +60,7 @@ ruby bin/treegrep -n "_spec.rb"
 ruby bin/treegrep -n '\Aapplication_.*\.rb\z' --name-regex
 ```
 
-See [README: Dual-query path matching](../README.md#dual-query-path-matching-searchmatch) (name-only is supported when content query is empty).
+See [API: Dual-query path matching](api.md#dual-query-path-matching-searchmatch) (name-only is supported when content query is empty).
 
 ---
 
@@ -82,7 +82,7 @@ ruby bin/treegrep -e "FIXME" --git-scope modified_unstaged
 ruby bin/treegrep -n ".rb" -e "binding.pry" --git-scope staged_and_modified --match-logic or
 ```
 
-See [README: Git subprocesses during path-scoped search](../README.md#git-subprocesses-during-path-scoped-search) and the concise bullets on each scope.
+See [API: Git subprocesses during path-scoped search](api.md#git-subprocesses-during-path-scoped-search) and the concise bullets on each scope.
 
 ---
 
@@ -100,7 +100,7 @@ ruby bin/treegrep -e "localhost" --git-scope untracked
 
 ## Release audit: what changed between revisions
 
-**Goal:** Enumerate paths touched in a tag range or branch range, then match names or content on those paths (subject to working-tree content rules unless using snapshot modes—see README).
+**Goal:** Enumerate paths touched in a tag range or branch range, then match names or content on those paths (subject to working-tree content rules unless using snapshot modes—see [API](api.md#history-content-source-history_content_source-for-commit-based-git-runs)).
 
 **Capability:** `--git-scope commit_range` with `--commit-range`; optional `--include-deleted` for paths removed in that range; `--no-include-renamed` to omit rename/copy sources when you want a simpler path set.
 
@@ -108,7 +108,7 @@ ruby bin/treegrep -e "localhost" --git-scope untracked
 ruby bin/treegrep -e "LICENSE" --git-scope commit_range --commit-range 'v1.0.0..HEAD' --include-deleted
 ```
 
-See [README: Git scopes for `commit_range`](../README.md#git-subprocesses-during-path-scoped-search) and [History content source](../README.md#history-content-source-history_content_source-for-commit-based-git-runs).
+See [API: Git scopes for `commit_range`](api.md#git-subprocesses-during-path-scoped-search) and [History content source](api.md#history-content-source-history_content_source-for-commit-based-git-runs).
 
 ---
 
@@ -118,7 +118,7 @@ See [README: Git scopes for `commit_range`](../README.md#git-subprocesses-during
 
 **Capability:** `--git-scope specific_commit` with `--commit-ref`. For content matching, compare:
 
-- Default / `working_tree_only`: read files on disk when they exist as regular files (paths only in the commit may yield empty content hits—see README).
+- Default / `working_tree_only`: read files on disk when they exist as regular files (paths only in the commit may yield empty content hits—see [API](api.md#history-content-source-history_content_source-for-commit-based-git-runs)).
 - `commit_snapshot`: read file bytes via Git for that revision (`--history-content-source commit_snapshot`). Supported for **`specific_commit` only** (not for `commit_range`).
 
 ```bash
@@ -130,7 +130,7 @@ ruby bin/treegrep -e "old_api" --git-scope specific_commit --commit-ref abc1234 
   --history-content-source commit_snapshot
 ```
 
-See [README: History content source](../README.md#history-content-source-history_content_source-for-commit-based-git-runs).
+See [API: History content source](api.md#history-content-source-history_content_source-for-commit-based-git-runs).
 
 ---
 
@@ -138,13 +138,13 @@ See [README: History content source](../README.md#history-content-source-history
 
 **Goal:** Combine content search with “only files modified (or created) between these bounds.”
 
-**Capability:** `--after`, `--before`, and `--time-field` (`modified` or `created`). Date-only strings and coercion rules are documented in the README.
+**Capability:** `--after`, `--before`, and `--time-field` (`modified` or `created`). Date-only strings and coercion rules are documented in the [API reference](api.md#time-bounds-and-permission-behavior-during-traversal).
 
 ```bash
 ruby bin/treegrep -e "migrations" --after "2025-01-01" --before "2026-01-01" --time-field modified
 ```
 
-See [README: Time bounds and permission behavior during traversal](../README.md#time-bounds-and-permission-behavior-during-traversal).
+See [API: Time bounds and permission behavior during traversal](api.md#time-bounds-and-permission-behavior-during-traversal).
 
 ---
 
@@ -152,7 +152,7 @@ See [README: Time bounds and permission behavior during traversal](../README.md#
 
 **Goal:** Search only immediate children of the root, or skip shallow clutter.
 
-**Capability:** `--max-depth`, `--min-depth` (non-negative integers; see README for invalid combinations).
+**Capability:** `--max-depth`, `--min-depth` (non-negative integers; see [API](api.md#depth-bounds-min_depth--max_depth) for invalid combinations).
 
 ```bash
 ruby bin/treegrep -e "config" --max-depth 0 .
@@ -162,7 +162,7 @@ ruby bin/treegrep -e "config" --max-depth 0 .
 ruby bin/treegrep -n ".json" --min-depth 2
 ```
 
-See [README: Depth bounds](../README.md#depth-bounds-min_depth--max_depth).
+See [API: Depth bounds](api.md#depth-bounds-min_depth--max_depth).
 
 ---
 
@@ -176,7 +176,7 @@ See [README: Depth bounds](../README.md#depth-bounds-min_depth--max_depth).
 ruby bin/treegrep -e "deprecated" --format json --absolute-paths | jq '.matches[] | .path'
 ```
 
-See [README: Structured JSON and YAML search output](../README.md#structured-json-and-yaml-search-output).
+See [API: Structured JSON and YAML search output](api.md#structured-json-and-yaml-search-output).
 
 ---
 
@@ -194,7 +194,7 @@ ruby bin/treegrep -e "XXX" --count
 ruby bin/treegrep -e "debugger" --max-results 20
 ```
 
-See [README: Count-only cardinality and plain-text summary](../README.md#count-only-cardinality-and-plain-text-summary) (covers `--count`, `--max-results`, and related behavior).
+See [API: Count-only cardinality and plain-text summary](api.md#count-only-cardinality-and-plain-text-summary) (covers `--count`, `--max-results`, and related behavior).
 
 ---
 
@@ -250,7 +250,7 @@ ruby bin/treegrep -n ".env" --include-hidden
 ruby bin/treegrep -e "link_target" --follow-symlinks
 ```
 
-See [README: Hidden paths](../README.md#hidden-paths-dotfiles-and-dot-directories), [Symbolic links](../README.md#symbolic-links-follow_symlinks), and time/permission sections for interaction with metadata reads.
+See [API: Hidden paths](api.md#hidden-paths-dotfiles-and-dot-directories), [Symbolic links](api.md#symbolic-links-follow_symlinks), and time/permission sections for interaction with metadata reads.
 
 ---
 
@@ -264,4 +264,4 @@ See [README: Hidden paths](../README.md#hidden-paths-dotfiles-and-dot-directorie
 ruby bin/treegrep --help
 ```
 
-For every flag, library contract, and formatter detail, see the [README](../README.md).
+For **CLI flags** and the full `--help` text, see the [README](../README.md). For **library contracts**, traversal rules, and structured output, see the [API reference](api.md).

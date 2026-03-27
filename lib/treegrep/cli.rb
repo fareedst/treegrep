@@ -2,17 +2,27 @@
 
 require "optparse"
 require_relative "usage_help"
+require_relative "cli_help"
+require_relative "byte_size_parse"
+require_relative "version"
 require_relative "search_root"
 require_relative "search_run"
 require_relative "search_match"
 
 module Treegrep
   # [IMPL-TREEGREP_CLI] [ARCH-TREEGREP_CLI] [REQ-TREEGREP_CLI]
+  # [IMPL-TREEGREP_BYTE_SIZE_PARSE] [ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]
+  # [IMPL-TREEGREP_DECORATED_HELP_DISPLAY] [ARCH-TREEGREP_DECORATED_HELP_DISPLAY] [REQ-TREEGREP_DECORATED_HELP_DISPLAY]
+  # [IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]
   # Command-line interface mapping argv to SearchRoot / SearchRun entry points (stdlib OptionParser only).
   module CLI
     EXIT_OK = 0
     EXIT_USAGE = 1
     EXIT_ERROR = 2
+
+    # [IMPL-TREEGREP_CLI] [ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]
+    # How: When --max-content-file-bytes is omitted and a content query is active, use this cap (binary 1 GiB).
+    DEFAULT_MAX_CONTENT_FILE_BYTES = 1024**3
 
     module_function
 
@@ -23,76 +33,42 @@ module Treegrep
         --- CLI usage ---
 
         #{cli_synopsis_and_flags}
+
+        ---
+        #{Version.version_line}
       TEXT
     end
 
     def cli_synopsis_and_flags
-      <<~FLAGS
-        Usage: treegrep [options] [--] [PATH]
+      CliHelp.synopsis_and_flags_body
+    end
 
-        At least one of --name / -n or --content / -e is required (non-empty after strip).
+    # [IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH] [ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH] [REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH]
+    # How: NO_COLOR (non-empty) or --no-color disables ANSI for text mode; default is color-capable when stdout is a tty and env/flag allow ([REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH]).
+    def stdout_text_color_enabled?(opts)
+      return false if opts[:no_color]
+      return false unless no_color_env_inactive?
 
-        Queries
-          -n, --name STRING           File basename substring or pattern
-          -e, --content STRING       Content substring or pattern
-              --match-logic and|or   When both queries active (default: and)
+      $stdout.tty?
+    end
 
-        Search root
-              --root PATH            Search root (default: current directory)
-          PATH                       Optional positional root (if --root not set)
+    def no_color_env_inactive?
+      ENV["NO_COLOR"].to_s.empty?
+    end
 
-        Output
-              --format FORMAT        text (default), json, or yaml
-              --absolute-paths       Print expanded absolute paths
-              --sort ORDER           path, modified, or created
-              --count                Print only match count (text mode)
-              --max-results N        Stop after N matching paths
-
-        Match modes
-              --name-regex           Treat --name as a Ruby regexp
-              --content-regex        Treat --content as a Ruby regexp
-          -i, --ignore-case          Case-insensitive (non-regex: both dimensions; regex: compile with /i)
-              --invert-name          Invert file-name match
-              --invert-content       Invert content match
-              --word-regexp          Whole-word content match (non-regex only)
-              --max-content-file-bytes N  Skip content scan when file size >= N
-              --content-include-binary    Scan files sniffed as binary
-
-        Tree & path filters
-              --include-hidden
-              --follow-symlinks
-              --include-ext EXT      Repeatable (e.g. .rb or rb)
-              --exclude-ext EXT      Repeatable
-              --exclude-dir NAME     Repeatable (directory basename)
-              --exclude-dir-relative REL  Repeatable (path relative to root)
-              --exclude-dir-regex PAT   Repeatable (Ruby regexp source, matched against rel path)
-              --min-depth N
-              --max-depth N
-
-        Time bounds (see library README for coercion)
-              --after TIME
-              --before TIME
-              --time-field FIELD     modified or created
-
-        Git (repository must contain search root)
-              --git-scope SCOPE      tracked, untracked, staged, modified_unstaged, staged_and_modified,
-                                    specific_commit, commit_range, or all
-              --commit-ref REF       For specific_commit
-              --commit-range RANGE   For commit_range
-              --include-deleted      Include deleted paths in commit scopes
-              --no-include-renamed   Omit rename/copy sources in commit scopes
-              --history-content-source SRC  working_tree_only or commit_snapshot (specific_commit only)
-
-        Permissions
-              --permission MODE      fail (default), warn, or silent
-
-        Exit codes: 0 success, 1 usage, 2 error.
-      FLAGS
+    # [IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH] [ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH] [REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH]
+    # How: One line matching Version.version_line — stderr only; not duplicated on stdout ([REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH]).
+    def emit_stderr_report_header
+      warn Version.version_line
     end
 
     def run(argv)
       opts, paths = parse_argv(argv)
       return EXIT_OK if opts[:help]
+      if opts[:version]
+        puts Version.version_line
+        return EXIT_OK
+      end
 
       if paths.size > 1
         warn "treegrep: extra arguments: #{paths[1..].join(' ')} — expected at most one PATH (see --help)"
@@ -102,6 +78,8 @@ module Treegrep
       user_root = opts[:root] || paths.first || ""
       filename_query = opts[:name].to_s
       content_query = opts[:content].to_s
+
+      apply_default_max_content_file_bytes!(opts, content_query)
 
       unless SearchRun.name_query_active?(filename_query) || SearchRun.content_query_active?(content_query)
         warn "treegrep: specify --name and/or --content (non-empty); try --help or -h"
@@ -117,7 +95,8 @@ module Treegrep
       end
 
       run_search(effective_root, filename_query, content_query, opts, search_kw)
-    rescue OptionParser::InvalidOption, OptionParser::AmbiguousOption, OptionParser::MissingArgument => e
+    rescue OptionParser::InvalidOption, OptionParser::AmbiguousOption, OptionParser::MissingArgument,
+           OptionParser::InvalidArgument => e
       warn "treegrep: #{e.message}"
       EXIT_USAGE
     rescue SearchRun::EmptySearchQueriesError => e
@@ -146,6 +125,7 @@ module Treegrep
         invert_content: false,
         word_regexp: false,
         max_content_file_bytes: nil,
+        max_content_file_bytes_user_set: false,
         content_include_binary: false,
         include_hidden: false,
         follow_symlinks: false,
@@ -166,12 +146,17 @@ module Treegrep
         include_renamed: nil,
         history_content_source: nil,
         permission: :fail,
-        help: false
+        help: false,
+        version: false,
+        no_header: false,
+        no_color: false,
+        text_style: :grouped
       }
 
       parser = OptionParser.new do |op|
         op.banner = "treegrep - search files by name and/or content"
         op.on("-h", "--help", "Show help") { opts[:help] = true }
+        op.on("-V", "--version", "Print version and exit") { opts[:version] = true }
         op.on("-n", "--name STRING", "File name query") { |s| opts[:name] = s }
         op.on("-e", "--content STRING", "Content query") { |s| opts[:content] = s }
         op.on("--match-logic LOGIC", String, "Match logic when both queries active (and|or)") do |s|
@@ -195,15 +180,29 @@ module Treegrep
 
           opts[:sort_results] = v
         end
+        op.on("--text-style STYLE", String, "Text listing style (plain|grouped; default grouped)") do |s|
+          v = s.downcase.to_sym
+          raise OptionParser::InvalidArgument, s unless %i[plain grouped].include?(v)
+
+          opts[:text_style] = v
+        end
         op.on("--count", "Print match count only") { opts[:count] = true }
         op.on("--max-results N", Integer, "Limit matching paths") { |n| opts[:max_results] = n }
+        op.on("--no-header", "Suppress stderr report header on search runs") { opts[:no_header] = true }
+        op.on("--quiet-header", "Same as --no-header") { opts[:no_header] = true }
+        op.on("--no-color", "Disable ANSI color/style in text output") { opts[:no_color] = true }
         op.on("--name-regex", "Interpret name query as regexp") { opts[:name_regex] = true }
         op.on("--content-regex", "Interpret content query as regexp") { opts[:content_regex] = true }
         op.on("-i", "--ignore-case", "Case-insensitive matching") { opts[:ignore_case] = true }
         op.on("--invert-name", "Invert file-name match") { opts[:invert_name] = true }
         op.on("--invert-content", "Invert content match") { opts[:invert_content] = true }
         op.on("--word-regexp", "Whole-word content (non-regex)") { opts[:word_regexp] = true }
-        op.on("--max-content-file-bytes N", Integer, "Content scan byte cap") { |n| opts[:max_content_file_bytes] = n }
+        op.on("--max-content-file-bytes SIZE", "--max-content-size SIZE", "Content scan byte cap (see help)") do |s|
+          opts[:max_content_file_bytes_user_set] = true
+          opts[:max_content_file_bytes] = ByteSizeParse.parse_cap(s)
+        rescue ArgumentError
+          raise OptionParser::InvalidArgument, s
+        end
         op.on("--content-include-binary", "Do not skip binary files for content") { opts[:content_include_binary] = true }
         op.on("--include-hidden", "Include hidden files and directories") { opts[:include_hidden] = true }
         op.on("--follow-symlinks", "Follow symlinks when traversing") { opts[:follow_symlinks] = true }
@@ -300,7 +299,8 @@ module Treegrep
         include_binary: opts[:content_include_binary]
       }
       h[:invert_match] = true if opts[:invert_content]
-      h[:max_content_file_bytes] = opts[:max_content_file_bytes] unless opts[:max_content_file_bytes].nil?
+      cap = opts[:max_content_file_bytes]
+      h[:max_content_file_bytes] = cap if cap.is_a?(Integer) && cap.positive?
       if opts[:content_regex] && opts[:ignore_case]
         q = opts[:content].to_s
         h[:regexp] = Regexp.new(q, Regexp::IGNORECASE) if SearchRun.content_query_active?(q)
@@ -308,6 +308,15 @@ module Treegrep
         h[:case_sensitive] = !opts[:ignore_case]
       end
       h
+    end
+
+    # [IMPL-TREEGREP_CLI] [ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]
+    # How: When a content query is active and the user did not pass --max-content-file-bytes / --max-content-size, apply DEFAULT_MAX_CONTENT_FILE_BYTES.
+    def apply_default_max_content_file_bytes!(opts, content_query)
+      return unless SearchRun.content_query_active?(content_query)
+      return if opts[:max_content_file_bytes_user_set]
+
+      opts[:max_content_file_bytes] = DEFAULT_MAX_CONTENT_FILE_BYTES
     end
 
     def build_search_kwargs(opts)
@@ -355,10 +364,16 @@ module Treegrep
     end
 
     def output_extras(opts)
-      { sort_results: opts[:sort_results], absolute_paths: opts[:absolute_paths] }
+      {
+        sort_results: opts[:sort_results],
+        absolute_paths: opts[:absolute_paths],
+        text_style: opts[:text_style]
+      }
     end
 
     def run_search(effective_root, filename_query, content_query, opts, search_kw)
+      emit_stderr_report_header unless opts[:no_header]
+      text_color = stdout_text_color_enabled?(opts)
       if opts[:count]
         n = SearchRoot.count_matching_paths_after_validating_queries(
           effective_root, filename_query, content_query, **search_kw
@@ -366,7 +381,8 @@ module Treegrep
         puts SearchRun.format_text_search_output(
           count_only: true,
           match_count: n,
-          unreadable_skipped: search_kw[:unreadable_skipped]
+          unreadable_skipped: search_kw[:unreadable_skipped],
+          text_color: text_color
         )
         return EXIT_OK
       end
@@ -379,13 +395,17 @@ module Treegrep
       when :yaml
         puts SearchRun.format_yaml_search_output(effective_root, filename_query, content_query, **out_kw)
       else
-        lines = text_listing_lines(effective_root, filename_query, content_query, out_kw)
+        lines = text_listing_lines(
+          effective_root, filename_query, content_query,
+          out_kw.merge(text_color: text_color)
+        )
         skipped = search_kw[:unreadable_skipped]
         puts SearchRun.format_text_search_output(
           count_only: false,
           match_count: lines.size,
           listing_lines: lines,
-          unreadable_skipped: skipped
+          unreadable_skipped: skipped,
+          text_color: text_color
         )
       end
       EXIT_OK

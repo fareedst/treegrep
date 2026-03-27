@@ -1,0 +1,23 @@
+REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH:
+  name: "CLI scripting contract: stderr header and color control"
+  satisfaction_criteria:
+    - criterion: "stderr report header before stdout on search runs unless suppressed"
+    - criterion: "stdout carries matches only; no duplicate header on stdout"
+    - criterion: "NO_COLOR and --no-color suppress ANSI in text output path"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "test/treegrep/cli_test.rb"
+  traceability:
+    tests:
+      - "test_content_only_text_line_REQ_TREEGREP_CLI"
+      - "test_no_header_suppresses_stderr_report_line_matches_stdout_unchanged"
+      - "test_stdout_text_color_disabled_when_no_color_flag"
+      - "test_stdout_text_color_disabled_when_no_color_env_set"
+      - "test_stdout_text_color_follows_tty_when_env_and_flag_allow"
+      - "test_version_prints_line_and_exits_ok_no_search_query"
+      - "test_text_stdout_has_no_ansi_when_no_color_env"
+    architecture:
+      - "ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH"
+      - "IMPL-TREEGREP_CLI"

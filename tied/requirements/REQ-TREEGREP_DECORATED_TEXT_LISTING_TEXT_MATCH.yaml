@@ -1,0 +1,25 @@
+REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH:
+  name: "Decorated text listing (optional grouped style)"
+  satisfaction_criteria:
+    - criterion: "CLI defaults to grouped text listing; legacy path:line:text per hit remains available via --text-style plain"
+    - criterion: "Optional grouped text style separates file path, line number, and body without colon-delimited ambiguity; body escapes backslash, CR, LF, TAB"
+    - criterion: "Filename-only text listing may use grouped style with blank separators between paths"
+    - criterion: "ANSI styling for grouped output follows NO_COLOR, --no-color, and non-tty rules ([REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH])"
+  validation_criteria:
+    - method: "Automated test"
+      coverage: "test/treegrep/decorated_text_listing_test.rb; test/treegrep/cli_test.rb"
+  traceability:
+    tests:
+      - "test_grouped_content_multiple_hits_one_file_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
+      - "test_grouped_content_two_files_blank_separator_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
+      - "test_escape_text_listing_body_for_grouped_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
+      - "test_validate_text_style_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
+      - "test_filename_only_grouped_inserts_blank_lines_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
+      - "test_grouped_content_no_ansi_when_text_color_false_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
+      - "test_grouped_content_includes_ansi_when_text_color_true_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
+      - "test_text_style_grouped_content_shows_path_header_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
+      - "test_text_style_invalid_argument_exit_usage_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
+    architecture:
+      - "ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"

@@ -1,0 +1,14 @@
+ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH:
+  name: "Decorated text listing architecture"
+  summary: "Plain style preserves one line per hit as path:line:text. Grouped style emits one path header line per file (optionally ANSI path), blank line between file groups, then hit lines as two spaces + 1-based line number + TAB + escaped body. Filename-only grouped inserts blank line rows between path lines. Color gated by existing stdout text color predicate ([REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH])."
+  decision: "CLI exposes --text-style plain|grouped (default grouped). --text-style plain preserves legacy path:line:text scripting. SearchRun validates text_style; collectors strip text_style and text_color before traversal; JSON/YAML paths ignore text_style fields at collector level."
+  alternatives_considered:
+    - option: "Change listing layout with no --text-style plain escape hatch"
+      rejected_because: "Would break scripting that depends on path:line:text lines"
+    - option: "Use only color without layout change"
+      rejected_because: "REQ calls for separable path vs line vs body in grouped mode"
+  traceability:
+    requirements:
+      - "REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
+    implementation:
+      - "IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"

@@ -1,0 +1,30 @@
+IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH:
+  name: "Decorated text listing implementation"
+  status: "Active"
+  testability: "unit"
+  module: "Treegrep::SearchRun"
+  cross_references:
+    - "ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
+    - "REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
+    - "REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH"
+    - "REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH"
+  public_api:
+    - "Treegrep::SearchRun.validate_text_style!"
+    - "Treegrep::SearchRun.escape_text_listing_body_for_grouped"
+    - "Treegrep::SearchRun.build_grouped_content_listing_lines"
+  implementation_approach:
+    summary: "validate_text_style! (:plain|:grouped); nil → :plain for library callers; CLI parse defaults text_style to :grouped. escape_text_listing_body_for_grouped; build_grouped_content_listing_lines; collect_content_match_text_listing_lines and collect_filename_only_text_listing_lines branch on text_style; collect_content_match_hit_records and collect_filename_only_match_records delete :text_style and :text_color. CLI --text-style and merge text_color only for text listing path."
+    details:
+      - "lib/treegrep/search_run.rb"
+      - "lib/treegrep/cli.rb"
+  code_locations:
+    files:
+      - path: "lib/treegrep/search_run.rb"
+        description: "InvalidTextStyleError; validate_text_style!; escape; grouped builders; collectors"
+      - path: "lib/treegrep/cli.rb"
+        description: "--text-style; text listing merge text_color"
+  essence_pseudocode: "# [IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]\n# Summary: CLI parse defaults text_style to grouped; VALIDATE_TEXT_STYLE; PLAIN keeps path:line:text; GROUPED builds path headers + TAB-separated escaped hit lines; STRIP text_style/text_color before SearchRoot; COLOR optional on grouped path and line number ([REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH]).\n\n# How: FUNCTION VALIDATE_TEXT_STYLE — nil|:plain → :plain; :grouped → :grouped; else InvalidTextStyleError ([REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]).\nFUNCTION VALIDATE_TEXT_STYLE(text_style):\n  ...\n\n# How: FUNCTION ESCAPE_GROUPED_BODY — backslash via block gsub then \\r \\n \\t ([REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]).\nFUNCTION ESCAPE_GROUPED_BODY(line_text):\n  ...\n\n# How: PROCEDURE BUILD_GROUPED_CONTENT_LINES — group records by path order; blank between files; FORMAT_PATH_LINE and FORMAT_HIT_LINE ([REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH]).\nPROCEDURE BUILD_GROUPED_CONTENT_LINES(records, text_color):\n  ...\n\n# How: COLLECT_CONTENT_TEXT_LISTING — delete text_style and text_color; hit_records; branch plain vs grouped ([REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]).\n"
+  traceability:
+    tests:
+      - "test_grouped_content_multiple_hits_one_file_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
+      - "test_text_style_grouped_content_shows_path_header_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"

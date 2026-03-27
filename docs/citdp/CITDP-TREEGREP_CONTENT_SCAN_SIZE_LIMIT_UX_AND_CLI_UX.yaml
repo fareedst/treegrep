@@ -1,0 +1,322 @@
+# CITDP record — CLI content byte-cap UX (ByteSizeParse), decorated --help, version line, related CLI UX
+# [PROC-CITDP] step 8; [PROC-AGENT_REQ_CHECKLIST] v1.0.1 S15
+record:
+  change_request_id: TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX_AND_CLI_UX
+  title: |
+    Human-readable content scan byte caps on the CLI (default 1 GiB when -e is active), Treegrep::ByteSizeParse,
+    decorated CliHelp layout for --help, Treegrep::Version for -V/--version, and aligned TIED REQ/ARCH/IMPL + README/CHANGELOG.
+  status: complete
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - REQ-TREEGREP_DECORATED_HELP_DISPLAY
+      - REQ-TREEGREP_VERSION_METADATA
+    primary_architecture:
+      - ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - ARCH-TREEGREP_DECORATED_HELP_DISPLAY
+      - ARCH-TREEGREP_VERSION_METADATA
+    primary_implementation:
+      - IMPL-TREEGREP_BYTE_SIZE_PARSE
+      - IMPL-TREEGREP_CLI
+      - IMPL-TREEGREP_DECORATED_HELP_DISPLAY
+      - IMPL-TREEGREP_VERSION_METADATA
+    tied_tokens_affected:
+      - REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - REQ-TREEGREP_DECORATED_HELP_DISPLAY
+      - REQ-TREEGREP_VERSION_METADATA
+      - REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+      - REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+      - ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - ARCH-TREEGREP_DECORATED_HELP_DISPLAY
+      - ARCH-TREEGREP_VERSION_METADATA
+      - ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+      - ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+      - IMPL-TREEGREP_BYTE_SIZE_PARSE
+      - IMPL-TREEGREP_CLI
+      - IMPL-TREEGREP_DECORATED_HELP_DISPLAY
+      - IMPL-TREEGREP_VERSION_METADATA
+      - IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+      - IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+    tied_tokens_new:
+      - REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - IMPL-TREEGREP_BYTE_SIZE_PARSE
+      - REQ-TREEGREP_DECORATED_HELP_DISPLAY
+      - ARCH-TREEGREP_DECORATED_HELP_DISPLAY
+      - IMPL-TREEGREP_DECORATED_HELP_DISPLAY
+      - REQ-TREEGREP_VERSION_METADATA
+      - ARCH-TREEGREP_VERSION_METADATA
+      - IMPL-TREEGREP_VERSION_METADATA
+      - REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+      - ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+      - IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+      - REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+      - ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+      - IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Expose a predictable, user-friendly content scan byte cap on bin/treegrep: parse --max-content-file-bytes / --max-content-size
+      with binary K/M/G/T suffixes and 0/unlimited/none to disable; default 1 GiB when a content query is active and the cap flags are omitted;
+      surface parse errors (e.g. negative bare integers) as ArgumentError with diagnostic text. Ship decorated grouped --help (CliHelp + UsageHelp),
+      -V/--version via Treegrep::Version, and keep TIED + external docs in sync.
+    current_behavior_at_session_start: |
+      CLI lacked human-readable size parsing and a single default cap policy for content searches; help was not sectioned in fixed columns;
+      version strings were not centralized in lib/treegrep/version.rb for --version and headers.
+    desired_behavior: |
+      ByteSizeParse.parse_cap drives OptionParser handlers; SearchRun/CLI pipeline applies DEFAULT_MAX_CONTENT_FILE_BYTES when content is active and cap omitted;
+      help_text uses CliHelp; --version prints version_line; tests cover unit, CLI, composition, Phase H registry; REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX Implemented;
+      README/CHANGELOG document behavior; tied_validate_consistency ok true.
+    unchanged_behavior: |
+      Core ContentTextMatch stat gate semantics for positive Integer max_content_file_bytes (REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH); SearchRoot traversal contracts;
+      tied/methodology read-only.
+    non_goals: |
+      Atomic size-vs-read guarantees; streaming partial reads; changing library default max when CLI is not used.
+    success_criteria: |
+      Full Minitest suite green; lint_yaml on CITDP path; tied_validate_consistency include_pseudocode true ok; S14 README/CHANGELOG updated.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::ByteSizeParse
+        path: lib/treegrep/byte_size_parse.rb
+        tied_tokens:
+          - IMPL-TREEGREP_BYTE_SIZE_PARSE
+        exported_operations:
+          - parse_cap — string to Integer cap (0 = unlimited)
+      - module: Treegrep::CLI
+        path: lib/treegrep/cli.rb
+        tied_tokens:
+          - IMPL-TREEGREP_CLI
+        change_note: |
+          OptionParser for --max-content-file-bytes/--max-content-size; default cap when content query active; help_text delegates CliHelp + UsageHelp; -V/--version.
+      - module: Treegrep::CliHelp
+        path: lib/treegrep/cli_help.rb
+        tied_tokens:
+          - IMPL-TREEGREP_DECORATED_HELP_DISPLAY
+        change_note: SECTION_ROWS including Match modes cap documentation lines.
+      - module: Treegrep::Version
+        path: lib/treegrep/version.rb
+        tied_tokens:
+          - IMPL-TREEGREP_VERSION_METADATA
+      - module: Treegrep::SearchRun
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_CLI
+        change_note: build_content_match_options / kwargs wiring for max_content_file_bytes from CLI defaults when applicable.
+    coupling_assessment: |
+      ByteSizeParse is pure parsing; CLI maps to SearchRun options; ContentTextMatch consumes positive Integer per existing ARCH content max REQ.
+    module_boundaries:
+      this_change: lib/treegrep/cli*.rb, byte_size_parse.rb, version.rb, search_run.rb; tests; tied project YAML; README/CHANGELOG.
+      does_not_touch: tied/methodology/**
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    refreshed_for_agent_checklist: S07
+    refreshed_at: "2026-03-27"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+    risks:
+      - id: RISK-PARSE-AMBIGUITY
+        summary: Users confuse decimal vs binary suffixes or pass locale-specific numbers; parse_cap rejects invalid tokens.
+        severity: low
+        likelihood: medium
+        tied_token_references:
+          - REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+          - IMPL-TREEGREP_BYTE_SIZE_PARSE
+        mitigation: |
+          Document binary K/M/G/T in help and README; unit tests for accepted/rejected forms; ArgumentError messages for negative bare integers.
+      - id: RISK-DEFAULT-CAP-SURPRISE
+        summary: Default 1 GiB when -e active may surprise users expecting unbounded scans.
+        severity: medium
+        likelihood: medium
+        tied_token_references:
+          - REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+        mitigation: |
+          Help text and README state default; 0/unlimited/none documented; REQ acceptance criteria include opt-out.
+      - id: RISK-MCP-YAML-MERGE
+        summary: yaml_detail_update shallow merge dropped nested traceability keys on REQ/ARCH during S13 sync.
+        severity: medium
+        likelihood: low
+        tied_token_references:
+          - PROC-YAML_DB_OPERATIONS
+        mitigation: |
+          Follow-up merge restoring full traceability; tied_validate_consistency; prefer full traceability object in updates.
+      - id: RISK-YQ-MULTI-FILE
+        summary: Multi-argument yq -i -P can corrupt YAML streams per PROC-YAML_EDIT_LOOP.
+        severity: high
+        likelihood: low
+        tied_token_references:
+          - PROC-YAML_EDIT_LOOP
+        mitigation: |
+          One file per lint_yaml invocation; never pass multiple CITDP paths to one raw yq merge.
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    refreshed_for_agent_checklist: S08
+    refreshed_at: "2026-03-27"
+    proc_tokens:
+      - PROC-TEST_STRATEGY
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - REQ-MODULE_VALIDATION
+    scope_note: |
+      ByteSizeParse unit-isolated; CLI exercised via cli_test and cli_byte_size_parse_composition_test; CliHelp via cli_help_layout_test;
+      decorated listing and scripting contract covered in dedicated tests; Phase H s11_phase_h_test.rb lists IMPL tokens; no browser E2E.
+    impl_block_testability:
+      - impl_token: IMPL-TREEGREP_BYTE_SIZE_PARSE
+        blocks:
+          - block_ref: parse_cap
+            classification: unit
+            notes: byte_size_parse_test.rb
+      - impl_token: IMPL-TREEGREP_CLI
+        blocks:
+          - block_ref: OptionParser max-content flags + default cap
+            classification: integration
+            notes: cli_test.rb, cli_byte_size_parse_composition_test.rb
+    e2e_only_blocks: []
+    e2e_only_note: |
+      Not e2e_only — Ruby-invokable CLI.parse_argv and subprocess-free composition tests suffice per Phase H comments.
+    module_boundaries:
+      REQ-MODULE_VALIDATION:
+        summary: Validate ByteSizeParse without I/O; then CLI parse_argv; then composition parity OptionParser vs parse_cap.
+        modules:
+          - name: Treegrep::ByteSizeParse
+            path: lib/treegrep/byte_size_parse.rb
+            impl_tokens:
+              - IMPL-TREEGREP_BYTE_SIZE_PARSE
+            criteria:
+              - Unit tests for suffixes, bare int, unlimited, negative rejection.
+          - name: Treegrep::CLI
+            path: lib/treegrep/cli.rb
+            impl_tokens:
+              - IMPL-TREEGREP_CLI
+            criteria:
+              - Flags assign same Integer as parse_cap for same string; run() error paths for invalid cap.
+    tdd_sequence_planned:
+      description: |
+        S09 RED unit tests for ByteSizeParse; GREEN implementation; S10 composition CLI vs parse_cap; S11 Phase H registry; S12 validate; S13 TIED sync; S14 docs.
+      steps:
+        - order: 1
+          name: Unit tests first
+          maps_to_checklist: S09.RED
+          content: byte_size_parse_test.rb failing cases then GREEN parse_cap.
+        - order: 2
+          name: CLI wiring
+          maps_to_checklist: S09-S10
+          content: cli_test.rb and cli_byte_size_parse_composition_test.rb for OptionParser assignment parity.
+        - order: 3
+          name: Help and version
+          maps_to_checklist: S09-S10
+          content: cli_help_layout_test.rb; Version wired to -V.
+        - order: 4
+          name: E2E
+          maps_to_checklist: S11
+          content: No dedicated UI harness; Phase H boundary on IMPL list.
+        - order: 5
+          name: Validate and sync
+          maps_to_checklist: S12-S16
+          content: tied_validate_consistency; README/CHANGELOG; CITDP persist.
+    test_matrix:
+      - test_name: ByteSizeParse unit cases
+        test_file: test/treegrep/byte_size_parse_test.rb
+        impl_token: IMPL-TREEGREP_BYTE_SIZE_PARSE
+        req_token: REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+        testability: unit
+      - test_name: CLI parse_argv cap parity
+        test_file: test/treegrep/cli_byte_size_parse_composition_test.rb
+        impl_token: IMPL-TREEGREP_CLI
+        req_token: REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+        testability: integration
+      - test_name: CLI integration and help
+        test_file: test/treegrep/cli_test.rb
+        impl_token: IMPL-TREEGREP_CLI
+        req_token: REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+        testability: integration
+      - test_name: CliHelp layout
+        test_file: test/treegrep/cli_help_layout_test.rb
+        impl_token: IMPL-TREEGREP_DECORATED_HELP_DISPLAY
+        req_token: REQ-TREEGREP_DECORATED_HELP_DISPLAY
+        testability: unit
+  tdd_sequence_executed:
+    checklist_steps: S09-S11
+    proc_tokens:
+      - PROC-TIED_DEV_CYCLE
+      - PROC-AGENT_REQ_CHECKLIST
+    s09_unit: |
+      RED/GREEN on ByteSizeParse and CLI flag parsing; negative bare integer ArgumentError; help/version modules.
+    s10_composition: |
+      cli_byte_size_parse_composition_test.rb asserts OptionParser output matches parse_cap for representative strings.
+    s11_e2e: |
+      Not applicable as product E2E; s11_phase_h_test.rb maintains IMPL token registry for BYTE_SIZE_PARSE and CLI.
+  completion_criteria:
+    source_steps: S12
+    all_tests_pass: true
+    test_run:
+      command: |
+        ruby -Ilib:test -e 'Dir.glob("test/treegrep/*_test.rb").sort.each { |f| load f }'
+      last_recorded_counts: 470 runs, 2046 assertions, 0 failures, 0 errors, 9 skips (2026-03-27 S15)
+    lint: |
+      ruby -c on touched lib; lint_yaml on changed TIED and docs/citdp CITDP YAML (one path per invocation).
+    token_validation:
+      tools:
+        - tied_validate_consistency (MCP tied-yaml, include_pseudocode true)
+        - yaml_index_validate (MCP tied-yaml)
+      result: ok true (2026-03-27 S13 session)
+    external_documentation: README.md and CHANGELOG.md updated (S14) for byte cap UX, CliHelp, Version, and test file list.
+  s14_external_documentation:
+    checklist_step: S14
+    completed_at: "2026-03-27"
+    readme: |
+      Project layout (cli_help, byte_size_parse, version); Command-line interface content cap subsection; Content text matching CLI default note; Running tests entries.
+    changelog: |
+      "[Unreleased] Added" — ByteSizeParse, decorated help, --version; Documentation bullet merging README coverage (S14).
+  s12_final_validation:
+    checklist_step: S12
+    completed_at: "2026-03-27"
+    three_way_alignment_summary: |
+      IMPL-TREEGREP_BYTE_SIZE_PARSE and IMPL-TREEGREP_CLI essence_pseudocode and code align with tests; REQ/ARCH traceability.tests lists include unit, CLI, composition, Phase H.
+    module_validation: |
+      ByteSizeParse validated in isolation before CLI composition; CLI validated with parse_argv and run error paths.
+  s13_tied_sync:
+    checklist_step: S13
+    completed_at: "2026-03-27"
+    summary: |
+      REQ/ARCH CONTENT_SCAN_SIZE_LIMIT_UX traceability restored after merge fix; index metadata last_updated; tied_validate_consistency ok;
+      canonical TIED root workspace treegrep/tied (TIED_BASE_PATH).
+  leap_feedback:
+    divergences_from_analysis:
+      - |
+        S13: yaml_detail_update merge initially dropped nested traceability fields on REQ/ARCH — restored with full traceability object in a follow-up MCP update.
+      - |
+        Implementation detail naming (e.g. helper extraction) may differ from first pseudocode sketch; LEAP updated IMPL blocks and code_locations where needed.
+    tied_stack_updates_required:
+      - None at S15 closure; future CLI-only REQs follow same CITDP pattern.
+    record_status: |
+      Session delivered byte-cap UX, ByteSizeParse, decorated help, version metadata, TIED + README/CHANGELOG alignment; record complete for persistence.
+  s15_persistence:
+    checklist_step: S15
+    completed_at: "2026-03-27"
+    proc_tokens:
+      - PROC-CITDP
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-YAML_DB_OPERATIONS
+    storage_path_primary: /Users/fareed/Documents/dev/ruby/treegrep/docs/citdp/CITDP-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX_AND_CLI_UX.yaml
+    policy_note: |
+      CITDP YAML lives outside project tied/; not tied-yaml MCP index data. Optional mirror under a separate methodology checkout does not replace this primary path.
+    sub_yaml: |
+      CALL SUB-YAML — lint_yaml once per absolute CITDP path (one file per invocation; no raw multi-argument yq merge).
+  metadata:
+    checklist: agent_req_implementation_checklist
+    checklist_version: v1.0.1
+    proc_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+    last_updated:
+      date: "2026-03-27T12:00:00.000Z"
+      step_completed: S15
+      note: |
+        S15 [PROC-AGENT_REQ_CHECKLIST]: CITDP record for content scan size limit UX, ByteSizeParse, decorated help, version, related CLI/TIED/docs work;
+        completion_criteria from S12; leap_feedback from S13 merge incident; SUB-YAML on primary path.

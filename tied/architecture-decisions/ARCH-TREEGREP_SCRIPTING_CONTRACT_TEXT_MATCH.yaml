@@ -1,0 +1,2 @@
+ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH:
+  summary: "Separation of streams; color policy at CLI boundary; Version.version_line shared with REQ-TREEGREP_VERSION_METADATA."

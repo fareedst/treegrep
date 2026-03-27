@@ -1,0 +1,23 @@
+IMPL-TREEGREP_VERSION_METADATA:
+  name: "Version metadata implementation"
+  status: "Active"
+  testability: "unit"
+  module: "Treegrep::Version"
+  cross_references:
+    - "ARCH-TREEGREP_VERSION_METADATA"
+    - "REQ-TREEGREP_VERSION_METADATA"
+  public_api:
+    - "Treegrep::Version.version_line"
+  implementation_approach:
+    summary: "Constants and version_line string."
+    details:
+      - "lib/treegrep/version.rb"
+  code_locations:
+    files:
+      - path: "lib/treegrep/version.rb"
+        description: "STRING, BUILD_DATE, version_line"
+  essence_pseudocode: "# [IMPL-TREEGREP_VERSION_METADATA] [ARCH-TREEGREP_VERSION_METADATA] [REQ-TREEGREP_VERSION_METADATA]\n# Summary: VERSION_LINE — treegrep {STRING} (build {BUILD_DATE}) for CLI ([REQ-TREEGREP_VERSION_METADATA]).\n\nFUNCTION VERSION_LINE() -> String:\n  # [IMPL-TREEGREP_VERSION_METADATA] [ARCH-TREEGREP_VERSION_METADATA] [REQ-TREEGREP_VERSION_METADATA] How: single string for --version, help, stderr header ([REQ-TREEGREP_VERSION_METADATA]).\n  RETURN \"treegrep \" + STRING + \" (build \" + BUILD_DATE + \")\"\nEND FUNCTION\n"
+  traceability:
+    tests:
+      - "test_version_prints_line_and_exits_ok_no_search_query"
+      - "test_cli_run_help_and_invalid_option_exit_codes"

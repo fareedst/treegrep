@@ -1,38 +1,43 @@
 REQ-TREEGREP_CLI:
-  name: Treegrep command-line search interface
-  category: Functional
-  priority: P1
-  status: Implemented
-  description: The treegrep executable runs searches by mapping argv to Treegrep::SearchRoot and Treegrep::SearchRun (stdlib OptionParser only; no extra gems). Users must supply at least one non-empty --name or --content query. The CLI exposes text, JSON, and YAML output; match logic; Git scopes; traversal filters; time bounds; depth; permission modes; and matcher options aligned with the library. Exit code 0 on success, 1 for usage or missing query, 2 for validation or runtime errors. --help / -h print help that embeds the concise library summary plus a flag reference.
+  name: "Treegrep command-line search interface"
+  category: "Functional"
+  priority: "P1"
+  status: "Implemented"
+  description: "The treegrep executable runs searches by mapping argv to Treegrep::SearchRoot and Treegrep::SearchRun (stdlib OptionParser only; no extra gems). Users must supply at least one non-empty --name or --content query. The CLI exposes text, JSON, and YAML output; match logic; Git scopes; traversal filters; time bounds; depth; permission modes; and matcher options aligned with the library. Exit code 0 on success, 1 for usage or missing query, 2 for validation or runtime errors. --help / -h print help that embeds the concise library summary plus a flag reference."
   satisfaction_criteria:
-    - criterion: bin entry invokes Treegrep::CLI.run(ARGV)
-    - criterion: At least one active name or content query required for search
-    - criterion: Search execution uses existing SearchRoot / SearchRun collectors and formatters
+    - criterion: "bin entry invokes Treegrep::CLI.run(ARGV)"
+    - criterion: "At least one active name or content query required for search"
+    - criterion: "Search execution uses existing SearchRoot / SearchRun collectors and formatters"
   validation_criteria:
-    - method: Automated test
-      coverage: test/treegrep/cli_test.rb; usage_help_bin_composition_test.rb
+    - method: "Automated test"
+      coverage: "test/treegrep/cli_test.rb; usage_help_bin_composition_test.rb"
   traceability:
     tests:
-      - test_content_only_text_line_REQ_TREEGREP_CLI
-      - test_name_only_lists_path_REQ_TREEGREP_CLI
-      - test_json_format_REQ_TREEGREP_CLI
-      - test_count_only_REQ_TREEGREP_CLI
-      - test_invalid_content_regex_exit_error_REQ_TREEGREP_CLI
-      - test_cli_run_help_and_invalid_option_exit_codes
-      - test_bin_help_stdout_equals_concise_usage_text_phase_g
-      - test_bin_short_h_stdout_equals_concise_usage_text_phase_g
+      - "test_content_only_text_line_REQ_TREEGREP_CLI"
+      - "test_name_only_lists_path_REQ_TREEGREP_CLI"
+      - "test_json_format_REQ_TREEGREP_CLI"
+      - "test_count_only_REQ_TREEGREP_CLI"
+      - "test_invalid_content_regex_exit_error_REQ_TREEGREP_CLI"
+      - "test_cli_run_help_and_invalid_option_exit_codes"
+      - "test_bin_help_stdout_equals_concise_usage_text_phase_g"
+      - "test_bin_short_h_stdout_equals_concise_usage_text_phase_g"
+      - "test_text_style_grouped_content_shows_path_header_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
+      - "test_text_style_invalid_argument_exit_usage_REQ_TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
     architecture:
-      - ARCH-TREEGREP_CLI
+      - "ARCH-TREEGREP_CLI"
     implementation:
-      - IMPL-TREEGREP_CLI
+      - "IMPL-TREEGREP_CLI"
   related_requirements:
     depends_on:
-      - REQ-TIED_SETUP
-      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - "REQ-TIED_SETUP"
+      - "REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH"
+      - "REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH"
+      - "REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH"
+      - "REQ-TREEGREP_VERSION_METADATA"
+      - "REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH"
     related_to: []
   metadata:
     last_updated:
       date: "2026-03-23T00:00:00.000Z"
-      author: AI Agent
-      reason: CLI three-phase exposure via Treegrep::CLI
+      author: "AI Agent"
+      reason: "CLI three-phase exposure via Treegrep::CLI"

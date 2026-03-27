@@ -1,0 +1,96 @@
+# Ordered CLI UX / output specs for treegrep (implementation batching).
+# Follow this order: earlier specs establish version strings and I/O contract used by later ones.
+
+- order: 1
+  feature_name: "Scripting contract: stderr report header and color control"
+  goal: "Search results stay on stdout for piping; human-oriented metadata and styling go to stderr or are disableable so scripts get stable plain text."
+  rules:
+    - "On a normal search run (not --help / not --version), emit a short report header to stderr first (e.g. tool name, version, build date — same strings as defined in the version spec)."
+    - "Match lines and structured search output (text/json/yaml as applicable) go to stdout only; the stderr header must not duplicate or prefix stdout match output."
+    - "A CLI flag suppresses the stderr report header (e.g. --no-header or --quiet-header); when set, stdout behavior is unchanged."
+    - "When NO_COLOR is set in the environment (non-empty), or when a --no-color (or equivalent) flag is set, text-mode output must not emit ANSI color/style sequences."
+    - "When color is supported for text output, default may be color on for a tty and off when not a tty, subject to NO_COLOR and --no-color."
+  examples:
+    - given: "a successful content search with default options and a tty"
+      when: "the run starts before any match lines are printed"
+      then: "stderr contains the report header; stdout contains only match lines (and no header)"
+    - given: "the same search with the header-suppression flag"
+      when: "the run completes"
+      then: "stderr has no report header; stdout match lines are unchanged from the non-suppressed case"
+    - given: "NO_COLOR=1 and color-capable text output"
+      when: "results are printed to stdout"
+      then: "stdout has no ANSI color sequences"
+  boundary_conditions:
+    - "Warnings and usage errors may continue to use stderr; they are not part of the optional report header."
+    - "JSON and YAML output modes must remain valid JSON/YAML (no ANSI in structured payloads)."
+  out_of_scope: "Changing default exit codes; logging levels; machine-readable trace formats"
+
+- order: 2
+  feature_name: "Version and build metadata"
+  goal: "A single definition of semantic version and build date is shown in help and reused by the stderr header and optional version-only mode."
+  rules:
+    - "The CLI exposes a version string and a build date (or build identifier) from one canonical source (e.g. constant module or generated file updated at release)."
+    - "--help (and -h) output includes the version and build date in a consistent place."
+    - "Optional: -V / --version prints version (and optionally build date) and exits successfully; typical convention is stdout for this line."
+    - "The stderr report header (order 1) uses the same version and build date strings as help and --version."
+  examples:
+    - given: "treegrep is invoked with --help"
+      when: "help text is displayed"
+      then: "the output includes the version and build date"
+    - given: "treegrep is invoked with --version"
+      when: "the program exits"
+      then: "exit code is success and the version line is printed"
+  boundary_conditions:
+    - "If build date cannot be determined in dev builds, a documented placeholder or omission is acceptable."
+  out_of_scope: "Automatic changelog generation; checking for newer releases online"
+
+- order: 3
+  feature_name: "Decorated text search results (path vs content)"
+  goal: "In text mode, optional formatting makes file paths, line numbers, and line body easier to distinguish for interactive use without breaking scripting defaults."
+  rules:
+    - "Default text format for content hits may remain backward compatible (e.g. path:line:text) unless product decision explicitly changes the default."
+    - "If decoration changes layout, provide an explicit flag or text style so existing scripts can keep the legacy line shape."
+    - "Filename-only text listing behavior may gain optional grouping or separators; JSON/YAML structured output is unchanged unless a separate REQ adds fields."
+    - "Any use of color for text decoration respects order 1 (NO_COLOR, --no-color, non-tty)."
+  examples:
+    - given: "content search with decoration-capable text style enabled"
+      when: "multiple hits in one file are printed"
+      then: "paths, line numbers, and content are visually separable (e.g. headers, indentation, or styled fields)"
+  boundary_conditions:
+    - "Lines containing colons or newlines must not corrupt the chosen format (document escaping or separator rules)."
+  out_of_scope: "Changing JSON/YAML schemas; adding new match kinds"
+
+- order: 4
+  feature_name: "Decorated help display"
+  goal: "Help text is easier to scan: consistent columns, clear sections, and alignment with actual flags after new options land."
+  rules:
+    - "cli_synopsis_and_flags (and concise usage, if present) use consistent indentation and section grouping (Queries, Output, Filters, Git, etc.)."
+    - "New flags from orders 1–3 appear in the help in the correct section."
+    - "Optional: short examples block in help for common invocations (non-interactive; plain text)."
+  examples:
+    - given: "user runs --help"
+      when: "the full help is shown"
+      then: "section headings and flag descriptions are aligned and readable in a fixed-width terminal"
+  boundary_conditions:
+    - "Help must remain usable when stdout is not a tty (e.g. piped to a pager)."
+  out_of_scope: "Internationalization; man page generation (unless added as a separate deliverable)"
+
+- order: 5
+  feature_name: "Content scan size limit UX"
+  goal: "Users can express and discover limits on how large a file can be before content scanning is skipped; optional product default may apply."
+  rules:
+    - "The engine already supports skipping content scan when file size meets or exceeds a byte cap (e.g. max_content_file_bytes); CLI exposes --max-content-file-bytes."
+    - "Human-friendly sizes (e.g. 1G, 512M, 100K) parse to the same byte cap as raw integers, via the existing flag or a documented alias."
+    - "Help documents the cap semantics (skip when size >= cap) and gives examples."
+    - "If a default cap is introduced (e.g. 1GB), document how to disable it (e.g. 0 or unlimited) and add tests for the behavior change."
+  examples:
+    - given: "a file larger than the configured cap"
+      when: "a content search runs"
+      then: "content is not scanned for that file (no line hits from content scan for that path under non-invert rules)"
+    - given: "user passes a human suffix equal to 1 GiB"
+      when: "argv is parsed"
+      then: "the effective byte cap matches 1073741824"
+  boundary_conditions:
+    - "Invalid suffix strings are rejected with a clear usage error."
+    - "Nil / unset cap means no cap (current behavior) unless an explicit default cap REQ overrides."
+  out_of_scope: "Partial reads of huge files; streaming indexes"

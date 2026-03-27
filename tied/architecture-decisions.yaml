@@ -1987,3 +1987,53 @@ ARCH-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY:
       date: "2026-03-23T14:00:00.000Z"
       author: AI Agent
       reason: '[PROC-AGENT_REQ_CHECKLIST] S05 aggregate ARCH'
+ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH:
+  name: CLI scripting contract architecture
+  status: Active
+  cross_references:
+    - REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+    - REQ-TREEGREP_VERSION_METADATA
+  summary: stderr for human metadata (report header via warn); stdout for results; OptionParser flags --no-header, --no-color; NO_COLOR env; text_color forwarded to SearchRun.format_text_search_output for future ANSI decoration.
+  detail_file: architecture-decisions/ARCH-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH.yaml
+ARCH-TREEGREP_VERSION_METADATA:
+  name: Version metadata architecture
+  status: Active
+  cross_references:
+    - REQ-TREEGREP_VERSION_METADATA
+  summary: lib/treegrep/version.rb holds constants; CLI and tests reference Treegrep::Version.version_line.
+  detail_file: architecture-decisions/ARCH-TREEGREP_VERSION_METADATA.yaml
+ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH:
+  name: Decorated text listing architecture
+  status: Accepted
+  detail_file: architecture-decisions/ARCH-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH.yaml
+  traceability:
+    requirements:
+      - REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
+ARCH-TREEGREP_DECORATED_HELP_DISPLAY:
+  name: 'Decorated CLI help: layout and sections'
+  status: Active
+  cross_references:
+    requirements:
+      - REQ-TREEGREP_DECORATED_HELP_DISPLAY
+    implementation:
+      - IMPL-TREEGREP_DECORATED_HELP_DISPLAY
+  detail_file: architecture-decisions/ARCH-TREEGREP_DECORATED_HELP_DISPLAY.yaml
+ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX:
+  name: CLI content scan size limit UX
+  status: Active
+  type: ARCH
+  cross_references:
+    - REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+    - ARCH-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH
+    - ARCH-TREEGREP_CLI
+    - ARCH-TREEGREP_DECORATED_HELP_DISPLAY
+    - IMPL-TREEGREP_CLI
+    - IMPL-TREEGREP_BYTE_SIZE_PARSE
+  detail_file: architecture-decisions/ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX.yaml
+  metadata:
+    last_updated:
+      date: "2026-03-27T03:00:00.000Z"
+      author: AI Agent
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] sync TIED to code/tests
