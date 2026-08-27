@@ -1,43 +1,36 @@
 IMPL-TREEGREP_FILENAME_TEXT_MATCH:
-  name: Literal substring match on file base name
-  status: Active
-  testability: integration
-  test_coverage_note: |
-    S11 [PROC-AGENT_REQ_CHECKLIST]: No E2E-only behavior — FilenameTextMatch is library-only; unit tests for keep_path?;
-    composition tests bind SearchRoot.traverse_for_search with the matcher.
+  code_locations:
+    files:
+      - description: FilenameTextMatch.keep_path? and filename_regexp!
+        path: lib/treegrep/filename_text_match.rb
+    functions:
+      - description: Basename filter; literal substring (case_sensitive, smart_case) or regex keyword [REQ-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH] [REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH] [REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH] [REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH]
+        file: lib/treegrep/filename_text_match.rb
+        name: keep_path?
+      - description: Compile file-name pattern; InvalidFilenameRegexError on RegexpError [REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH]
+        file: lib/treegrep/filename_text_match.rb
+        name: filename_regexp!
   cross_references:
-    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
-    - REQ-TREEGREP_FILENAME_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-    - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-    - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
-    - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
-    - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
-    - ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-    - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
     - ARCH-TREEGREP_DEFAULT_SEARCH_ROOT
-    - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+    - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
     - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
     - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-    - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+    - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+    - REQ-TREEGREP_FILENAME_TEXT_MATCH
     - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-  rationale:
-    why: Implements basename substring matching with case_sensitive flag ([REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH], [REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH]), optional smart_case ([REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH]), optional regex mode ([REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH]) with invalid-pattern failure ([REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH]), and empty-query pass-through ([REQ-TREEGREP_FILENAME_TEXT_MATCH]).
-    problems_solved:
-      - Untestable match rules buried in Find callbacks
-    benefits:
-      - Filesystem-free unit tests for literal basename semantics
-  implementation_approach:
-    summary: 'Treegrep::FilenameTextMatch.keep_path?(path, filename_query, case_sensitive: true, smart_case: false, regex: false, regexp: nil) and filename_regexp!(pattern) — strip-empty passes; if regex, (regexp || filename_regexp!(q)).match?(basename) with InvalidFilenameRegexError on bad pattern; elif smart_case, /[[:upper:]]/ selects branch; else case_sensitive selects include? vs downcase. Locale tailoring out of scope for insensitive branch.'
-    details:
-      - lib/treegrep/filename_text_match.rb
-      - Whitespace-only query is a no-op filter (aligned with empty search-root path strip semantics).
-      - 'S12 [REQ-MODULE_VALIDATION]: Treegrep::FilenameTextMatch — unit filename_text_match*_test.rb + filename_text_match_invalid_regex_test.rb + filename_text_match_composition_test.rb; suite green Phase I [PROC-AGENT_REQ_CHECKLIST].'
-      - 'S13 [PROC-AGENT_REQ_CHECKLIST]: keep_path? in lib/treegrep/filename_text_match.rb matches FUNCTION FILE_NAME_TEXT_MATCH; DEBUG comments mark case-sensitive vs downcase branches per AGENTS.md.'
+  detail_file: implementation-decisions/IMPL-TREEGREP_FILENAME_TEXT_MATCH.yaml
   essence_pseudocode: |
     # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH] [REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH] [REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH] [REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH]
     # Summary: Keep a file path when the file-name query is empty (no filter); if regex mode, BASENAME matches compiled Regexp (caller regexp: or REGEXP_COMPILE from q), invalid pattern fails run per invalid-regex REQ; elif literal modes, substring per smart_case/case_sensitive; traversed paths are emitted unchanged.
@@ -145,129 +138,136 @@ IMPL-TREEGREP_FILENAME_TEXT_MATCH:
       # [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH] [REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH]
       # How: ON failure — root/validate pipeline collision (no traverse); EmptySearchQueriesError before traverse; invalid file-name regex typed error from this IMPL’s REGEXP_COMPILE path.
       ON failure: EFFECTIVE_SEARCH_ROOT error — no ATTACH, no VALIDATE, no TRAVERSE, no filename emissions (pipeline collision per IMPL-TREEGREP_DEFAULT_SEARCH_ROOT; missing path [IMPL-TREEGREP_MISSING_SEARCH_ROOT], non-directory [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY], default cwd ENOENT → InvalidSearchRootError, non-ENOENT errno from default-branch realpath propagate unchanged per IMPL-TREEGREP_DEFAULT_SEARCH_ROOT). EmptySearchQueriesError from IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH — no TRAVERSE when both queries inactive after strip. Invalid file-name regex ([REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH]) — no emitted matches; raise before successful collection when compile occurs at traverse entry. Empty regex pattern at filename_regexp! — ArgumentError per REGEXP_COMPILE contract above.
-  code_locations:
-    files:
-      - path: lib/treegrep/filename_text_match.rb
-        description: FilenameTextMatch.keep_path? and filename_regexp!
-    functions:
-      - name: keep_path?
-        file: lib/treegrep/filename_text_match.rb
-        description: Basename filter; literal substring (case_sensitive, smart_case) or regex keyword [REQ-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH] [REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH] [REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH] [REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH] [REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH]
-      - name: filename_regexp!
-        file: lib/treegrep/filename_text_match.rb
-        description: Compile file-name pattern; InvalidFilenameRegexError on RegexpError [REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH]
-  traceability:
-    architecture:
-      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-    requirements:
-      - REQ-TREEGREP_FILENAME_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-    tests:
-      - test_query_report_matches_report_txt_not_notes_md_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_query_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_query_does_not_match_directory_segment_in_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_empty_string_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_whitespace_only_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_traverse_with_report_query_returns_report_not_notes_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_traverse_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_traverse_empty_filename_query_collects_all_files_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_report_lowercase_query_does_not_match_Report_txt_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - test_Report_query_matches_Report_txt_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - test_non_letter_query_matched_literally_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - test_default_case_sensitive_true_matches_explicit_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - test_traverse_Report_txt_case_sensitive_report_vs_Report_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - test_report_query_matches_Report_txt_when_insensitive_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-      - test_insensitive_still_reports_actual_basename_string_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-      - test_traverse_Report_txt_insensitive_query_report_returns_actual_path_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-      - test_report_smart_matches_Report_txt_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
-      - test_RePort_smart_does_not_match_Report_txt_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
-      - test_report1_smart_matches_Report1_txt_when_no_upper_in_query_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
-      - test_Report1_smart_requires_matching_case_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
-      - test_traverse_Report_txt_smart_report_vs_RePort_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
-      - test_app_rb_regex_matches_app_rb_and_app_test_rb_not_notes_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
-      - test_regex_does_not_use_parent_directory_segment_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
-      - test_regex_matching_nothing_returns_no_match_without_error_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
-      - test_traverse_app_rb_regex_collects_two_rb_not_notes_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
-      - test_open_bracket_filename_regexp_bang_raises_invalid_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-      - test_keep_path_regex_mode_invalid_pattern_raises_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-      - test_filename_regexp_bang_empty_raises_argument_error_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-      - test_traverse_invalid_filename_regex_raises_empty_collected_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-    code_annotations:
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+  implementation_approach:
+    details:
+      - lib/treegrep/filename_text_match.rb
+      - 'S12 [REQ-MODULE_VALIDATION]: Treegrep::FilenameTextMatch — unit filename_text_match*_test.rb + filename_text_match_invalid_regex_test.rb + filename_text_match_composition_test.rb; suite green Phase I [PROC-AGENT_REQ_CHECKLIST].'
+      - 'S13 [PROC-AGENT_REQ_CHECKLIST]: keep_path? in lib/treegrep/filename_text_match.rb matches FUNCTION FILE_NAME_TEXT_MATCH; DEBUG comments mark case-sensitive vs downcase branches per AGENTS.md.'
+      - Whitespace-only query is a no-op filter (aligned with empty search-root path strip semantics).
+    summary: 'Treegrep::FilenameTextMatch.keep_path?(path, filename_query, case_sensitive: true, smart_case: false, regex: false, regexp: nil) and filename_regexp!(pattern) — strip-empty passes; if regex, (regexp || filename_regexp!(q)).match?(basename) with InvalidFilenameRegexError on bad pattern; elif smart_case, /[[:upper:]]/ selects branch; else case_sensitive selects include? vs downcase. Locale tailoring out of scope for insensitive branch.'
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-21T23:00:00.000Z'
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced to code/tests
+  name: Literal substring match on file base name
+  rationale:
+    benefits:
+      - Filesystem-free unit tests for literal basename semantics
+    problems_solved:
+      - Untestable match rules buried in Find callbacks
+    why: Implements basename substring matching with case_sensitive flag ([REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH], [REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH]), optional smart_case ([REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH]), optional regex mode ([REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH]) with invalid-pattern failure ([REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH]), and empty-query pass-through ([REQ-TREEGREP_FILENAME_TEXT_MATCH]).
   related_decisions:
-    depends_on: []
     composed_with:
       - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
       - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
       - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    depends_on: []
     see_also:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
       - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
       - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
       - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-  detail_file: implementation-decisions/IMPL-TREEGREP_FILENAME_TEXT_MATCH.yaml
   s11_phase_h:
     e2e_only: false
     e2e_only_reason: N/A — no bin/, CLI, native OS menus, or visual surfaces; Minitest unit + composition only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
   s12_phase_i:
+    full_test_suite:
+      assertions: 367
+      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      failures: 0
+      runs: 115
+    lint:
+      ruby: ruby -c on all lib/**/*.rb and test/**/*.rb — Syntax OK; no project .rubocop.yml (RuboCop default profile not used as gate)
+      tied_yaml: MCP yaml_index_validate valid; SUB-YAML yq -i -P per changed TIED path
+      yamllint: CLI wrapper broken on host — not gating
+    module_validation:
+      note: FilenameTextMatch — dedicated unit + composition tests; full suite 115/367 green
+      reference: REQ-MODULE_VALIDATION
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST
       - PROC-IMPL_CODE_TEST_SYNC
       - PROC-TOKEN_VALIDATION
       - REQ-MODULE_VALIDATION
-    full_test_suite:
-      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
-      runs: 115
-      assertions: 367
-      failures: 0
-    lint:
-      ruby: ruby -c on all lib/**/*.rb and test/**/*.rb — Syntax OK; no project .rubocop.yml (RuboCop default profile not used as gate)
-      tied_yaml: MCP yaml_index_validate valid; SUB-YAML yq -i -P per changed TIED path
-      yamllint: CLI wrapper broken on host — not gating
+    three_way_alignment:
+      e2e_only_blocks: none; s11_phase_h e2e_only false with e2e_only_reason
+      impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      verdict: FILE_NAME_TEXT_KEEP / matcher branches in essence, filename_text_match_test.rb + composition, lib/treegrep/filename_text_match.rb align on REQ/ARCH/IMPL tokens
     token_validation:
       tied_validate_consistency: ok — true (S12 [PROC-TOKEN_VALIDATION])
       yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
-    three_way_alignment:
-      impl_token: IMPL-TREEGREP_FILENAME_TEXT_MATCH
-      verdict: FILE_NAME_TEXT_KEEP / matcher branches in essence, filename_text_match_test.rb + composition, lib/treegrep/filename_text_match.rb align on REQ/ARCH/IMPL tokens
-      e2e_only_blocks: none; s11_phase_h e2e_only false with e2e_only_reason
-    module_validation:
-      reference: REQ-MODULE_VALIDATION
-      note: FilenameTextMatch — dedicated unit + composition tests; full suite 115/367 green
-  metadata:
-    last_updated:
-      date: "2026-03-21T23:00:00.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced to code/tests
   s13_tied_code_test_sync:
+    block_comments_in_code: lib/treegrep/filename_text_match.rb — keep_path? and sub-REQ ARCH refs ([REQ-TREEGREP_FILENAME_TEXT_MATCH])
+    consistency: tied_validate_consistency ok true after S13
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST
       - PROC-LEAP
       - PROC-TIED_DEV_CYCLE
     tied_verify:
-      req: REQ-TREEGREP_FILENAME_TEXT_MATCH
       impl: IMPL-TREEGREP_FILENAME_TEXT_MATCH
       note: 'S13: FILE_NAME_TEXT_KEEP + options match filename_text_match.rb'
-    block_comments_in_code: lib/treegrep/filename_text_match.rb — keep_path? and sub-REQ ARCH refs ([REQ-TREEGREP_FILENAME_TEXT_MATCH])
-    consistency: tied_validate_consistency ok true after S13
+      req: REQ-TREEGREP_FILENAME_TEXT_MATCH
+  status: Active
+  test_coverage_note: |
+    S11 [PROC-AGENT_REQ_CHECKLIST]: No E2E-only behavior — FilenameTextMatch is library-only; unit tests for keep_path?;
+    composition tests bind SearchRoot.traverse_for_search with the matcher.
+  testability: integration
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    code_annotations:
+      - ARCH-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    requirements:
+      - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    tests:
+      - test_app_rb_regex_matches_app_rb_and_app_test_rb_not_notes_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - test_default_case_sensitive_true_matches_explicit_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - test_empty_string_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_filename_regexp_bang_empty_raises_argument_error_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - test_insensitive_still_reports_actual_basename_string_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - test_keep_path_regex_mode_invalid_pattern_raises_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - test_non_letter_query_matched_literally_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - test_open_bracket_filename_regexp_bang_raises_invalid_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - test_query_does_not_match_directory_segment_in_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_query_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_query_report_matches_report_txt_not_notes_md_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_regex_does_not_use_parent_directory_segment_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - test_regex_matching_nothing_returns_no_match_without_error_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - test_report1_smart_matches_Report1_txt_when_no_upper_in_query_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - test_Report1_smart_requires_matching_case_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - test_report_lowercase_query_does_not_match_Report_txt_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - test_Report_query_matches_Report_txt_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - test_report_query_matches_Report_txt_when_insensitive_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - test_RePort_smart_does_not_match_Report_txt_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - test_report_smart_matches_Report_txt_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - test_traverse_app_rb_regex_collects_two_rb_not_notes_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - test_traverse_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_traverse_empty_filename_query_collects_all_files_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_traverse_invalid_filename_regex_raises_empty_collected_REQ_TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - test_traverse_Report_txt_case_sensitive_report_vs_Report_REQ_TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - test_traverse_Report_txt_insensitive_query_report_returns_actual_path_REQ_TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
+      - test_traverse_Report_txt_smart_report_vs_RePort_REQ_TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
+      - test_traverse_with_report_query_returns_report_not_notes_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_whitespace_only_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH

@@ -1,28 +1,24 @@
 IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH:
-  name: Git modified unstaged scope (implementation)
-  status: Active
-  testability: integration
+  code_locations:
+    files:
+      - description: GIT_OPEN3_ENV; git_repository_toplevel!; git_modified_unstaged_relative_paths_set!; traverse_for_search modified_unstaged_set gate; TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE
+        path: lib/treegrep/search_root.rb
+      - description: validate_git_scope! :modified_unstaged branch; error message lists :modified_unstaged
+        path: lib/treegrep/search_run.rb
+    functions:
+      - file: lib/treegrep/search_root.rb
+        name: git_modified_unstaged_relative_paths_set!
+      - file: lib/treegrep/search_root.rb
+        name: traverse_for_search
+      - file: lib/treegrep/search_run.rb
+        name: validate_git_scope!
   cross_references:
     - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
-    - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
     - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
-    - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
     - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
     - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
-  module: Treegrep::SearchRun
-  public_api:
-    - SearchRun.validate_git_scope!(git_scope) — :modified_unstaged branch
-    - 'SearchRoot.traverse_for_search(..., git_scope: :modified_unstaged)'
-  rationale:
-    why: git diff --name-only lists tracked paths whose working tree differs from the index; untracked paths are absent.
-    benefits:
-      - Matches Git unstaged-modification semantics
-      - No diff body parsing
-  implementation_approach:
-    details:
-      - lib/treegrep/search_run.rb — validate_git_scope!, error message
-      - lib/treegrep/search_root.rb — git_modified_unstaged_relative_paths_set!, modified_unstaged_set gate
-      - 'lib/treegrep/search_root.rb — traverse_for_search: SearchRun.validate_git_scope! before walk; entry comment lists all git-scope REQ/ARCH/IMPL incl. [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] ([PROC-IMPL_CODE_TEST_SYNC] Phase G; S09.GREEN)'
+    - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
   essence_pseudocode: |
     # [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]
     # Summary: GIT_MODIFIED_UNSTAGED_RELATIVE_PATHS_SET from git diff --name-only -z; RAISE NotAGitRepositoryError on failure ([REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH]).
@@ -66,57 +62,61 @@ IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH:
           CONTINUE IF rel_git IS nil OR NOT modified_unstaged_set.contains(rel_git)
         END IF
         APPLY subsequent gates per hub ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS])
+  implementation_approach:
+    details:
+      - lib/treegrep/search_root.rb — git_modified_unstaged_relative_paths_set!, modified_unstaged_set gate
+      - 'lib/treegrep/search_root.rb — traverse_for_search: SearchRun.validate_git_scope! before walk; entry comment lists all git-scope REQ/ARCH/IMPL incl. [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] ([PROC-IMPL_CODE_TEST_SYNC] Phase G; S09.GREEN)'
+      - lib/treegrep/search_run.rb — validate_git_scope!, error message
   metadata:
     last_updated:
-      date: "2026-03-24T12:30:00.000Z"
       author: AI Agent
+      date: '2026-03-24T12:30:00.000Z'
       reason: S12 [PROC-AGENT_REQ_CHECKLIST] Phase I — full test suite pass; ruby -c lint; tied_validate_consistency ([PROC-TOKEN_VALIDATION]); traceability.tests + code_locations verified; module_validation ([REQ-MODULE_VALIDATION])
-  test_coverage_note: |
-    test/treegrep/git_modified_unstaged_scope_test.rb; search_run_test.rb (validate_git_scope! :modified_unstaged); S10 search_run_search_root_composition_test.rb (TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE :modified_unstaged; [PROC-IMPL_CODE_TEST_SYNC] Phase G); Phase H s11_phase_h_test.rb.
+  module: Treegrep::SearchRun
+  name: Git modified unstaged scope (implementation)
+  public_api:
+    - 'SearchRoot.traverse_for_search(..., git_scope: :modified_unstaged)'
+    - SearchRun.validate_git_scope!(git_scope) — :modified_unstaged branch
+  rationale:
+    benefits:
+      - Matches Git unstaged-modification semantics
+      - No diff body parsing
+    why: git diff --name-only lists tracked paths whose working tree differs from the index; untracked paths are absent.
   s11_phase_h:
-    process_tokens:
-      - PROC-IMPL_CODE_TEST_SYNC
-      - PROC-AGENT_REQ_CHECKLIST
-    ui_only_behavior_identified: false
-    e2e_only: false
-    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; modified-unstaged scope uses Open3 git and temp repos under Minitest ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
-    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
     composition_authoritative_for_bindings: true
     composition_tests:
       - test/treegrep/git_modified_unstaged_scope_test.rb
-      - test/treegrep/search_run_test.rb
       - test/treegrep/search_run_search_root_composition_test.rb
+      - test/treegrep/search_run_test.rb
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; modified-unstaged scope uses Open3 git and temp repos under Minitest ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
     phase_h_tests:
       - test/treegrep/s11_phase_h_test.rb
-  code_locations:
-    files:
-      - path: lib/treegrep/search_run.rb
-        description: validate_git_scope! :modified_unstaged branch; error message lists :modified_unstaged
-      - path: lib/treegrep/search_root.rb
-        description: GIT_OPEN3_ENV; git_repository_toplevel!; git_modified_unstaged_relative_paths_set!; traverse_for_search modified_unstaged_set gate; TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE
-    functions:
-      - name: validate_git_scope!
-        file: lib/treegrep/search_run.rb
-      - name: git_modified_unstaged_relative_paths_set!
-        file: lib/treegrep/search_root.rb
-      - name: traverse_for_search
-        file: lib/treegrep/search_root.rb
-  traceability:
-    requirements:
-      - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
-    architecture:
-      - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
-    tests:
-      - test_modified_unstaged_scope_only_unstaged_tracked_changes_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
-      - test_modified_unstaged_scope_untracked_not_eligible_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
-      - test_modified_unstaged_scope_non_git_root_raises_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
-      - test_validate_git_scope_modified_unstaged_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
-      - test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_modified_unstaged_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
-      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
-      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+    ui_only_behavior_identified: false
   s12_phase_i:
-    three_way_alignment:
-      verdict: 'S12 Phase I compound gate: pseudocode blocks (GIT_MODIFIED_UNSTAGED_RELATIVE_PATHS_SET, Phase G entry slice, TRAVERSE_FOR_SEARCH_modified_unstaged_fragment), tests (git_modified_unstaged_scope_test.rb, search_run_test.rb, search_run_search_root_composition_test.rb, s11_phase_h_test.rb), and code (search_run.rb validate_git_scope!, search_root.rb git_modified_unstaged_relative_paths_set! + traverse_for_search gate + token comments) share REQ/ARCH/IMPL tokens; e2e_only false; e2e_only_reason names absence of native GUI/dialog ([PROC-IMPL_CODE_TEST_SYNC] Phase I).'
-      e2e_only_blocks: none
     module_validation:
       verdict: 'Independent validation: unit — git_modified_unstaged_scope_test.rb (diff semantics, untracked exclusion, non-git root); SearchRun.validate_git_scope! :modified_unstaged — search_run_test.rb; composition — search_run_search_root_composition_test.rb TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE; Phase H — s11_phase_h_test.rb IMPL YAML gates. All passing; no integration-before-unit violation ([REQ-MODULE_VALIDATION]).'
+    three_way_alignment:
+      e2e_only_blocks: none
+      verdict: 'S12 Phase I compound gate: pseudocode blocks (GIT_MODIFIED_UNSTAGED_RELATIVE_PATHS_SET, Phase G entry slice, TRAVERSE_FOR_SEARCH_modified_unstaged_fragment), tests (git_modified_unstaged_scope_test.rb, search_run_test.rb, search_run_search_root_composition_test.rb, s11_phase_h_test.rb), and code (search_run.rb validate_git_scope!, search_root.rb git_modified_unstaged_relative_paths_set! + traverse_for_search gate + token comments) share REQ/ARCH/IMPL tokens; e2e_only false; e2e_only_reason names absence of native GUI/dialog ([PROC-IMPL_CODE_TEST_SYNC] Phase I).'
+  status: Active
+  test_coverage_note: |
+    test/treegrep/git_modified_unstaged_scope_test.rb; search_run_test.rb (validate_git_scope! :modified_unstaged); S10 search_run_search_root_composition_test.rb (TRAVERSE_FOR_SEARCH_ENTRY_GIT_SCOPE_VALIDATE :modified_unstaged; [PROC-IMPL_CODE_TEST_SYNC] Phase G); Phase H s11_phase_h_test.rb.
+  testability: integration
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    requirements:
+      - REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+    tests:
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+      - test_modified_unstaged_scope_non_git_root_raises_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - test_modified_unstaged_scope_only_unstaged_tracked_changes_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - test_modified_unstaged_scope_untracked_not_eligible_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_modified_unstaged_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_modified_unstaged_REQ_TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH

@@ -1,29 +1,18 @@
 IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY:
-  name: Reject non-directory after canonical explicit root
-  status: Active
-  testability: integration
-  test_coverage_note: |
-    S11 [PROC-AGENT_REQ_CHECKLIST]: No E2E-only behavior — directory guard is library-only; testability is integration
-    (unit + composition), not e2e_only. Future UI-only entry points would require e2e_only, e2e_only_reason,
-    pseudocode E2E boundary, and E2E tests.
+  code_locations:
+    files:
+      - description: resolve_explicit_search_root directory guard after canonical_directory_path
+        path: lib/treegrep/search_root.rb
+    functions:
+      - description: Directory check post-realpath [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
+        file: lib/treegrep/search_root.rb
+        name: resolve_explicit_search_root
   cross_references:
     - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
-    - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
     - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
     - IMPL-TREEGREP_MISSING_SEARCH_ROOT
-  rationale:
-    why: Explicit resolution already canonicalizes paths; a post-check distinguishes files from directories without conflating ENOENT.
-    problems_solved:
-      - File paths slipping through to Find.find
-    benefits:
-      - Clear error distinct from missing path
-  implementation_approach:
-    summary: 'In resolve_explicit_search_root after File.realpath succeeds, unless File.directory?(canonical) raise InvalidSearchRootError with message Search root must be a directory: <user_root_path>. ENOENT remains mapped to missing-path message in the same rescue.'
-    details:
-      - 'Symlink to directory: realpath yields directory path; directory? true'
-      - 'REQ-MODULE_VALIDATION: Directory guard validated in unit tests and composition file-as-root pipeline test.'
-      - 'S12 [REQ-MODULE_VALIDATION]: Directory guard exercised in unit + test_pipeline_file_as_explicit_root_aborts_before_traverse; suite green Phase I [PROC-AGENT_REQ_CHECKLIST].'
-      - 'S13 [PROC-AGENT_REQ_CHECKLIST]: Non-directory after realpath raises InvalidSearchRootError Search root must be a directory: <user_root_path> per resolve_explicit_search_root in lib/treegrep/search_root.rb.'
+    - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+  detail_file: implementation-decisions/IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml
   essence_pseudocode: |
     # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
     # Summary: After explicit root path exists and realpath succeeds, require the canonical path to be a directory; otherwise fail with a message that a directory is required.
@@ -69,77 +58,88 @@ IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY:
       # [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY] [ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY] [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
       # How: POST — directory confirmed or RAISE before ATTACH/TRAVERSE; no partial summary on directory-required failure ([PROC-IMPL_PSEUDOCODE_TOKENS] collision).
       POST: canonical is a directory, or resolver raised InvalidSearchRootError (directory required) before ATTACH/TRAVERSE; no partial summary on failure.
-  code_locations:
-    files:
-      - path: lib/treegrep/search_root.rb
-        description: resolve_explicit_search_root directory guard after canonical_directory_path
-    functions:
-      - name: resolve_explicit_search_root
-        file: lib/treegrep/search_root.rb
-        description: Directory check post-realpath [REQ-TREEGREP_SEARCH_ROOT_DIRECTORY]
+  implementation_approach:
+    details:
+      - 'REQ-MODULE_VALIDATION: Directory guard validated in unit tests and composition file-as-root pipeline test.'
+      - 'S12 [REQ-MODULE_VALIDATION]: Directory guard exercised in unit + test_pipeline_file_as_explicit_root_aborts_before_traverse; suite green Phase I [PROC-AGENT_REQ_CHECKLIST].'
+      - 'S13 [PROC-AGENT_REQ_CHECKLIST]: Non-directory after realpath raises InvalidSearchRootError Search root must be a directory: <user_root_path> per resolve_explicit_search_root in lib/treegrep/search_root.rb.'
+      - 'Symlink to directory: realpath yields directory path; directory? true'
+    summary: 'In resolve_explicit_search_root after File.realpath succeeds, unless File.directory?(canonical) raise InvalidSearchRootError with message Search root must be a directory: <user_root_path>. ENOENT remains mapped to missing-path message in the same rescue.'
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-21T23:00:00.000Z'
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced to code/tests
+  name: Reject non-directory after canonical explicit root
+  rationale:
+    benefits:
+      - Clear error distinct from missing path
+    problems_solved:
+      - File paths slipping through to Find.find
+    why: Explicit resolution already canonicalizes paths; a post-check distinguishes files from directories without conflating ENOENT.
+  related_decisions:
+    composed_with:
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+    depends_on: []
+    see_also:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  s11_phase_h:
+    e2e_only: false
+    e2e_only_reason: N/A — no bin/, CLI, native OS menus, or visual surfaces; Minitest unit + composition only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+  s12_phase_i:
+    full_test_suite:
+      assertions: 367
+      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      failures: 0
+      runs: 115
+    lint:
+      ruby: ruby -c on all lib/**/*.rb and test/**/*.rb — Syntax OK; no project .rubocop.yml (RuboCop default profile not used as gate)
+      tied_yaml: MCP yaml_index_validate valid; SUB-YAML yq -i -P per changed TIED path
+      yamllint: CLI wrapper broken on host — not gating
+    module_validation:
+      note: Exercised inside explicit resolver — search_root_test.rb + composition; full suite 115/367 green
+      reference: REQ-MODULE_VALIDATION
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    three_way_alignment:
+      e2e_only_blocks: none; s11_phase_h e2e_only false with e2e_only_reason
+      impl_token: IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+      verdict: non-directory canonical path slice in essence matches resolve_explicit_search_root and search_root tests
+    token_validation:
+      tied_validate_consistency: ok — true (S12 [PROC-TOKEN_VALIDATION])
+      yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
+  s13_tied_code_test_sync:
+    block_comments_in_code: lib/treegrep/search_root.rb — directory guard after realpath ([REQ-TREEGREP_SEARCH_ROOT_DIRECTORY])
+    consistency: tied_validate_consistency ok true after S13
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-LEAP
+      - PROC-TIED_DEV_CYCLE
+    tied_verify:
+      impl: IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+      note: 'S13: non-directory canonical slice matches resolve_explicit_search_root'
+      req: REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+  status: Active
+  test_coverage_note: |
+    S11 [PROC-AGENT_REQ_CHECKLIST]: No E2E-only behavior — directory guard is library-only; testability is integration
+    (unit + composition), not e2e_only. Future UI-only entry points would require e2e_only, e2e_only_reason,
+    pseudocode E2E boundary, and E2E tests.
+  testability: integration
   traceability:
     architecture:
       - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+    code_annotations:
+      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
     requirements:
       - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
     tests:
       - test_effective_search_root_file_path_requires_directory_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
       - test_effective_search_root_symlink_to_directory_resolves_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
       - test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
-    code_annotations:
-      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
-      - ARCH-TREEGREP_SEARCH_ROOT_DIRECTORY
-      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
-  related_decisions:
-    depends_on: []
-    composed_with:
-      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
-      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
-      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
-    see_also:
-      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
-  detail_file: implementation-decisions/IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY.yaml
-  s11_phase_h:
-    e2e_only: false
-    e2e_only_reason: N/A — no bin/, CLI, native OS menus, or visual surfaces; Minitest unit + composition only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
-  s12_phase_i:
-    process_tokens:
-      - PROC-AGENT_REQ_CHECKLIST
-      - PROC-IMPL_CODE_TEST_SYNC
-      - PROC-TOKEN_VALIDATION
-      - REQ-MODULE_VALIDATION
-    full_test_suite:
-      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
-      runs: 115
-      assertions: 367
-      failures: 0
-    lint:
-      ruby: ruby -c on all lib/**/*.rb and test/**/*.rb — Syntax OK; no project .rubocop.yml (RuboCop default profile not used as gate)
-      tied_yaml: MCP yaml_index_validate valid; SUB-YAML yq -i -P per changed TIED path
-      yamllint: CLI wrapper broken on host — not gating
-    token_validation:
-      tied_validate_consistency: ok — true (S12 [PROC-TOKEN_VALIDATION])
-      yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
-    three_way_alignment:
-      impl_token: IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
-      verdict: non-directory canonical path slice in essence matches resolve_explicit_search_root and search_root tests
-      e2e_only_blocks: none; s11_phase_h e2e_only false with e2e_only_reason
-    module_validation:
-      reference: REQ-MODULE_VALIDATION
-      note: Exercised inside explicit resolver — search_root_test.rb + composition; full suite 115/367 green
-  metadata:
-    last_updated:
-      date: "2026-03-21T23:00:00.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced to code/tests
-  s13_tied_code_test_sync:
-    process_tokens:
-      - PROC-AGENT_REQ_CHECKLIST
-      - PROC-LEAP
-      - PROC-TIED_DEV_CYCLE
-    tied_verify:
-      req: REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
-      impl: IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
-      note: 'S13: non-directory canonical slice matches resolve_explicit_search_root'
-    block_comments_in_code: lib/treegrep/search_root.rb — directory guard after realpath ([REQ-TREEGREP_SEARCH_ROOT_DIRECTORY])
-    consistency: tied_validate_consistency ok true after S13

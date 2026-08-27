@@ -1,57 +1,57 @@
 REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS:
-  name: Exclude file extensions for search eligibility
-  category: Functional
-  priority: P1
-  status: Implemented
-  description: Optional exclude_extensions list; normalization matches include_extensions (leading dot, skip degenerate '.'). A file is skipped if File.basename(path) ends with any excluded suffix. nil or empty effective list applies no exclusion filter.
   boundary_conditions:
-    - nil exclude_extensions does not filter
     - Empty array does not filter
     - If a suffix is both included and excluded, exclusion wins — evaluated after include gate
-  out_of_scope:
-    - Wildcard extension patterns
-    - MIME-based exclusion
-  satisfaction_criteria:
-    - criterion: With exclude_extensions ['.py'], app.py is not yielded and other files without that suffix remain eligible
-    - criterion: With include and exclude both listing .py for the same file, the file is not yielded
+    - nil exclude_extensions does not filter
+  category: Functional
+  description: Optional exclude_extensions list; normalization matches include_extensions (leading dot, skip degenerate '.'). A file is skipped if File.basename(path) ends with any excluded suffix. nil or empty effective list applies no exclusion filter.
   example_acceptance:
     given: app.rb, app.py, and README exist
-    when: exclude_extensions is ['.py']
     then: app.py is not eligible and app.rb and README remain eligible
-  validation_criteria:
-    - method: Automated test
-      coverage: SearchRoot.traverse_for_search and traverse_for_search_after_validating_queries
+    when: exclude_extensions is ['.py']
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-22T18:40:00.000Z'
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] REQ detail traceability aligned with IMPL + tests ([PROC-TIED_DEV_CYCLE] 8-9)
+  name: Exclude file extensions for search eligibility
+  out_of_scope:
+    - MIME-based exclusion
+    - Wildcard extension patterns
+  priority: P1
   related_requirements:
     depends_on:
       - REQ-TIED_SETUP
-      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
       - REQ-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
     related_to:
-      - REQ-TREEGREP_FILENAME_TEXT_MATCH
-      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
       - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  satisfaction_criteria:
+    - criterion: With exclude_extensions ['.py'], app.py is not yielded and other files without that suffix remain eligible
+    - criterion: With include and exclude both listing .py for the same file, the file is not yielded
+  status: Implemented
   traceability:
     architecture:
       - ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+    code_annotations:
+      - ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
     implementation:
       - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
     tests:
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+      - test_each_matching_path_forwards_include_exclude_extensions_to_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_empty_exclude_extensions_list_does_not_filter_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_exclude_extensions_false_means_no_extension_gate_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
       - test_exclude_python_keeps_rb_and_readme_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
       - test_exclude_wins_when_same_extension_in_include_and_exclude_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
-      - test_exclude_extensions_false_means_no_extension_gate_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
-      - test_empty_exclude_extensions_list_does_not_filter_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
       - test_traverse_after_validate_forwards_exclude_extensions_REQ_TREEGREP_EXCLUDE_FILE_EXTENSIONS
       - test_validated_traverse_forwards_include_exclude_extension_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_each_matching_path_forwards_include_exclude_extensions_to_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
-      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
-    code_annotations:
-      - REQ-TREEGREP_EXCLUDE_FILE_EXTENSIONS
-      - ARCH-TREEGREP_EXCLUDE_FILE_EXTENSIONS
-      - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
-  metadata:
-    last_updated:
-      date: "2026-03-22T18:40:00.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] REQ detail traceability aligned with IMPL + tests ([PROC-TIED_DEV_CYCLE] 8-9)
+  validation_criteria:
+    - coverage: SearchRoot.traverse_for_search and traverse_for_search_after_validating_queries
+      method: Automated test

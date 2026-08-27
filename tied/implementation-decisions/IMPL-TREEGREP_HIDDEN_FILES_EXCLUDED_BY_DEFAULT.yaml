@@ -1,36 +1,26 @@
 IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
-  name: Hidden paths excluded by default (implementation)
-  status: Active
-  testability: integration
-  test_coverage_note: |
-    test/treegrep/search_root_hidden_files_test.rb; S10 search_run_search_root_composition_test.rb (include_hidden kwargs forwarding); Phase H test/treegrep/s11_phase_h_test.rb.
+  code_locations:
+    files:
+      - description: traverse_for_search; traverse_for_search_after_validating_queries; relative_path_has_hidden_segment?; canonical_relative_file_path_from_search_root; each_commit_scope_path_missing_from_worktree (hidden gate)
+        path: lib/treegrep/search_root.rb
+    functions:
+      - file: lib/treegrep/search_root.rb
+        name: canonical_relative_file_path_from_search_root
+      - file: lib/treegrep/search_root.rb
+        name: each_commit_scope_path_missing_from_worktree
+      - file: lib/treegrep/search_root.rb
+        name: relative_path_has_hidden_segment?
+      - file: lib/treegrep/search_root.rb
+        name: traverse_for_search
+      - file: lib/treegrep/search_root.rb
+        name: traverse_for_search_after_validating_queries
   cross_references:
-    requirements:
-      - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
-      - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
     architecture:
       - ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
       - ARCH-TREEGREP_INCLUDE_HIDDEN_FILES
-  module: Treegrep::SearchRoot
-  public_api:
-    - 'traverse_for_search(..., include_hidden: false, ...)'
-    - 'traverse_for_search_after_validating_queries(..., include_hidden: false, ...)'
-    - relative_path_has_hidden_segment? (private)
-    - canonical_relative_file_path_from_search_root (private)
-  related_decisions:
-    depends_on: []
-    composed_with:
-      - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
-      - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
-      - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
-      - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
-      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
-      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
-      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-    see_also: []
+    requirements:
+      - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
   essence_pseudocode: |
     # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT]
     # [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] [ARCH-TREEGREP_INCLUDE_HIDDEN_FILES] [REQ-TREEGREP_INCLUDE_HIDDEN_FILES]
@@ -80,59 +70,69 @@ IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT:
     #   # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
     #   # [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MAXIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]
     #   # How: cross-IMPL — after main walk, when specific_commit or commit_range with include_deleted or include_renamed; yield missing-worktree absolute paths; reuse depth, extension, hidden gates in same order as regular files; skip when lower_bound or upper_bound (no working-tree mtime for missing paths). Unless include_hidden, skip when file_rel && relative_path_has_hidden_segment?(file_rel).
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-23T18:30:00.000Z'
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync — indexes + REQ/ARCH detail metadata; code_locations + traceability.tests aligned with lib/treegrep/search_root.rb ([PROC-TIED_DEV_CYCLE] 8-9; follows S12 Phase I)
+  module: Treegrep::SearchRoot
+  name: Hidden paths excluded by default (implementation)
+  public_api:
+    - canonical_relative_file_path_from_search_root (private)
+    - relative_path_has_hidden_segment? (private)
+    - 'traverse_for_search(..., include_hidden: false, ...)'
+    - 'traverse_for_search_after_validating_queries(..., include_hidden: false, ...)'
+  related_decisions:
+    composed_with:
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_PATH
+      - IMPL-TREEGREP_EXCLUDE_DIRECTORY_RELATIVE_REGEX
+      - IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
+      - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
+      - IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    depends_on: []
+    see_also: []
   s11_phase_h:
-    process_tokens:
-      - PROC-IMPL_CODE_TEST_SYNC
-      - PROC-AGENT_REQ_CHECKLIST
-    ui_only_behavior_identified: false
-    e2e_only: false
-    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; dot-segment hidden gates and git supplemental paths are library Ruby invocable from Minitest without UI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
-    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
     composition_authoritative_for_bindings: true
     composition_tests:
       - test/treegrep/search_root_hidden_files_test.rb
       - test/treegrep/search_run_search_root_composition_test.rb
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; dot-segment hidden gates and git supplemental paths are library Ruby invocable from Minitest without UI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
     phase_h_tests:
       - test/treegrep/s11_phase_h_test.rb
-  code_locations:
-    files:
-      - path: lib/treegrep/search_root.rb
-        description: traverse_for_search; traverse_for_search_after_validating_queries; relative_path_has_hidden_segment?; canonical_relative_file_path_from_search_root; each_commit_scope_path_missing_from_worktree (hidden gate)
-    functions:
-      - name: relative_path_has_hidden_segment?
-        file: lib/treegrep/search_root.rb
-      - name: canonical_relative_file_path_from_search_root
-        file: lib/treegrep/search_root.rb
-      - name: traverse_for_search
-        file: lib/treegrep/search_root.rb
-      - name: traverse_for_search_after_validating_queries
-        file: lib/treegrep/search_root.rb
-      - name: each_commit_scope_path_missing_from_worktree
-        file: lib/treegrep/search_root.rb
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+    ui_only_behavior_identified: false
+  s12_phase_i:
+    three_way_alignment:
+      e2e_only_blocks: none
+      verdict: Hidden gate blocks in essence_pseudocode match lib/treegrep/search_root.rb token comments (traverse + each_commit supplemental); tests in search_root_hidden_files_test.rb, search_run_search_root_composition_test.rb (include_hidden forward), s11_phase_h_test.rb assertions; s11_phase_h e2e_only false with e2e_only_reason (no UI-only surface).
+  status: Active
+  test_coverage_note: |
+    test/treegrep/search_root_hidden_files_test.rb; S10 search_run_search_root_composition_test.rb (include_hidden kwargs forwarding); Phase H test/treegrep/s11_phase_h_test.rb.
+  testability: integration
   traceability:
-    requirements:
-      - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
-      - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
     architecture:
       - ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
       - ARCH-TREEGREP_INCLUDE_HIDDEN_FILES
+    requirements:
+      - REQ-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
     tests:
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
       - test_default_skips_dotfile_and_file_under_dot_dir_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
-      - test_include_hidden_true_yields_dot_paths_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
-      - test_traverse_after_validate_forwards_include_hidden_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - test_each_commit_supplemental_skips_deleted_under_hidden_dir_default_include_hidden_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
       - test_filename_search_dotenv_with_include_hidden_returns_dotenv_REQ_TREEGREP_INCLUDE_HIDDEN_FILES
       - test_include_hidden_true_other_filters_still_exclude_REQ_TREEGREP_INCLUDE_HIDDEN_FILES
-      - test_each_commit_supplemental_skips_deleted_under_hidden_dir_default_include_hidden_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - test_include_hidden_true_yields_dot_paths_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
       - test_relative_path_has_hidden_segment_predicate_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
-      - test_validated_traverse_forwards_include_hidden_kwarg_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
       - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
-      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
-  metadata:
-    last_updated:
-      date: "2026-03-23T18:30:00.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync — indexes + REQ/ARCH detail metadata; code_locations + traceability.tests aligned with lib/treegrep/search_root.rb ([PROC-TIED_DEV_CYCLE] 8-9; follows S12 Phase I)
-  s12_phase_i:
-    three_way_alignment:
-      verdict: Hidden gate blocks in essence_pseudocode match lib/treegrep/search_root.rb token comments (traverse + each_commit supplemental); tests in search_root_hidden_files_test.rb, search_run_search_root_composition_test.rb (include_hidden forward), s11_phase_h_test.rb assertions; s11_phase_h e2e_only false with e2e_only_reason (no UI-only surface).
-      e2e_only_blocks: none
+      - test_traverse_after_validate_forwards_include_hidden_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
+      - test_validated_traverse_forwards_include_hidden_kwarg_REQ_TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT

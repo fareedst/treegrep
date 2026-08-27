@@ -1,29 +1,27 @@
 IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
-  name: Git staged scope (implementation)
-  status: Active
-  testability: unit
+  code_locations:
+    files:
+      - description: git_staged_relative_paths_set!; traverse_for_search staged_set membership gate
+        path: lib/treegrep/search_root.rb
+      - description: SearchRun.validate_git_scope! :staged branch; InvalidGitScopeError message lists :staged
+        path: lib/treegrep/search_run.rb
+    functions:
+      - description: ':staged branch returns :staged'
+        file: lib/treegrep/search_run.rb
+        name: validate_git_scope!
+      - description: git diff --cached --name-only -z at repo toplevel
+        file: lib/treegrep/search_root.rb
+        name: git_staged_relative_paths_set!
+      - description: Loads staged_set when git_scope_n is :staged; per-file staged_set gate
+        file: lib/treegrep/search_root.rb
+        name: traverse_for_search
   cross_references:
     - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
-    - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
     - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
-    - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
     - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
     - IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS
-  module: Treegrep::SearchRun
-  public_api:
-    - SearchRun.validate_git_scope!(git_scope) — :staged branch
-    - 'SearchRoot.traverse_for_search(..., git_scope: :staged)'
-  rationale:
-    why: Reuse git diff --cached for authoritative staged path set.
-    benefits:
-      - Matches git status semantics for staged files
-      - No diff body parsing
-  implementation_approach:
-    summary: validate_git_scope! returns :staged. git_staged_relative_paths_set! uses git_repository_toplevel! then git diff --cached --name-only -z. traverse_for_search file branch requires rel_git in staged_set.
-    details:
-      - lib/treegrep/search_run.rb — validate_git_scope!, error message
-      - lib/treegrep/search_root.rb — git_staged_relative_paths_set!, staged_set gate
-      - test/treegrep/git_staged_scope_test.rb; test/treegrep/search_run_test.rb; test/treegrep/search_run_search_root_composition_test.rb; test/treegrep/s11_phase_h_test.rb (Phase H header :staged)
+    - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
   essence_pseudocode: |
     # [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]
     # Summary: GIT_STAGED_RELATIVE_PATHS_SET from diff --cached --name-only -z; RAISE NotAGitRepositoryError on git failure; gate before other traverse filters ([REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH]).
@@ -63,46 +61,48 @@ IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH:
           CONTINUE IF rel_git IS nil OR NOT staged_set.contains(rel_git)
         END IF
         APPLY subsequent gates per hub ([IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS])
+  implementation_approach:
+    details:
+      - lib/treegrep/search_root.rb — git_staged_relative_paths_set!, staged_set gate
+      - lib/treegrep/search_run.rb — validate_git_scope!, error message
+      - test/treegrep/git_staged_scope_test.rb; test/treegrep/search_run_test.rb; test/treegrep/search_run_search_root_composition_test.rb; test/treegrep/s11_phase_h_test.rb (Phase H header :staged)
+    summary: validate_git_scope! returns :staged. git_staged_relative_paths_set! uses git_repository_toplevel! then git diff --cached --name-only -z. traverse_for_search file branch requires rel_git in staged_set.
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-23T18:00:00.000Z'
+      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] cross-IMPL and COMPOSITION block comments
+  module: Treegrep::SearchRun
+  name: Git staged scope (implementation)
+  public_api:
+    - 'SearchRoot.traverse_for_search(..., git_scope: :staged)'
+    - SearchRun.validate_git_scope!(git_scope) — :staged branch
+  rationale:
+    benefits:
+      - Matches git status semantics for staged files
+      - No diff body parsing
+    why: Reuse git diff --cached for authoritative staged path set.
+  s12_phase_i:
+    module_validation:
+      verdict: SearchRun validated in search_run_test.rb; SearchRoot traverse + git in git_staged_scope_test.rb; S10 staged delegation in search_run_search_root_composition_test.rb; Phase H s11 policy documents no UI harness ([REQ-MODULE_VALIDATION]).
+    three_way_alignment:
+      e2e_only_blocks: none
+      verdict: Pseudocode GIT_STAGED_RELATIVE_PATHS_SET and TRAVERSE_FOR_SEARCH_staged_fragment align with git_staged_relative_paths_set!, validate_git_scope! :staged, and traverse_for_search staged_set gate; tests in git_staged_scope_test.rb, search_run_test.rb, search_run_search_root_composition_test.rb; e2e_only N/A (testability unit).
+  status: Active
+  testability: unit
   traceability:
     architecture:
       - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+    code_annotations:
+      - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
     requirements:
       - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
     tests:
-      - test_staged_scope_only_staged_files_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
       - test_staged_scope_eligible_when_also_has_unstaged_changes_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
-      - test_staged_scope_nothing_staged_yields_no_paths_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
       - test_staged_scope_non_git_root_raises_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
-      - test_validate_git_scope_staged_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - test_staged_scope_nothing_staged_yields_no_paths_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
+      - test_staged_scope_only_staged_files_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
       - test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_staged_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
-    code_annotations:
-      - IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
-      - ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
-      - REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH
-  code_locations:
-    files:
-      - path: lib/treegrep/search_run.rb
-        description: SearchRun.validate_git_scope! :staged branch; InvalidGitScopeError message lists :staged
-      - path: lib/treegrep/search_root.rb
-        description: git_staged_relative_paths_set!; traverse_for_search staged_set membership gate
-    functions:
-      - name: validate_git_scope!
-        file: lib/treegrep/search_run.rb
-        description: :staged branch returns :staged
-      - name: git_staged_relative_paths_set!
-        file: lib/treegrep/search_root.rb
-        description: git diff --cached --name-only -z at repo toplevel
-      - name: traverse_for_search
-        file: lib/treegrep/search_root.rb
-        description: Loads staged_set when git_scope_n is :staged; per-file staged_set gate
-  metadata:
-    last_updated:
-      date: "2026-03-23T18:00:00.000Z"
-      author: AI Agent
-      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] cross-IMPL and COMPOSITION block comments
-  s12_phase_i:
-    three_way_alignment:
-      verdict: Pseudocode GIT_STAGED_RELATIVE_PATHS_SET and TRAVERSE_FOR_SEARCH_staged_fragment align with git_staged_relative_paths_set!, validate_git_scope! :staged, and traverse_for_search staged_set gate; tests in git_staged_scope_test.rb, search_run_test.rb, search_run_search_root_composition_test.rb; e2e_only N/A (testability unit).
-      e2e_only_blocks: none
-    module_validation:
-      verdict: SearchRun validated in search_run_test.rb; SearchRoot traverse + git in git_staged_scope_test.rb; S10 staged delegation in search_run_search_root_composition_test.rb; Phase H s11 policy documents no UI harness ([REQ-MODULE_VALIDATION]).
+      - test_validate_git_scope_staged_REQ_TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH

@@ -1,70 +1,70 @@
 REQ-TREEGREP_FILENAME_TEXT_MATCH:
-  name: File-name literal text match
+  boundary_conditions:
+    - Empty file-name query does not filter results
   category: Functional
-  priority: P1
-  status: Implemented
   description: A search can filter files by literal text against the base file name only. Text mode uses substring matching on File.basename. An empty file-name query does not filter. Matching full path is out of scope.
+  detail_file: requirements/REQ-TREEGREP_FILENAME_TEXT_MATCH.yaml
+  example_acceptance:
+    given: report.txt and notes.md exist under the search root
+    then: report.txt is returned and notes.md is not
+    when: A file-name search for report in text mode is run
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-22T01:20:00.000Z'
+      reason: related_to invalid filename regex REQ [PROC-AGENT_REQ_CHECKLIST]
+  name: File-name literal text match
+  out_of_scope:
+    - Content search
+    - Matching against the full relative or absolute path
+  priority: P1
   rationale:
-    why: Users need to find files by name without regex or content search.
-    problems_solved:
-      - Cannot narrow traversal to name substring
     benefits:
       - Predictable literal matching
       - Simple mental model
-  boundary_conditions:
-    - Empty file-name query does not filter results
-  out_of_scope:
-    - Matching against the full relative or absolute path
-    - Content search
-  satisfaction_criteria:
-    - criterion: In text mode the file-name query is treated as literal text (substring)
-    - criterion: Matching is applied to the base file name only
-    - criterion: A matching file is represented by its file path in results
-    - criterion: An empty file-name query does not filter traversed files
-  example_acceptance:
-    given: report.txt and notes.md exist under the search root
-    when: A file-name search for report in text mode is run
-    then: report.txt is returned and notes.md is not
-  validation_criteria:
-    - method: Automated test
-      coverage: report.txt vs notes.md; query report → only report.txt
-    - method: Automated test
-      coverage: my.report.txt; query .report. → match
-    - method: Automated test
-      coverage: Empty name query → no name-based exclusion
-  traceability:
-    architecture:
-      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
-    implementation:
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-    tests:
-      - test_query_report_matches_report_txt_not_notes_md_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_query_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_query_does_not_match_directory_segment_in_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_empty_string_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_whitespace_only_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_traverse_with_report_query_returns_report_not_notes_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_traverse_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH
-      - test_traverse_empty_filename_query_collects_all_files_REQ_TREEGREP_FILENAME_TEXT_MATCH
-    code_annotations:
-      - REQ-TREEGREP_FILENAME_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    problems_solved:
+      - Cannot narrow traversal to name substring
+    why: Users need to find files by name without regex or content search.
   related_requirements:
     depends_on:
       - REQ-TIED_SETUP
     related_to:
-      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
       - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
-      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
       - REQ-TREEGREP_FILENAME_CASE_INSENSITIVE_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_CASE_SENSITIVE_TEXT_MATCH
       - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_SMART_CASE_TEXT_MATCH
     supersedes: []
-  detail_file: requirements/REQ-TREEGREP_FILENAME_TEXT_MATCH.yaml
-  metadata:
-    last_updated:
-      date: "2026-03-22T01:20:00.000Z"
-      author: AI Agent
-      reason: related_to invalid filename regex REQ [PROC-AGENT_REQ_CHECKLIST]
+  satisfaction_criteria:
+    - criterion: A matching file is represented by its file path in results
+    - criterion: An empty file-name query does not filter traversed files
+    - criterion: In text mode the file-name query is treated as literal text (substring)
+    - criterion: Matching is applied to the base file name only
+  status: Implemented
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+    code_annotations:
+      - ARCH-TREEGREP_FILENAME_TEXT_MATCH
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+    tests:
+      - test_empty_string_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_query_does_not_match_directory_segment_in_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_query_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_query_report_matches_report_txt_not_notes_md_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_traverse_dot_report_dot_matches_my_report_txt_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_traverse_empty_filename_query_collects_all_files_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_traverse_with_report_query_returns_report_not_notes_REQ_TREEGREP_FILENAME_TEXT_MATCH
+      - test_whitespace_only_query_keeps_any_path_REQ_TREEGREP_FILENAME_TEXT_MATCH
+  validation_criteria:
+    - coverage: Empty name query → no name-based exclusion
+      method: Automated test
+    - coverage: my.report.txt; query .report. → match
+      method: Automated test
+    - coverage: report.txt vs notes.md; query report → only report.txt
+      method: Automated test

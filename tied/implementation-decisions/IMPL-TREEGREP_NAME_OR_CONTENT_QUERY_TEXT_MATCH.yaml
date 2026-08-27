@@ -1,286 +1,52 @@
 IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
-  name: Search run query validation and pipeline order
-  status: Active
-  testability: integration
-  test_coverage_note: 'S13/S08: REQ/ARCH/IMPL traceability.tests list matches Minitest method names. Unit — search_run_test.rb, search_match_test.rb, count_only_search_test.rb (COUNT_MATCHING + FORMAT_TEXT_SEARCH_OUTPUT); composition — search_run_search_root_composition_test.rb (validate delegation + kwarg forward + COUNT_MATCHING_TO_EACH_MATCHING_KWARGS_FORWARD + traverse_skipped → format_text_search_output), search_run_validate_pipeline_contract_test.rb, name_or_content_query_pipeline_composition_test.rb; permission_warn_continue_test.rb (FORMAT_TEXT_SEARCH_OUTPUT unreadable append); Phase H — s11_phase_h_test.rb; no E2E-only harness ([PROC-TEST_STRATEGY]).'
+  code_locations:
+    files:
+      - description: traverse_for_search_after_validating_queries — VALIDATE then TRAVERSE_FOR_SEARCH; count_matching_paths_after_validating_queries — cardinality wrapper ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH])
+        path: lib/treegrep/search_root.rb
+      - description: Treegrep::SearchMatch.path_matches_search_run? — dual-query PATH_MATCHES_SEARCH_RUN / OR branch; supported_match_logics ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH])
+        path: lib/treegrep/search_match.rb
+      - description: validate_search_run_queries!, name_query_active?, content_query_active?, format_text_search_output; EmptySearchQueriesError
+        path: lib/treegrep/search_run.rb
+    functions:
+      - description: COMPOSITION thin entry — validate_search_run_queries! then traverse_for_search
+        file: lib/treegrep/search_root.rb
+        name: traverse_for_search_after_validating_queries
+      - description: CONTENT_QUERY_ACTIVE — same as ContentTextMatch.content_filter_active?
+        file: lib/treegrep/search_run.rb
+        name: content_query_active?
+      - description: COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES — Integer cardinality ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH])
+        file: lib/treegrep/search_root.rb
+        name: count_matching_paths_after_validating_queries
+      - description: FORMAT_TEXT_SEARCH_OUTPUT — count_only vs listing join; optional unreadable_skipped → FORMAT_UNREADABLE_FILE_WARNINGS append ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH])
+        file: lib/treegrep/search_run.rb
+        name: format_text_search_output
+      - description: NAME_QUERY_ACTIVE — non-empty strip-empty file-name query
+        file: lib/treegrep/search_run.rb
+        name: name_query_active?
+      - description: PATH_MATCHES_SEARCH_RUN — per-path AND/OR after validate ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH])
+        file: lib/treegrep/search_match.rb
+        name: path_matches_search_run?
+      - description: SUPPORTED_MATCH_LOGIC_VALUES — enumerated dual-query match_logic symbols ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH])
+        file: lib/treegrep/search_match.rb
+        name: supported_match_logics
+      - description: VALIDATE_SEARCH_RUN_QUERIES — EmptySearchQueriesError when both inactive
+        file: lib/treegrep/search_run.rb
+        name: validate_search_run_queries!
   cross_references:
-    - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-    - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     - ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH
-    - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+    - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
     - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
     - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
     - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-    - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
-    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+    - IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH
     - IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND
     - IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND
-    - IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
     - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
-  rationale:
-    why: Implements ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH and REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH by centralizing run-level query validation without changing filename or content module empty-query semantics.
-    problems_solved:
-      - Full-tree listing when both queries are empty
-      - Unclear ordering of validate vs traverse
-    benefits:
-      - Single typed failure before I/O
-      - Explicit pipeline contract for composition tests and future API
-  implementation_approach:
-    summary: Treegrep::SearchRun.validate_search_run_queries!(filename_query, content_query) — uses name_query_active? and content_query_active? (strip-empty); raises EmptySearchQueriesError when both inactive; callable after effective_search_root and attach_summary_search_root, before traverse_for_search. Production Ruby maps ESSENCE NAME_QUERY_ACTIVE / CONTENT_QUERY_ACTIVE to these predicates; EmptySearchQueriesError is a dedicated StandardError subclass under Treegrep::SearchRun. Count-only and plain-text formatting — SearchRoot.count_matching_paths_after_validating_queries wraps each_matching_path_after_validating_queries; SearchRun.format_text_search_output ([ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]).
-    details:
-      - lib/treegrep/search_run.rb — validate_search_run_queries!, name_query_active?, content_query_active?, format_text_search_output
-      - lib/treegrep/search_root.rb — traverse_for_search_after_validating_queries calls SearchRun.validate_search_run_queries! then traverse_for_search (S09.GREEN composition entry; legacy traverse_for_search unchanged); count_matching_paths_after_validating_queries
-      - Does not replace EFFECTIVE_SEARCH_ROOT or TRAVERSE_FOR_SEARCH — inserts between ATTACH and TRAVERSE on successful root resolution
-      - Filename and content matchers unchanged; invalid regex errors still surface from IMPL-TREEGREP_FILENAME_TEXT_MATCH / IMPL-TREEGREP_CONTENT_TEXT_MATCH when those paths run
-      - Dual-query per-path AND/OR — conforming callers use Treegrep::SearchMatch.path_matches_search_run? ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH], [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]) inside the traverse callback after validate (see essence_pseudocode COMPOSITION ORDER)
-  test_planning_s08:
-    checklist: agent_req_implementation_checklist
-    checklist_version: v1.0.1
-    checklist_step: S08
-    refreshed_at: "2026-03-24"
-    process_tokens:
-      - PROC-AGENT_REQ_CHECKLIST
-      - PROC-TEST_STRATEGY
-      - PROC-CITDP
-    e2e_only:
-      applies: false
-      note: No essence_pseudocode block is e2e_only — no bin/, CLI, or UI; public API is plain Ruby ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]). S11 Phase H documents integration testability, not a separate E2E harness.
-    impl_block_classification:
-      - block_ref: NAME_QUERY_ACTIVE
-        essence_construct: FUNCTION NAME_QUERY_ACTIVE
-        maps_to_code: Treegrep::SearchRun.name_query_active?
-        testability: unit
-        e2e_only: false
-      - block_ref: CONTENT_QUERY_ACTIVE
-        essence_construct: FUNCTION CONTENT_QUERY_ACTIVE
-        maps_to_code: Treegrep::SearchRun.content_query_active?
-        testability: unit
-        e2e_only: false
-      - block_ref: VALIDATE_SEARCH_RUN_QUERIES
-        essence_construct: PROCEDURE VALIDATE_SEARCH_RUN_QUERIES
-        maps_to_code: Treegrep::SearchRun.validate_search_run_queries!
-        testability: unit
-        e2e_only: false
-      - block_ref: COMPOSITION_FULL_RUN
-        essence_construct: COMPOSITION composed_with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT, IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT, …
-        maps_to_code: Orchestrated pipeline (SearchRoot + SearchRun + matchers); thin entry points call validated modules only
-        testability: integration
-        e2e_only: false
-      - block_ref: S11_PHASE_H_BOUNDARY
-        essence_construct: Pseudocode comment block (S11 E2E boundary)
-        maps_to_code: N/A — documentation contract in YAML
-        testability: integration
-        e2e_only: false
-      - block_ref: VALIDATED_TRAVERSE_THIN_WRAPPER
-        essence_construct: PROCEDURE VALIDATED_TRAVERSE_THIN_WRAPPER
-        maps_to_code: SearchRoot#traverse_for_search_after_validating_queries — validate_search_run_queries! then traverse_for_search
-        testability: integration
-        e2e_only: false
-      - block_ref: COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES
-        essence_construct: FUNCTION COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES
-        maps_to_code: Treegrep::SearchRoot.count_matching_paths_after_validating_queries
-        testability: integration
-        e2e_only: false
-      - block_ref: FORMAT_TEXT_SEARCH_OUTPUT
-        essence_construct: FUNCTION FORMAT_TEXT_SEARCH_OUTPUT
-        maps_to_code: Treegrep::SearchRun.format_text_search_output
-        testability: unit
-        e2e_only: false
-      - block_ref: FORMAT_TEXT_SEARCH_OUTPUT_UNREADABLE_APPEND
-        essence_construct: FUNCTION FORMAT_TEXT_SEARCH_OUTPUT — optional unreadable_skipped → FORMAT_UNREADABLE_FILE_WARNINGS
-        maps_to_code: Treegrep::SearchRun.format_text_search_output(unreadable_skipped:) — delegates to IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
-        testability: unit
-        e2e_only: false
-    test_matrix:
-      - planned_test_name: test_name_query_active_false_for_empty_and_whitespace_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-        impl_block_ref: NAME_QUERY_ACTIVE
-        req_tokens:
-          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
-        testability: unit
-      - planned_test_name: test_name_query_active_true_when_non_empty_after_strip_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-        impl_block_ref: NAME_QUERY_ACTIVE
-        req_tokens:
-          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
-        testability: unit
-      - planned_test_name: test_content_query_active_matches_content_filter_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-        impl_block_ref: CONTENT_QUERY_ACTIVE
-        req_tokens:
-          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-          - REQ-TREEGREP_CONTENT_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]'
-        testability: unit
-      - planned_test_name: test_validate_raises_when_both_queries_inactive_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-        impl_block_ref: VALIDATE_SEARCH_RUN_QUERIES
-        req_tokens:
-          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
-        testability: unit
-      - planned_test_name: test_validate_no_raise_when_only_name_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-        impl_block_ref: VALIDATE_SEARCH_RUN_QUERIES
-        req_tokens:
-          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
-        testability: unit
-      - planned_test_name: test_validate_no_raise_when_only_content_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-        impl_block_ref: VALIDATE_SEARCH_RUN_QUERIES
-        req_tokens:
-          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
-        testability: unit
-      - planned_test_name: test_validated_traverse_both_queries_inactive_raises_before_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-        impl_block_ref: VALIDATED_TRAVERSE_THIN_WRAPPER
-        req_tokens:
-          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
-        testability: integration
-      - planned_test_name: test_neither_query_active_raises_empty_search_queries_error_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-        impl_block_ref: COMPOSITION_FULL_RUN
-        req_tokens:
-          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-          - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
-          - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
-        testability: integration
-      - planned_test_name: test_traverse_skipped_array_feeds_format_text_search_output_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
-        impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT
-        req_tokens:
-          - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
-          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
-        testability: integration
-      - planned_test_name: test_pipeline_each_supported_match_logic_dual_query_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-        impl_block_ref: COMPOSITION_FULL_RUN
-        req_tokens:
-          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-          - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
-          - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
-        testability: integration
-      - planned_test_name: test_count_only_output_three_no_paths_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
-        impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT
-        req_tokens:
-          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH] [ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]'
-        testability: integration
-      - planned_test_name: test_count_only_zero_matches_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
-        impl_block_ref: COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES
-        req_tokens:
-          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH] [ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]'
-        testability: integration
-      - planned_test_name: test_count_matches_each_matching_enumeration_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
-        impl_block_ref: COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES
-        req_tokens:
-          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH] [ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH]'
-        testability: integration
-      - planned_test_name: test_count_matching_paths_forwards_max_results_to_each_matching_after_validating_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
-        impl_block_ref: COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES
-        req_tokens:
-          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
-          - REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH] [ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]'
-        testability: integration
-      - planned_test_name: test_format_count_only_one_match_grammar_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
-        impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT
-        req_tokens:
-          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]'
-        testability: unit
-      - planned_test_name: test_format_count_only_three_matches_plural_word_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
-        impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT
-        req_tokens:
-          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]'
-        testability: unit
-      - planned_test_name: test_format_text_search_output_appends_unreadable_warning_after_listing_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
-        impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT_UNREADABLE_APPEND
-        req_tokens:
-          - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]'
-        testability: unit
-      - planned_test_name: test_format_text_search_output_count_only_appends_unreadable_warning_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
-        impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT_UNREADABLE_APPEND
-        req_tokens:
-          - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]'
-        testability: unit
-      - planned_test_name: test_format_text_search_output_ignores_empty_unreadable_skipped_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
-        impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT_UNREADABLE_APPEND
-        req_tokens:
-          - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]'
-        testability: unit
-    tdd_sequence:
-      - order: 1
-        title: Unit tests first
-        detail: |
-          RED tests for NAME_QUERY_ACTIVE, CONTENT_QUERY_ACTIVE, VALIDATE_SEARCH_RUN_QUERIES in test/treegrep/search_run_test.rb;
-          RED tests for FORMAT_TEXT_SEARCH_OUTPUT (count_only true/false branches, singular/plural) in test/treegrep/count_only_search_test.rb where pure formatting;
-          RED for FORMAT_TEXT_SEARCH_OUTPUT_UNREADABLE_APPEND in test/treegrep/permission_warn_continue_test.rb (listing + count_only + empty skipped);
-          no real filesystem for predicate-only cases where avoidable.
-      - order: 2
-        title: Unit code via TDD
-        detail: Implement or adjust Treegrep::SearchRun (format_text_search_output, predicates, validate) to satisfy unit tests; keep SearchRun free of SearchRoot traversal except via explicit calls from tests that stub or use tmpdir in integration layer.
-      - order: 3
-        title: Composition tests first
-        detail: |
-          Failing integration tests — tmpdir, effective_search_root + traverse_for_search_after_validating_queries;
-          assert neither-query raises before callback; name-only / content-only smoke; kwargs forward (search_run_search_root_composition_test.rb);
-          count_only integration — count_matching_paths_after_validating_queries vs each_matching_path_after_validating_queries parity and no path leak in count-only output (count_only_search_test.rb).
-      - order: 4
-        title: Composition code via TDD
-        detail: Wire validate and count_matching_paths_after_validating_queries on SearchRoot; keep filename/content matchers unchanged; dual-query path still SearchMatch.path_matches_search_run? in traverse callback.
-      - order: 5
-        title: E2E
-        detail: Not applicable for this slice — no UI/CLI/bin; S11 Phase H integration checks remain authoritative ([PROC-TEST_STRATEGY]).
-      - order: 6
-        title: Validate and sync
-        detail: Run full suite; tied_validate_consistency include_pseudocode true; LEAP if code/tests diverge from IMPL; tied_verify when project uses verification-gated mode; sync traceability.tests in REQ/ARCH/IMPL indexes.
-    module_boundaries:
-      reference: REQ-MODULE_VALIDATION
-      modules:
-        - name: Treegrep::SearchRun
-          responsibility: Run-level query activity predicates and validate_search_run_queries!; no directory traversal or file opens.
-          boundary_with: Treegrep::SearchRoot (caller orchestrates order); Treegrep::ContentTextMatch (content_query_active? delegation).
-          validation_criteria:
-            - Unit tests cover predicates and EmptySearchQueriesError without real FS when inputs are in-memory strings.
-            - No require of search_root.rb inside predicate specs (optional — integration suite loads full stack).
-        - name: Treegrep::SearchRoot
-          responsibility: Effective root, attach summary, traverse_for_search — unchanged contract; composition owns call order; count_matching_paths_after_validating_queries delegates to each_matching_path_after_validating_queries with identical kwargs ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH]).
-          validation_criteria:
-            - Existing composition tests continue to pass; new test proves validate is invoked before traverse on success path.
-            - Count vs enumeration parity test; traverse kwargs identity tests for validated entry paths.
-        - name: FilenameTextMatch / ContentTextMatch
-          responsibility: Per-path matching — validated independently per existing IMPLs; this REQ only adds run-level gate.
-          validation_criteria:
-            - No regression in filename_text_match_* and content_text_match_* suites.
-        - name: Treegrep::SearchMatch
-          responsibility: Dual-query PATH_MATCHES_SEARCH_RUN / PATH_MATCHES_SEARCH_RUN_OR_BRANCH essences ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH], [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]); invoked from traverse callbacks after validate.
-          boundary_with: SearchRun predicates; FilenameTextMatch; ContentTextMatch
-          validation_criteria:
-            - search_match_test.rb and name_or_content_query_pipeline_composition_test.rb cover :and / :or and single-query paths
-  s11_phase_h:
-    process_tokens:
-      - PROC-IMPL_CODE_TEST_SYNC
-      - PROC-AGENT_REQ_CHECKLIST
-    ui_only_behavior_identified: false
-    e2e_only: false
-    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; bin/treegrep is help-only (subprocess in concise_usage_help_test.rb), not an interactive UI or full search CLI; count-only cardinality and plain-text formatting ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]) are library APIs testable with Minitest tmpdirs and S10 composition (kwargs forward) without a separate E2E harness.
-    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
-    composition_authoritative_for_bindings: true
-    count_only_phase_h_note: |
-      COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES and FORMAT_TEXT_SEARCH_OUTPUT ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH]) —
-      unit/integration in test/treegrep/count_only_search_test.rb; S10 composition COUNT_MATCHING_TO_EACH_MATCHING_KWARGS_FORWARD in
-      test/treegrep/search_run_search_root_composition_test.rb. No UI-only surface; composition remains authoritative ([PROC-IMPL_CODE_TEST_SYNC] Phase H).
-    composition_tests:
-      - test/treegrep/search_run_search_root_composition_test.rb
-      - test/treegrep/search_run_validate_pipeline_contract_test.rb
-    phase_h_tests:
-      - test/treegrep/s11_phase_h_test.rb
+    - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+    - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
   essence_pseudocode: |
     # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [ARCH-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]
     # Summary: Before traversal, ensure at least one of file-name or content query is non-empty after strip; otherwise RAISE EmptySearchQueriesError. NAME_QUERY_ACTIVE and CONTENT_QUERY_ACTIVE align with FILE_NAME_TEXT_KEEP strip-empty no-op and CONTENT_FILTER_ACTIVE. Pipeline order — EFFECTIVE_SEARCH_ROOT, ATTACH_SUMMARY_SEARCH_ROOT, VALIDATE_SEARCH_RUN_QUERIES, TRAVERSE_FOR_SEARCH; each traversed file_path is accepted or rejected by CALL PATH_MATCHES_SEARCH_RUN ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] — production Treegrep::SearchMatch.path_matches_search_run?) with match_logic :and or :or when both queries active, which forwards to FILE_NAME_TEXT_KEEP and MATCHES_IN_FILE per those IMPLs. Single-query modes use the same entry point (inactive dimension does not filter).
@@ -381,131 +147,365 @@ IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH:
       IF base IS empty THEN RETURN w END IF
       RETURN CONCAT(base, NEWLINE, w)
     END FUNCTION
-  code_locations:
-    files:
-      - path: lib/treegrep/search_run.rb
-        description: validate_search_run_queries!, name_query_active?, content_query_active?, format_text_search_output; EmptySearchQueriesError
-      - path: lib/treegrep/search_root.rb
-        description: traverse_for_search_after_validating_queries — VALIDATE then TRAVERSE_FOR_SEARCH; count_matching_paths_after_validating_queries — cardinality wrapper ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH])
-      - path: lib/treegrep/search_match.rb
-        description: Treegrep::SearchMatch.path_matches_search_run? — dual-query PATH_MATCHES_SEARCH_RUN / OR branch; supported_match_logics ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH])
-    functions:
-      - name: name_query_active?
-        file: lib/treegrep/search_run.rb
-        description: NAME_QUERY_ACTIVE — non-empty strip-empty file-name query
-      - name: content_query_active?
-        file: lib/treegrep/search_run.rb
-        description: CONTENT_QUERY_ACTIVE — same as ContentTextMatch.content_filter_active?
-      - name: validate_search_run_queries!
-        file: lib/treegrep/search_run.rb
-        description: VALIDATE_SEARCH_RUN_QUERIES — EmptySearchQueriesError when both inactive
-      - name: traverse_for_search_after_validating_queries
-        file: lib/treegrep/search_root.rb
-        description: COMPOSITION thin entry — validate_search_run_queries! then traverse_for_search
-      - name: supported_match_logics
-        file: lib/treegrep/search_match.rb
-        description: SUPPORTED_MATCH_LOGIC_VALUES — enumerated dual-query match_logic symbols ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH])
-      - name: path_matches_search_run?
-        file: lib/treegrep/search_match.rb
-        description: PATH_MATCHES_SEARCH_RUN — per-path AND/OR after validate ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH])
-      - name: count_matching_paths_after_validating_queries
-        file: lib/treegrep/search_root.rb
-        description: COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES — Integer cardinality ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH])
-      - name: format_text_search_output
-        file: lib/treegrep/search_run.rb
-        description: FORMAT_TEXT_SEARCH_OUTPUT — count_only vs listing join; optional unreadable_skipped → FORMAT_UNREADABLE_FILE_WARNINGS append ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH])
-  traceability:
-    architecture:
-      - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH
-    requirements:
-      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
-    tests:
-      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
-      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
-      - test_validate_search_run_queries_wired_into_search_root_before_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_name_query_active_false_for_empty_and_whitespace_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_name_query_active_true_when_non_empty_after_strip_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_content_query_active_matches_content_filter_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_validate_raises_when_both_queries_inactive_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_validate_no_raise_when_only_name_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_validate_no_raise_when_only_content_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_validated_traverse_both_queries_inactive_raises_before_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_validated_traverse_name_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_validated_traverse_content_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_validated_traverse_forwards_time_and_permission_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_traverse_skipped_array_feeds_format_text_search_output_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
-      - test_supported_match_logics_returns_and_or_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
-      - test_pipeline_each_supported_match_logic_dual_query_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - test_count_only_output_three_no_paths_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
-      - test_count_only_zero_matches_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
-      - test_count_matches_each_matching_enumeration_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
-      - test_count_matching_paths_forwards_max_results_to_each_matching_after_validating_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
-      - test_format_count_only_one_match_grammar_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
-      - test_format_count_only_three_matches_plural_word_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
-      - test_format_text_search_output_appends_unreadable_warning_after_listing_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
-      - test_format_text_search_output_count_only_appends_unreadable_warning_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
-      - test_format_text_search_output_ignores_empty_unreadable_skipped_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
-    code_annotations:
-      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  implementation_approach:
+    details:
+      - Does not replace EFFECTIVE_SEARCH_ROOT or TRAVERSE_FOR_SEARCH — inserts between ATTACH and TRAVERSE on successful root resolution
+      - Dual-query per-path AND/OR — conforming callers use Treegrep::SearchMatch.path_matches_search_run? ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH], [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]) inside the traverse callback after validate (see essence_pseudocode COMPOSITION ORDER)
+      - Filename and content matchers unchanged; invalid regex errors still surface from IMPL-TREEGREP_FILENAME_TEXT_MATCH / IMPL-TREEGREP_CONTENT_TEXT_MATCH when those paths run
+      - lib/treegrep/search_root.rb — traverse_for_search_after_validating_queries calls SearchRun.validate_search_run_queries! then traverse_for_search (S09.GREEN composition entry; legacy traverse_for_search unchanged); count_matching_paths_after_validating_queries
+      - lib/treegrep/search_run.rb — validate_search_run_queries!, name_query_active?, content_query_active?, format_text_search_output
+    summary: Treegrep::SearchRun.validate_search_run_queries!(filename_query, content_query) — uses name_query_active? and content_query_active? (strip-empty); raises EmptySearchQueriesError when both inactive; callable after effective_search_root and attach_summary_search_root, before traverse_for_search. Production Ruby maps ESSENCE NAME_QUERY_ACTIVE / CONTENT_QUERY_ACTIVE to these predicates; EmptySearchQueriesError is a dedicated StandardError subclass under Treegrep::SearchRun. Count-only and plain-text formatting — SearchRoot.count_matching_paths_after_validating_queries wraps each_matching_path_after_validating_queries; SearchRun.format_text_search_output ([ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]).
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-24'
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] detail test_coverage_note + s13_tied_code_test_sync ([PROC-TIED_DEV_CYCLE] steps 8-9)
+  name: Search run query validation and pipeline order
+  rationale:
+    benefits:
+      - Explicit pipeline contract for composition tests and future API
+      - Single typed failure before I/O
+    problems_solved:
+      - Full-tree listing when both queries are empty
+      - Unclear ordering of validate vs traverse
+    why: Implements ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH and REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH by centralizing run-level query validation without changing filename or content module empty-query semantics.
   related_decisions:
-    depends_on: []
     composed_with:
+      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
       - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
       - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
-      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
-      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
       - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-      - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
       - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
       - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+      - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+    depends_on: []
     see_also:
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
       - IMPL-TREEGREP_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
       - IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
       - IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
       - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
-  metadata:
-    last_updated:
-      date: "2026-03-24"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] detail test_coverage_note + s13_tied_code_test_sync ([PROC-TIED_DEV_CYCLE] steps 8-9)
+  s11_phase_h:
+    composition_authoritative_for_bindings: true
+    composition_tests:
+      - test/treegrep/search_run_search_root_composition_test.rb
+      - test/treegrep/search_run_validate_pipeline_contract_test.rb
+    count_only_phase_h_note: |
+      COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES and FORMAT_TEXT_SEARCH_OUTPUT ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH]) —
+      unit/integration in test/treegrep/count_only_search_test.rb; S10 composition COUNT_MATCHING_TO_EACH_MATCHING_KWARGS_FORWARD in
+      test/treegrep/search_run_search_root_composition_test.rb. No UI-only surface; composition remains authoritative ([PROC-IMPL_CODE_TEST_SYNC] Phase H).
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; bin/treegrep is help-only (subprocess in concise_usage_help_test.rb), not an interactive UI or full search CLI; count-only cardinality and plain-text formatting ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]) are library APIs testable with Minitest tmpdirs and S10 composition (kwargs forward) without a separate E2E harness.
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    phase_h_tests:
+      - test/treegrep/s11_phase_h_test.rb
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+    ui_only_behavior_identified: false
   s12_phase_i:
+    full_test_suite:
+      assertions: 1484
+      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      failures: 0
+      runs: 393
+    lint:
+      ruby: ruby -c on all lib/**/*.rb test/**/*.rb bin/* — Syntax OK
+      tied_yaml: SUB-YAML yq -i -P on changed IMPL/REQ YAML in S12
+    module_validation:
+      reference: REQ-MODULE_VALIDATION
+      treegrep_search_match: PATH_MATCHES_SEARCH_RUN AND/OR gating validated by pipeline composition tests
+      treegrep_search_root: VALIDATED_TRAVERSE_THIN_WRAPPER and COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES bindings validated in composition tests
+      treegrep_search_run: NAME_QUERY_ACTIVE/CONTENT_QUERY_ACTIVE/VALIDATE_SEARCH_RUN_QUERIES and FORMAT_TEXT_SEARCH_OUTPUT validated by unit + integration suites
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST
       - PROC-IMPL_CODE_TEST_SYNC
       - PROC-TOKEN_VALIDATION
       - REQ-MODULE_VALIDATION
-    full_test_suite:
-      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
-      runs: 393
-      assertions: 1484
-      failures: 0
-    lint:
-      ruby: ruby -c on all lib/**/*.rb test/**/*.rb bin/* — Syntax OK
-      tied_yaml: SUB-YAML yq -i -P on changed IMPL/REQ YAML in S12
+    three_way_alignment:
+      e2e_only_blocks: none; s11_phase_h.e2e_only false and reason present
+      impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      verdict: FORMAT_TEXT_SEARCH_OUTPUT and validated traverse bindings align across essence_pseudocode, count_only/permission composition tests, and SearchRun/SearchRoot code comments
     token_validation:
       tied_validate_consistency: ok true (S12)
       yaml_index_validate: requirements, architecture, implementation, semantic-tokens valid
-    three_way_alignment:
-      impl_token: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      verdict: FORMAT_TEXT_SEARCH_OUTPUT and validated traverse bindings align across essence_pseudocode, count_only/permission composition tests, and SearchRun/SearchRoot code comments
-      e2e_only_blocks: none; s11_phase_h.e2e_only false and reason present
-    module_validation:
-      reference: REQ-MODULE_VALIDATION
-      treegrep_search_run: NAME_QUERY_ACTIVE/CONTENT_QUERY_ACTIVE/VALIDATE_SEARCH_RUN_QUERIES and FORMAT_TEXT_SEARCH_OUTPUT validated by unit + integration suites
-      treegrep_search_root: VALIDATED_TRAVERSE_THIN_WRAPPER and COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES bindings validated in composition tests
-      treegrep_search_match: PATH_MATCHES_SEARCH_RUN AND/OR gating validated by pipeline composition tests
   s13_tied_code_test_sync:
+    consistency: tied_validate_consistency ok true after S13 ([PROC-TIED_DEV_CYCLE] steps 8-9)
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST
       - PROC-LEAP
       - PROC-TIED_DEV_CYCLE
     tied_verify:
-      req: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       impl: IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
       note: 'S13: implementation index traceability.tests + cross_references match detail; FORMAT_TEXT_SEARCH_OUTPUT + permission composition tests aligned to lib/treegrep/search_run.rb'
-    consistency: tied_validate_consistency ok true after S13 ([PROC-TIED_DEV_CYCLE] steps 8-9)
+      req: REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  status: Active
+  test_coverage_note: 'S13/S08: REQ/ARCH/IMPL traceability.tests list matches Minitest method names. Unit — search_run_test.rb, search_match_test.rb, count_only_search_test.rb (COUNT_MATCHING + FORMAT_TEXT_SEARCH_OUTPUT); composition — search_run_search_root_composition_test.rb (validate delegation + kwarg forward + COUNT_MATCHING_TO_EACH_MATCHING_KWARGS_FORWARD + traverse_skipped → format_text_search_output), search_run_validate_pipeline_contract_test.rb, name_or_content_query_pipeline_composition_test.rb; permission_warn_continue_test.rb (FORMAT_TEXT_SEARCH_OUTPUT unreadable append); Phase H — s11_phase_h_test.rb; no E2E-only harness ([PROC-TEST_STRATEGY]).'
+  test_planning_s08:
+    checklist: agent_req_implementation_checklist
+    checklist_step: S08
+    checklist_version: v1.0.1
+    e2e_only:
+      applies: false
+      note: No essence_pseudocode block is e2e_only — no bin/, CLI, or UI; public API is plain Ruby ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]). S11 Phase H documents integration testability, not a separate E2E harness.
+    impl_block_classification:
+      - block_ref: COMPOSITION_FULL_RUN
+        e2e_only: false
+        essence_construct: COMPOSITION composed_with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT, IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT, …
+        maps_to_code: Orchestrated pipeline (SearchRoot + SearchRun + matchers); thin entry points call validated modules only
+        testability: integration
+      - block_ref: CONTENT_QUERY_ACTIVE
+        e2e_only: false
+        essence_construct: FUNCTION CONTENT_QUERY_ACTIVE
+        maps_to_code: Treegrep::SearchRun.content_query_active?
+        testability: unit
+      - block_ref: COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES
+        e2e_only: false
+        essence_construct: FUNCTION COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES
+        maps_to_code: Treegrep::SearchRoot.count_matching_paths_after_validating_queries
+        testability: integration
+      - block_ref: FORMAT_TEXT_SEARCH_OUTPUT
+        e2e_only: false
+        essence_construct: FUNCTION FORMAT_TEXT_SEARCH_OUTPUT
+        maps_to_code: Treegrep::SearchRun.format_text_search_output
+        testability: unit
+      - block_ref: FORMAT_TEXT_SEARCH_OUTPUT_UNREADABLE_APPEND
+        e2e_only: false
+        essence_construct: FUNCTION FORMAT_TEXT_SEARCH_OUTPUT — optional unreadable_skipped → FORMAT_UNREADABLE_FILE_WARNINGS
+        maps_to_code: Treegrep::SearchRun.format_text_search_output(unreadable_skipped:) — delegates to IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        testability: unit
+      - block_ref: NAME_QUERY_ACTIVE
+        e2e_only: false
+        essence_construct: FUNCTION NAME_QUERY_ACTIVE
+        maps_to_code: Treegrep::SearchRun.name_query_active?
+        testability: unit
+      - block_ref: S11_PHASE_H_BOUNDARY
+        e2e_only: false
+        essence_construct: Pseudocode comment block (S11 E2E boundary)
+        maps_to_code: N/A — documentation contract in YAML
+        testability: integration
+      - block_ref: VALIDATE_SEARCH_RUN_QUERIES
+        e2e_only: false
+        essence_construct: PROCEDURE VALIDATE_SEARCH_RUN_QUERIES
+        maps_to_code: Treegrep::SearchRun.validate_search_run_queries!
+        testability: unit
+      - block_ref: VALIDATED_TRAVERSE_THIN_WRAPPER
+        e2e_only: false
+        essence_construct: PROCEDURE VALIDATED_TRAVERSE_THIN_WRAPPER
+        maps_to_code: SearchRoot#traverse_for_search_after_validating_queries — validate_search_run_queries! then traverse_for_search
+        testability: integration
+    module_boundaries:
+      modules:
+        - boundary_with: SearchRun predicates; FilenameTextMatch; ContentTextMatch
+          name: Treegrep::SearchMatch
+          responsibility: Dual-query PATH_MATCHES_SEARCH_RUN / PATH_MATCHES_SEARCH_RUN_OR_BRANCH essences ([IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH], [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH]); invoked from traverse callbacks after validate.
+          validation_criteria:
+            - search_match_test.rb and name_or_content_query_pipeline_composition_test.rb cover :and / :or and single-query paths
+        - boundary_with: Treegrep::SearchRoot (caller orchestrates order); Treegrep::ContentTextMatch (content_query_active? delegation).
+          name: Treegrep::SearchRun
+          responsibility: Run-level query activity predicates and validate_search_run_queries!; no directory traversal or file opens.
+          validation_criteria:
+            - No require of search_root.rb inside predicate specs (optional — integration suite loads full stack).
+            - Unit tests cover predicates and EmptySearchQueriesError without real FS when inputs are in-memory strings.
+        - name: FilenameTextMatch / ContentTextMatch
+          responsibility: Per-path matching — validated independently per existing IMPLs; this REQ only adds run-level gate.
+          validation_criteria:
+            - No regression in filename_text_match_* and content_text_match_* suites.
+        - name: Treegrep::SearchRoot
+          responsibility: Effective root, attach summary, traverse_for_search — unchanged contract; composition owns call order; count_matching_paths_after_validating_queries delegates to each_matching_path_after_validating_queries with identical kwargs ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH]).
+          validation_criteria:
+            - Count vs enumeration parity test; traverse kwargs identity tests for validated entry paths.
+            - Existing composition tests continue to pass; new test proves validate is invoked before traverse on success path.
+      reference: REQ-MODULE_VALIDATION
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+      - PROC-TEST_STRATEGY
+    refreshed_at: '2026-03-24'
+    tdd_sequence:
+      - detail: |
+          Failing integration tests — tmpdir, effective_search_root + traverse_for_search_after_validating_queries;
+          assert neither-query raises before callback; name-only / content-only smoke; kwargs forward (search_run_search_root_composition_test.rb);
+          count_only integration — count_matching_paths_after_validating_queries vs each_matching_path_after_validating_queries parity and no path leak in count-only output (count_only_search_test.rb).
+        order: 3
+        title: Composition tests first
+      - detail: Implement or adjust Treegrep::SearchRun (format_text_search_output, predicates, validate) to satisfy unit tests; keep SearchRun free of SearchRoot traversal except via explicit calls from tests that stub or use tmpdir in integration layer.
+        order: 2
+        title: Unit code via TDD
+      - detail: Not applicable for this slice — no UI/CLI/bin; S11 Phase H integration checks remain authoritative ([PROC-TEST_STRATEGY]).
+        order: 5
+        title: E2E
+      - detail: |
+          RED tests for NAME_QUERY_ACTIVE, CONTENT_QUERY_ACTIVE, VALIDATE_SEARCH_RUN_QUERIES in test/treegrep/search_run_test.rb;
+          RED tests for FORMAT_TEXT_SEARCH_OUTPUT (count_only true/false branches, singular/plural) in test/treegrep/count_only_search_test.rb where pure formatting;
+          RED for FORMAT_TEXT_SEARCH_OUTPUT_UNREADABLE_APPEND in test/treegrep/permission_warn_continue_test.rb (listing + count_only + empty skipped);
+          no real filesystem for predicate-only cases where avoidable.
+        order: 1
+        title: Unit tests first
+      - detail: Run full suite; tied_validate_consistency include_pseudocode true; LEAP if code/tests diverge from IMPL; tied_verify when project uses verification-gated mode; sync traceability.tests in REQ/ARCH/IMPL indexes.
+        order: 6
+        title: Validate and sync
+      - detail: Wire validate and count_matching_paths_after_validating_queries on SearchRoot; keep filename/content matchers unchanged; dual-query path still SearchMatch.path_matches_search_run? in traverse callback.
+        order: 4
+        title: Composition code via TDD
+    test_matrix:
+      - impl_block_ref: COMPOSITION_FULL_RUN
+        planned_test_name: test_neither_query_active_raises_empty_search_queries_error_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+          - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
+      - impl_block_ref: COMPOSITION_FULL_RUN
+        planned_test_name: test_pipeline_each_supported_match_logic_dual_query_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+          - REQ-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_AND_TEXT_MATCH] [IMPL-TREEGREP_NAME_CONTENT_OR_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
+      - impl_block_ref: CONTENT_QUERY_ACTIVE
+        planned_test_name: test_content_query_active_matches_content_filter_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_CONTENT_TEXT_MATCH
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        testability: unit
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]'
+      - impl_block_ref: COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES
+        planned_test_name: test_count_matches_each_matching_enumeration_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH] [ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH]'
+      - impl_block_ref: COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES
+        planned_test_name: test_count_matching_paths_forwards_max_results_to_each_matching_after_validating_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+          - REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH] [ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]'
+      - impl_block_ref: COUNT_MATCHING_PATHS_AFTER_VALIDATING_QUERIES
+        planned_test_name: test_count_only_zero_matches_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH] [ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]'
+      - impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT
+        planned_test_name: test_count_only_output_three_no_paths_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [IMPL-TREEGREP_MAX_RESULTS_TEXT_MATCH] [ARCH-TREEGREP_MAX_RESULTS_TEXT_MATCH] [REQ-TREEGREP_MAX_RESULTS_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]'
+      - impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT
+        planned_test_name: test_format_count_only_one_match_grammar_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+        testability: unit
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]'
+      - impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT
+        planned_test_name: test_format_count_only_three_matches_plural_word_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+        testability: unit
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]'
+      - impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT
+        planned_test_name: test_traverse_skipped_array_feeds_format_text_search_output_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+          - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
+      - impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT_UNREADABLE_APPEND
+        planned_test_name: test_format_text_search_output_appends_unreadable_warning_after_listing_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        testability: unit
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]'
+      - impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT_UNREADABLE_APPEND
+        planned_test_name: test_format_text_search_output_count_only_appends_unreadable_warning_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        testability: unit
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]'
+      - impl_block_ref: FORMAT_TEXT_SEARCH_OUTPUT_UNREADABLE_APPEND
+        planned_test_name: test_format_text_search_output_ignores_empty_unreadable_skipped_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+        testability: unit
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]'
+      - impl_block_ref: NAME_QUERY_ACTIVE
+        planned_test_name: test_name_query_active_false_for_empty_and_whitespace_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        testability: unit
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
+      - impl_block_ref: NAME_QUERY_ACTIVE
+        planned_test_name: test_name_query_active_true_when_non_empty_after_strip_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        testability: unit
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
+      - impl_block_ref: VALIDATE_SEARCH_RUN_QUERIES
+        planned_test_name: test_validate_no_raise_when_only_content_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        testability: unit
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
+      - impl_block_ref: VALIDATE_SEARCH_RUN_QUERIES
+        planned_test_name: test_validate_no_raise_when_only_name_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        testability: unit
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
+      - impl_block_ref: VALIDATE_SEARCH_RUN_QUERIES
+        planned_test_name: test_validate_raises_when_both_queries_inactive_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        testability: unit
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
+      - impl_block_ref: VALIDATED_TRAVERSE_THIN_WRAPPER
+        planned_test_name: test_validated_traverse_both_queries_inactive_raises_before_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]'
+  testability: integration
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    code_annotations:
+      - ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    requirements:
+      - REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+    tests:
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+      - test_content_query_active_matches_content_filter_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_count_matches_each_matching_enumeration_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - test_count_matching_paths_forwards_max_results_to_each_matching_after_validating_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - test_count_only_output_three_no_paths_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - test_count_only_zero_matches_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - test_format_count_only_one_match_grammar_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - test_format_count_only_three_matches_plural_word_REQ_TREEGREP_COUNT_ONLY_TEXT_MATCH
+      - test_format_text_search_output_appends_unreadable_warning_after_listing_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_format_text_search_output_count_only_appends_unreadable_warning_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_format_text_search_output_ignores_empty_unreadable_skipped_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_name_query_active_false_for_empty_and_whitespace_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_name_query_active_true_when_non_empty_after_strip_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_pipeline_each_supported_match_logic_dual_query_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_supported_match_logics_returns_and_or_REQ_TREEGREP_NAME_CONTENT_AND_TEXT_MATCH
+      - test_traverse_skipped_array_feeds_format_text_search_output_REQ_TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+      - test_validate_no_raise_when_only_content_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validate_no_raise_when_only_name_active_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validate_raises_when_both_queries_inactive_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validate_search_run_queries_wired_into_search_root_before_traverse_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_both_queries_inactive_raises_before_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_content_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_forwards_time_and_permission_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - test_validated_traverse_name_only_active_invokes_callback_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH

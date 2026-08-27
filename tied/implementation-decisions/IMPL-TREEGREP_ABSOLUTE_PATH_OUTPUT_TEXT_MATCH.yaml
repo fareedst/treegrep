@@ -1,25 +1,37 @@
----
 IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
-  name: Absolute path output (implementation)
-  status: Active
-  testability: unit
-  module: Treegrep::SearchRun
+  code_locations:
+    files:
+      - description: InvalidAbsolutePathsFlagError; validate_absolute_paths!; match_path_for_output; collectors applying MATCH_PATH_FOR_OUTPUT ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH])
+        path: lib/treegrep/search_run.rb
+    functions:
+      - description: FUNCTION MATCH_PATH_FOR_OUTPUT — File.expand_path when absolute_paths true ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH])
+        file: lib/treegrep/search_run.rb
+        name: match_path_for_output
+      - description: FUNCTION VALIDATE_ABSOLUTE_PATHS — coerce flag; raise on invalid ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH])
+        file: lib/treegrep/search_run.rb
+        name: validate_absolute_paths!
+      - description: Strips :absolute_paths before SearchRoot; listing lines via match_path_for_output ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH])
+        file: lib/treegrep/search_run.rb
+        name: collect_filename_only_text_listing_lines
+      - description: Strips :absolute_paths; content hit path field via match_path_for_output ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH])
+        file: lib/treegrep/search_run.rb
+        name: collect_content_match_hit_records
+      - description: Strips :absolute_paths; filename records via match_path_for_output ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH])
+        file: lib/treegrep/search_run.rb
+        name: collect_filename_only_match_records
+    tests:
+      - description: Phase G — each_matching_path_after_validating_queries **kw excludes :absolute_paths ([PROC-IMPL_CODE_TEST_SYNC] Phase G)
+        path: test/treegrep/search_run_search_root_composition_test.rb
+      - description: Unit + integration for validators, match_path, JSON/YAML output, collect listing ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH])
+        path: test/treegrep/absolute_paths_output_search_test.rb
   cross_references:
     - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-    - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
-    - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
-    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
     - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
-  public_api:
-    - SearchRun.validate_absolute_paths!(absolute_paths)
-    - SearchRun::InvalidAbsolutePathsFlagError
-    - SearchRun.match_path_for_output(path, effective_root, absolute_paths)
-  implementation_approach:
-    summary: validate_absolute_paths!; match_path_for_output uses File.expand_path; :absolute_paths removed from kwargs before SearchRoot; applied in collect_filename_only_text_listing_lines, collect_content_match_hit_records, collect_filename_only_match_records ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).
-    details:
-      - lib/treegrep/search_run.rb — InvalidAbsolutePathsFlagError; validate_absolute_paths!; match_path_for_output; collectors
+    - IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+    - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+    - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
   essence_pseudocode: |
     # [IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]
     # Summary: VALIDATE_ABSOLUTE_PATHS and MATCH_PATH_FOR_OUTPUT implement display-path normalization; Ruby entry points SearchRun.validate_absolute_paths! and SearchRun.match_path_for_output ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).
@@ -54,199 +66,186 @@ IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH:
       END IF
       RETURN File.expand_path(s, STRING(effective_root))
     END FUNCTION
+  implementation_approach:
+    details:
+      - lib/treegrep/search_run.rb — InvalidAbsolutePathsFlagError; validate_absolute_paths!; match_path_for_output; collectors
+    summary: validate_absolute_paths!; match_path_for_output uses File.expand_path; :absolute_paths removed from kwargs before SearchRoot; applied in collect_filename_only_text_listing_lines, collect_content_match_hit_records, collect_filename_only_match_records ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-23'
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] — Sync TIED to code/tests; s13_sync; REQ index traceability parity ([PROC-TIED_DEV_CYCLE] [PROC-LEAP])
+  module: Treegrep::SearchRun
+  module_validation_s12:
+    e2e_only_blocks: impl_block_classification — all e2e_only false; test_planning_s08.e2e_only.applies false; e2e_only_reason documents no GUI/CLI-out-of-scope ([PROC-IMPL_CODE_TEST_SYNC] Phase H).
+    independent_unit_validation: validate_absolute_paths! and match_path_for_output covered without requiring JSON/YAML formatters beyond direct calls.
+    integration_validation: Collectors and format_json/format_yaml paths exercised with absolute_paths true; kwargs strip verified by composition tests.
+    reference: REQ-MODULE_VALIDATION
+    suite_snapshot: 424 runs, 0 failures, 9 skips (2026-03-23)
+    summary: Treegrep::SearchRun absolute-path behavior validated as a logical slice — unit helpers first, then integration with tmpdir and structured output, then composition stubs on SearchRoot.each_matching_path_after_validating_queries.
+    three_way_alignment_s12: essence_pseudocode blocks name IMPL/ARCH/REQ; test_matrix token_comments match test files; lib/treegrep/search_run.rb methods carry absolute-path triple on owned entry points.
+  name: Absolute path output (implementation)
+  public_api:
+    - SearchRun.match_path_for_output(path, effective_root, absolute_paths)
+    - SearchRun.validate_absolute_paths!(absolute_paths)
+    - SearchRun::InvalidAbsolutePathsFlagError
+  s13_sync:
+    code_review: SearchRun.validate_absolute_paths!, match_path_for_output, and collectors align with essence_pseudocode token comments.
+    reference: PROC-AGENT_REQ_CHECKLIST
+    summary: REQ/ARCH/IMPL indexes and detail YAML match lib/treegrep/search_run.rb and Minitest (absolute_paths_output_search_test.rb; search_run_search_root_composition_test.rb); traceability.tests parity; no LEAP drift versus code ([PROC-TIED_DEV_CYCLE] steps 8-9).
+  status: Active
   test_planning_s08:
     checklist: agent_req_implementation_checklist
-    checklist_version: v1.0.1
     checklist_step: S13
-    refreshed_at: "2026-03-23"
-    process_tokens:
-      - PROC-AGENT_REQ_CHECKLIST
-      - PROC-TEST_STRATEGY
+    checklist_version: v1.0.1
     e2e_only:
       applies: false
       e2e_only_reason: 'Named platform constraint — none apply: no native GUI, menus, or visual rendering surface for match paths; behavior is driven by Ruby library calls testable without UI. REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH out_of_scope lists CLI wiring, so full CLI subprocess E2E is outside this REQ ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]).'
       note: SearchRun.validate_absolute_paths!, match_path_for_output, and collectors are Minitest-invokable; Phase G composition tests cover bindings ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-IMPL_CODE_TEST_SYNC] Phase G).
     impl_block_classification:
-      - block_ref: VALIDATE_ABSOLUTE_PATHS
-        essence_construct: FUNCTION VALIDATE_ABSOLUTE_PATHS
-        maps_to_code: Treegrep::SearchRun.validate_absolute_paths!
-        testability: unit
-        e2e_only: false
-      - block_ref: MATCH_PATH_FOR_OUTPUT
-        essence_construct: FUNCTION MATCH_PATH_FOR_OUTPUT
-        maps_to_code: Treegrep::SearchRun.match_path_for_output
-        testability: unit
-        e2e_only: false
       - block_ref: COLLECTOR_ABSOLUTE_PATHS_COMPOSITION
+        e2e_only: false
         essence_construct: Composition — collectors strip :absolute_paths before EACH_MATCHING_PATH; per-yield MATCH_PATH_FOR_OUTPUT
         maps_to_code: Treegrep::SearchRun.collect_filename_only_text_listing_lines; collect_content_match_hit_records; collect_filename_only_match_records; format_json_search_output
         testability: integration
+      - block_ref: MATCH_PATH_FOR_OUTPUT
         e2e_only: false
+        essence_construct: FUNCTION MATCH_PATH_FOR_OUTPUT
+        maps_to_code: Treegrep::SearchRun.match_path_for_output
+        testability: unit
+      - block_ref: VALIDATE_ABSOLUTE_PATHS
+        e2e_only: false
+        essence_construct: FUNCTION VALIDATE_ABSOLUTE_PATHS
+        maps_to_code: Treegrep::SearchRun.validate_absolute_paths!
+        testability: unit
+    module_boundaries:
+      modules:
+        - boundary_with: Treegrep::SearchRoot (traverse only); IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH / IMPL-TREEGREP_TEXT_OUTPUT_* (call sites).
+          name: Treegrep::SearchRun (absolute path output)
+          responsibility: validate_absolute_paths!; match_path_for_output; apply in collectors without forwarding :absolute_paths to SearchRoot.
+          validation_criteria:
+            - Composition tests stub each_matching_path_after_validating_queries; assert **kw excludes :absolute_paths for all three collectors (search_run_search_root_composition_test.rb).
+            - Integration tests cover JSON output and filename-only collect with absolute_paths true.
+            - Phase H — no E2E-only tests; documented in essence_pseudocode and test_planning_s08.e2e_only ([PROC-IMPL_CODE_TEST_SYNC] Phase H).
+            - Unit tests cover validators and match_path_for_output.
+      reference: REQ-MODULE_VALIDATION
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-TEST_STRATEGY
+    refreshed_at: '2026-03-23'
+    tdd_sequence:
+      - detail: Collectors remove :absolute_paths before each_matching_path_after_validating_queries; shared with JSON/YAML structured output.
+        order: 4
+        title: Composition code via TDD
+      - detail: GREEN Treegrep::SearchRun helpers per IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH essence_pseudocode.
+        order: 2
+        title: Unit code via TDD
+      - detail: Integration — absolute_paths_output_search_test.rb (structured output + listings); search_run_search_root_composition_test.rb stubs each_matching_path_after_validating_queries to assert **kw excludes :absolute_paths for all three collectors ([PROC-IMPL_CODE_TEST_SYNC] Phase G).
+        order: 3
+        title: Composition tests first
+      - detail: Phase H — N/A; e2e_only.applies false with e2e_only_reason (no UI-only surface; CLI out of REQ scope). No E2E test added; unit + composition tests suffice ([PROC-IMPL_CODE_TEST_SYNC] Phase H [PROC-TEST_STRATEGY]).
+        order: 5
+        title: E2E
+      - detail: RED for validate_absolute_paths! and match_path_for_output in absolute_paths_output_search_test.rb ([REQ-MODULE_VALIDATION]).
+        order: 1
+        title: Unit tests first
+      - detail: S12 Phase I — full suite; ruby -c lint gate; tied_validate_consistency; IMPL traceability.tests + code_locations; module_validation_s12 ([PROC-TIED_DEV_CYCLE] [PROC-TOKEN_VALIDATION]).
+        order: 6
+        title: Validate and sync
     test_matrix:
-      - planned_test_name: test_validate_absolute_paths_true_false_nil_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-        impl_block_ref: VALIDATE_ABSOLUTE_PATHS
+      - impl_block_ref: COLLECTOR_ABSOLUTE_PATHS_COMPOSITION
+        planned_test_name: test_collect_content_match_hit_records_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
         req_tokens:
           - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]'
-        testability: unit
-      - planned_test_name: test_validate_absolute_paths_invalid_raises_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-        impl_block_ref: VALIDATE_ABSOLUTE_PATHS
+          - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+          - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]'
+      - impl_block_ref: COLLECTOR_ABSOLUTE_PATHS_COMPOSITION
+        planned_test_name: test_collect_filename_only_match_records_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
         req_tokens:
           - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]'
-        testability: unit
-      - planned_test_name: test_match_path_for_output_expand_without_realpath_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-        impl_block_ref: MATCH_PATH_FOR_OUTPUT
+          - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]'
+      - impl_block_ref: COLLECTOR_ABSOLUTE_PATHS_COMPOSITION
+        planned_test_name: test_collect_filename_only_text_listing_lines_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
         req_tokens:
           - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]'
-        testability: unit
-      - planned_test_name: test_match_path_for_output_returns_path_unchanged_when_absolute_paths_false_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-        impl_block_ref: MATCH_PATH_FOR_OUTPUT
+          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+          - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]'
+      - impl_block_ref: COLLECTOR_ABSOLUTE_PATHS_COMPOSITION
+        planned_test_name: test_collect_with_absolute_paths_does_not_forward_to_search_root_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
         req_tokens:
           - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]'
-        testability: unit
-      - planned_test_name: test_yaml_filename_match_path_absolute_when_absolute_paths_true_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-        impl_block_ref: COLLECTOR_ABSOLUTE_PATHS_COMPOSITION
+          - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]'
+      - impl_block_ref: COLLECTOR_ABSOLUTE_PATHS_COMPOSITION
+        planned_test_name: test_json_content_match_line_fields_unchanged_with_absolute_paths_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+          - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+          - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]'
+      - impl_block_ref: COLLECTOR_ABSOLUTE_PATHS_COMPOSITION
+        planned_test_name: test_json_filename_match_path_absolute_when_flag_true_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+          - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]'
+      - impl_block_ref: COLLECTOR_ABSOLUTE_PATHS_COMPOSITION
+        planned_test_name: test_yaml_filename_match_path_absolute_when_absolute_paths_true_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
         req_tokens:
           - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
           - REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+        testability: integration
         token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_YAML_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_YAML_OUTPUT_TEXT_MATCH]'
-        testability: integration
-      - planned_test_name: test_json_filename_match_path_absolute_when_flag_true_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-        impl_block_ref: COLLECTOR_ABSOLUTE_PATHS_COMPOSITION
+      - impl_block_ref: MATCH_PATH_FOR_OUTPUT
+        planned_test_name: test_match_path_for_output_expand_without_realpath_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
         req_tokens:
           - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-          - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]'
-        testability: integration
-      - planned_test_name: test_json_content_match_line_fields_unchanged_with_absolute_paths_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-        impl_block_ref: COLLECTOR_ABSOLUTE_PATHS_COMPOSITION
+        testability: unit
+        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]'
+      - impl_block_ref: MATCH_PATH_FOR_OUTPUT
+        planned_test_name: test_match_path_for_output_returns_path_unchanged_when_absolute_paths_false_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
         req_tokens:
           - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-          - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
-          - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]'
-        testability: integration
-      - planned_test_name: test_collect_with_absolute_paths_does_not_forward_to_search_root_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-        impl_block_ref: COLLECTOR_ABSOLUTE_PATHS_COMPOSITION
+        testability: unit
+        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]'
+      - impl_block_ref: VALIDATE_ABSOLUTE_PATHS
+        planned_test_name: test_validate_absolute_paths_invalid_raises_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
         req_tokens:
           - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-          - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]'
-        testability: integration
-      - planned_test_name: test_collect_filename_only_text_listing_lines_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-        impl_block_ref: COLLECTOR_ABSOLUTE_PATHS_COMPOSITION
+        testability: unit
+        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]'
+      - impl_block_ref: VALIDATE_ABSOLUTE_PATHS
+        planned_test_name: test_validate_absolute_paths_true_false_nil_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
         req_tokens:
           - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-          - REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]'
-        testability: integration
-      - planned_test_name: test_collect_filename_only_match_records_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-        impl_block_ref: COLLECTOR_ABSOLUTE_PATHS_COMPOSITION
-        req_tokens:
-          - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-          - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]'
-        testability: integration
-      - planned_test_name: test_collect_content_match_hit_records_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-        impl_block_ref: COLLECTOR_ABSOLUTE_PATHS_COMPOSITION
-        req_tokens:
-          - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-          - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-          - REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH
-          - REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH]'
-        testability: integration
-    tdd_sequence:
-      - order: 1
-        title: Unit tests first
-        detail: RED for validate_absolute_paths! and match_path_for_output in absolute_paths_output_search_test.rb ([REQ-MODULE_VALIDATION]).
-      - order: 2
-        title: Unit code via TDD
-        detail: GREEN Treegrep::SearchRun helpers per IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH essence_pseudocode.
-      - order: 3
-        title: Composition tests first
-        detail: Integration — absolute_paths_output_search_test.rb (structured output + listings); search_run_search_root_composition_test.rb stubs each_matching_path_after_validating_queries to assert **kw excludes :absolute_paths for all three collectors ([PROC-IMPL_CODE_TEST_SYNC] Phase G).
-      - order: 4
-        title: Composition code via TDD
-        detail: Collectors remove :absolute_paths before each_matching_path_after_validating_queries; shared with JSON/YAML structured output.
-      - order: 5
-        title: E2E
-        detail: Phase H — N/A; e2e_only.applies false with e2e_only_reason (no UI-only surface; CLI out of REQ scope). No E2E test added; unit + composition tests suffice ([PROC-IMPL_CODE_TEST_SYNC] Phase H [PROC-TEST_STRATEGY]).
-      - order: 6
-        title: Validate and sync
-        detail: S12 Phase I — full suite; ruby -c lint gate; tied_validate_consistency; IMPL traceability.tests + code_locations; module_validation_s12 ([PROC-TIED_DEV_CYCLE] [PROC-TOKEN_VALIDATION]).
-    module_boundaries:
-      reference: REQ-MODULE_VALIDATION
-      modules:
-        - name: Treegrep::SearchRun (absolute path output)
-          responsibility: validate_absolute_paths!; match_path_for_output; apply in collectors without forwarding :absolute_paths to SearchRoot.
-          boundary_with: Treegrep::SearchRoot (traverse only); IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH / IMPL-TREEGREP_TEXT_OUTPUT_* (call sites).
-          validation_criteria:
-            - Unit tests cover validators and match_path_for_output.
-            - Integration tests cover JSON output and filename-only collect with absolute_paths true.
-            - Composition tests stub each_matching_path_after_validating_queries; assert **kw excludes :absolute_paths for all three collectors (search_run_search_root_composition_test.rb).
-            - Phase H — no E2E-only tests; documented in essence_pseudocode and test_planning_s08.e2e_only ([PROC-IMPL_CODE_TEST_SYNC] Phase H).
-  code_locations:
-    files:
-      - path: lib/treegrep/search_run.rb
-        description: InvalidAbsolutePathsFlagError; validate_absolute_paths!; match_path_for_output; collectors applying MATCH_PATH_FOR_OUTPUT ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH])
-    functions:
-      - name: validate_absolute_paths!
-        file: lib/treegrep/search_run.rb
-        description: FUNCTION VALIDATE_ABSOLUTE_PATHS — coerce flag; raise on invalid ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH])
-      - name: match_path_for_output
-        file: lib/treegrep/search_run.rb
-        description: FUNCTION MATCH_PATH_FOR_OUTPUT — File.expand_path when absolute_paths true ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH])
-      - name: collect_filename_only_text_listing_lines
-        file: lib/treegrep/search_run.rb
-        description: Strips :absolute_paths before SearchRoot; listing lines via match_path_for_output ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH])
-      - name: collect_content_match_hit_records
-        file: lib/treegrep/search_run.rb
-        description: Strips :absolute_paths; content hit path field via match_path_for_output ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH])
-      - name: collect_filename_only_match_records
-        file: lib/treegrep/search_run.rb
-        description: Strips :absolute_paths; filename records via match_path_for_output ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH])
-    tests:
-      - path: test/treegrep/absolute_paths_output_search_test.rb
-        description: Unit + integration for validators, match_path, JSON/YAML output, collect listing ([REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH])
-      - path: test/treegrep/search_run_search_root_composition_test.rb
-        description: Phase G — each_matching_path_after_validating_queries **kw excludes :absolute_paths ([PROC-IMPL_CODE_TEST_SYNC] Phase G)
+        testability: unit
+        token_comments_in_test: '[IMPL-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH]'
+  testability: unit
   traceability:
     architecture:
       - ARCH-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
     requirements:
       - REQ-TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
     tests:
-      - test_validate_absolute_paths_true_false_nil_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-      - test_validate_absolute_paths_invalid_raises_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_collect_content_match_hit_records_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_collect_filename_only_match_records_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_collect_filename_only_text_listing_lines_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_collect_with_absolute_paths_does_not_forward_to_search_root_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_json_content_match_line_fields_unchanged_with_absolute_paths_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_json_filename_match_path_absolute_when_flag_true_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
       - test_match_path_for_output_expand_without_realpath_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
       - test_match_path_for_output_returns_path_unchanged_when_absolute_paths_false_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-      - test_json_filename_match_path_absolute_when_flag_true_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-      - test_json_content_match_line_fields_unchanged_with_absolute_paths_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_validate_absolute_paths_invalid_raises_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
+      - test_validate_absolute_paths_true_false_nil_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
       - test_yaml_filename_match_path_absolute_when_absolute_paths_true_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-      - test_collect_with_absolute_paths_does_not_forward_to_search_root_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-      - test_collect_filename_only_text_listing_lines_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-      - test_collect_filename_only_match_records_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-      - test_collect_content_match_hit_records_strips_absolute_paths_before_each_matching_REQ_TREEGREP_ABSOLUTE_PATH_OUTPUT_TEXT_MATCH
-  module_validation_s12:
-    reference: REQ-MODULE_VALIDATION
-    summary: Treegrep::SearchRun absolute-path behavior validated as a logical slice — unit helpers first, then integration with tmpdir and structured output, then composition stubs on SearchRoot.each_matching_path_after_validating_queries.
-    independent_unit_validation: validate_absolute_paths! and match_path_for_output covered without requiring JSON/YAML formatters beyond direct calls.
-    integration_validation: Collectors and format_json/format_yaml paths exercised with absolute_paths true; kwargs strip verified by composition tests.
-    suite_snapshot: 424 runs, 0 failures, 9 skips (2026-03-23)
-    three_way_alignment_s12: essence_pseudocode blocks name IMPL/ARCH/REQ; test_matrix token_comments match test files; lib/treegrep/search_run.rb methods carry absolute-path triple on owned entry points.
-    e2e_only_blocks: impl_block_classification — all e2e_only false; test_planning_s08.e2e_only.applies false; e2e_only_reason documents no GUI/CLI-out-of-scope ([PROC-IMPL_CODE_TEST_SYNC] Phase H).
-  s13_sync:
-    reference: PROC-AGENT_REQ_CHECKLIST
-    summary: REQ/ARCH/IMPL indexes and detail YAML match lib/treegrep/search_run.rb and Minitest (absolute_paths_output_search_test.rb; search_run_search_root_composition_test.rb); traceability.tests parity; no LEAP drift versus code ([PROC-TIED_DEV_CYCLE] steps 8-9).
-    code_review: SearchRun.validate_absolute_paths!, match_path_for_output, and collectors align with essence_pseudocode token comments.
-  metadata:
-    last_updated:
-      date: "2026-03-23"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] — Sync TIED to code/tests; s13_sync; REQ index traceability parity ([PROC-TIED_DEV_CYCLE] [PROC-LEAP])

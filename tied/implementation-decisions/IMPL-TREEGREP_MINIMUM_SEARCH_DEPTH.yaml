@@ -1,19 +1,26 @@
 IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH:
-  name: Minimum search depth (implementation)
-  status: Active
-  testability: integration
-  test_coverage_note: |
-    test/treegrep/search_root_max_depth_test.rb; S10 search_run_search_root_composition_test.rb (VALIDATED_TRAVERSE_THIN_WRAPPER forwards min_depth/max_depth); Phase H test/treegrep/s11_phase_h_test.rb.
+  code_locations:
+    files:
+      - description: normalized_min_depth!, file_depth_from_search_root, shared validate_search_depth_range! with MAX IMPL; traverse_for_search min depth gate; each_commit_scope_path_missing_from_worktree ([PROC-IMPL_CODE_TEST_SYNC] S10/S12).
+        path: lib/treegrep/search_root.rb
+    functions:
+      - description: Git supplemental paths — min/max depth gates
+        file: lib/treegrep/search_root.rb
+        name: each_commit_scope_path_missing_from_worktree
+      - description: min_depth nil or non-negative Integer; else InvalidMinDepthError
+        file: lib/treegrep/search_root.rb
+        name: normalized_min_depth!
+      - description: Regular-file branch — min_depth skip before max_depth; composed with extension/hidden IMPLs
+        file: lib/treegrep/search_root.rb
+        name: traverse_for_search
+      - description: Shared depth metric (segment count) for MIN/MAX/Git supplemental paths
+        file: lib/treegrep/search_root.rb
+        name: file_depth_from_search_root
   cross_references:
-    requirements:
-      - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
     architecture:
       - ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH
-  module: Treegrep::SearchRoot
-  public_api:
-    - 'traverse_for_search(effective_root, exclude_dir_names: nil, exclude_dir_relative_paths: nil, exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, &block)'
-    - 'traverse_for_search_after_validating_queries(effective_root, filename_query, content_query, exclude_dir_names: nil, exclude_dir_relative_paths: nil, exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, &block)'
-    - SearchRoot::InvalidMinDepthError
+    requirements:
+      - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
   essence_pseudocode: |
     # [IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH] [ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH] [REQ-TREEGREP_MINIMUM_SEARCH_DEPTH]
     # Optional min_depth filters regular files by depth from search root; invalid min_depth raises before Find. Composes with [IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] max_depth and validate_search_depth_range! when both bounds set and [IMPL-TREEGREP_INCLUDE_FILE_EXTENSIONS] / [IMPL-TREEGREP_EXCLUDE_FILE_EXTENSIONS] extension gates and [IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT] include_hidden.
@@ -55,23 +62,75 @@ IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH:
     #   # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH]
     #   # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]
     #   # Same depth gates as main walk for commit-only paths not on disk; skip when time bounds active.
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-23T12:00:00.000Z'
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync — REQ/ARCH/index parity verified; lib/treegrep/search_root.rb block comments match essence_pseudocode; SUB-YAML + tied_validate_consistency
+  module: Treegrep::SearchRoot
+  name: Minimum search depth (implementation)
+  public_api:
+    - SearchRoot::InvalidMinDepthError
+    - 'traverse_for_search(effective_root, exclude_dir_names: nil, exclude_dir_relative_paths: nil, exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, &block)'
+    - 'traverse_for_search_after_validating_queries(effective_root, filename_query, content_query, exclude_dir_names: nil, exclude_dir_relative_paths: nil, exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false, &block)'
   s11_phase_h:
-    process_tokens:
-      - PROC-IMPL_CODE_TEST_SYNC
-      - PROC-AGENT_REQ_CHECKLIST
-    ui_only_behavior_identified: false
-    e2e_only: false
-    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; min_depth traversal and composition bindings are library Ruby invocable from Minitest without UI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
-    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
     composition_authoritative_for_bindings: true
     composition_tests:
       - test/treegrep/search_root_max_depth_test.rb
       - test/treegrep/search_run_search_root_composition_test.rb
+    e2e_only: false
+    e2e_only_reason: N/A — no native OS menus, window server, WKWebView, Electron shell, or OS file dialog; min_depth traversal and composition bindings are library Ruby invocable from Minitest without UI ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
     phase_h_tests:
       - test/treegrep/s11_phase_h_test.rb
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+    ui_only_behavior_identified: false
+  s12_phase_i:
+    full_test_suite:
+      assertions: 1360
+      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      failures: 0
+      runs: 370
+    lint:
+      ruby: ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep — Syntax OK; no project .rubocop.yml
+    module_validation:
+      composition: search_run_search_root_composition_test.rb — validated traverse forwards min_depth/max_depth (S10 with IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH)
+      reference: REQ-MODULE_VALIDATION
+      treegrep_search_root: Unit — search_root_min_depth_test.rb; search_root_max_depth_test.rb includes min>max and slice tests covering shared range story
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    three_way_alignment:
+      e2e_only_blocks: none; s11_phase_h.e2e_only false with e2e_only_reason (N/A — no GUI harness)
+      impl_token: IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+      verdict: min_gate + file_depth_from_search_root + range validation align IMPL essence_pseudocode, lib/treegrep/search_root.rb, search_root_min_depth_test.rb + shared max_depth suite + composition min/max forward
+    token_validation:
+      tied_validate_consistency: ok true (S12)
+      yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
+  s13_tied_code_test_sync:
+    block_comments_in_code: lib/treegrep/search_root.rb — normalized_min_depth!, file_depth_from_search_root, traverse_for_search min skip, each_commit_scope_path_missing_from_worktree ([IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] shared InvalidSearchDepthRangeError)
+    consistency: tied_validate_consistency ok true after S13 ([PROC-TIED_DEV_CYCLE] steps 8-9)
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-LEAP
+      - PROC-TIED_DEV_CYCLE
+    tied_verify:
+      impl: IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
+      note: S13 complete — indexes + REQ/ARCH detail aligned with tests and SearchRoot; no LEAP delta
+      req: REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
+  status: Active
+  test_coverage_note: |
+    test/treegrep/search_root_max_depth_test.rb; S10 search_run_search_root_composition_test.rb (VALIDATED_TRAVERSE_THIN_WRAPPER forwards min_depth/max_depth); Phase H test/treegrep/s11_phase_h_test.rb.
+  testability: integration
   traceability:
     architecture:
       - ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH
+    code_annotations:
+      - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
     requirements:
       - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
     tests:
@@ -81,62 +140,3 @@ IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH:
       - test_non_integer_min_depth_raises_REQ_TREEGREP_MINIMUM_SEARCH_DEPTH
       - test_traverse_after_validate_forwards_min_depth_REQ_TREEGREP_MINIMUM_SEARCH_DEPTH
       - test_validated_traverse_forwards_min_max_depth_kwargs_REQ_TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-    code_annotations:
-      - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
-  code_locations:
-    files:
-      - path: lib/treegrep/search_root.rb
-        description: normalized_min_depth!, file_depth_from_search_root, shared validate_search_depth_range! with MAX IMPL; traverse_for_search min depth gate; each_commit_scope_path_missing_from_worktree ([PROC-IMPL_CODE_TEST_SYNC] S10/S12).
-    functions:
-      - name: normalized_min_depth!
-        file: lib/treegrep/search_root.rb
-        description: min_depth nil or non-negative Integer; else InvalidMinDepthError
-      - name: file_depth_from_search_root
-        file: lib/treegrep/search_root.rb
-        description: Shared depth metric (segment count) for MIN/MAX/Git supplemental paths
-      - name: traverse_for_search
-        file: lib/treegrep/search_root.rb
-        description: Regular-file branch — min_depth skip before max_depth; composed with extension/hidden IMPLs
-      - name: each_commit_scope_path_missing_from_worktree
-        file: lib/treegrep/search_root.rb
-        description: Git supplemental paths — min/max depth gates
-  metadata:
-    last_updated:
-      date: "2026-03-23T12:00:00.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED sync — REQ/ARCH/index parity verified; lib/treegrep/search_root.rb block comments match essence_pseudocode; SUB-YAML + tied_validate_consistency
-  s12_phase_i:
-    process_tokens:
-      - PROC-AGENT_REQ_CHECKLIST
-      - PROC-IMPL_CODE_TEST_SYNC
-      - PROC-TOKEN_VALIDATION
-      - REQ-MODULE_VALIDATION
-    full_test_suite:
-      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
-      runs: 370
-      assertions: 1360
-      failures: 0
-    lint:
-      ruby: ruby -c on lib/treegrep/*.rb test/treegrep/*.rb bin/treegrep — Syntax OK; no project .rubocop.yml
-    token_validation:
-      tied_validate_consistency: ok true (S12)
-      yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
-    three_way_alignment:
-      impl_token: IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
-      verdict: min_gate + file_depth_from_search_root + range validation align IMPL essence_pseudocode, lib/treegrep/search_root.rb, search_root_min_depth_test.rb + shared max_depth suite + composition min/max forward
-      e2e_only_blocks: none; s11_phase_h.e2e_only false with e2e_only_reason (N/A — no GUI harness)
-    module_validation:
-      reference: REQ-MODULE_VALIDATION
-      treegrep_search_root: Unit — search_root_min_depth_test.rb; search_root_max_depth_test.rb includes min>max and slice tests covering shared range story
-      composition: search_run_search_root_composition_test.rb — validated traverse forwards min_depth/max_depth (S10 with IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH)
-  s13_tied_code_test_sync:
-    process_tokens:
-      - PROC-AGENT_REQ_CHECKLIST
-      - PROC-LEAP
-      - PROC-TIED_DEV_CYCLE
-    tied_verify:
-      req: REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
-      impl: IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
-      note: S13 complete — indexes + REQ/ARCH detail aligned with tests and SearchRoot; no LEAP delta
-    block_comments_in_code: lib/treegrep/search_root.rb — normalized_min_depth!, file_depth_from_search_root, traverse_for_search min skip, each_commit_scope_path_missing_from_worktree ([IMPL-TREEGREP_MAXIMUM_SEARCH_DEPTH] shared InvalidSearchDepthRangeError)
-    consistency: tied_validate_consistency ok true after S13 ([PROC-TIED_DEV_CYCLE] steps 8-9)

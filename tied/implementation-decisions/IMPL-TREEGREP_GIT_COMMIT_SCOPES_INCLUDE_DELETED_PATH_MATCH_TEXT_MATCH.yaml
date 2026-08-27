@@ -1,21 +1,22 @@
 IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH:
-  name: Include deleted paths for commit scope path match (implementation)
-  status: Active
-  testability: integration
-  module: Treegrep::SearchRoot, Treegrep::ContentTextMatch
+  code_locations:
+    files:
+      - description: matches_in_file — non-file path → [] before MATCHES_IN_FILE_BODY ([REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH])
+        path: lib/treegrep/content_text_match.rb
+      - description: traverse_for_search post-walk TRAVERSE_FOR_SEARCH_POST_COMMIT_MISSING_PATHS → each_commit_scope_path_missing_from_worktree; lower_bound/upper_bound forwarded ([REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH])
+        path: lib/treegrep/search_root.rb
+    functions:
+      - file: lib/treegrep/search_root.rb
+        name: each_commit_scope_path_missing_from_worktree
+      - file: lib/treegrep/content_text_match.rb
+        name: matches_in_file
+      - file: lib/treegrep/search_root.rb
+        name: traverse_for_search
   cross_references:
     - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
-    - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
-    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
     - IMPL-TREEGREP_CONTENT_TEXT_MATCH
-  public_api:
-    - SearchRoot.traverse_for_search — post-pass yields missing worktree paths when include_deleted and commit/range scope
-    - ContentTextMatch.matches_in_file — [] when path is not a regular file
-  implementation_approach:
-    summary: traverse_for_search calls each_commit_scope_path_missing_from_worktree after search_find_each when include_deleted applies; reuses depth, extension, and hidden gates; skips synthetic yields when time bounds are active. matches_in_file returns [] unless File.file? and rescues ENOENT.
-    details:
-      - lib/treegrep/search_root.rb
-      - lib/treegrep/content_text_match.rb
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
   essence_pseudocode: |
     # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]
     # Summary: After the main filesystem walk, optionally yield supplemental absolute paths for repo-relative names in the commit path set that are not regular files on disk, using the same depth, extension, hidden, and symlink gates as traverse; skip when time bounds are active. ContentTextMatch.matches_in_file returns empty hits when there is no regular file at path (deleted/missing) or ENOENT; defers full scan to IMPL-TREEGREP_CONTENT_TEXT_MATCH body ([REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH]).
@@ -69,59 +70,58 @@ IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH:
       CATCH Errno::EACCES OR Errno::EPERM
         IF READ_PERMISSION_FAILURE_SOFT?(permission_behavior) THEN RETURN :unreadable ELSE RAISE END IF
       END TRY
+  implementation_approach:
+    details:
+      - lib/treegrep/content_text_match.rb
+      - lib/treegrep/search_root.rb
+    summary: traverse_for_search calls each_commit_scope_path_missing_from_worktree after search_find_each when include_deleted applies; reuses depth, extension, and hidden gates; skips synthetic yields when time bounds are active. matches_in_file returns [] unless File.file? and rescues ENOENT.
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-24T20:30:00.000Z'
+      reason: S12 [PROC-AGENT_REQ_CHECKLIST] Phase I — full suite 413/0; ruby -c; tied_validate_consistency; code_locations; s12_phase_i; module_validation ([PROC-TOKEN_VALIDATION])
+  module: Treegrep::SearchRoot, Treegrep::ContentTextMatch
+  name: Include deleted paths for commit scope path match (implementation)
+  public_api:
+    - ContentTextMatch.matches_in_file — [] when path is not a regular file
+    - SearchRoot.traverse_for_search — post-pass yields missing worktree paths when include_deleted and commit/range scope
   s11_phase_h:
     e2e_only: false
     e2e_only_reason: N/A — no UI-only platform surface; post-walk EACH_COMMIT_SCOPE_PATH_MISSING_FROM_WORKTREE + TRAVERSE_FOR_SEARCH_POST_COMMIT_MISSING_PATHS wiring are unit + composition (git_specific_commit_scope_test.rb, search_run_search_root_composition_test.rb) ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
     essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
-  metadata:
-    last_updated:
-      date: "2026-03-24T20:30:00.000Z"
-      author: AI Agent
-      reason: S12 [PROC-AGENT_REQ_CHECKLIST] Phase I — full suite 413/0; ruby -c; tied_validate_consistency; code_locations; s12_phase_i; module_validation ([PROC-TOKEN_VALIDATION])
-  traceability:
-    requirements:
-      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
-    architecture:
-      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
-    tests:
-      - test/treegrep/git_specific_commit_scope_test.rb#test_each_commit_scope_path_missing_from_worktree_skips_supplemental_when_after_time_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
-      - test/treegrep/search_run_search_root_composition_test.rb#test_traverse_for_search_passes_modified_time_bounds_to_each_commit_scope_path_missing_from_worktree_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
-      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
-      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
-      - test/treegrep/search_root_hidden_files_test.rb
-      - test/treegrep/search_root_include_extensions_test.rb
-      - test/treegrep/search_root_max_depth_test.rb
-    code_annotations:
-      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
-  code_locations:
-    files:
-      - path: lib/treegrep/search_root.rb
-        description: traverse_for_search post-walk TRAVERSE_FOR_SEARCH_POST_COMMIT_MISSING_PATHS → each_commit_scope_path_missing_from_worktree; lower_bound/upper_bound forwarded ([REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH])
-      - path: lib/treegrep/content_text_match.rb
-        description: matches_in_file — non-file path → [] before MATCHES_IN_FILE_BODY ([REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_CONTENT_TEXT_MATCH])
-    functions:
-      - name: each_commit_scope_path_missing_from_worktree
-        file: lib/treegrep/search_root.rb
-      - name: traverse_for_search
-        file: lib/treegrep/search_root.rb
-      - name: matches_in_file
-        file: lib/treegrep/content_text_match.rb
   s12_phase_i:
+    full_test_suite:
+      command: ruby -Itest -e "Dir.glob('test/**/*_test.rb').sort.each { |f| load f }"
+      failures: 0
+      runs: 413
+    lint:
+      ruby: ruby -c on lib/treegrep/search_root.rb and lib/treegrep/content_text_match.rb — Syntax OK; no project .rubocop.yml
+    module_validation:
+      note: 'SearchRoot: supplemental iterator and traverse post-pass validated in git_specific_commit_scope_test.rb and search_run_search_root_composition_test.rb (Phase G TRAVERSE_FOR_SEARCH_POST_COMMIT_MISSING_PATHS). ContentTextMatch.matches_in_file: unit coverage with content_text_match tests and path-only/deleted-path pipelines. Phase H: s11_phase_h_test.rb IMPL YAML gates. Modules integrated only after unit + composition pass ([REQ-MODULE_VALIDATION]).'
+      reference: REQ-MODULE_VALIDATION
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST
       - PROC-IMPL_CODE_TEST_SYNC
       - PROC-TOKEN_VALIDATION
       - REQ-MODULE_VALIDATION
-    full_test_suite:
-      command: ruby -Itest -e "Dir.glob('test/**/*_test.rb').sort.each { |f| load f }"
-      runs: 413
-      failures: 0
-    lint:
-      ruby: ruby -c on lib/treegrep/search_root.rb and lib/treegrep/content_text_match.rb — Syntax OK; no project .rubocop.yml
-    token_validation:
-      tied_validate_consistency: ok true
     three_way_alignment:
       verdict: EACH_COMMIT_SCOPE_PATH_MISSING_FROM_WORKTREE + TRAVERSE_FOR_SEARCH_POST_COMMIT_MISSING_PATHS + MATCHES_IN_FILE guard align IMPL essence_pseudocode, search_root.rb, content_text_match.rb, git_specific_commit_scope_test.rb, search_run_search_root_composition_test.rb, s11_phase_h_test.rb
-    module_validation:
-      reference: REQ-MODULE_VALIDATION
-      note: 'SearchRoot: supplemental iterator and traverse post-pass validated in git_specific_commit_scope_test.rb and search_run_search_root_composition_test.rb (Phase G TRAVERSE_FOR_SEARCH_POST_COMMIT_MISSING_PATHS). ContentTextMatch.matches_in_file: unit coverage with content_text_match tests and path-only/deleted-path pipelines. Phase H: s11_phase_h_test.rb IMPL YAML gates. Modules integrated only after unit + composition pass ([REQ-MODULE_VALIDATION]).'
+    token_validation:
+      tied_validate_consistency: ok true
+  status: Active
+  testability: integration
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    code_annotations:
+      - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    requirements:
+      - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+    tests:
+      - test/treegrep/git_specific_commit_scope_test.rb#test_each_commit_scope_path_missing_from_worktree_skips_supplemental_when_after_time_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - test/treegrep/search_root_hidden_files_test.rb
+      - test/treegrep/search_root_include_extensions_test.rb
+      - test/treegrep/search_root_max_depth_test.rb
+      - test/treegrep/search_run_search_root_composition_test.rb#test_traverse_for_search_passes_modified_time_bounds_to_each_commit_scope_path_missing_from_worktree_REQ_TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION

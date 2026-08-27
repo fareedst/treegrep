@@ -1,47 +1,47 @@
 REQ-TREEGREP_MINIMUM_SEARCH_DEPTH:
-  name: Minimum search depth from root
-  category: Functional
-  priority: P1
-  status: Implemented
-  description: Optional min_depth from effective search root; files shallower than min_depth are not passed to the file callback. min_depth 0 includes root-level files. Negative min_depth raises invalid-value before Find. Non-Integer min_depth raises the same typed error.
   boundary_conditions:
-    - min_depth nil omits the depth gate
     - Depth uses canonical relative path segment count from search root (root file = 0, one subdirectory = 1 for nested files)
+    - min_depth nil omits the depth gate
     - When max_depth is also set ([REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH]), min_depth must be <= max_depth or the run fails with an invalid-range error before traversal
-  out_of_scope:
-    - Different min depth for directories vs files
-  satisfaction_criteria:
-    - criterion: When min_depth is 1, a file at relative depth 0 is skipped and a file at relative depth 1 may be yielded
-    - criterion: When min_depth is negative, traversal does not start and an invalid-value error is raised
+  category: Functional
+  description: Optional min_depth from effective search root; files shallower than min_depth are not passed to the file callback. min_depth 0 includes root-level files. Negative min_depth raises invalid-value before Find. Non-Integer min_depth raises the same typed error.
   example_acceptance:
     given: root.txt at depth 0 and src/app.rb at depth 1
-    when: min_depth is 1
     then: src/app.rb remains eligible and root.txt does not
-  validation_criteria:
-    - method: Automated test
-      coverage: SearchRoot.traverse_for_search and traverse_for_search_after_validating_queries
+    when: min_depth is 1
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-23T12:00:00.000Z'
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] REQ detail traceability parity with MAX; sync to tests and SearchRoot
+  name: Minimum search depth from root
+  out_of_scope:
+    - Different min depth for directories vs files
+  priority: P1
   related_requirements:
     depends_on:
       - REQ-TIED_SETUP
       - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
     related_to:
-      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_TEXT_MATCH
       - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
       - REQ-TREEGREP_MAXIMUM_SEARCH_DEPTH
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+  satisfaction_criteria:
+    - criterion: When min_depth is 1, a file at relative depth 0 is skipped and a file at relative depth 1 may be yielded
+    - criterion: When min_depth is negative, traversal does not start and an invalid-value error is raised
+  status: Implemented
   traceability:
     architecture:
       - ARCH-TREEGREP_MINIMUM_SEARCH_DEPTH
+    code_annotations:
+      - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
     implementation:
       - IMPL-TREEGREP_MINIMUM_SEARCH_DEPTH
     tests:
       - SearchRootMinDepthTest
-      - test/treegrep/search_root_min_depth_test.rb
       - test/treegrep/search_root_max_depth_test.rb
-    code_annotations:
-      - REQ-TREEGREP_MINIMUM_SEARCH_DEPTH
-  metadata:
-    last_updated:
-      date: "2026-03-23T12:00:00.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] REQ detail traceability parity with MAX; sync to tests and SearchRoot
+      - test/treegrep/search_root_min_depth_test.rb
+  validation_criteria:
+    - coverage: SearchRoot.traverse_for_search and traverse_for_search_after_validating_queries
+      method: Automated test

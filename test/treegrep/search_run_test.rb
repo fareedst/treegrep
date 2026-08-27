@@ -179,6 +179,13 @@ class SearchRunValidateGitScopeTest < Minitest::Test
     end
   end
 
+  # [IMPL-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY] [ARCH-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY] [REQ-TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY]
+  # How: Aggregate slice — specific_commit and commit_range validators both belong to commit-based scope eligibility (prompt-53).
+  def test_commit_based_scope_aggregate_specific_commit_and_commit_range_REQ_TREEGREP_GIT_COMMIT_BASED_SCOPE_PATH_AND_CONTENT_ELIGIBILITY
+    assert_equal :specific_commit, Treegrep::SearchRun.validate_git_scope!(:specific_commit, commit_ref: "abc123")
+    assert_equal :commit_range, Treegrep::SearchRun.validate_git_scope!(:commit_range, commit_range: "main..feature")
+  end
+
   # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]
   def test_validate_include_deleted_nil_false_true_REQ_TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
     assert_equal false, Treegrep::SearchRun.validate_include_deleted!(nil)

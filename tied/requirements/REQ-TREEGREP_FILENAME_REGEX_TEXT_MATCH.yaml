@@ -1,35 +1,53 @@
 REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH:
-  name: File-name regex match
-  category: Functional
-  priority: P1
-  status: Implemented
-  description: A file-name search can interpret the query as a Ruby regular expression matched against File.basename only. A regex that matches no basenames yields no matches without error. Syntactically invalid patterns fail the run with a clear invalid file-name regex error ([REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH]). Regex replacement and capture-group output are out of scope.
-  rationale:
-    why: Users need glob-like and structural name patterns beyond literal substring.
-    problems_solved:
-      - Cannot express anchored or alternation patterns as literals
-    benefits:
-      - Full Ruby regexp power on basename only
   boundary_conditions:
     - Empty or whitespace-only query remains a no-op filter (same as literal mode)
-  out_of_scope:
-    - Regex replacement or capture-group output in results
-    - Matching the full path string
-    - Locale-specific regexp tailoring beyond Ruby Regexp semantics
-  satisfaction_criteria:
-    - criterion: When regex mode is selected, the file-name query is compiled as a Regexp and matched against the basename
-    - criterion: When no file basename matches, the result set is empty without raising solely for that reason
+  category: Functional
+  description: A file-name search can interpret the query as a Ruby regular expression matched against File.basename only. A regex that matches no basenames yields no matches without error. Syntactically invalid patterns fail the run with a clear invalid file-name regex error ([REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH]). Regex replacement and capture-group output are out of scope.
+  detail_file: requirements/REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH.yaml
   example_acceptance:
     given: app.rb, app_test.rb, and notes.txt exist under the search root
-    when: A file-name search for '^app.*\.rb$' in regex mode is run
     then: app.rb and app_test.rb are returned and notes.txt is not
-  validation_criteria:
-    - method: Automated test
-      coverage: app.rb, app_test.rb, notes.txt with ^app.*\.rb$; traverse composition
+    when: A file-name search for '^app.*\.rb$' in regex mode is run
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-22T01:00:00.000Z'
+      reason: Invalid regex REQ split [PROC-AGENT_REQ_CHECKLIST]
+  name: File-name regex match
+  out_of_scope:
+    - Locale-specific regexp tailoring beyond Ruby Regexp semantics
+    - Matching the full path string
+    - Regex replacement or capture-group output in results
+  priority: P1
+  rationale:
+    benefits:
+      - Full Ruby regexp power on basename only
+    problems_solved:
+      - Cannot express anchored or alternation patterns as literals
+    why: Users need glob-like and structural name patterns beyond literal substring.
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    related_to:
+      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_TEXT_MATCH
+    supersedes: []
+  satisfaction_criteria:
+    - criterion: When no file basename matches, the result set is empty without raising solely for that reason
+    - criterion: When regex mode is selected, the file-name query is compiled as a Regexp and matched against the basename
+  status: Implemented
   traceability:
     architecture:
-      - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
       - ARCH-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+    code_annotations:
+      - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
+      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
+      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
     implementation:
       - IMPL-TREEGREP_FILENAME_TEXT_MATCH
     tests:
@@ -37,24 +55,6 @@ REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH:
       - test_regex_does_not_use_parent_directory_segment_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
       - test_regex_matching_nothing_returns_no_match_without_error_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
       - test_traverse_app_rb_regex_collects_two_rb_not_notes_REQ_TREEGREP_FILENAME_REGEX_TEXT_MATCH
-    code_annotations:
-      - REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH
-      - ARCH-TREEGREP_FILENAME_REGEX_TEXT_MATCH
-      - IMPL-TREEGREP_FILENAME_TEXT_MATCH
-      - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-  related_requirements:
-    depends_on:
-      - REQ-TIED_SETUP
-      - REQ-TREEGREP_FILENAME_TEXT_MATCH
-    related_to:
-      - REQ-TREEGREP_FILENAME_TEXT_MATCH
-      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
-      - REQ-TREEGREP_DEFAULT_SEARCH_ROOT
-      - REQ-TREEGREP_FILENAME_INVALID_REGEX_TEXT_MATCH
-    supersedes: []
-  detail_file: requirements/REQ-TREEGREP_FILENAME_REGEX_TEXT_MATCH.yaml
-  metadata:
-    last_updated:
-      date: "2026-03-22T01:00:00.000Z"
-      author: AI Agent
-      reason: Invalid regex REQ split [PROC-AGENT_REQ_CHECKLIST]
+  validation_criteria:
+    - coverage: app.rb, app_test.rb, notes.txt with ^app.*\.rb$; traverse composition
+      method: Automated test

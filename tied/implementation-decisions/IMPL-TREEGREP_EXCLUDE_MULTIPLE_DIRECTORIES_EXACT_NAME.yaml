@@ -1,15 +1,9 @@
 IMPL-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME:
-  name: Multiple exclude directory basenames (implementation)
-  status: Active
   cross_references:
-    requirements:
-      - REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME
     architecture:
       - ARCH-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME
-  module: Treegrep::SearchRoot
-  public_api:
-    - 'traverse_for_search(..., exclude_dir_names:, exclude_dir_relative_paths: nil, exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false)'
-    - 'traverse_for_search_after_validating_queries(..., exclude_dir_names:, exclude_dir_relative_paths: nil, exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false)'
+    requirements:
+      - REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME
   essence_pseudocode: |
     # [IMPL-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME] [ARCH-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME] [REQ-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME]
     # Multiple exclude basenames share one normalized set; prune if basename in set; uniq makes duplicate inputs harmless.
@@ -30,3 +24,9 @@ IMPL-TREEGREP_EXCLUDE_MULTIPLE_DIRECTORIES_EXACT_NAME:
     #       match_callback(path)
     #     end
     #   end
+  module: Treegrep::SearchRoot
+  name: Multiple exclude directory basenames (implementation)
+  public_api:
+    - 'traverse_for_search(..., exclude_dir_names:, exclude_dir_relative_paths: nil, exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false)'
+    - 'traverse_for_search_after_validating_queries(..., exclude_dir_names:, exclude_dir_relative_paths: nil, exclude_dir_relative_path_regexes: nil, after_time: nil, before_time: nil, time_field: nil, min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil, include_hidden: false)'
+  status: Active

@@ -1,8 +1,8 @@
 REQ-TREEGREP_VERSION_METADATA:
-  name: "Canonical version and build metadata"
+  name: Canonical version and build metadata
   satisfaction_criteria:
-    - criterion: "Single module exposes version line for CLI"
-    - criterion: "Help and stderr header use the same version_line"
+    - criterion: Help and stderr header use the same version_line
+    - criterion: Single module exposes version line for CLI
   validation_criteria:
-    - method: "Automated test"
-      coverage: "test/treegrep/cli_test.rb"
+    - coverage: test/treegrep/cli_test.rb
+      method: Automated test

@@ -1,20 +1,18 @@
 IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH:
-  name: Commit scopes working-tree content (implementation)
-  status: Active
-  testability: integration
-  module: Treegrep::SearchRun, Treegrep::SearchRoot, Treegrep::SearchMatch
+  code_locations:
+    files:
+      - description: each_matching_path_after_validating_queries — EACH_MATCHING_BINDING_HISTORY_TRANSPORT ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH])
+        path: lib/treegrep/search_root.rb
+      - description: path_matches_search_run?, content_hits_for_path — history_content_source / commit_snapshot_ref ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH])
+        path: lib/treegrep/search_match.rb
+      - description: validate_history_content_source!, match_transport_for_each_matching_path ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH])
+        path: lib/treegrep/search_run.rb
   cross_references:
     - ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
-    - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
-    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
     - IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
     - IMPL-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH
-  public_api:
-    - SearchRun.validate_history_content_source!(source, git_scope:)
-    - SearchRoot.each_matching_path_after_validating_queries — history_content_source kwarg; passed to path_matches_search_run?
-    - SearchMatch.path_matches_search_run? / content_hits_for_path — :working_tree_only skips content without File.file?
-  implementation_approach:
-    summary: validate_history_content_source!(source, git_scope:) for commit scopes; each_matching forwards history mode and optional commit_snapshot_ref; content_hits_for_path returns [] before matches_in_file when :working_tree_only and path is not a regular file; :commit_snapshot for :specific_commit in IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH; :commit_snapshot for :commit_range raises UnsupportedSearchRunOptionError per IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH.
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
   essence_pseudocode: |
     # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]
     # Summary: VALIDATE_HISTORY_CONTENT_SOURCE for commit scopes; CONTENT_HITS_FOR_PATH enforces working-tree file for :working_tree_only; :commit_snapshot reads blob at ref ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH]).
@@ -68,46 +66,48 @@ IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH:
     PROCEDURE EACH_MATCHING_BINDING_HISTORY_TRANSPORT:
       # How: Same token set as EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES — single implementation path ([PROC-IMPL_PSEUDOCODE_TOKENS]).
       IMPLEMENTED BY EACH_MATCHING_PATH_AFTER_VALIDATING_QUERIES (same match_transport_for_each_matching_path then traverse_for_search then path_matches_search_run? wiring)
+  implementation_approach:
+    summary: validate_history_content_source!(source, git_scope:) for commit scopes; each_matching forwards history mode and optional commit_snapshot_ref; content_hits_for_path returns [] before matches_in_file when :working_tree_only and path is not a regular file; :commit_snapshot for :specific_commit in IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH; :commit_snapshot for :commit_range raises UnsupportedSearchRunOptionError per IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH.
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-24T12:00:00.000Z'
+      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] block comments, composition, cross-IMPL snapshot branch
+  module: Treegrep::SearchRun, Treegrep::SearchRoot, Treegrep::SearchMatch
+  name: Commit scopes working-tree content (implementation)
+  public_api:
+    - SearchMatch.path_matches_search_run? / content_hits_for_path — :working_tree_only skips content without File.file?
+    - SearchRoot.each_matching_path_after_validating_queries — history_content_source kwarg; passed to path_matches_search_run?
+    - SearchRun.validate_history_content_source!(source, git_scope:)
   s11_phase_h:
     e2e_only: false
     e2e_only_reason: N/A — no UI-only platform surface; history_content_source and match_transport wiring are unit + composition (search_run_test.rb, search_run_search_root_composition_test.rb) ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
-  traceability:
-    tests:
-      - test_validate_history_content_source_nil_and_working_tree_only_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
-      - test_validate_history_content_source_invalid_raises_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
-      - test_validate_history_content_source_commit_snapshot_rejects_non_commit_scopes_VALIDATE_HISTORY_CONTENT_SOURCE_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
-      - test_each_matching_path_wires_history_snapshot_from_match_transport_to_path_matches_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
-      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
-      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
-  code_locations:
-    files:
-      - path: lib/treegrep/search_run.rb
-        description: validate_history_content_source!, match_transport_for_each_matching_path ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_CONTENT_MATCH_TEXT_MATCH])
-      - path: lib/treegrep/search_root.rb
-        description: each_matching_path_after_validating_queries — EACH_MATCHING_BINDING_HISTORY_TRANSPORT ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH])
-      - path: lib/treegrep/search_match.rb
-        description: path_matches_search_run?, content_hits_for_path — history_content_source / commit_snapshot_ref ([REQ-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH])
-  metadata:
-    last_updated:
-      date: "2026-03-24T12:00:00.000Z"
-      author: AI Agent
-      reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] block comments, composition, cross-IMPL snapshot branch
   s12_phase_i:
+    full_test_suite:
+      command: ruby -Itest -e "Dir.glob('test/**/*_test.rb').sort.each { |f| load f }"
+      failures: 0
+      runs: 399
+    lint:
+      ruby: ruby -c on lib/**/*.rb and test/**/*.rb — Syntax OK
+    module_validation:
+      note: SearchRun validators unit-tested; SearchRoot→SearchRun→SearchMatch wiring verified in composition without UI; SearchMatch content path covered by existing unit suites.
+      reference: REQ-MODULE_VALIDATION
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST
       - PROC-IMPL_CODE_TEST_SYNC
       - PROC-TOKEN_VALIDATION
       - REQ-MODULE_VALIDATION
-    full_test_suite:
-      command: ruby -Itest -e "Dir.glob('test/**/*_test.rb').sort.each { |f| load f }"
-      runs: 399
-      failures: 0
-    lint:
-      ruby: ruby -c on lib/**/*.rb and test/**/*.rb — Syntax OK
-    token_validation:
-      tied_validate_consistency: ok true
     three_way_alignment:
       verdict: VALIDATE_HISTORY_CONTENT_SOURCE and EACH_MATCHING_BINDING_HISTORY_TRANSPORT token sets align IMPL essence_pseudocode, search_run_test.rb, search_run.rb, search_root.rb, search_run_search_root_composition_test.rb
-    module_validation:
-      reference: REQ-MODULE_VALIDATION
-      note: SearchRun validators unit-tested; SearchRoot→SearchRun→SearchMatch wiring verified in composition without UI; SearchMatch content path covered by existing unit suites.
+    token_validation:
+      tied_validate_consistency: ok true
+  status: Active
+  testability: integration
+  traceability:
+    tests:
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+      - test_each_matching_path_wires_history_snapshot_from_match_transport_to_path_matches_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_validate_history_content_source_commit_snapshot_rejects_non_commit_scopes_VALIDATE_HISTORY_CONTENT_SOURCE_REQ_TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
+      - test_validate_history_content_source_invalid_raises_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
+      - test_validate_history_content_source_nil_and_working_tree_only_REQ_TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH

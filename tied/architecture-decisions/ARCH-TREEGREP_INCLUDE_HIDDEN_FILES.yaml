@@ -1,17 +1,17 @@
 ARCH-TREEGREP_INCLUDE_HIDDEN_FILES:
-  name: Include hidden paths when requested (architecture)
-  status: Active
+  constraints:
+    - Callers compose with FilenameTextMatch and extension filters separately
+    - Same relative-path and canonical path rules as ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
   cross_references:
-    requirements:
-      - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
     implementation:
       - IMPL-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
-  rationale: SearchRoot traversal uses include_hidden to bypass dot-segment prune and file skip while leaving other gates unchanged.
-  constraints:
-    - Same relative-path and canonical path rules as ARCH-TREEGREP_HIDDEN_FILES_EXCLUDED_BY_DEFAULT
-    - Callers compose with FilenameTextMatch and extension filters separately
+    requirements:
+      - REQ-TREEGREP_INCLUDE_HIDDEN_FILES
   metadata:
     last_updated:
-      date: "2026-03-23T18:30:00.000Z"
       author: AI Agent
+      date: '2026-03-23T18:30:00.000Z'
       reason: S13 [PROC-AGENT_REQ_CHECKLIST] detail sync — matches include_hidden composition ([PROC-TIED_DEV_CYCLE] 8-9)
+  name: Include hidden paths when requested (architecture)
+  rationale: SearchRoot traversal uses include_hidden to bypass dot-segment prune and file skip while leaving other gates unchanged.
+  status: Active

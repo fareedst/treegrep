@@ -1,34 +1,20 @@
 IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH:
-  name: Git commit range scope (implementation)
-  status: Active
-  testability: integration
+  code_locations:
+    files:
+      - description: git_commit_range_relative_paths_set!, traverse_for_search :commit_range gate — GIT_COMMIT_RANGE_RELATIVE_PATHS_SET ([REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH])
+        path: lib/treegrep/search_root.rb
+      - description: validate_git_scope! :commit_range branch; MissingGitCommitRangeError; InvalidGitCommitRangeError ([REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH])
+        path: lib/treegrep/search_run.rb
   cross_references:
     - ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
-    - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
-    - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
-    - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
-    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
     - ARCH-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
-    - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
     - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
     - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
-  module: Treegrep::SearchRun
-  public_api:
-    - 'SearchRun.validate_git_scope!(git_scope, commit_ref: nil, commit_range: nil) — :commit_range requires non-empty commit_range'
-    - SearchRun::MissingGitCommitRangeError
-    - SearchRun::InvalidGitCommitRangeError
-    - 'SearchRoot.traverse_for_search(..., git_scope: :commit_range, commit_range:, include_deleted: nil)'
-    - 'SearchRoot.git_commit_range_relative_paths_set!(root, commit_range, include_deleted: false, include_renamed: true)'
-  rationale:
-    why: Keyword commit_range mirrors commit_ref; git log lists all paths touched in the range.
-    benefits:
-      - Typed missing vs invalid range failures
-      - Composable with traverse kwargs
-  implementation_approach:
-    summary: 'validate_git_scope! raises MissingGitCommitRangeError when :commit_range and blank commit_range. git_commit_range_relative_paths_set! STRIPs commit_range then runs git log --pretty=format: --name-status at repo toplevel with that rev-list argument; output through GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT with include_deleted ([IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]); InvalidGitCommitRangeError on git failure. traverse_for_search takes commit_range and include_deleted and gates on commit_range_set. Leading dash in range disambiguated with -- before the token.'
-    details:
-      - lib/treegrep/search_run.rb — validate_git_scope!, error classes, InvalidGitScopeError message
-      - lib/treegrep/search_root.rb — git_commit_range_relative_paths_set!, git_commit_paths_set_from_name_status_output, traverse/each_matching_path commit_range and include_deleted kwargs
+    - IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
+    - REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH
   essence_pseudocode: |
     # [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
     # Summary: :commit_range — git log --name-status over rev range; GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT(include_deleted, include_renamed); InvalidGitCommitRangeError on log failure ([REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
@@ -78,47 +64,61 @@ IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH:
           CONTINUE IF rel_git IS nil OR NOT commit_range_set.contains(rel_git)
         END IF
         APPLY subsequent traverse gates per hub
+  implementation_approach:
+    details:
+      - lib/treegrep/search_root.rb — git_commit_range_relative_paths_set!, git_commit_paths_set_from_name_status_output, traverse/each_matching_path commit_range and include_deleted kwargs
+      - lib/treegrep/search_run.rb — validate_git_scope!, error classes, InvalidGitScopeError message
+    summary: 'validate_git_scope! raises MissingGitCommitRangeError when :commit_range and blank commit_range. git_commit_range_relative_paths_set! STRIPs commit_range then runs git log --pretty=format: --name-status at repo toplevel with that rev-list argument; output through GIT_COMMIT_PATHS_SET_FROM_NAME_STATUS_OUTPUT with include_deleted ([IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH]); InvalidGitCommitRangeError on git failure. traverse_for_search takes commit_range and include_deleted and gates on commit_range_set. Leading dash in range disambiguated with -- before the token.'
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-24T12:00:00.000Z'
+      reason: S12 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_CODE_TEST_SYNC] Phase I [PROC-CITDP] step 7 — full suite 411/0; ruby -c all lib/test; tied_validate_consistency ok; three-way audit + SUB-YAML stdd; supersedes S11 Phase H metadata stamp
+  module: Treegrep::SearchRun
+  name: Git commit range scope (implementation)
+  public_api:
+    - 'SearchRoot.git_commit_range_relative_paths_set!(root, commit_range, include_deleted: false, include_renamed: true)'
+    - 'SearchRoot.traverse_for_search(..., git_scope: :commit_range, commit_range:, include_deleted: nil)'
+    - 'SearchRun.validate_git_scope!(git_scope, commit_ref: nil, commit_range: nil) — :commit_range requires non-empty commit_range'
+    - SearchRun::InvalidGitCommitRangeError
+    - SearchRun::MissingGitCommitRangeError
+  rationale:
+    benefits:
+      - Composable with traverse kwargs
+      - Typed missing vs invalid range failures
+    why: Keyword commit_range mirrors commit_ref; git log lists all paths touched in the range.
   s11_phase_h:
     e2e_only: false
     e2e_only_reason: N/A — no UI-only platform surface; :commit_range path-set, validate_git_scope!, git log --name-status, and hub STRIP→GIT_COMMIT_RANGE_RELATIVE_PATHS_SET are unit + composition (git_commit_range_scope_test.rb, search_run_test.rb, search_run_search_root_composition_test.rb) ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
-  traceability:
-    tests:
-      - test_validate_git_scope_commit_range_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
-      - test_validate_git_scope_commit_range_missing_commit_range_raises_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
-      - test_commit_range_scope_union_of_paths_touched_in_range_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
-      - test_GIT_COMMIT_RANGE_RELATIVE_PATHS_SET_strips_commit_range_before_leading_dash_hyphen_disambiguation_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
-      - test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_commit_range_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
-      - test_traverse_for_search_passes_stripped_commit_range_to_git_commit_range_relative_paths_set_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
-      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
-      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
-  code_locations:
-    files:
-      - path: lib/treegrep/search_run.rb
-        description: validate_git_scope! :commit_range branch; MissingGitCommitRangeError; InvalidGitCommitRangeError ([REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH])
-      - path: lib/treegrep/search_root.rb
-        description: git_commit_range_relative_paths_set!, traverse_for_search :commit_range gate — GIT_COMMIT_RANGE_RELATIVE_PATHS_SET ([REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH])
-  metadata:
-    last_updated:
-      date: "2026-03-24T12:00:00.000Z"
-      author: AI Agent
-      reason: S12 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_CODE_TEST_SYNC] Phase I [PROC-CITDP] step 7 — full suite 411/0; ruby -c all lib/test; tied_validate_consistency ok; three-way audit + SUB-YAML stdd; supersedes S11 Phase H metadata stamp
   s12_phase_i:
-    process_tokens:
-      - PROC-AGENT_REQ_CHECKLIST
-      - PROC-IMPL_CODE_TEST_SYNC
-      - PROC-TOKEN_VALIDATION
-      - PROC-CITDP
-      - REQ-MODULE_VALIDATION
     full_test_suite:
       command: ruby -Itest -e "Dir.glob('test/**/*_test.rb').sort.each { |f| load f }"
-      runs: 411
       failures: 0
+      runs: 411
     lint:
       ruby: ruby -c on lib/**/*.rb and test/**/*.rb — Syntax OK
-    token_validation:
-      tied_validate_consistency: ok true
+    module_validation:
+      note: Unit + composition cover commit_range; no separate browser/GUI E2E — named platform constraint N/A ([PROC-TEST_STRATEGY]).
+      reference: REQ-MODULE_VALIDATION
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
     three_way_alignment:
       verdict: GIT_COMMIT_RANGE_RELATIVE_PATHS_SET / TRAVERSE commit_range branch / Phase G validate_git_scope! + STRIP delegation align IMPL essence_pseudocode, search_run.rb, search_root.rb, git_commit_range_scope_test.rb, search_run_test.rb, search_run_search_root_composition_test.rb
-    module_validation:
-      reference: REQ-MODULE_VALIDATION
-      note: Unit + composition cover commit_range; no separate browser/GUI E2E — named platform constraint N/A ([PROC-TEST_STRATEGY]).
+    token_validation:
+      tied_validate_consistency: ok true
+  status: Active
+  testability: integration
+  traceability:
+    tests:
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION
+      - test_commit_range_scope_union_of_paths_touched_in_range_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - test_GIT_COMMIT_RANGE_RELATIVE_PATHS_SET_strips_commit_range_before_leading_dash_hyphen_disambiguation_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - test_s11_treegrep_impls_are_not_e2e_only_no_ui_harness_required_REQ_MODULE_VALIDATION
+      - test_traverse_for_search_delegates_git_scope_kwargs_to_search_run_validate_commit_range_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - test_traverse_for_search_passes_stripped_commit_range_to_git_commit_range_relative_paths_set_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_commit_range_missing_commit_range_raises_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+      - test_validate_git_scope_commit_range_REQ_TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH

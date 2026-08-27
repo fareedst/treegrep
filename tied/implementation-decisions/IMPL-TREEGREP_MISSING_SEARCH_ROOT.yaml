@@ -1,31 +1,20 @@
 IMPL-TREEGREP_MISSING_SEARCH_ROOT:
-  name: Map missing explicit root to InvalidSearchRootError
-  status: Active
-  testability: integration
-  test_coverage_note: |
-    S11 [PROC-AGENT_REQ_CHECKLIST]: No E2E-only behavior — resolver slice is library-only; testability is integration
-    (unit + composition), not e2e_only. Composition test proves no traverse or summary on failure.
-    Future UI-only surfaces would require e2e_only, e2e_only_reason, pseudocode E2E boundary, and E2E tests.
+  code_locations:
+    files:
+      - description: InvalidSearchRootError, resolve_explicit_search_root rescue, empty_user_root? strip guard
+        path: lib/treegrep/search_root.rb
+    functions:
+      - description: Dispatches non-empty path to resolver [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]
+        file: lib/treegrep/search_root.rb
+        name: effective_search_root
+      - description: Expand + realpath; ENOENT → InvalidSearchRootError [REQ-TREEGREP_MISSING_SEARCH_ROOT]
+        file: lib/treegrep/search_root.rb
+        name: resolve_explicit_search_root
   cross_references:
     - ARCH-TREEGREP_MISSING_SEARCH_ROOT
-    - REQ-TREEGREP_MISSING_SEARCH_ROOT
     - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
-  rationale:
-    why: Explicit root resolution shares canonicalization with the default-root path primitive; missing final path components must abort before traversal.
-    problems_solved:
-      - Find.find on non-existent root
-      - Opaque Errno messages
-    benefits:
-      - Single exception type for callers
-      - Message carries user-supplied path
-  implementation_approach:
-    summary: 'Ruby: File.expand_path(user_root, process_cwd) then File.realpath (CANONICAL_DIRECTORY_PATH). Rescue Errno::ENOENT only; raise Treegrep::SearchRoot::InvalidSearchRootError with message Search root does not exist: <user_root_path>. EFFECTIVE_SEARCH_ROOT calls this from the non-empty branch.'
-    details:
-      - Whitespace-only roots never enter this path (strip-empty guard)
-      - Permission and other errno values propagate unchanged until a future REQ
-      - 'REQ-MODULE_VALIDATION: Missing-path mapping validated in unit tests and composition abort-before-traverse test.'
-      - 'S12 [REQ-MODULE_VALIDATION]: ENOENT mapping exercised in unit + test_pipeline_missing_explicit_root_aborts_before_traverse; suite green Phase I [PROC-AGENT_REQ_CHECKLIST].'
-      - 'S13 [PROC-AGENT_REQ_CHECKLIST]: resolve_explicit_search_root rescue Errno::ENOENT → InvalidSearchRootError message Search root does not exist: <user_root_path> matches IMPL essence_pseudocode.'
+    - REQ-TREEGREP_MISSING_SEARCH_ROOT
+  detail_file: implementation-decisions/IMPL-TREEGREP_MISSING_SEARCH_ROOT.yaml
   essence_pseudocode: |
     # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT]
     # Summary: When explicit root canonicalization fails because the path does not exist, fail with a typed error that names the user-supplied root; do not traverse or report matches.
@@ -65,79 +54,90 @@ IMPL-TREEGREP_MISSING_SEARCH_ROOT:
       # [IMPL-TREEGREP_MISSING_SEARCH_ROOT] [ARCH-TREEGREP_MISSING_SEARCH_ROOT] [REQ-TREEGREP_MISSING_SEARCH_ROOT] [IMPL-TREEGREP_DEFAULT_SEARCH_ROOT] [ARCH-TREEGREP_DEFAULT_SEARCH_ROOT] [REQ-TREEGREP_DEFAULT_SEARCH_ROOT]
       # How: ON missing_path_error — no summary attach, no traverse, no callbacks (full pipeline abort for that run).
       ON missing_path_error: EXIT failure; no run_summary.effective_search_root mutation; no TRAVERSE_FOR_SEARCH callbacks; match_callback never invoked for that run
-  code_locations:
-    files:
-      - path: lib/treegrep/search_root.rb
-        description: InvalidSearchRootError, resolve_explicit_search_root rescue, empty_user_root? strip guard
-    functions:
-      - name: resolve_explicit_search_root
-        file: lib/treegrep/search_root.rb
-        description: Expand + realpath; ENOENT → InvalidSearchRootError [REQ-TREEGREP_MISSING_SEARCH_ROOT]
-      - name: effective_search_root
-        file: lib/treegrep/search_root.rb
-        description: Dispatches non-empty path to resolver [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]
+  implementation_approach:
+    details:
+      - Permission and other errno values propagate unchanged until a future REQ
+      - 'REQ-MODULE_VALIDATION: Missing-path mapping validated in unit tests and composition abort-before-traverse test.'
+      - 'S12 [REQ-MODULE_VALIDATION]: ENOENT mapping exercised in unit + test_pipeline_missing_explicit_root_aborts_before_traverse; suite green Phase I [PROC-AGENT_REQ_CHECKLIST].'
+      - 'S13 [PROC-AGENT_REQ_CHECKLIST]: resolve_explicit_search_root rescue Errno::ENOENT → InvalidSearchRootError message Search root does not exist: <user_root_path> matches IMPL essence_pseudocode.'
+      - Whitespace-only roots never enter this path (strip-empty guard)
+    summary: 'Ruby: File.expand_path(user_root, process_cwd) then File.realpath (CANONICAL_DIRECTORY_PATH). Rescue Errno::ENOENT only; raise Treegrep::SearchRoot::InvalidSearchRootError with message Search root does not exist: <user_root_path>. EFFECTIVE_SEARCH_ROOT calls this from the non-empty branch.'
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-21T23:00:00.000Z'
+      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced to code/tests
+  name: Map missing explicit root to InvalidSearchRootError
+  rationale:
+    benefits:
+      - Message carries user-supplied path
+      - Single exception type for callers
+    problems_solved:
+      - Find.find on non-existent root
+      - Opaque Errno messages
+    why: Explicit root resolution shares canonicalization with the default-root path primitive; missing final path components must abort before traversal.
+  related_decisions:
+    composed_with:
+      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+    depends_on: []
+    see_also:
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+  s11_phase_h:
+    e2e_only: false
+    e2e_only_reason: N/A — no bin/, CLI, native OS menus, or visual surfaces; Minitest unit + composition only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+  s12_phase_i:
+    full_test_suite:
+      assertions: 367
+      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      failures: 0
+      runs: 115
+    lint:
+      ruby: ruby -c on all lib/**/*.rb and test/**/*.rb — Syntax OK; no project .rubocop.yml (RuboCop default profile not used as gate)
+      tied_yaml: MCP yaml_index_validate valid; SUB-YAML yq -i -P per changed TIED path
+      yamllint: CLI wrapper broken on host — not gating
+    module_validation:
+      note: Exercised inside explicit resolver — search_root_test.rb + composition; full suite 115/367 green
+      reference: REQ-MODULE_VALIDATION
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-IMPL_CODE_TEST_SYNC
+      - PROC-TOKEN_VALIDATION
+      - REQ-MODULE_VALIDATION
+    three_way_alignment:
+      e2e_only_blocks: none; s11_phase_h e2e_only false with e2e_only_reason
+      impl_token: IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      verdict: ENOENT / InvalidSearchRootError slice in essence matches resolve_explicit_search_root and search_root tests
+    token_validation:
+      tied_validate_consistency: ok — true (S12 [PROC-TOKEN_VALIDATION])
+      yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
+  s13_tied_code_test_sync:
+    block_comments_in_code: lib/treegrep/search_root.rb — InvalidSearchRootError missing path ([REQ-TREEGREP_MISSING_SEARCH_ROOT])
+    consistency: tied_validate_consistency ok true after S13
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-LEAP
+      - PROC-TIED_DEV_CYCLE
+    tied_verify:
+      impl: IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      note: 'S13: ENOENT slice matches resolve_explicit_search_root in search_root.rb'
+      req: REQ-TREEGREP_MISSING_SEARCH_ROOT
+  status: Active
+  test_coverage_note: |
+    S11 [PROC-AGENT_REQ_CHECKLIST]: No E2E-only behavior — resolver slice is library-only; testability is integration
+    (unit + composition), not e2e_only. Composition test proves no traverse or summary on failure.
+    Future UI-only surfaces would require e2e_only, e2e_only_reason, pseudocode E2E boundary, and E2E tests.
+  testability: integration
   traceability:
     architecture:
       - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+    code_annotations:
+      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
+      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
     requirements:
       - REQ-TREEGREP_MISSING_SEARCH_ROOT
     tests:
       - test_effective_search_root_missing_absolute_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
       - test_effective_search_root_missing_relative_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
       - test_pipeline_missing_explicit_root_aborts_before_traverse_REQ_TREEGREP_MISSING_SEARCH_ROOT
-    code_annotations:
-      - IMPL-TREEGREP_MISSING_SEARCH_ROOT
-      - ARCH-TREEGREP_MISSING_SEARCH_ROOT
-      - REQ-TREEGREP_MISSING_SEARCH_ROOT
-  related_decisions:
-    depends_on: []
-    composed_with:
-      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
-      - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
-    see_also:
-      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
-  detail_file: implementation-decisions/IMPL-TREEGREP_MISSING_SEARCH_ROOT.yaml
-  s11_phase_h:
-    e2e_only: false
-    e2e_only_reason: N/A — no bin/, CLI, native OS menus, or visual surfaces; Minitest unit + composition only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
-  s12_phase_i:
-    process_tokens:
-      - PROC-AGENT_REQ_CHECKLIST
-      - PROC-IMPL_CODE_TEST_SYNC
-      - PROC-TOKEN_VALIDATION
-      - REQ-MODULE_VALIDATION
-    full_test_suite:
-      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
-      runs: 115
-      assertions: 367
-      failures: 0
-    lint:
-      ruby: ruby -c on all lib/**/*.rb and test/**/*.rb — Syntax OK; no project .rubocop.yml (RuboCop default profile not used as gate)
-      tied_yaml: MCP yaml_index_validate valid; SUB-YAML yq -i -P per changed TIED path
-      yamllint: CLI wrapper broken on host — not gating
-    token_validation:
-      tied_validate_consistency: ok — true (S12 [PROC-TOKEN_VALIDATION])
-      yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
-    three_way_alignment:
-      impl_token: IMPL-TREEGREP_MISSING_SEARCH_ROOT
-      verdict: ENOENT / InvalidSearchRootError slice in essence matches resolve_explicit_search_root and search_root tests
-      e2e_only_blocks: none; s11_phase_h e2e_only false with e2e_only_reason
-    module_validation:
-      reference: REQ-MODULE_VALIDATION
-      note: Exercised inside explicit resolver — search_root_test.rb + composition; full suite 115/367 green
-  metadata:
-    last_updated:
-      date: "2026-03-21T23:00:00.000Z"
-      author: AI Agent
-      reason: S13 [PROC-AGENT_REQ_CHECKLIST] TIED synced to code/tests
-  s13_tied_code_test_sync:
-    process_tokens:
-      - PROC-AGENT_REQ_CHECKLIST
-      - PROC-LEAP
-      - PROC-TIED_DEV_CYCLE
-    tied_verify:
-      req: REQ-TREEGREP_MISSING_SEARCH_ROOT
-      impl: IMPL-TREEGREP_MISSING_SEARCH_ROOT
-      note: 'S13: ENOENT slice matches resolve_explicit_search_root in search_root.rb'
-    block_comments_in_code: lib/treegrep/search_root.rb — InvalidSearchRootError missing path ([REQ-TREEGREP_MISSING_SEARCH_ROOT])
-    consistency: tied_validate_consistency ok true after S13

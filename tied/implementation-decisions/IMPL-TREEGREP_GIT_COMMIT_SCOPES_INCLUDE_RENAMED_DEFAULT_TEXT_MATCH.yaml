@@ -1,24 +1,11 @@
 IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH:
-  name: Commit scopes include renamed paths by default (implementation)
-  status: Active
-  testability: unit
-  module: Treegrep::SearchRun, Treegrep::SearchRoot
   cross_references:
     - ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
-    - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
-    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
-    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
     - IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH
+    - IMPL-TREEGREP_GIT_COMMIT_SCOPES_EXCLUDE_DELETED_DEFAULT_TEXT_MATCH
     - IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH
-  public_api:
-    - SearchRun.validate_include_renamed!
-    - SearchRoot.traverse_for_search — include_renamed kwarg; commit path sets and missing-worktree pass
-    - SearchRoot.git_commit_paths_set_from_name_status_output — include_renamed branch for R/C
-  implementation_approach:
-    summary: validate_include_renamed! maps nil/true→true, false→false. Name-status aggregation puts both R/C paths in touched when include_renamed; else old in deleted and new in touched. git_specific_commit_relative_paths_set! passes diff-tree -M so renames are R/C lines. traverse_for_search runs each_commit_scope_path_missing_from_worktree when include_deleted or include_renamed.
-    details:
-      - lib/treegrep/search_run.rb
-      - lib/treegrep/search_root.rb
+    - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH
+    - REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH
   essence_pseudocode: |
     # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH]
     # Summary: VALIDATE_INCLUDE_RENAMED; R/C paths in touched when default-on; post-walk missing paths when include_renamed or include_deleted ([REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH]).
@@ -58,8 +45,21 @@ IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_RENAMED_DEFAULT_TEXT_MATCH:
       IF NOT emit_missing THEN RETURN END IF
       IF commit_paths_set IS nil THEN RETURN END IF
       CALL EACH_COMMIT_SCOPE_PATH_MISSING_FROM_WORKTREE per hub ordering
+  implementation_approach:
+    details:
+      - lib/treegrep/search_root.rb
+      - lib/treegrep/search_run.rb
+    summary: validate_include_renamed! maps nil/true→true, false→false. Name-status aggregation puts both R/C paths in touched when include_renamed; else old in deleted and new in touched. git_specific_commit_relative_paths_set! passes diff-tree -M so renames are R/C lines. traverse_for_search runs each_commit_scope_path_missing_from_worktree when include_deleted or include_renamed.
   metadata:
     last_updated:
-      date: "2026-03-24T00:00:00.000Z"
       author: AI Agent
+      date: '2026-03-24T00:00:00.000Z'
       reason: S06.5 [PROC-AGENT_REQ_CHECKLIST] [PROC-IMPL_PSEUDOCODE_TOKENS] composition + cross-IMPL duplicate/canonical notes
+  module: Treegrep::SearchRun, Treegrep::SearchRoot
+  name: Commit scopes include renamed paths by default (implementation)
+  public_api:
+    - SearchRoot.git_commit_paths_set_from_name_status_output — include_renamed branch for R/C
+    - SearchRoot.traverse_for_search — include_renamed kwarg; commit path sets and missing-worktree pass
+    - SearchRun.validate_include_renamed!
+  status: Active
+  testability: unit

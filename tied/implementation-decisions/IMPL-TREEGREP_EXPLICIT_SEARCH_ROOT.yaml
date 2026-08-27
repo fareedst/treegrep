@@ -1,42 +1,30 @@
 IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
-  name: Resolve explicit search root and subtree scope
-  status: Active
-  testability: integration
-  test_coverage_note: |
-    S11 [PROC-AGENT_REQ_CHECKLIST]: No E2E-only behavior in this repository — no bin/, no UI/CLI for this slice.
-    testability is integration (unit S09 + composition S10), not e2e_only. RESOLVE_EXPLICIT_SEARCH_ROOT and
-    TRAVERSE_FOR_SEARCH are covered under test/treegrep/ without UI. Future UI-only glue requires e2e_only,
-    e2e_only_reason, pseudocode E2E boundary, and E2E tests per Phase H.
+  code_locations:
+    files:
+      - description: resolve_explicit_search_root, traverse_for_search, search_find_each, directory_child_names_or_nil, effective_search_root ([REQ-TREEGREP_EXPLICIT_SEARCH_ROOT], [IMPL-TREEGREP_MISSING_SEARCH_ROOT], [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY]).
+        path: lib/treegrep/search_root.rb
+    functions:
+      - description: File enumeration under effective_root (TRAVERSE_FOR_SEARCH) [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+        file: lib/treegrep/search_root.rb
+        name: traverse_for_search
+      - description: LIST_DIRECTORY_ERRORS / DIRECTORY_CHILD_NAMES_OR_NIL — Dir.children errno rescue isolated from match_callback ([IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT])
+        file: lib/treegrep/search_root.rb
+        name: directory_child_names_or_nil
+      - description: RESOLVE_EXPLICIT_SEARCH_ROOT [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
+        file: lib/treegrep/search_root.rb
+        name: resolve_explicit_search_root
   cross_references:
     - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
-    - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
-    - IMPL-TREEGREP_MISSING_SEARCH_ROOT
     - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
-    - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
-    - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
-    - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - IMPL-TREEGREP_MISSING_SEARCH_ROOT
     - IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
-    - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+    - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
     - REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH
-  rationale:
-    why: Implements ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT and REQ-TREEGREP_EXPLICIT_SEARCH_ROOT by canonicalizing the user root and binding the walker.
-    problems_solved:
-      - Ambiguous relative roots
-      - Inconsistent summary vs traversal
-    benefits:
-      - One canonical path for walker and summary
-      - Testable resolution helper
-  implementation_approach:
-    details:
-      - Pair with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT EFFECTIVE_SEARCH_ROOT dispatch
-      - Missing path mapping in IMPL-TREEGREP_MISSING_SEARCH_ROOT ([REQ-TREEGREP_MISSING_SEARCH_ROOT])
-      - Directory requirement in IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY ([REQ-TREEGREP_SEARCH_ROOT_DIRECTORY])
-      - 'S13 [PROC-AGENT_REQ_CHECKLIST]: Block comments and behavior synced to lib/treegrep/search_root.rb ([PROC-TIED_DEV_CYCLE] steps 8-9)'
-      - 'REQ-MODULE_VALIDATION: RESOLVE_EXPLICIT_SEARCH_ROOT and TRAVERSE_FOR_SEARCH validated via unit tests (effective_search_root) and composition pipelines before integration with callers.'
-      - 'S12 [REQ-MODULE_VALIDATION]: Resolver + traversal slices validated with sibling REQs in search_root_test.rb and composition in search_root_composition_test.rb; full suite Phase I green ([PROC-AGENT_REQ_CHECKLIST]).'
-      - 'S13 [PROC-AGENT_REQ_CHECKLIST]: traverse_for_search uses search_find_each (depth-first, optional symlink follow) with match_callback per file; LIST_DIRECTORY_ERRORS only in directory_child_names_or_nil around Dir.children — callback exceptions (strict time-gate) propagate ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] neighbor).'
-      - 'S09.GREEN [PROC-AGENT_REQ_CHECKLIST]: search_find_each — LIST_DIRECTORY_ERRORS rescue wraps only Dir.children; recursive walk.call stays outside so callback exceptions (e.g. TRAVERSE_FILE_TIME_GATE strict EACCES from [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]) propagate ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]).'
-      - 'S10 [PROC-IMPL_CODE_TEST_SYNC]: search_run_search_root_composition_test.rb — traverse_for_search → search_find_each → directory_child_names_or_nil wiring (LIST_DIRECTORY_ERRORS; Phase G).'
+    - REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH
+    - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+  detail_file: implementation-decisions/IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
   essence_pseudocode: |
     # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
     # Summary: Canonicalize a non-empty user root and traverse only under that directory via a typed callback.
@@ -141,208 +129,220 @@ IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT:
 
     # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
     # How: Phase G [PROC-IMPL_CODE_TEST_SYNC] — COMPOSITION TRAVERSE_LISTING_WALK: traverse_for_search CALLs search_find_each; walk CALLs DIRECTORY_CHILD_NAMES_OR_NIL for each directory before recursing — LIST_DIRECTORY_ERRORS errno rescue isolated from match_callback ([PROC-IMPL_PSEUDOCODE_TOKENS]).
-  test_planning_s08:
-    checklist: agent_req_implementation_checklist
-    checklist_version: v1.0.1
-    checklist_step: S08
-    refreshed_at: "2026-03-24"
-    process_tokens:
-      - PROC-AGENT_REQ_CHECKLIST
-      - PROC-TEST_STRATEGY
-      - PROC-CITDP
-    e2e_only:
-      applies: false
-      note: Symlink follow and default no-follow are library traversal — Minitest + real symlinks; no e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
-    impl_block_classification:
-      - block_ref: RESOLVE_EXPLICIT_SEARCH_ROOT
-        essence_construct: FUNCTION RESOLVE_EXPLICIT_SEARCH_ROOT
-        maps_to_code: Treegrep::SearchRoot.resolve_explicit_search_root
-        testability: integration
-        e2e_only: false
-      - block_ref: TRAVERSE_FOR_SEARCH
-        essence_construct: PROCEDURE TRAVERSE_FOR_SEARCH / DEPTH_FIRST_UNDER with follow_symlinks policy
-        maps_to_code: Treegrep::SearchRoot.traverse_for_search — SearchRoot.search_find_each inode stack when follow_symlinks true
-        testability: integration
-        e2e_only: false
-      - block_ref: SYMLINK_INODE_CYCLE_GUARD
-        essence_construct: (device, inode) ancestry stack during symlink directory descent
-        maps_to_code: Treegrep::SearchRoot.search_find_each — cycle termination without runaway yields
-        testability: integration
-        e2e_only: false
-      - block_ref: LIST_DIRECTORY_ERRORS
-        essence_construct: FUNCTION DIRECTORY_CHILD_NAMES_OR_NIL
-        maps_to_code: Treegrep::SearchRoot.directory_child_names_or_nil — invoked from search_find_each during traverse_for_search
-        testability: integration
-        e2e_only: false
-    test_matrix:
-      - planned_test_name: test_default_does_not_search_through_symlink_dir_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
-        impl_block_ref: TRAVERSE_FOR_SEARCH
-        req_tokens:
-          - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
-        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT] [REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]'
-        testability: integration
-      - planned_test_name: test_default_linked_src_relative_to_peer_src_not_searched_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
-        impl_block_ref: TRAVERSE_FOR_SEARCH
-        req_tokens:
-          - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
-        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT] [REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]'
-        testability: integration
-      - planned_test_name: test_symlink_file_not_eligible_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
-        impl_block_ref: TRAVERSE_FOR_SEARCH
-        req_tokens:
-          - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
-        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT] [REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]'
-        testability: integration
-      - planned_test_name: test_follow_symlinks_true_searches_through_link_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
-        impl_block_ref: TRAVERSE_FOR_SEARCH
-        req_tokens:
-          - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
-          - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH] [REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]'
-        testability: integration
-      - planned_test_name: test_follow_symlinks_linked_src_to_src_app_eligible_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
-        impl_block_ref: TRAVERSE_FOR_SEARCH
-        req_tokens:
-          - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH] [REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH]'
-        testability: integration
-      - planned_test_name: test_follow_symlinks_cycle_terminates_no_runaway_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
-        impl_block_ref: SYMLINK_INODE_CYCLE_GUARD
-        req_tokens:
-          - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH] [REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH]'
-        testability: integration
-      - planned_test_name: test_follow_symlinks_same_inode_two_distinct_path_strings_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
-        impl_block_ref: TRAVERSE_FOR_SEARCH
-        req_tokens:
-          - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
-        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH] [REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH]'
-        testability: integration
-      - planned_test_name: test_traverse_for_search_wires_search_find_each_to_directory_child_names_or_nil_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
-        impl_block_ref: LIST_DIRECTORY_ERRORS
-        req_tokens:
-          - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
-        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]'
-        testability: integration
-    tdd_sequence:
-      - order: 1
-        title: Unit tests first
-        detail: Resolver/traverse helpers that do not need symlinks stay in search_root_test.rb; symlink-specific RED in search_root_symlink_traversal_test.rb with skip if platform cannot create links.
-      - order: 2
-        title: Unit code via TDD
-        detail: Implement search_find_each follow_symlinks and inode stack per essence; keep default no-follow path unchanged.
-      - order: 3
-        title: Composition tests first
-        detail: Pipeline tests with tmpdir symlinks — default vs follow_symlinks true; cycle and duplicate-path-string cases.
-      - order: 4
-        title: Composition code via TDD
-        detail: Wire traverse_for_search kwargs through each_matching_path_after_validating_queries; document REQ cross-refs for default vs opt-in.
-      - order: 5
-        title: E2E
-        detail: N/A ([PROC-TEST_STRATEGY]).
-      - order: 6
-        title: Validate and sync
-        detail: Full suite; tied_validate_consistency; REQ traceability.tests for symlink REQs; LEAP if walker diverges from IMPL.
-    module_boundaries:
-      reference: REQ-MODULE_VALIDATION
-      modules:
-        - name: Treegrep::SearchRoot
-          responsibility: Canonical explicit root; depth-first walk with optional symlink descent and cycle guard.
-          boundary_with: SearchRun orchestration; REQ-TREEGREP_EXPLICIT_SEARCH_ROOT + symlink REQs
-          validation_criteria:
-            - search_root_symlink_traversal_test.rb covers default, follow, cycle, and multi-path inode cases.
-            - Existing resolver/directory tests remain green (no regression on RESOLVE_EXPLICIT_SEARCH_ROOT).
-  code_locations:
-    files:
-      - path: lib/treegrep/search_root.rb
-        description: resolve_explicit_search_root, traverse_for_search, search_find_each, directory_child_names_or_nil, effective_search_root ([REQ-TREEGREP_EXPLICIT_SEARCH_ROOT], [IMPL-TREEGREP_MISSING_SEARCH_ROOT], [IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY]).
-    functions:
-      - name: resolve_explicit_search_root
-        file: lib/treegrep/search_root.rb
-        description: RESOLVE_EXPLICIT_SEARCH_ROOT [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
-      - name: traverse_for_search
-        file: lib/treegrep/search_root.rb
-        description: File enumeration under effective_root (TRAVERSE_FOR_SEARCH) [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]
-      - name: directory_child_names_or_nil
-        file: lib/treegrep/search_root.rb
-        description: LIST_DIRECTORY_ERRORS / DIRECTORY_CHILD_NAMES_OR_NIL — Dir.children errno rescue isolated from match_callback ([IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT])
-  traceability:
-    architecture:
-      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
-    requirements:
-      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
-      - REQ-TREEGREP_MISSING_SEARCH_ROOT
-      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
-    tests:
-      - test_effective_search_root_missing_absolute_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
-      - test_effective_search_root_missing_relative_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
-      - test_effective_search_root_file_path_requires_directory_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
-      - test_effective_search_root_symlink_to_directory_resolves_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
-      - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
-      - test_pipeline_missing_explicit_root_aborts_before_traverse_REQ_TREEGREP_MISSING_SEARCH_ROOT
-      - test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
-      - test_traverse_for_search_wires_search_find_each_to_directory_child_names_or_nil_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
-    code_annotations:
-      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
-      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
-      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+  implementation_approach:
+    details:
+      - Directory requirement in IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY ([REQ-TREEGREP_SEARCH_ROOT_DIRECTORY])
+      - Missing path mapping in IMPL-TREEGREP_MISSING_SEARCH_ROOT ([REQ-TREEGREP_MISSING_SEARCH_ROOT])
+      - Pair with IMPL-TREEGREP_DEFAULT_SEARCH_ROOT EFFECTIVE_SEARCH_ROOT dispatch
+      - 'REQ-MODULE_VALIDATION: RESOLVE_EXPLICIT_SEARCH_ROOT and TRAVERSE_FOR_SEARCH validated via unit tests (effective_search_root) and composition pipelines before integration with callers.'
+      - 'S09.GREEN [PROC-AGENT_REQ_CHECKLIST]: search_find_each — LIST_DIRECTORY_ERRORS rescue wraps only Dir.children; recursive walk.call stays outside so callback exceptions (e.g. TRAVERSE_FILE_TIME_GATE strict EACCES from [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]) propagate ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]).'
+      - 'S10 [PROC-IMPL_CODE_TEST_SYNC]: search_run_search_root_composition_test.rb — traverse_for_search → search_find_each → directory_child_names_or_nil wiring (LIST_DIRECTORY_ERRORS; Phase G).'
+      - 'S12 [REQ-MODULE_VALIDATION]: Resolver + traversal slices validated with sibling REQs in search_root_test.rb and composition in search_root_composition_test.rb; full suite Phase I green ([PROC-AGENT_REQ_CHECKLIST]).'
+      - 'S13 [PROC-AGENT_REQ_CHECKLIST]: Block comments and behavior synced to lib/treegrep/search_root.rb ([PROC-TIED_DEV_CYCLE] steps 8-9)'
+      - 'S13 [PROC-AGENT_REQ_CHECKLIST]: traverse_for_search uses search_find_each (depth-first, optional symlink follow) with match_callback per file; LIST_DIRECTORY_ERRORS only in directory_child_names_or_nil around Dir.children — callback exceptions (strict time-gate) propagate ([REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] neighbor).'
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-23'
+      reason: 'S13 [PROC-AGENT_REQ_CHECKLIST]: LEAP — detail implementation_approach matches search_find_each + directory_child_names_or_nil; removed stale Find.find bullet ([PROC-TIED_DEV_CYCLE])'
+  name: Resolve explicit search root and subtree scope
+  rationale:
+    benefits:
+      - One canonical path for walker and summary
+      - Testable resolution helper
+    problems_solved:
+      - Ambiguous relative roots
+      - Inconsistent summary vs traversal
+    why: Implements ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT and REQ-TREEGREP_EXPLICIT_SEARCH_ROOT by canonicalizing the user root and binding the walker.
   related_decisions:
-    depends_on: []
-    supersedes: []
     composed_with:
       - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
       - IMPL-TREEGREP_MISSING_SEARCH_ROOT
       - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
+    depends_on: []
     see_also:
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
       - IMPL-TREEGREP_DEFAULT_SEARCH_ROOT
       - IMPL-TREEGREP_MISSING_SEARCH_ROOT
       - IMPL-TREEGREP_SEARCH_ROOT_DIRECTORY
-      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
       - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
-  detail_file: implementation-decisions/IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT.yaml
+    supersedes: []
   s11_phase_h:
     e2e_only: false
     e2e_only_reason: N/A — no bin/, CLI, native OS menus, or visual surfaces; Minitest unit + composition only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
   s12_phase_i:
+    full_test_suite:
+      assertions: 1504
+      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
+      failures: 0
+      recorded_at: '2026-03-23'
+      runs: 397
+      skips: 9
+    lint:
+      ruby: ruby -c on lib/treegrep/search_root.rb and all test/treegrep/*_test.rb — Syntax OK; no project .rubocop.yml (RuboCop default profile not used as gate)
+      tied_yaml: MCP yaml_index_validate valid; SUB-YAML yq -i -P per changed TIED path
+      yamllint: CLI wrapper broken on host — not gating
+    module_validation:
+      note: Resolver + traversal — search_root_test.rb + search_run_search_root_composition_test.rb (directory_child_names_or_nil wiring) + symlink/pipeline tests; full suite green Phase I (397 runs, 9 skips)
+      reference: REQ-MODULE_VALIDATION
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST
       - PROC-IMPL_CODE_TEST_SYNC
       - PROC-TOKEN_VALIDATION
       - REQ-MODULE_VALIDATION
-    full_test_suite:
-      command: ruby -I lib -e "Dir['test/**/*_test.rb'].sort.each { |f| load f }"
-      runs: 397
-      assertions: 1504
-      failures: 0
-      skips: 9
-      recorded_at: "2026-03-23"
-    lint:
-      ruby: ruby -c on lib/treegrep/search_root.rb and all test/treegrep/*_test.rb — Syntax OK; no project .rubocop.yml (RuboCop default profile not used as gate)
-      tied_yaml: MCP yaml_index_validate valid; SUB-YAML yq -i -P per changed TIED path
-      yamllint: CLI wrapper broken on host — not gating
+    three_way_alignment:
+      e2e_only_blocks: none; s11_phase_h e2e_only false with e2e_only_reason
+      impl_token: IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      verdict: essence_pseudocode DIRECTORY_CHILD_NAMES_OR_NIL / LIST_DIRECTORY_ERRORS, test_traverse_for_search_wires_search_find_each_to_directory_child_names_or_nil, and lib/treegrep/search_root.rb search_find_each share token set; callback exceptions (e.g. strict TRAVERSE_FILE_TIME_GATE) propagate past listing rescue ([REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] neighbors [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]).
     token_validation:
       tied_validate_consistency: ok true (S12 [PROC-TOKEN_VALIDATION])
       yaml_index_validate: requirements, architecture, implementation, semantic-tokens — valid
-    three_way_alignment:
-      impl_token: IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
-      verdict: essence_pseudocode DIRECTORY_CHILD_NAMES_OR_NIL / LIST_DIRECTORY_ERRORS, test_traverse_for_search_wires_search_find_each_to_directory_child_names_or_nil, and lib/treegrep/search_root.rb search_find_each share token set; callback exceptions (e.g. strict TRAVERSE_FILE_TIME_GATE) propagate past listing rescue ([REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] neighbors [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]).
-      e2e_only_blocks: none; s11_phase_h e2e_only false with e2e_only_reason
-    module_validation:
-      reference: REQ-MODULE_VALIDATION
-      note: Resolver + traversal — search_root_test.rb + search_run_search_root_composition_test.rb (directory_child_names_or_nil wiring) + symlink/pipeline tests; full suite green Phase I (397 runs, 9 skips)
-  metadata:
-    last_updated:
-      date: "2026-03-23"
-      author: AI Agent
-      reason: 'S13 [PROC-AGENT_REQ_CHECKLIST]: LEAP — detail implementation_approach matches search_find_each + directory_child_names_or_nil; removed stale Find.find bullet ([PROC-TIED_DEV_CYCLE])'
   s13_tied_code_test_sync:
+    block_comments_in_code: lib/treegrep/search_root.rb — traverse_for_search, resolve_explicit_search_root, canonical_directory_path ([REQ-TREEGREP_EXPLICIT_SEARCH_ROOT])
+    consistency: tied_validate_consistency ok true after S13
     process_tokens:
       - PROC-AGENT_REQ_CHECKLIST
       - PROC-LEAP
       - PROC-TIED_DEV_CYCLE
     tied_verify:
-      req: REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
       impl: IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
       note: 'S13: traverse + resolve paths match search_root.rb'
-    block_comments_in_code: lib/treegrep/search_root.rb — traverse_for_search, resolve_explicit_search_root, canonical_directory_path ([REQ-TREEGREP_EXPLICIT_SEARCH_ROOT])
-    consistency: tied_validate_consistency ok true after S13
+      req: REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+  status: Active
+  test_coverage_note: |
+    S11 [PROC-AGENT_REQ_CHECKLIST]: No E2E-only behavior in this repository — no bin/, no UI/CLI for this slice.
+    testability is integration (unit S09 + composition S10), not e2e_only. RESOLVE_EXPLICIT_SEARCH_ROOT and
+    TRAVERSE_FOR_SEARCH are covered under test/treegrep/ without UI. Future UI-only glue requires e2e_only,
+    e2e_only_reason, pseudocode E2E boundary, and E2E tests per Phase H.
+  test_planning_s08:
+    checklist: agent_req_implementation_checklist
+    checklist_step: S08
+    checklist_version: v1.0.1
+    e2e_only:
+      applies: false
+      note: Symlink follow and default no-follow are library traversal — Minitest + real symlinks; no e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
+    impl_block_classification:
+      - block_ref: LIST_DIRECTORY_ERRORS
+        e2e_only: false
+        essence_construct: FUNCTION DIRECTORY_CHILD_NAMES_OR_NIL
+        maps_to_code: Treegrep::SearchRoot.directory_child_names_or_nil — invoked from search_find_each during traverse_for_search
+        testability: integration
+      - block_ref: RESOLVE_EXPLICIT_SEARCH_ROOT
+        e2e_only: false
+        essence_construct: FUNCTION RESOLVE_EXPLICIT_SEARCH_ROOT
+        maps_to_code: Treegrep::SearchRoot.resolve_explicit_search_root
+        testability: integration
+      - block_ref: SYMLINK_INODE_CYCLE_GUARD
+        e2e_only: false
+        essence_construct: (device, inode) ancestry stack during symlink directory descent
+        maps_to_code: Treegrep::SearchRoot.search_find_each — cycle termination without runaway yields
+        testability: integration
+      - block_ref: TRAVERSE_FOR_SEARCH
+        e2e_only: false
+        essence_construct: PROCEDURE TRAVERSE_FOR_SEARCH / DEPTH_FIRST_UNDER with follow_symlinks policy
+        maps_to_code: Treegrep::SearchRoot.traverse_for_search — SearchRoot.search_find_each inode stack when follow_symlinks true
+        testability: integration
+    module_boundaries:
+      modules:
+        - boundary_with: SearchRun orchestration; REQ-TREEGREP_EXPLICIT_SEARCH_ROOT + symlink REQs
+          name: Treegrep::SearchRoot
+          responsibility: Canonical explicit root; depth-first walk with optional symlink descent and cycle guard.
+          validation_criteria:
+            - Existing resolver/directory tests remain green (no regression on RESOLVE_EXPLICIT_SEARCH_ROOT).
+            - search_root_symlink_traversal_test.rb covers default, follow, cycle, and multi-path inode cases.
+      reference: REQ-MODULE_VALIDATION
+    process_tokens:
+      - PROC-AGENT_REQ_CHECKLIST
+      - PROC-CITDP
+      - PROC-TEST_STRATEGY
+    refreshed_at: '2026-03-24'
+    tdd_sequence:
+      - detail: Full suite; tied_validate_consistency; REQ traceability.tests for symlink REQs; LEAP if walker diverges from IMPL.
+        order: 6
+        title: Validate and sync
+      - detail: Implement search_find_each follow_symlinks and inode stack per essence; keep default no-follow path unchanged.
+        order: 2
+        title: Unit code via TDD
+      - detail: N/A ([PROC-TEST_STRATEGY]).
+        order: 5
+        title: E2E
+      - detail: Pipeline tests with tmpdir symlinks — default vs follow_symlinks true; cycle and duplicate-path-string cases.
+        order: 3
+        title: Composition tests first
+      - detail: Resolver/traverse helpers that do not need symlinks stay in search_root_test.rb; symlink-specific RED in search_root_symlink_traversal_test.rb with skip if platform cannot create links.
+        order: 1
+        title: Unit tests first
+      - detail: Wire traverse_for_search kwargs through each_matching_path_after_validating_queries; document REQ cross-refs for default vs opt-in.
+        order: 4
+        title: Composition code via TDD
+    test_matrix:
+      - impl_block_ref: LIST_DIRECTORY_ERRORS
+        planned_test_name: test_traverse_for_search_wires_search_find_each_to_directory_child_names_or_nil_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
+        req_tokens:
+          - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT]'
+      - impl_block_ref: SYMLINK_INODE_CYCLE_GUARD
+        planned_test_name: test_follow_symlinks_cycle_terminates_no_runaway_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH] [REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH]'
+      - impl_block_ref: TRAVERSE_FOR_SEARCH
+        planned_test_name: test_default_does_not_search_through_symlink_dir_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        req_tokens:
+          - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT] [REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]'
+      - impl_block_ref: TRAVERSE_FOR_SEARCH
+        planned_test_name: test_default_linked_src_relative_to_peer_src_not_searched_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        req_tokens:
+          - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT] [REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]'
+      - impl_block_ref: TRAVERSE_FOR_SEARCH
+        planned_test_name: test_follow_symlinks_linked_src_to_src_app_eligible_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH] [REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH]'
+      - impl_block_ref: TRAVERSE_FOR_SEARCH
+        planned_test_name: test_follow_symlinks_same_inode_two_distinct_path_strings_REQ_TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        req_tokens:
+          - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH] [REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH]'
+      - impl_block_ref: TRAVERSE_FOR_SEARCH
+        planned_test_name: test_follow_symlinks_true_searches_through_link_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        req_tokens:
+          - REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH
+          - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH] [REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]'
+      - impl_block_ref: TRAVERSE_FOR_SEARCH
+        planned_test_name: test_symlink_file_not_eligible_REQ_TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        req_tokens:
+          - REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT
+        testability: integration
+        token_comments_in_test: '[IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT] [REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]'
+  testability: integration
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+    code_annotations:
+      - ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+    requirements:
+      - REQ-TREEGREP_EXPLICIT_SEARCH_ROOT
+      - REQ-TREEGREP_MISSING_SEARCH_ROOT
+      - REQ-TREEGREP_SEARCH_ROOT_DIRECTORY
+    tests:
+      - test_effective_search_root_file_path_requires_directory_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_effective_search_root_missing_absolute_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_effective_search_root_missing_relative_path_raises_names_path_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_effective_search_root_symlink_to_directory_resolves_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
+      - test_pipeline_file_as_explicit_root_aborts_before_traverse_REQ_TREEGREP_SEARCH_ROOT_DIRECTORY
+      - test_pipeline_missing_explicit_root_aborts_before_traverse_REQ_TREEGREP_MISSING_SEARCH_ROOT
+      - test_traverse_for_search_wires_search_find_each_to_directory_child_names_or_nil_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT

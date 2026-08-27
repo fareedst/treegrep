@@ -1,0 +1,30 @@
+default_roots:
+  - project_root
+follow_symlinks: false
+ignore_file: .tiedignore
+token_scan:
+  include_extensions:
+    - .rb
+    - .md
+    - .yaml
+    - .yml
+    - .json
+  max_file_bytes: 250000
+  max_files: 8000
+traceability_gap:
+  dimensions:
+    req_without_test: true
+    req_without_implementation: true
+    impl_without_test: true
+  test_file:
+    path_contains:
+      - /test/
+    basename_suffixes:
+      - _test.rb
+  methodology_path_markers:
+    - tied/methodology/
+  non_production_path_markers:
+    - templates/
+    - testdata/
+  exclude_methodology_only_records: true
+  strict: false

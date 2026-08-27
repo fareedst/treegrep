@@ -1,17 +1,14 @@
 IMPL-TREEGREP_DECORATED_HELP_DISPLAY:
-  name: CliHelp synopsis formatting
-  implementation_approach:
-    summary: lib/treegrep/cli_help.rb defines SECTION_ROWS and EXAMPLES_BLOCK; synopsis_and_flags_body pads each left cell to global max width with a two-space gap before descriptions. Treegrep::CLI#cli_synopsis_and_flags delegates to CliHelp.synopsis_and_flags_body ([REQ-TREEGREP_DECORATED_HELP_DISPLAY]).
-    details:
-      - lib/treegrep/cli_help.rb
-      - lib/treegrep/cli.rb (cli_synopsis_and_flags)
-      - lib/treegrep/usage_help.rb (concise section labels)
   code_locations:
     files:
-      - path: lib/treegrep/cli_help.rb
-        description: SECTION_ROWS, synopsis_and_flags_body
-      - path: lib/treegrep/cli.rb
-        description: help_text embeds CliHelp output
+      - description: help_text embeds CliHelp output
+        path: lib/treegrep/cli.rb
+      - description: SECTION_ROWS, synopsis_and_flags_body
+        path: lib/treegrep/cli_help.rb
+  cross_references:
+    - ARCH-TREEGREP_DECORATED_HELP_DISPLAY
+    - IMPL-TREEGREP_CLI
+    - REQ-TREEGREP_DECORATED_HELP_DISPLAY
   essence_pseudocode: |
     # [IMPL-TREEGREP_DECORATED_HELP_DISPLAY] [ARCH-TREEGREP_DECORATED_HELP_DISPLAY] [REQ-TREEGREP_DECORATED_HELP_DISPLAY]
     # Summary: DATA SECTION_ROWS of sections and flag rows; COMPUTE max left width; EMIT Usage banner, each section title, padded rows, EXAMPLES_BLOCK, exit codes — plain text only ([REQ-TREEGREP_DECORATED_HELP_DISPLAY]).
@@ -40,32 +37,35 @@ IMPL-TREEGREP_DECORATED_HELP_DISPLAY:
       EMIT exit codes line
       RETURN joined lines
     END FUNCTION
-  traceability:
-    tests:
-      - test_help_sections_grouped_REQ_TREEGREP_DECORATED_HELP_DISPLAY
-      - test_help_flag_columns_aligned_REQ_TREEGREP_DECORATED_HELP_DISPLAY
-      - test_help_plain_text_no_ansi_pager_safe_REQ_TREEGREP_DECORATED_HELP_DISPLAY
-      - test_orders_1_to_3_flags_listed_under_output_REQ_TREEGREP_DECORATED_HELP_DISPLAY
-  cross_references:
-    - ARCH-TREEGREP_DECORATED_HELP_DISPLAY
-    - REQ-TREEGREP_DECORATED_HELP_DISPLAY
-    - IMPL-TREEGREP_CLI
+  implementation_approach:
+    details:
+      - lib/treegrep/cli.rb (cli_synopsis_and_flags)
+      - lib/treegrep/cli_help.rb
+      - lib/treegrep/usage_help.rb (concise section labels)
+    summary: lib/treegrep/cli_help.rb defines SECTION_ROWS and EXAMPLES_BLOCK; synopsis_and_flags_body pads each left cell to global max width with a two-space gap before descriptions. Treegrep::CLI#cli_synopsis_and_flags delegates to CliHelp.synopsis_and_flags_body ([REQ-TREEGREP_DECORATED_HELP_DISPLAY]).
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-03-26T20:00:00.000Z'
+      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] persist IMPL detail; essence_pseudocode authoritative; SUB-YAML
+  module: Treegrep::CliHelp
+  name: CliHelp synopsis formatting
+  public_api:
+    - Treegrep::CliHelp.synopsis_and_flags_body
+    - Treegrep::CliHelp::SECTION_ROWS
   s11_phase_h:
     e2e_only: false
     e2e_only_reason: Help output verified in Minitest and ruby bin/treegrep --help; no UI harness ([REQ-MODULE_VALIDATION] [PROC-IMPL_CODE_TEST_SYNC] Phase H).
     essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
   s12_phase_i:
     module_validation:
-      reference: REQ-MODULE_VALIDATION
       note: cli_help_layout_test.rb validates layout data and help_text invariants
-  metadata:
-    last_updated:
-      date: "2026-03-26T20:00:00.000Z"
-      author: AI Agent
-      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] persist IMPL detail; essence_pseudocode authoritative; SUB-YAML
+      reference: REQ-MODULE_VALIDATION
   status: Active
   testability: integration
-  module: Treegrep::CliHelp
-  public_api:
-    - Treegrep::CliHelp.synopsis_and_flags_body
-    - Treegrep::CliHelp::SECTION_ROWS
+  traceability:
+    tests:
+      - test_help_flag_columns_aligned_REQ_TREEGREP_DECORATED_HELP_DISPLAY
+      - test_help_plain_text_no_ansi_pager_safe_REQ_TREEGREP_DECORATED_HELP_DISPLAY
+      - test_help_sections_grouped_REQ_TREEGREP_DECORATED_HELP_DISPLAY
+      - test_orders_1_to_3_flags_listed_under_output_REQ_TREEGREP_DECORATED_HELP_DISPLAY
