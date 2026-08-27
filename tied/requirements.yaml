@@ -1,3 +1,21 @@
+REQ-EVIDENCE_CHAIN_PROFILE:
+  category: Functional
+  description: Produce a versioned read-only evidence-chain-profile.v1 artifact that reports completeness, provenance, denominators, and proof boundaries.
+  detail_file: requirements/REQ-EVIDENCE_CHAIN_PROFILE.yaml
+  name: Evidence chain profile
+  priority: P1
+  related_requirements:
+    depends_on:
+      - REQ-QUALITY_ASSURANCE_EVIDENCE
+      - REQ-TIED_FIDELITY_RESEARCH
+    related_to: []
+    supersedes: []
+  status: Implemented
+  traceability:
+    architecture:
+      - ARCH-EVIDENCE_CHAIN_PROFILE
+    implementation:
+      - IMPL-EVIDENCE_CHAIN_PROFILE
 REQ-FEEDBACK_TO_TIED:
   category: Functional
   detail_file: requirements/REQ-FEEDBACK_TO_TIED.yaml
@@ -121,6 +139,84 @@ REQ-MODULE_VALIDATION:
       method: Integration testing
     - coverage: Modules identified and documented before development starts
       method: Manual verification
+REQ-QUALITY_ASSURANCE_EVIDENCE:
+  category: Non-Functional
+  cross_references:
+    - ARCH-QUALITY_ASSURANCE_PROFILES
+    - IMPL-QUALITY_EVIDENCE_MANIFEST
+  description: Every behavior-changing change selects applicable quality attributes from a bounded risk profile and records reproducible evidence, limitations, and accepted residual risk without imposing irrelevant checks.
+  detail_file: requirements/REQ-QUALITY_ASSURANCE_EVIDENCE.yaml
+  name: Risk-triggered quality assurance evidence
+  priority: P0
+  related_requirements:
+    depends_on:
+      - REQ-MODULE_VALIDATION
+      - REQ-TIED_SETUP
+    related_to: []
+    supersedes: []
+  status: Implemented
+  traceability:
+    architecture:
+      - ARCH-QUALITY_ASSURANCE_PROFILES
+    implementation:
+      - IMPL-QUALITY_EVIDENCE_MANIFEST
+REQ-TIED-3.0-ALIGNMENT-SYNC:
+  category: Process
+  cross_references:
+    - REQ-TIED_SETUP
+  detail_file: requirements/REQ-TIED-3.0-ALIGNMENT-SYNC.yaml
+  name: TIED 3.0 alignment sync
+  priority: P1
+  status: Complete
+REQ-TIED_ADVERSARIAL_INQUIRY:
+  category: Functional
+  cross_references:
+    - ARCH-TIED_ADVERSARIAL_INQUIRY
+    - IMPL-TIED_ADVERSARIAL_INQUIRY
+    - IMPL-TIED_ADVERSARIAL_INQUIRY_CHECKLIST
+  description: Provide bounded, read-only obligation mapping and bidirectional fidelity evidence without treating structural presence as semantic or runtime proof.
+  detail_file: requirements/REQ-TIED_ADVERSARIAL_INQUIRY.yaml
+  metadata:
+    last_updated:
+      reason: Methodology seed for bounded adversarial inquiry and fidelity evidence
+  name: Adversarial inquiry for obligation and fidelity evidence
+  priority: P0
+  related_requirements:
+    depends_on:
+      - REQ-MODULE_VALIDATION
+      - REQ-QUALITY_ASSURANCE_EVIDENCE
+      - REQ-TIED_FIDELITY_RESEARCH
+    related_to:
+      - REQ-TIED_SETUP
+    supersedes: []
+  status: Implemented
+  traceability:
+    architecture:
+      - ARCH-TIED_ADVERSARIAL_INQUIRY
+    implementation:
+      - IMPL-TIED_ADVERSARIAL_INQUIRY
+      - IMPL-TIED_ADVERSARIAL_INQUIRY_CHECKLIST
+REQ-TIED_FIDELITY_RESEARCH:
+  category: Functional
+  detail_file: requirements/REQ-TIED_FIDELITY_RESEARCH.yaml
+  metadata:
+    last_updated:
+      reason: 'Methodology seed for read-only fidelity and defect-origin research; procedure: tied/docs/tied-fidelity-research.md'
+  name: TIED Fidelity Research
+  priority: P1
+  related_requirements:
+    depends_on:
+      - REQ-MODULE_VALIDATION
+      - REQ-TIED_SETUP
+    related_to:
+      - REQ-QUALITY_ASSURANCE_EVIDENCE
+    supersedes: []
+  status: Implemented
+  traceability:
+    architecture:
+      - ARCH-TIED_FIDELITY_RESEARCH
+    implementation:
+      - IMPL-TIED_FIDELITY_RESEARCH
 REQ-TIED_SETUP:
   category: Functional
   detail_file: requirements/REQ-TIED_SETUP.yaml
@@ -222,9 +318,9 @@ REQ-TREEGREP_CLI:
       - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
       - REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
       - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
       - REQ-TREEGREP_VERSION_METADATA
-    related_to: []
+    related_to:
+      - REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
   status: Implemented
   traceability:
     architecture:
@@ -2299,9 +2395,11 @@ REQ-TREEGREP_VERSION_METADATA:
   name: Canonical version and build metadata
   priority: P1
   related_requirements:
-    depends_on:
+    depends_on: []
+    related_to:
       - REQ-TREEGREP_CLI
-    related_to: []
+      - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
   status: Implemented
   traceability:
     architecture:

@@ -114,6 +114,16 @@ For small but real behavior changes, some teams still want a **short** CITDP rec
 
 After `copy_files.sh`, use the layout in **`./tied/docs/citdp-record-template.yaml`** when creating `tied/citdp/CITDP-{change_request_id}.yaml` (see **persist-citdp-record** in `agent-req-implementation-checklist.yaml`).
 
+## Storage locations (treegrep project)
+
+| Location | Role | Policy |
+|---|---|---|
+| **`tied/citdp/CITDP-{id}.yaml`** | **Canonical** path for new behavior-changing records | Create here via `citdp_record_write` or checklist **persist-citdp-record**; validate with `lint_yaml` |
+| **`docs/citdp/CITDP-*.yaml`** | **Legacy archive** (33 records, pre-2026 schema) | **Read-only** — retain for audit history; do **not** add new records; migration requires field mapping to `citdp-record-template.yaml`, not byte-for-byte move |
+| **`tied/docs/citdp-record-template.yaml`** | Record shape template | Authoritative schema for new `tied/citdp/` records |
+
+Cross-reference: [`docs/tied-methodology-traceability.md`](../../docs/tied-methodology-traceability.md) (project traceability guide).
+
 ## References
 
 - `tied/docs/processes.md` § `[PROC-CITDP]` (especially step 8 — persistence).

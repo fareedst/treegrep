@@ -15,19 +15,6 @@ IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND:
       - ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND
     requirements:
       - REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND
-  essence_pseudocode: |-
-    # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] Summary: Optional mtime upper bound symmetric to lower; coercion uses DATE_ONLY :upper; same traverse branch as lower IMPL.
-    # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] How: Contract — INPUT: before_time, time_field (helper); DATA in traverse: upper_bound, lower_bound, t, path. OUTPUT: modified_time_upper_bound_time returns upper Time or nil; traverse yields paths with t <= upper_bound when upper_bound set (equality included — closed upper).
-    # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] How: CONTROL — single SearchRoot module; synchronous walk. ORDER, permission ON EACCES/EPERM, and t acquisition (File.mtime vs birthtime via [IMPL-TREEGREP_CREATED_TIME_BOUNDS]) are normative in [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] traverse essence; lower/upper IF ordering matches that block.
-    # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] How: S11 E2E boundary: none (no native GUI); upper-bound traversal exercised from Minitest; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] [PROC-AGENT_REQ_CHECKLIST] Phase H).
-    #
-    # function modified_time_upper_bound_time(before_time, time_field)
-    #   # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND]
-    #   # How: nil unless before_time and time_field == :modified; else CALL coerce_time_bound(before_time, :upper) — cross-IMPL dependency on [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND] [ARCH-TREEGREP_DATE_ONLY_TIME_BOUND] [REQ-TREEGREP_DATE_ONLY_TIME_BOUND].
-    #
-    # function traverse_for_search file branch — upper gate (composed_with [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND]; shared t semantics with [IMPL-TREEGREP_CREATED_TIME_BOUNDS] when time_field :created)
-    #   # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [IMPL-TREEGREP_CREATED_TIME_BOUNDS] [ARCH-TREEGREP_CREATED_TIME_BOUNDS] [REQ-TREEGREP_CREATED_TIME_BOUNDS]
-    #   # How: Composition / collision — shared DATA lower_bound, upper_bound, t, path with LOWER; PRE bounds coerced via [IMPL-TREEGREP_DATE_ONLY_TIME_BOUND]; ORDER: same as LOWER (ensure_created probe if :created, then RANGE validate, then Find, then per-file t) before these compares; IF upper_bound AND t > upper_bound THEN next (closed upper); IF lower_bound AND t < lower_bound THEN next (LOWER fragment); POST yield only when interval and other gates pass. For :created, t is birthtime from CREATED IMPL consistent with probe.
   metadata:
     last_updated:
       author: AI Agent

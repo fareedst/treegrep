@@ -1,0 +1,81 @@
+schema_version: checklist-tracker.v1
+request_token: REQ-TIED-3.0-ALIGNMENT-SYNC
+plan_reference: docs/tied-3.0-alignment-sync-pending.md
+depth_tier: minimal
+gate_policy: advisory
+name: TIED-3.0-alignment-sync-gate-tracker
+source_document: docs/tied-3.0-alignment-sync-plan.md
+execution_evidence:
+  request: REQ-TIED-3.0-ALIGNMENT-SYNC
+  completed:
+    - translate-sponsor-intent
+    - session-bootstrap
+    - change-definition
+    - impact-discovery
+    - risk-assessment
+    - test-strategy
+steps:
+  - slug: translate-sponsor-intent
+    kind: main
+    disposition: completed
+    evidence_refs:
+      - docs/tied-3.0-alignment-sync-plan.md
+  - slug: session-bootstrap
+    kind: main
+    disposition: completed
+    evidence_refs:
+      - tied_config_get_base_path → /Users/fareed/Documents/dev/ruby/treegrep/tied
+  - slug: change-definition
+    kind: main
+    disposition: completed
+    evidence_refs:
+      - tied/citdp/CITDP-TIED-3.0-ALIGNMENT-SYNC.yaml
+  - slug: impact-discovery
+    kind: main
+    disposition: completed
+    evidence_refs:
+      - docs/tied-3.0-alignment-sync-plan.md §2 recheck table
+  - slug: risk-assessment
+    kind: main
+    disposition: completed
+    evidence_refs:
+      - tied/citdp/CITDP-TIED-3.0-ALIGNMENT-SYNC.yaml#risk_analysis
+  - slug: test-strategy
+    kind: main
+    disposition: completed
+    evidence_refs:
+      - working/TIED-3.0-ALIGNMENT-SYNC/test-strategy.md
+  - slug: refine-plan-pending-recheck
+    kind: main
+    disposition: completed
+    evidence_refs:
+      - docs/tied-3.0-alignment-sync-pending.md
+      - tied_checklist_gate_validate pre_implementation allowed true 2026-08-27
+  - slug: sub-adversarial-inquiry-pass
+    kind: sub_procedure
+    disposition: not_applicable
+    policy: minimal-depth-no-inquiry
+    rationale: Minimal depth uses manual counterexamples in CITDP; MCP inquiry sub-stub not executed at refine-plan.
+  - slug: composition-integration
+    kind: main
+    disposition: completed
+    evidence_refs:
+      - working/TIED-3.0-ALIGNMENT-SYNC/cli-binding-inventory.yaml
+      - working/TIED-3.0-ALIGNMENT-SYNC/cli-binding-inventory-validate.json
+      - test/treegrep/cli_run_search_composition_test.rb
+      - binding_inventory_validate ok 2026-08-27
+  - slug: methodology-refresh-p2
+    kind: main
+    disposition: completed
+    evidence_refs:
+      - copy_files.sh --merge-vocab 2026-08-27
+      - working/TIED-3.0-ALIGNMENT-SYNC/E3-P2-E4-evidence.md
+      - project YAML SHA unchanged post-refresh
+  - slug: verification-gate
+    kind: main
+    disposition: completed
+    evidence_refs:
+      - working/TIED-3.0-ALIGNMENT-SYNC/E3-P2-E4-evidence.md
+      - working/TIED-3.0-ALIGNMENT-SYNC/evidence-chain/evidence-chain-profile.v1.json
+      - Full Minitest 475 runs 0 failures 9 skips 2026-08-27
+      - tied_validate_consistency ok 2026-08-27

@@ -44,7 +44,16 @@ flowchart TD
 
 ### CITDP
 
-**CITDP** (Current / Intended / Transition / Delta / Proof) is the **change vocabulary** used when analyzing impact: what is true today, what should be true, what moves between them, and **what evidence** (tests, validation) proves the transition. In this repo it is **persisted** as YAML records under [`docs/citdp/`](./citdp/) (see table below). The step-by-step procedure that weaves CITDP with TDD, LEAP, and validation is **[`PROC-AGENT_REQ_CHECKLIST`](../tied/docs/agent-req-implementation-checklist.md)** (steps **S01–S16**), including sub-procedures **SUB-LEAP-MICRO** (during TDD when pseudo-code is wrong) and **SUB-YAML** (edit + `lint_yaml` loop).
+**CITDP** (Current / Intended / Transition / Delta / Proof) is the **change vocabulary** used when analyzing impact: what is true today, what should be true, what moves between them, and **what evidence** (tests, validation) proves the transition.
+
+**Storage (treegrep project, 2026-08-27):**
+
+| Path | Role |
+|---|---|
+| [`tied/citdp/`](./../tied/citdp/) | **Canonical** — new behavior-changing CITDP records (`CITDP-{id}.yaml`); see [`tied/docs/citdp-policy.md`](../tied/docs/citdp-policy.md) |
+| [`docs/citdp/`](./citdp/) | **Legacy archive** — 33 read-only pre-migration records (older schema); audit history only |
+
+The step-by-step procedure that weaves CITDP with TDD, LEAP, and validation is **[`PROC-AGENT_REQ_CHECKLIST`](../tied/docs/agent-req-implementation-checklist.md)** (steps **S01–S16**), including sub-procedures **SUB-LEAP-MICRO** (during TDD when pseudo-code is wrong) and **SUB-YAML** (edit + `lint_yaml` loop).
 
 ```mermaid
 flowchart LR
@@ -68,7 +77,8 @@ Counts are from a typical checkout and **scale with the project**; they illustra
 | Implementation decision detail files (`IMPL-TREEGREP_*`) | **56** | Some IMPLs cover multiple REQs; cross-refs stitch the graph |
 | `tied/semantic-tokens.yaml` lines | **~3,905** | Registry + cross-references for REQ/ARCH/IMPL/PROC |
 | Minitest files `test/treegrep/*_test.rb` | **67** | Unit + composition; names often embed `REQ_TREEGREP_*` |
-| CITDP YAML records under `docs/citdp/` | **33** | Durable change / verification narratives tied to tokens |
+| CITDP YAML — canonical (`tied/citdp/`) | **1+** | New behavior-changing change records |
+| CITDP YAML — legacy archive (`docs/citdp/`) | **33** | Pre-migration audit history (read-only) |
 
 **Implication:** a single behavioral change rarely touches “one comment”—it typically touches **REQ detail**, **ARCH detail**, **IMPL detail** (especially `essence_pseudocode`), **tests**, **code comments**, and sometimes **CITDP** + **README/API docs** (per checklist **S14**). The **density of links** is what makes **silent drift** expensive: validators and reviewers expect tokens to still resolve.
 
@@ -83,7 +93,8 @@ Counts are from a typical checkout and **scale with the project**; they illustra
 | `test/treegrep/*_test.rb` | RED/GREEN tests; names reference REQ |
 | `lib/treegrep/*.rb` | Implementation; comments reference REQ/ARCH/IMPL |
 | `docs/api.md` / [README](../README.md) | User-facing contracts when behavior is user-visible |
-| `docs/citdp/*.yaml` | Optional but encouraged for non-trivial change analysis |
+| `tied/citdp/*.yaml` | Encouraged for new non-trivial behavior-changing work |
+| `docs/citdp/*.yaml` | Legacy archive only — do not add new records |
 
 ---
 
@@ -123,7 +134,7 @@ If you change CLI behavior **only** in Ruby without updating IMPL pseudo-code, y
 | **Code comments referencing `REQ_*` / `ARCH_*` / `IMPL_*`** | Orphaned implementation with no spec trail |
 | **`tied_validate_consistency` / `validate_tokens.sh`** | Broken indexes, missing detail files, dangling token references |
 | **`lint_yaml` on TIED edits** | Corrupt or un-mergeable YAML that would desync automation |
-| **CITDP YAML under `docs/citdp/`** | Lost rationale for *why* a change was safe—harder onboarding and regression analysis |
+| **`tied/citdp/`** + legacy **`docs/citdp/`** | Lost rationale for *why* a change was safe—harder onboarding and regression analysis |
 | **[`PROC-AGENT_REQ_CHECKLIST`](../tied/docs/agent-req-implementation-checklist.md) S01–S16** | Skipping RED tests, composition tests, or doc sync after a REQ change |
 
 LEAP’s **reverse propagation** (**IMPL → ARCH → REQ**) is the **pressure relief valve**: when reality (tests/code) discovers a better or different behavior, **the database of intent is updated first**, so the next reader—human or agent—does not inherit two conflicting truths.

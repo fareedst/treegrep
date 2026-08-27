@@ -1,0 +1,75 @@
+CITDP-TIED-3.0-ALIGNMENT-SYNC:
+  change_definition:
+    current_behavior: 'Initiative complete: 56/56 sidecars; 0 inline; acyclic REQ graph; 15-row CLI binding inventory; doc-test matrix; methodology refreshed via copy_files.sh; integrated evidence-chain profile at commit 37967d15.'
+    desired_behavior: All IMPL pseudo-code in project sidecars; acyclic REQ graph; binding inventory and composition evidence aligned with CLI seams; CITDP policy aligned; methodology snapshot current.
+    non_goals:
+      - In-place edits to tied/methodology/ except governed P2 refresh
+      - New product features beyond spec alignment
+    success_criteria:
+      - 56/56 sidecar paths resolve; inline bodies cleared
+      - binding_inventory_validate ok for CLI inventory
+      - copy_files.sh refresh without project YAML mutation
+      - evidence-chain profile at integrated depth stored
+      - tied_cycles has_cycles false
+    unchanged_behavior: Runtime search/CLI behavior unless LEAP exposes existing drift during migration.
+  evidence:
+    commands:
+      - command: binding_inventory_validate
+        proof_boundary: structural
+        result: ok true 15 rows
+      - command: copy_files.sh --merge-vocab
+        proof_boundary: structural
+        result: methodology refreshed; project YAML hashes unchanged
+      - command: evidence_chain_profile_generate integrated
+        proof_boundary: structural
+        result: profile stored evidence-chain-profile.v1.json
+      - command: Full Minitest
+        proof_boundary: executable
+        result: 475 runs 0 failures 9 skips
+      - command: tied_cycles
+        proof_boundary: structural
+        result: has_cycles false
+      - command: tied_validate_consistency
+        proof_boundary: structural
+        result: ok true
+    proof_boundaries:
+      - executable
+      - structural
+  record_identity:
+    change_request_id: TIED-3.0-ALIGNMENT-SYNC
+    recorded_at: '2026-08-27'
+    title: TIED 3.0 alignment sync — sidecars, CITDP policy, traceability, bindings
+  risk_analysis:
+    adversarial_inquiry:
+      assurance_profile: baseline-functional
+      counterexamples:
+        - id: CE-01
+          statement: Sidecar migration completes but inline bodies remain
+          would_disconfirm: 56/56 sidecar paths resolve and zero inline bodies remain
+        - id: CE-02
+          statement: tied_cycles still reports cycle after P1
+          would_disconfirm: tied_cycles has_cycles false after REQ cross-reference audit
+        - id: CE-03
+          statement: CLI binding inventory rows missing while composition tests exist
+          would_disconfirm: binding_inventory_validate ok with 15 documented rows
+      depth_tier: minimal
+      disconfirming_observations:
+        - binding_inventory_validate fails after P1b claimed complete
+        - copy_files.sh mutates project-owned YAML indexes
+        - pseudocode_validate passes but essence_pseudocode_path missing on IMPL row
+      eligibility_triggers_matched: []
+      evidence_references:
+        - docs/tied-3.0-alignment-sync-pending.md
+        - working/TIED-3.0-ALIGNMENT-SYNC/E3-P2-E4-evidence.md
+        - working/TIED-3.0-ALIGNMENT-SYNC/evidence-chain/e0-e4-structural-compare.md
+      falsification_questions:
+        - What observation would prove sidecar paths are broken while validators still pass?
+        - What would show methodology refresh overwrote project YAML?
+      gate_policy: advisory
+      rationale: Documentation and spec-layer alignment
+      research_profile: integrated-agent
+    quality_evidence_matrix:
+      - applicability: applicable
+        attribute: baseline-functional
+        command_or_test: tied_validate_consistency; tied_cycles; binding_inventory_validate; Minitest; evidence_chain_profile_generate
+        result: complete — all initiative phases closed

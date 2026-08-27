@@ -1,0 +1,154 @@
+{
+  "rows": [
+    {
+      "id": "CLI-BIN-HELP-LONG",
+      "trigger": "bin/treegrep --help",
+      "callee": "Treegrep::CLI.run → CLI.help_text",
+      "arguments": "argv includes --help",
+      "effect": "stdout equals CLI.help_text embedding UsageHelp.concise_usage_text; exit 0",
+      "ordering": "parse_argv before early return; no SearchRoot",
+      "failure_behavior": "N/A on success path",
+      "composition_test": "test/treegrep/usage_help_bin_composition_test.rb#test_bin_help_stdout_equals_concise_usage_text_phase_g"
+    },
+    {
+      "id": "CLI-BIN-HELP-SHORT",
+      "trigger": "bin/treegrep -h",
+      "callee": "Treegrep::CLI.run → CLI.help_text",
+      "arguments": "argv includes -h",
+      "effect": "stdout equals CLI.help_text; exit 0",
+      "ordering": "parse_argv before early return",
+      "failure_behavior": "N/A on success path",
+      "composition_test": "test/treegrep/usage_help_bin_composition_test.rb#test_bin_short_h_stdout_equals_concise_usage_text_phase_g"
+    },
+    {
+      "id": "CLI-PARSE-MAX-CONTENT",
+      "trigger": "CLI.parse_argv --max-content-file-bytes / --max-content-size",
+      "callee": "Treegrep::ByteSizeParse.parse_cap",
+      "arguments": "SIZE string from OptionParser handler",
+      "effect": "opts[:max_content_file_bytes] equals parse_cap result; user_set flag true",
+      "ordering": "parse before build_search_kwargs",
+      "failure_behavior": "InvalidArgument → CLI.run rescues → exit 1 usage",
+      "composition_test": "test/treegrep/cli_byte_size_parse_composition_test.rb#test_cli_max_content_flag_value_matches_parse_cap_delegation_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX"
+    },
+    {
+      "id": "CLI-APPLY-DEFAULT-CAP",
+      "trigger": "CLI.apply_default_max_content_file_bytes!",
+      "callee": "CLI.build_search_kwargs → content_match_options[:max_content_file_bytes]",
+      "arguments": "content query active; cap flag not user-set",
+      "effect": "DEFAULT_MAX_CONTENT_FILE_BYTES in content_match_options",
+      "ordering": "apply_default after parse; before run_search",
+      "failure_behavior": "N/A when content inactive",
+      "composition_test": "test/treegrep/cli_byte_size_parse_composition_test.rb#test_cli_default_cap_flows_to_content_match_options_after_apply_default_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX"
+    },
+    {
+      "id": "CLI-RUN-SEARCH-TEXT",
+      "trigger": "CLI.run with active name/content query",
+      "callee": "CLI.run_search → SearchRoot collectors / format_text_search_output",
+      "arguments": "effective_root, filename_query, content_query, search_kw from build_search_kwargs",
+      "effect": "stdout listing or count; stderr report header unless --no-header",
+      "ordering": "parse → apply_default → effective_search_root → build_search_kwargs → run_search",
+      "failure_behavior": "EmptySearchQueriesError → exit 1; StandardError → exit 2",
+      "composition_test": "test/treegrep/cli_run_search_composition_test.rb#test_cli_run_in_process_content_search_REQ_TREEGREP_CLI"
+    },
+    {
+      "id": "CLI-RUN-VERSION",
+      "trigger": "CLI.run -V / --version",
+      "callee": "Treegrep::Version.version_line",
+      "arguments": "opts[:version] true after parse",
+      "effect": "version line on stdout; exit 0; no search",
+      "ordering": "parse before version branch; before SearchRoot",
+      "failure_behavior": "N/A",
+      "composition_test": "test/treegrep/cli_run_search_composition_test.rb#test_cli_run_version_exits_without_search_REQ_TREEGREP_CLI"
+    },
+    {
+      "id": "CLI-PARSE-MATCH-LOGIC",
+      "trigger": "CLI.parse_argv --match-logic",
+      "callee": "CLI.build_search_kwargs",
+      "arguments": "LOGIC and|or validated against SearchMatch.supported_match_logics",
+      "effect": "search_kw[:match_logic] equals parsed symbol",
+      "ordering": "parse before build_search_kwargs",
+      "failure_behavior": "invalid LOGIC → OptionParser::InvalidArgument → exit 1",
+      "composition_test": "test/treegrep/cli_run_search_composition_test.rb#test_cli_parse_argv_match_logic_forwards_to_build_search_kwargs_REQ_TREEGREP_CLI"
+    },
+    {
+      "id": "CLI-RUN-MISSING-QUERIES",
+      "trigger": "CLI.run without --name / --content",
+      "callee": "CLI.run query gate",
+      "arguments": "inactive filename and content queries after strip",
+      "effect": "usage message on stderr; exit 1; SearchRoot not invoked",
+      "ordering": "parse before query validation; validation before effective_search_root",
+      "failure_behavior": "exit 1 usage (fail closed)",
+      "composition_test": "test/treegrep/cli_run_search_composition_test.rb#test_cli_run_missing_queries_exits_usage_before_search_REQ_TREEGREP_CLI"
+    },
+    {
+      "id": "CLI-RUN-JSON",
+      "trigger": "CLI.run --format json",
+      "callee": "SearchRun.format_json_search_output",
+      "arguments": "effective_root, queries, search_kw + output_extras",
+      "effect": "JSON document on stdout with matches key",
+      "ordering": "run_search format branch after parse and kwargs build",
+      "failure_behavior": "invalid format → InvalidArgument → exit 1",
+      "composition_test": "test/treegrep/cli_test.rb#test_json_format_REQ_TREEGREP_CLI"
+    },
+    {
+      "id": "CLI-RUN-COUNT",
+      "trigger": "CLI.run --count",
+      "callee": "SearchRoot.count_matching_paths_after_validating_queries → format_text_search_output",
+      "arguments": "count_only true; text format enforced",
+      "effect": "N matches line on stdout",
+      "ordering": "count branch before collector listing branch",
+      "failure_behavior": "validate errors → exit 1 or 2 per rescue policy",
+      "composition_test": "test/treegrep/cli_test.rb#test_count_only_REQ_TREEGREP_CLI"
+    },
+    {
+      "id": "SR-VALIDATED-TRAVERSE",
+      "trigger": "SearchRoot.traverse_for_search_after_validating_queries",
+      "callee": "SearchRun.validate_search_run_queries! → traverse_for_search",
+      "arguments": "effective_root, filename_query, content_query, **kwargs",
+      "effect": "callback yields paths or raises EmptySearchQueriesError before traverse",
+      "ordering": "validate before traverse callback",
+      "failure_behavior": "EmptySearchQueriesError when both queries inactive",
+      "composition_test": "test/treegrep/search_run_search_root_composition_test.rb"
+    },
+    {
+      "id": "SR-EACH-MATCHING-PIPELINE",
+      "trigger": "SearchRoot.each_matching_path_after_validating_queries",
+      "callee": "SearchRun.match_transport_for_each_matching_path → traverse_for_search",
+      "arguments": "permission_behavior, unreadable_skipped, git_scope kwargs forwarded",
+      "effect": "matched paths yielded; skipped unreadable collected when warn mode",
+      "ordering": "validate → match_transport → traverse permission gate",
+      "failure_behavior": "permission fail_fast raises; git validate errors propagate",
+      "composition_test": "test/treegrep/search_run_search_root_composition_test.rb"
+    },
+    {
+      "id": "SR-SESSION-SUMMARY-PIPELINE",
+      "trigger": "each_matching_path_after_validating_queries collector",
+      "callee": "SearchRun.build_session_summary_content",
+      "arguments": "same queries/kwargs as traverse; match_count from collected paths",
+      "effect": "summary JSON/YAML fields align with pipeline kwargs",
+      "ordering": "collect paths then build summary with same effective_root",
+      "failure_behavior": "validate errors before collection",
+      "composition_test": "test/treegrep/session_summary_pipeline_composition_test.rb"
+    },
+    {
+      "id": "SR-JSON-YAML-SHARED-MATCHES",
+      "trigger": "format_json_search_output / format_yaml_search_output",
+      "callee": "SearchRun.search_matches_for_structured_output",
+      "arguments": "identical effective_root, queries, match options",
+      "effect": "matches array identical between JSON and YAML formatters",
+      "ordering": "validate_output_mode before formatters",
+      "failure_behavior": "invalid output_mode raises",
+      "composition_test": "test/treegrep/json_yaml_output_composition_test.rb"
+    },
+    {
+      "id": "SM-CONTENT-HITS-GATE",
+      "trigger": "SearchMatch.content_hits_for_search_run_path",
+      "callee": "SearchMatch.content_path_passes_content_gate?",
+      "arguments": "hits, content_match_options (invert, regex flags)",
+      "effect": "gate result equals PATH_MATCHES_SEARCH_RUN content-only branch",
+      "ordering": "hits before gate compare",
+      "failure_behavior": "permission errors from content read propagate",
+      "composition_test": "test/treegrep/search_match_composition_test.rb"
+    }
+  ]
+}

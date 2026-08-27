@@ -9,34 +9,6 @@ IMPL-TREEGREP_DECORATED_HELP_DISPLAY:
     - ARCH-TREEGREP_DECORATED_HELP_DISPLAY
     - IMPL-TREEGREP_CLI
     - REQ-TREEGREP_DECORATED_HELP_DISPLAY
-  essence_pseudocode: |
-    # [IMPL-TREEGREP_DECORATED_HELP_DISPLAY] [ARCH-TREEGREP_DECORATED_HELP_DISPLAY] [REQ-TREEGREP_DECORATED_HELP_DISPLAY]
-    # Summary: DATA SECTION_ROWS of sections and flag rows; COMPUTE max left width; EMIT Usage banner, each section title, padded rows, EXAMPLES_BLOCK, exit codes — plain text only ([REQ-TREEGREP_DECORATED_HELP_DISPLAY]).
-    # S11 E2E boundary: cli_help_layout_test.rb, usage_help_bin_composition_test.rb --help; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] Phase H).
-
-    # [IMPL-TREEGREP_DECORATED_HELP_DISPLAY] [ARCH-TREEGREP_DECORATED_HELP_DISPLAY] [REQ-TREEGREP_DECORATED_HELP_DISPLAY]
-    # How: CONTRACT — static layout data to one help string ([REQ-TREEGREP_DECORATED_HELP_DISPLAY]).
-    CONTRACT:
-      INPUT: none (reads static SECTION_ROWS, EXAMPLES_BLOCK, fixed Usage/requirement lines)
-      OUTPUT: multiline String (plain text, no ANSI)
-
-    # [IMPL-TREEGREP_DECORATED_HELP_DISPLAY] [ARCH-TREEGREP_DECORATED_HELP_DISPLAY] [REQ-TREEGREP_DECORATED_HELP_DISPLAY] [IMPL-TREEGREP_CLI] [ARCH-TREEGREP_CLI] [REQ-TREEGREP_CLI] [ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]
-    # How: Cross-IMPL composition — SYNOPSIS_AND_FLAGS_BODY is consumed by Treegrep::CLI#help_text (IMPL-TREEGREP_CLI) after UsageHelp.concise_usage_text; SECTION_ROWS includes content cap flag rows; ORDER: caller concatenates concise + synopsis; SHARED_DATA: static strings only; PRE/POST: none at this module.
-
-    # [IMPL-TREEGREP_DECORATED_HELP_DISPLAY] [ARCH-TREEGREP_DECORATED_HELP_DISPLAY] [REQ-TREEGREP_DECORATED_HELP_DISPLAY]
-    # How: FUNCTION SYNOPSIS_AND_FLAGS_BODY — builds fixed-column help string from SECTION_ROWS ([REQ-TREEGREP_DECORATED_HELP_DISPLAY]).
-    FUNCTION SYNOPSIS_AND_FLAGS_BODY():
-      max_left := MAX length of left strings in SECTION_ROWS
-      EMIT "Usage: treegrep [options] [--] [PATH]" and requirement line
-      FOR each (title, rows) in SECTION_ROWS:
-        EMIT title
-        FOR each (left, desc) in rows:
-          IF left empty THEN EMIT continuation indent + desc
-          ELSE EMIT left + PAD to max_left + gap + desc
-      EMIT EXAMPLES_BLOCK
-      EMIT exit codes line
-      RETURN joined lines
-    END FUNCTION
   implementation_approach:
     details:
       - lib/treegrep/cli.rb (cli_synopsis_and_flags)
@@ -46,8 +18,8 @@ IMPL-TREEGREP_DECORATED_HELP_DISPLAY:
   metadata:
     last_updated:
       author: AI Agent
-      date: '2026-03-26T20:00:00.000Z'
-      reason: S06.6 [PROC-AGENT_REQ_CHECKLIST] persist IMPL detail; essence_pseudocode authoritative; SUB-YAML
+      date: '2026-08-27'
+      reason: E1 T1 sidecar migration [REQ-TIED-3.0-ALIGNMENT-SYNC]
   module: Treegrep::CliHelp
   name: CliHelp synopsis formatting
   public_api:

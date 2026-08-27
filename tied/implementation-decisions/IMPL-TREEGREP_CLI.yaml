@@ -26,78 +26,6 @@ IMPL-TREEGREP_CLI:
     - REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
     - REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
     - REQ-TREEGREP_VERSION_METADATA
-  essence_pseudocode: |
-    # [IMPL-TREEGREP_CLI] [ARCH-TREEGREP_CLI] [REQ-TREEGREP_CLI]
-    # Summary: PARSE argv; HELP exits 0; APPLY_DEFAULT_MAX_CONTENT_FILE_BYTES! when content active and cap flag not user-set; VALIDATE queries; BUILD_SEARCH_KWARGS including BUILD_CONTENT_MATCH_OPTIONS (positive max_content_file_bytes only); RUN SearchRun/SearchRoot; exit 1 usage, 2 on library StandardError ([REQ-TREEGREP_CLI] [ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]).
-    # S11 E2E boundary: cli_test.rb, usage_help_bin_composition_test.rb; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] Phase H).
-
-    # [IMPL-TREEGREP_CLI] [ARCH-TREEGREP_CLI] [REQ-TREEGREP_CLI]
-    # How: CONTRACT — argv to stdout/stderr and integer exit ([REQ-TREEGREP_CLI]).
-    CONTRACT:
-      INPUT: ARGV list of strings
-      OUTPUT: Printed results or errors; process exit 0 | 1 | 2
-
-    # How: PROCEDURE APPLY_DEFAULT_MAX_CONTENT_FILE_BYTES! — maps to Ruby apply_default_max_content_file_bytes!; CLI-only default 1 GiB ([IMPL-TREEGREP_CLI] [ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]).
-    PROCEDURE APPLY_DEFAULT_MAX_CONTENT_FILE_BYTES!(opts, content_query):
-      IF NOT CONTENT_QUERY_ACTIVE(content_query) THEN RETURN END IF
-      IF opts.max_content_file_bytes_user_set THEN RETURN END IF
-      opts.max_content_file_bytes := DEFAULT_MAX_CONTENT_FILE_BYTES
-    END PROCEDURE
-
-    # How: FUNCTION BUILD_CONTENT_MATCH_OPTIONS — maps to Ruby build_content_match_options; forwards positive Integer max_content_file_bytes only ([IMPL-TREEGREP_CLI] [REQ-TREEGREP_CONTENT_MAX_FILE_SIZE_TEXT_MATCH]).
-    FUNCTION BUILD_CONTENT_MATCH_OPTIONS(opts) -> map:
-      LET h := { regex: opts.content_regex, smart_case: false, whole_word: opts.word_regexp, include_binary: opts.content_include_binary }
-      IF opts.invert_content THEN h.invert_match := true END IF
-      LET cap := opts.max_content_file_bytes
-      IF cap IS Integer AND cap > 0 THEN h.max_content_file_bytes := cap END IF
-      IF opts.content_regex AND opts.ignore_case AND CONTENT_QUERY_ACTIVE(opts.content) THEN h.regexp := case-insensitive compiled pattern END IF
-      IF NOT opts.content_regex THEN h.case_sensitive := NOT opts.ignore_case END IF
-      RETURN h
-    END FUNCTION
-
-    # How: FUNCTION BUILD_FILENAME_MATCH_OPTIONS — maps to Ruby build_filename_match_options ([IMPL-TREEGREP_CLI] [REQ-TREEGREP_CLI]).
-    FUNCTION BUILD_FILENAME_MATCH_OPTIONS(opts) -> map:
-      LET h := { regex: opts.name_regex, smart_case: false }
-      IF opts.invert_name THEN h.invert_match := true END IF
-      IF opts.name_regex AND opts.ignore_case AND NAME_QUERY_ACTIVE(opts.name) THEN h.regexp := case-insensitive compiled pattern END IF
-      IF NOT opts.name_regex THEN h.case_sensitive := NOT opts.ignore_case END IF
-      RETURN h
-    END FUNCTION
-
-    # How: FUNCTION BUILD_SEARCH_KWARGS — maps to Ruby build_search_kwargs; composes BUILD_FILENAME_MATCH_OPTIONS with BUILD_CONTENT_MATCH_OPTIONS plus traversal/git/time/extension filters ([IMPL-TREEGREP_CLI] [REQ-TREEGREP_CLI]).
-    FUNCTION BUILD_SEARCH_KWARGS(opts) -> map:
-      RETURN map containing match_logic; filename_match_options := BUILD_FILENAME_MATCH_OPTIONS(opts); content_match_options := BUILD_CONTENT_MATCH_OPTIONS(opts); include_hidden; follow_symlinks; permission_behavior; unreadable_skipped when warn; git_scope; commit_ref; commit_range; history_content_source; min_depth; max_depth; after_time; before_time; time_field; max_results; include_extensions; exclude_extensions; exclude_dir_*; include_deleted; include_renamed as implemented in lib/treegrep/cli.rb
-    END FUNCTION
-
-    # [IMPL-TREEGREP_CLI] [ARCH-TREEGREP_CLI] [REQ-TREEGREP_CLI] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
-    # How: COMPOSITION — search path uses SearchRoot + SearchRun after validate per IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH; ORDER: resolve effective_root → validate queries → traverse/collect; SHARED_DATA: opts, search_kw; PRE: at least one active query; POST: formatted stdout or count.
-
-    # [IMPL-TREEGREP_CLI] [ARCH-TREEGREP_CLI] [REQ-TREEGREP_CLI] [IMPL-TREEGREP_DECORATED_HELP_DISPLAY] [ARCH-TREEGREP_DECORATED_HELP_DISPLAY] [REQ-TREEGREP_DECORATED_HELP_DISPLAY] [IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [ARCH-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH] [REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH]
-    # How: COMPOSITION — help_text concatenates UsageHelp.concise_usage_text with CliHelp.synopsis_and_flags_body ([IMPL-TREEGREP_DECORATED_HELP_DISPLAY]); ORDER: concise block then --- CLI usage --- then SYNOPSIS_AND_FLAGS_BODY (includes content cap rows [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]); SHARED_DATA: static strings; PRE: none; POST: help branch exits 0 before search.
-
-    # [IMPL-TREEGREP_CLI] [ARCH-TREEGREP_CLI] [REQ-TREEGREP_CLI] [IMPL-TREEGREP_BYTE_SIZE_PARSE] [ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]
-    # How: Cross-IMPL dependency — PARSE_CAP from IMPL-TREEGREP_BYTE_SIZE_PARSE; BUILD_CONTENT_MATCH_OPTIONS forwards positive Integer cap; 0 omits cap key (unlimited opt-out).
-
-    # [IMPL-TREEGREP_CLI] [ARCH-TREEGREP_CLI] [REQ-TREEGREP_CLI] [IMPL-TREEGREP_BYTE_SIZE_PARSE] [ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]
-    # How: PROCEDURE CLI_RUN — orchestrates parse (including CALL PARSE_CAP from IMPL-TREEGREP_BYTE_SIZE_PARSE), APPLY_DEFAULT, root, BUILD_SEARCH_KWARGS, output branches ([REQ-TREEGREP_CLI] [ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]).
-    PROCEDURE CLI_RUN(argv):
-      PARSE argv into opts and paths via OptionParser; --max-content-file-bytes SIZE and --max-content-size SIZE call PARSE_CAP from IMPL-TREEGREP_BYTE_SIZE_PARSE; on ArgumentError from PARSE_CAP raise OptionParser InvalidArgument
-      IF opts.help THEN PRINT help_text; RETURN 0
-      IF more than one positional path THEN warn; RETURN 1
-      LET filename_query := opts.name; LET content_query := opts.content
-      CALL APPLY_DEFAULT_MAX_CONTENT_FILE_BYTES!(opts, content_query)
-      IF neither NAME_QUERY_ACTIVE(filename_query) nor CONTENT_QUERY_ACTIVE(content_query) THEN warn; RETURN 1
-      LET effective_root := RESOLVE SearchRoot.effective_search_root(opts.root or paths.first or "", cwd)
-      LET search_kw := BUILD_SEARCH_KWARGS(opts)
-      IF count mode THEN count_matching_paths_after_validating_queries; PRINT format_text_search_output count_only; RETURN 0
-      IF format json THEN PRINT format_json_search_output(...)
-      IF format yaml THEN PRINT format_yaml_search_output(...)
-      ELSE collect text listing lines; PRINT format_text_search_output
-      RETURN 0
-    END PROCEDURE
-
-    # [IMPL-TREEGREP_CLI] [ARCH-TREEGREP_CLI] [REQ-TREEGREP_CLI]
-    # How: RESCUE — OptionParser errors and EmptySearchQueriesError exit 1; other StandardError warn and exit 2 ([REQ-TREEGREP_CLI]).
   implementation_approach:
     details:
       - bin/treegrep
@@ -108,8 +36,8 @@ IMPL-TREEGREP_CLI:
   metadata:
     last_updated:
       author: AI Agent
-      date: '2026-03-27T02:00:00.000Z'
-      reason: S12 [PROC-AGENT_REQ_CHECKLIST] Phase I — final validation; three-way alignment; tied_validate_consistency ok
+      date: '2026-08-27'
+      reason: E2 P1b binding inventory + cli_run_search_composition_test [REQ-TIED-3.0-ALIGNMENT-SYNC]
   module: Treegrep::CLI
   name: Treegrep CLI implementation
   public_api:
@@ -117,10 +45,17 @@ IMPL-TREEGREP_CLI:
     - Treegrep::CLI.help_text
     - Treegrep::CLI.run
   s10_phase_g:
+    binding_inventory: working/TIED-3.0-ALIGNMENT-SYNC/cli-binding-inventory.yaml
     composition_bindings:
       - binding: apply_default_max_content_file_bytes! → build_search_kwargs → content_match_options[:max_content_file_bytes]
         tests:
           - test_cli_default_cap_flows_to_content_match_options_after_apply_default_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
+      - binding: CLI.parse_argv --match-logic → build_search_kwargs
+        tests:
+          - test_cli_parse_argv_match_logic_forwards_to_build_search_kwargs_REQ_TREEGREP_CLI
+      - binding: CLI.run → run_search → SearchRoot/SearchRun (in-process)
+        tests:
+          - test_cli_run_in_process_content_search_REQ_TREEGREP_CLI
       - binding: OptionParser --max-content-file-bytes / --max-content-size → Treegrep::ByteSizeParse.parse_cap (ArgumentError → OptionParser::InvalidArgument)
         file: lib/treegrep/cli.rb
         tests:
@@ -132,10 +67,7 @@ IMPL-TREEGREP_CLI:
     essence_pseudocode_e2e_boundary: S11 E2E boundary line in essence_pseudocode documents not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
   s12_phase_i:
     module_validation:
-      evidence: 'Integration: test/treegrep/cli_test.rb; Phase G: cli_byte_size_parse_composition_test.rb; help: cli_help_layout_test.rb, usage_help_bin_composition_test.rb. Full suite 470 runs 0 failures (S12).'
-      note: CLI composes IMPL-TREEGREP_BYTE_SIZE_PARSE, CliHelp, UsageHelp, SearchRoot/SearchRun; boundaries in test_planning_s08.module_validation.
-      reference: REQ-MODULE_VALIDATION
-      status: passed
+      evidence: 'Integration: cli_test.rb; Phase G: cli_byte_size_parse_composition_test.rb, cli_run_search_composition_test.rb, usage_help_bin_composition_test.rb; binding inventory 15 rows validated.'
   status: Active
   test_planning_s08:
     impl_block_classification:
@@ -265,26 +197,7 @@ IMPL-TREEGREP_CLI:
   testability: integration
   traceability:
     tests:
-      - test_apply_default_1gib_when_content_and_no_flag_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
-      - test_cli_default_cap_flows_to_content_match_options_after_apply_default_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
-      - test_cli_max_content_flag_value_matches_parse_cap_delegation_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
-      - test_cli_run_help_and_invalid_option_exit_codes
-      - test_content_only_text_line_REQ_TREEGREP_CLI
-      - test_count_only_REQ_TREEGREP_CLI
-      - test_help_flag_columns_aligned_REQ_TREEGREP_DECORATED_HELP_DISPLAY
-      - test_help_mentions_content_cap_semantics_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
-      - test_help_plain_text_no_ansi_pager_safe_REQ_TREEGREP_DECORATED_HELP_DISPLAY
-      - test_help_sections_grouped_REQ_TREEGREP_DECORATED_HELP_DISPLAY
-      - test_invalid_content_regex_exit_error_REQ_TREEGREP_CLI
-      - test_invalid_max_content_size_exit_usage_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
-      - test_json_format_REQ_TREEGREP_CLI
-      - test_name_only_lists_path_REQ_TREEGREP_CLI
-      - test_no_header_suppresses_stderr_report_line_matches_stdout_unchanged
-      - test_opt_out_unlimited_omits_max_content_in_match_options_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
-      - test_orders_1_to_3_flags_listed_under_output_REQ_TREEGREP_DECORATED_HELP_DISPLAY
-      - test_parse_argv_1g_suffix_maps_to_one_gib_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
-      - test_parse_argv_max_content_size_alias_REQ_TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
-      - test_stdout_text_color_disabled_when_no_color_env_set
-      - test_stdout_text_color_disabled_when_no_color_flag
-      - test_stdout_text_color_follows_tty_when_env_and_flag_allow
-      - test_version_prints_line_and_exits_ok_no_search_query
+      - test_cli_parse_argv_match_logic_forwards_to_build_search_kwargs_REQ_TREEGREP_CLI
+      - test_cli_run_in_process_content_search_REQ_TREEGREP_CLI
+      - test_cli_run_missing_queries_exits_usage_before_search_REQ_TREEGREP_CLI
+      - test_cli_run_version_exits_without_search_REQ_TREEGREP_CLI

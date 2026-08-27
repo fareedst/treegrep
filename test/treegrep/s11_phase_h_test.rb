@@ -209,9 +209,15 @@ class S11PhaseHIntegrationBoundaryTest < Minitest::Test
       path = File.join(impl_dir, "#{token}.yaml")
       assert File.file?(path), "expected IMPL detail at #{path}"
       body = File.read(path, encoding: Encoding::UTF_8)
+      sidecar_path = File.join(impl_dir, "#{token}-pseudocode.md")
+      pseudocode_text = if File.file?(sidecar_path)
+                          File.read(sidecar_path, encoding: Encoding::UTF_8)
+                        else
+                          body
+                        end
       assert_match(/^\s*testability:\s+"?(unit|integration)"?\s*$/m, body,
                    "#{token}: testability must be unit or integration (no e2e_only surface) for S11")
-      assert_includes body, "S11 E2E boundary:",
+      assert_includes pseudocode_text, "S11 E2E boundary:",
                       "#{token}: essence_pseudocode must document S11 E2E boundary (Phase H)"
       assert_match(/^\s*e2e_only:\s+false\s*$/m, body,
                    "#{token}: S11 Phase H — s11_phase_h.e2e_only must be false (no UI-only harness in repo)")

@@ -1,5 +1,16 @@
 REQ-TREEGREP_VERSION_METADATA:
+  metadata:
+    last_updated:
+      author: AI Agent
+      date: '2026-08-27'
+      reason: 'P1a: break REQ cycle — Version is library metadata consumed by CLI; no depends_on CLI ([REQ-TIED-3.0-ALIGNMENT-SYNC])'
   name: Canonical version and build metadata
+  related_requirements:
+    depends_on: []
+    related_to:
+      - REQ-TREEGREP_CLI
+      - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
   satisfaction_criteria:
     - criterion: Help and stderr header use the same version_line
     - criterion: Single module exposes version line for CLI

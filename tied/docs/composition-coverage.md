@@ -80,21 +80,34 @@ E2E may still cover a critical user journey **in addition to** composition tests
 
 ---
 
-## Project inventory (STDD / agentstream)
+## Project inventory (treegrep)
+
+Canonical machine-readable inventory:
+`working/TIED-3.0-ALIGNMENT-SYNC/cli-binding-inventory.yaml` (15 rows, P1b 2026-08-27).
+Validate with `binding_inventory_validate` using
+`working/TIED-3.0-ALIGNMENT-SYNC/cli-binding-inventory-validate.json`.
 
 High-value composition bindings already exercised (extend when adding features):
 
-| Binding ID | Location | Notes |
+| Binding ID | Location | Composition test |
 |---|---|---|
-| `CLI→pipeline.Build` | `tools/agentstream/cmd/agentstream` + `pipeline/` | Argv/config → turn assembly |
-| `pipeline→checklist.LoadTurns` | `pipeline` + `checklist` | Lead checklist YAML → turns; bounds/vars propagate |
-| `pipeline→executor.Run` | `cmd` + `executor` | Live loop with fake agent |
-| `control goto → ReplaceRemainingFromStep` | `cmd` + `control` + `pipeline` | Checklist control trailer; missing target fails closed |
-| `ApplyPromptFilePreload → non-compact HTML` | `cmd` compose_noncompact | Composition after preload |
-| `canonical checklist composition gate` | `checklist/composition_coverage_test.go`, `pipeline/composition_coverage_test.go` | Ordering unit→composition→E2E; rendered binding + E2E justification |
-| `ATDD argv → TddLoopPrompts` | Ruby/ATDD COMPOS IMPLs | Documented in `docs/run-agent-stream-impl-composition.md` |
+| `CLI-BIN-HELP-LONG` | `bin/treegrep` → `Treegrep::CLI.run` | `usage_help_bin_composition_test.rb` |
+| `CLI-PARSE-MAX-CONTENT` | OptionParser → `ByteSizeParse.parse_cap` | `cli_byte_size_parse_composition_test.rb` |
+| `CLI-APPLY-DEFAULT-CAP` | `apply_default_max_content_file_bytes!` → kwargs | `cli_byte_size_parse_composition_test.rb` |
+| `CLI-RUN-SEARCH-TEXT` | `CLI.run` → `run_search` → SearchRoot/SearchRun | `cli_run_search_composition_test.rb` |
+| `CLI-RUN-VERSION` | `CLI.run -V` → `Version.version_line` | `cli_run_search_composition_test.rb` |
+| `CLI-PARSE-MATCH-LOGIC` | `--match-logic` → `build_search_kwargs` | `cli_run_search_composition_test.rb` |
+| `SR-VALIDATED-TRAVERSE` | SearchRoot validated traverse wrapper | `search_run_search_root_composition_test.rb` |
+| `SR-EACH-MATCHING-PIPELINE` | each_matching_path permission/git transport | `search_run_search_root_composition_test.rb` |
+| `SR-SESSION-SUMMARY-PIPELINE` | pipeline → `build_session_summary_content` | `session_summary_pipeline_composition_test.rb` |
+| `SR-JSON-YAML-SHARED-MATCHES` | structured output shared matches | `json_yaml_output_composition_test.rb` |
+| `SM-CONTENT-HITS-GATE` | content hits → gate composition | `search_match_composition_test.rb` |
 
-When changing these seams, re-run composition tests and update this inventory if bindings are added or removed.
+CLI documentation ↔ test cross-reference:
+`working/TIED-3.0-ALIGNMENT-SYNC/cli-doc-test-evidence.md` (P1c).
+
+When changing these seams, re-run composition tests, update the inventory YAML, and
+re-run `binding_inventory_validate`.
 
 The methodology repository exposes the structured contract through `binding_inventory_validate`; callers should run it before composition wiring and retain its diagnostics in the verification evidence manifest.
 

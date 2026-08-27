@@ -4,8 +4,8 @@ REQ-TREEGREP_CLI:
   metadata:
     last_updated:
       author: AI Agent
-      date: '2026-03-23T00:00:00.000Z'
-      reason: CLI three-phase exposure via Treegrep::CLI
+      date: '2026-08-27'
+      reason: 'P1a: break REQ cycle — scripting contract extends CLI; directional depends_on only on SCRIPTING side ([REQ-TIED-3.0-ALIGNMENT-SYNC])'
   name: Treegrep command-line search interface
   priority: P1
   related_requirements:
@@ -14,9 +14,9 @@ REQ-TREEGREP_CLI:
       - REQ-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
       - REQ-TREEGREP_DECORATED_TEXT_LISTING_TEXT_MATCH
       - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
-      - REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
       - REQ-TREEGREP_VERSION_METADATA
-    related_to: []
+    related_to:
+      - REQ-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
   satisfaction_criteria:
     - criterion: At least one active name or content query required for search
     - criterion: bin entry invokes Treegrep::CLI.run(ARGV)

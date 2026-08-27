@@ -1,0 +1,24 @@
+REQ-TIED-3.0-ALIGNMENT-SYNC:
+  category: Process
+  description: 'Bring treegrep project-owned TIED artifacts into alignment with TIED 3.0 practices: pseudo-code sidecars, contract precision, CITDP policy, binding inventory, and traceability remediation per docs/tied-3.0-alignment-sync-plan.md.'
+  name: TIED 3.0 alignment sync
+  priority: P1
+  related_requirements:
+    depends_on:
+      - REQ-TIED_SETUP
+    related_to: []
+  satisfaction_criteria:
+    - criterion: All 56 IMPL detail rows use resolvable essence_pseudocode_path sidecars
+    - criterion: tied_cycles reports has_cycles false after P1
+    - criterion: tied_validate_consistency and pseudocode_validate pass for migrated tranches
+  status: Complete
+  traceability:
+    architecture: []
+    implementation:
+      - IMPL-TREEGREP_BYTE_SIZE_PARSE
+      - IMPL-TREEGREP_CLI
+      - IMPL-TREEGREP_CONCISE_USAGE_HELP_TEXT_MATCH
+      - IMPL-TREEGREP_DECORATED_HELP_DISPLAY
+      - IMPL-TREEGREP_SCRIPTING_CONTRACT_TEXT_MATCH
+    tests:
+      - test_active_treegrep_impl_yaml_phase_h_fields_REQ_MODULE_VALIDATION

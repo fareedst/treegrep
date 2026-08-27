@@ -6,28 +6,6 @@ IMPL-TREEGREP_BYTE_SIZE_PARSE:
   cross_references:
     - ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
     - REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX
-  essence_pseudocode: |
-    # [IMPL-TREEGREP_BYTE_SIZE_PARSE] [ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]
-    # Summary: Parse human byte cap strings to Integer; 0 means no cap for CLI forwarding; invalid input raises for IMPL-TREEGREP_CLI OptionParser to map to usage exit.
-    # S11 E2E boundary: byte_size_parse_test.rb, cli_byte_size_parse_composition_test.rb; not e2e_only ([REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY] Phase H).
-
-    # [IMPL-TREEGREP_BYTE_SIZE_PARSE] [ARCH-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX] [REQ-TREEGREP_CONTENT_SCAN_SIZE_LIMIT_UX]
-    # How: PARSE_CAP — called only from IMPL-TREEGREP_CLI when parsing --max-content-file-bytes / --max-content-size; no other IMPL depends on this module.
-    FUNCTION PARSE_CAP(str) -> Integer:
-      # How: reject empty after strip.
-      IF strip empty THEN RAISE END IF
-      # How: reserved words for unlimited / no cap (CLI forwards omit keyword).
-      IF lower in unlimited, none THEN RETURN 0 END IF
-      # How: negative bare decimal string — RAISE; message includes "negative" for usage diagnostics.
-      IF bare string matches -\d+ THEN RAISE negative END IF
-      # How: decimal integer bytes without suffix.
-      IF all digits THEN RETURN Integer(str) END IF
-      # How: binary IEC suffix — longest match first (K/M/G/T and KiB/MiB/… variants).
-      FOR suffix in SORTED_SUFFIXES:
-        IF str endswith suffix THEN RETURN num * MULTIPLIER[suffix] END IF
-      # How: suffix not recognized — caller maps to usage error.
-      RAISE invalid
-    END FUNCTION
   implementation_approach:
     details:
       - lib/treegrep/byte_size_parse.rb
@@ -35,8 +13,8 @@ IMPL-TREEGREP_BYTE_SIZE_PARSE:
   metadata:
     last_updated:
       author: AI Agent
-      date: '2026-03-27T02:00:00.000Z'
-      reason: S12 [PROC-AGENT_REQ_CHECKLIST] Phase I — final validation; module_validation; tied_validate_consistency ok
+      date: '2026-08-27'
+      reason: E1 T1 sidecar migration [REQ-TIED-3.0-ALIGNMENT-SYNC]
   module: Treegrep::ByteSizeParse
   name: Byte size string parse
   public_api:

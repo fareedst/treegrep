@@ -8,27 +8,15 @@ IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH:
     - IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH
     - IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
     - REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH
-  essence_pseudocode: |-
-    # [IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]
-    # Summary: VALIDATE_HISTORY_CONTENT_SOURCE raises UnsupportedSearchRunOptionError for :commit_snapshot when git_scope is :commit_range ([REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]).
-
-    # [IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]
-    # How: S11 E2E boundary: none — typed option error is pure Ruby validation; unit-tested in search_run_test.rb; not e2e_only ([PROC-IMPL_CODE_TEST_SYNC] Phase H [REQ-MODULE_VALIDATION] [PROC-TEST_STRATEGY]).
-
-    # [IMPL-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH]
-    # How: Branch inside VALIDATE_HISTORY_CONTENT_SOURCE (shared entry with IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH); if source is :commit_snapshot and git_scope is :commit_range — RAISE UnsupportedSearchRunOptionError ([REQ-TREEGREP_GIT_COMMIT_RANGE_COMMIT_SNAPSHOT_UNSUPPORTED_TEXT_MATCH]); :specific_commit returns :commit_snapshot per IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH (ordering: range check before generic invalid).
-    FUNCTION VALIDATE_HISTORY_CONTENT_SOURCE_commit_snapshot_vs_range(source, git_scope) -> Symbol:
-      IF source IS :commit_snapshot AND git_scope IS :commit_range THEN RAISE UnsupportedSearchRunOptionError END IF
-      DELEGATE remaining branches to IMPL-TREEGREP_GIT_COMMIT_SCOPES_WORKING_TREE_CONTENT_TEXT_MATCH / IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SNAPSHOT_CONTENT_TEXT_MATCH
   implementation_approach:
     details:
       - lib/treegrep/search_run.rb
     summary: Dedicated exception class; validate_history_content_source! branches :commit_range before generic invalid guard.
   metadata:
     last_updated:
-      author: AI Agent
-      date: '2026-03-23T12:00:00.000Z'
-      reason: S12 Phase I [PROC-AGENT_REQ_CHECKLIST] — traceability.tests, code_locations, s12_phase_i
+      author: build-plan
+      date: '2026-08-27'
+      reason: E1 T3 sidecar migration
   module: Treegrep::SearchRun
   name: Commit-range + commit_snapshot unsupported (implementation)
   public_api:

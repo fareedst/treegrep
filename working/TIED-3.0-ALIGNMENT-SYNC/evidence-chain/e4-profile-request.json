@@ -1,0 +1,19 @@
+{
+  "profile_depth": "integrated",
+  "project_root": "/Users/fareed/Documents/dev/ruby/treegrep",
+  "tied_base_path": "/Users/fareed/Documents/dev/ruby/treegrep/tied",
+  "output_mode": "file",
+  "output_path": "/Users/fareed/Documents/dev/ruby/treegrep/working/TIED-3.0-ALIGNMENT-SYNC/evidence-chain/evidence-chain-profile.v1.json",
+  "invoke_structural_validators": true,
+  "run_metadata": {
+    "run_id": "TIED-3.0-ALIGNMENT-SYNC-E4-20260827",
+    "commit": "37967d15aa887a790d1ec1e7f453b77f7e3e0b95",
+    "environment": {
+      "node_mcp": "/Users/fareed/Documents/dev/chatgpt/stdd/mcp-server/dist/index.js"
+    }
+  },
+  "change_context": {
+    "change_id": "TIED-3.0-ALIGNMENT-SYNC",
+    "citdp_token": "CITDP-TIED-3.0-ALIGNMENT-SYNC"
+  }
+}
