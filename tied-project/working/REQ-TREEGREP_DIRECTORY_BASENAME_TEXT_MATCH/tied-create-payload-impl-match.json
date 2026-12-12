@@ -1,0 +1,18 @@
+{
+  "token": "IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH",
+  "index_record": {
+    "name": "Directory basename text match implementation",
+    "status": "Implemented",
+    "detail_file": "implementation-decisions/IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH.yaml",
+    "essence_pseudocode_path": "implementation-decisions/IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH-pseudocode.md"
+  },
+  "detail_record": {
+    "name": "Directory basename text match implementation",
+    "status": "Implemented",
+    "essence_pseudocode_path": "implementation-decisions/IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH-pseudocode.md",
+    "traceability": {
+      "requirements": ["REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH"],
+      "architecture": ["ARCH-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH"]
+    }
+  }
+}

@@ -101,6 +101,9 @@ module Treegrep
     # How: Typed failure when commit_range is not a valid revision range for git log ([REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]).
     class InvalidGitCommitRangeError < StandardError; end
 
+    # [IMPL-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH] [ARCH-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH] [REQ-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH]
+    class InvalidDirectoryOnlyQueryCompositionError < StandardError; end
+
     module_function
 
     # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [IMPL-TREEGREP_FILENAME_TEXT_MATCH] [ARCH-TREEGREP_FILENAME_TEXT_MATCH] [REQ-TREEGREP_FILENAME_TEXT_MATCH]
@@ -113,6 +116,23 @@ module Treegrep
     # How: CONTENT_QUERY_ACTIVE — same predicate as ContentTextMatch.content_filter_active?.
     def content_query_active?(content_query)
       ContentTextMatch.content_filter_active?(content_query)
+    end
+
+    # [IMPL-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH] [ARCH-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH] [REQ-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH]
+    def directory_query_active?(directory_query)
+      !directory_query.to_s.strip.empty?
+    end
+
+    # [IMPL-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH] [ARCH-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH] [REQ-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH]
+    def validate_directory_only_search_run_queries!(directory_query, filename_query, content_query)
+      unless directory_query_active?(directory_query)
+        raise ArgumentError,
+              "directory query required for directory-only search (non-empty after strip)"
+      end
+      return unless name_query_active?(filename_query) || content_query_active?(content_query)
+
+      raise InvalidDirectoryOnlyQueryCompositionError,
+            "directory query cannot be combined with file-name or content queries"
     end
 
     # [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
@@ -624,6 +644,60 @@ module Treegrep
     # [IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]
     # [IMPL-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [ARCH-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH] [REQ-TREEGREP_TEXT_OUTPUT_FILENAME_MATCH_TEXT_MATCH]
     # How: Filename-only path set as JSON records with kind filename ([REQ-TREEGREP_JSON_OUTPUT_TEXT_MATCH]).
+    # [IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH] [ARCH-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH] [REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH]
+    def collect_directory_only_text_listing_lines(effective_root, directory_query, **kwargs)
+      validate_directory_only_search_run_queries!(directory_query, "", "")
+
+      require_relative "search_root" unless defined?(Treegrep::SearchRoot)
+
+      kw = kwargs.dup
+      text_style = validate_text_style!(kw.delete(:text_style))
+      kw.delete(:text_color)
+      sort_results = validate_sort_results!(kw.delete(:sort_results))
+      absolute_paths = validate_absolute_paths!(kw.delete(:absolute_paths))
+
+      lines = []
+      Treegrep::SearchRoot.each_matching_directory_path_after_validating_queries(
+        effective_root, directory_query, **kw
+      ) do |path|
+        lines << match_path_for_output(path, effective_root, absolute_paths)
+      end
+
+      lines = uniq_text_listing_lines(lines)
+      lines = sort_filename_listing_lines(lines, sort_results)
+      return lines if text_style != :grouped
+
+      out = []
+      lines.each_with_index do |p, i|
+        out << "" if i.positive?
+        out << p
+      end
+      out
+    end
+
+    # [IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH]
+    def collect_directory_only_match_records(effective_root, directory_query, **kwargs)
+      validate_directory_only_search_run_queries!(directory_query, "", "")
+
+      require_relative "search_root" unless defined?(Treegrep::SearchRoot)
+
+      kw = kwargs.dup
+      sort_results = validate_sort_results!(kw.delete(:sort_results))
+      absolute_paths = validate_absolute_paths!(kw.delete(:absolute_paths))
+      kw.delete(:text_style)
+      kw.delete(:text_color)
+
+      paths = []
+      Treegrep::SearchRoot.each_matching_directory_path_after_validating_queries(
+        effective_root, directory_query, **kw
+      ) do |path|
+        paths << match_path_for_output(path, effective_root, absolute_paths)
+      end
+
+      records = uniq_text_listing_lines(paths).map { |p| { "path" => p, "kind" => "directory" } }
+      apply_sort_results_to_match_records(records, sort_results)
+    end
+
     def collect_filename_only_match_records(effective_root, filename_query, content_query, **kwargs)
       unless name_query_active?(filename_query) && !content_query_active?(content_query)
         raise ArgumentError,
@@ -708,12 +782,44 @@ module Treegrep
       YAML.dump(build_yaml_search_document(effective_root, filename_query, content_query, **kwargs))
     end
 
+    # [IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH] [ARCH-TREEGREP_JSON_OUTPUT_TEXT_MATCH] [REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH]
+    def build_json_directory_search_document(effective_root, directory_query, **kwargs)
+      {
+        "search_summary" => {
+          "effective_search_root" => effective_root.to_s
+        },
+        "matches" => collect_directory_only_match_records(effective_root, directory_query, **kwargs)
+      }
+    end
+
+    def format_json_directory_search_output(effective_root, directory_query, **kwargs)
+      doc = build_json_directory_search_document(effective_root, directory_query, **kwargs)
+      JSON.generate(json_document_string_tree_utf8(doc), ascii_only: false)
+    end
+
+    def build_yaml_directory_search_document(effective_root, directory_query, **kwargs)
+      {
+        "search_summary" => {
+          "effective_search_root" => effective_root.to_s,
+          "applied_filters" => {
+            "directory_query" => directory_query.to_s
+          }
+        },
+        "matches" => collect_directory_only_match_records(effective_root, directory_query, **kwargs)
+      }
+    end
+
+    def format_yaml_directory_search_output(effective_root, directory_query, **kwargs)
+      YAML.dump(build_yaml_directory_search_document(effective_root, directory_query, **kwargs))
+    end
+
     # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]
     # [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
     # How: Caller merges into run_summary after a successful search; omits unset optional sections; warning_count only if > 0 ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]). output_options may record sort_results, absolute_paths, output_mode, count_only (true only) for active text/structured modes ([REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH]). permission_behavior :silent_skip — never emit warning_count (no reporting of skipped paths [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]).
     # [IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [IMPL-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [ARCH-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [ARCH-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH] [REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH] [REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH]
     # How: COMPOSITION_PIPELINE_SESSION_SUMMARY — after SearchRoot.each_matching_path_after_validating_queries, pass the same filename_query, content_query, match_logic, and matcher option hashes; match_count must equal collected path count ([REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH]).
-    def build_session_summary_content(effective_root, filename_query, content_query, match_count:, warning_count: nil, **kwargs)
+    def build_session_summary_content(effective_root, filename_query, content_query, match_count:, warning_count: nil,
+                                       directory_query: "", **kwargs)
       kw = kwargs.dup
       sort_results = kw.delete(:sort_results)
       absolute_paths = kw.delete(:absolute_paths)
@@ -759,8 +865,10 @@ module Treegrep
         "queries" => {
           "filename_query" => filename_query.to_s,
           "content_query" => content_query.to_s,
+          "directory_query" => directory_query.to_s,
           "filename_query_active" => name_query_active?(filename_query),
           "content_query_active" => content_query_active?(content_query),
+          "directory_query_active" => directory_query_active?(directory_query),
           "match_logic" => match_logic.to_s
         },
         "result_count" => Integer(match_count)

@@ -12,6 +12,7 @@ module Treegrep
       ["Queries", [
         ["  -n, --name STRING", "File basename substring or pattern"],
         ["  -e, --content STRING", "Content substring or pattern"],
+        ["  -d, --dir STRING", "Directory basename (dir-only; CI literal; not combinable with -n/-e)"],
         ["      --match-logic LOGIC", "When both queries active: and or or (default: and)"]
       ]],
       ["Search root", [
@@ -90,7 +91,8 @@ module Treegrep
       lines = []
       lines << "Usage: treegrep [options] [--] [PATH]"
       lines << ""
-      lines << "At least one of --name / -n or --content / -e is required (non-empty after strip)."
+      lines << "At least one of --dir / -d, --name / -n, or --content / -e is required (non-empty after strip)."
+      lines << "--dir is dir-only (case-insensitive literal on directory basename); do not combine with -n or -e."
       lines << ""
 
       SECTION_ROWS.each do |title, rows|

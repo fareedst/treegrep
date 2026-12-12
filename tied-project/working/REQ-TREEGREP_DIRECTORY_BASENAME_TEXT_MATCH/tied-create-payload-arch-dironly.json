@@ -1,0 +1,14 @@
+{
+  "token": "ARCH-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH",
+  "index_record": {
+    "name": "Directory-only query mode architecture",
+    "status": "Accepted",
+    "detail_file": "architecture-decisions/ARCH-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH.yaml"
+  },
+  "detail_record": {
+    "name": "Directory-only query mode architecture",
+    "status": "Accepted",
+    "decision": "SearchRun validates dir-only composition; CLI routes to run_directory_search and rejects incompatible flags.",
+    "cross_references": ["IMPL-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH", "REQ-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH"]
+  }
+}

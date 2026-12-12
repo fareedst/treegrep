@@ -843,6 +843,18 @@ REQ-TREEGREP_DEFAULT_SEARCH_ROOT:
       method: Automated test
     - coverage: Run with empty string root; same behavior as omitted root
       method: Automated test
+REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH:
+  category: Functional
+  detail_file: requirements/REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH.yaml
+  name: Directory basename literal text match
+  priority: P1
+  status: Implemented
+REQ-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH:
+  category: Functional
+  detail_file: requirements/REQ-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH.yaml
+  name: Directory-only search queries
+  priority: P1
+  status: Implemented
 REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME:
   category: Functional
   detail_file: requirements/REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME.yaml

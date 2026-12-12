@@ -1,0 +1,14 @@
+{
+  "token": "ARCH-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH",
+  "index_record": {
+    "name": "Directory basename text match architecture",
+    "status": "Accepted",
+    "detail_file": "architecture-decisions/ARCH-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH.yaml"
+  },
+  "detail_record": {
+    "name": "Directory basename text match architecture",
+    "status": "Accepted",
+    "decision": "Directory basename filtering is a separate module composed with traverse_for_search on the directory branch; mirror filename-only output collectors with kind directory.",
+    "cross_references": ["IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH", "REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH"]
+  }
+}

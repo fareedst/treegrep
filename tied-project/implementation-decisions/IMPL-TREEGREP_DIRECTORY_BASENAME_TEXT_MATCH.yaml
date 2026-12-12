@@ -1,0 +1,9 @@
+IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH:
+  essence_pseudocode_path: implementation-decisions/IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH-pseudocode.md
+  name: Directory basename text match implementation
+  status: Implemented
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH
+    requirements:
+      - REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH

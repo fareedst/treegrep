@@ -1,0 +1,29 @@
+{
+  "token": "REQ-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH",
+  "index_record": {
+    "name": "Directory-only search queries",
+    "category": "Functional",
+    "priority": "P1",
+    "status": "Implemented",
+    "detail_file": "requirements/REQ-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH.yaml"
+  },
+  "detail_record": {
+    "name": "Directory-only search queries",
+    "category": "Functional",
+    "priority": "P1",
+    "status": "Implemented",
+    "description": "A directory-only run has an active directory query and inactive file-name and content queries. Combining -d with -n or -e is an error. CLI rejects file-oriented flags with -d per PLAN matrix.",
+    "satisfaction_criteria": [
+      { "criterion": "Directory query without name/content is a valid run" },
+      { "criterion": "Directory query with name or content query fails before traversal" }
+    ],
+    "traceability": {
+      "architecture": ["ARCH-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH"],
+      "implementation": ["IMPL-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH"],
+      "tests": [
+        "test_cli_run_dir_with_name_exits_usage_REQ_TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH",
+        "test_cli_run_dir_with_git_scope_exits_usage_REQ_TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH"
+      ]
+    }
+  }
+}

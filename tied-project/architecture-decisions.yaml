@@ -647,6 +647,14 @@ ARCH-TREEGREP_DEFAULT_SEARCH_ROOT:
       - test_effective_search_root_empty_string_uses_canonical_cwd_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
       - test_pipeline_effective_attach_traverse_collects_file_under_root_REQ_TREEGREP_EXPLICIT_SEARCH_ROOT
       - test_pipeline_effective_search_root_then_attach_summary_REQ_TREEGREP_DEFAULT_SEARCH_ROOT
+ARCH-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH:
+  detail_file: architecture-decisions/ARCH-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH.yaml
+  name: Directory basename text match architecture
+  status: Accepted
+ARCH-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH:
+  detail_file: architecture-decisions/ARCH-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH.yaml
+  name: Directory-only query mode architecture
+  status: Accepted
 ARCH-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME:
   detail_file: architecture-decisions/ARCH-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME.yaml
   metadata:

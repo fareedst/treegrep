@@ -1,0 +1,98 @@
+# Draft CITDP — pre-implementation ([PROC-CITDP] analysis only; persist final copy under tied-project/citdp/ after build)
+record:
+  change_request_id: TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH
+  title: |
+    CLI/library directory basename search (-d/--dir): case-insensitive literal substring on File.basename;
+    dir-only query mode; directory path listing and structured output kind=directory.
+  status: draft
+  tied_context:
+    primary_requirements:
+      - REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH
+      - REQ-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH
+    primary_architecture:
+      - ARCH-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH
+      - ARCH-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH
+    primary_implementation:
+      - IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH
+      - IMPL-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH
+    tied_tokens_affected:
+      - REQ-TREEGREP_NAME_OR_CONTENT_QUERY_TEXT_MATCH
+      - REQ-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_SESSION_SUMMARY_CONTENT_TEXT_MATCH
+      - IMPL-TREEGREP_JSON_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_YAML_OUTPUT_TEXT_MATCH
+      - IMPL-TREEGREP_CLI
+      - IMPL-TREEGREP_DECORATED_HELP_DISPLAY
+    tied_tokens_new:
+      - REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH
+      - REQ-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH
+      - ARCH-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH
+      - ARCH-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH
+      - IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH
+      - IMPL-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH
+  change_definition:
+    proc_citdp_step: 1
+    checklist_step: S02
+    summary: |
+      Add a third search dimension: enumerate directories whose basename contains a literal case-insensitive query.
+      Runs are mutually exclusive with file-name and content queries at the CLI; separate invocations reuse traversal infrastructure.
+    desired_behavior: |
+      SearchRoot yields directory paths after exclude/hidden gates when directory query is active.
+      SearchRun validates dir-only mode, formats text/json/yaml analogously to filename-only with kind=directory.
+      CLI -d/--dir with incompatible-flag usage errors.
+    unchanged_behavior: |
+      File search (-n/-e) semantics, SearchMatch AND/OR, git scopes, extension and file time/depth filters on file runs.
+  impact_analysis:
+    proc_citdp_step: 2
+    checklist_step: S03
+    affected_modules:
+      - module: Treegrep::DirectoryBasenameTextMatch
+        path: lib/treegrep/directory_basename_text_match.rb
+        tied_tokens:
+          - IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH
+        change_note: New; delegates CI literal basename rules to FilenameTextMatch.
+      - module: Treegrep::SearchRoot
+        path: lib/treegrep/search_root.rb
+        tied_tokens:
+          - IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH
+        change_note: each_matching_directory_path_after_validating_queries on directory branch.
+      - module: Treegrep::SearchRun
+        path: lib/treegrep/search_run.rb
+        tied_tokens:
+          - IMPL-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH
+          - IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH
+        change_note: Validation, collectors, structured output branch, session summary field.
+      - module: Treegrep::Cli
+        path: lib/treegrep/cli.rb
+        tied_tokens:
+          - IMPL-TREEGREP_CLI
+        change_note: -d/--dir, run_directory_search, flag guards.
+    coupling_assessment: |
+      Medium coupling to traverse_for_search directory branch ordering (prune before match).
+      Low coupling to SearchMatch (not used in v1 dir runs).
+  risk_analysis:
+    proc_citdp_step: 4
+    checklist_step: S07
+    risks:
+      - id: RISK-DIR-001
+        summary: Listing directories that should have been pruned by exclude_dir_names.
+        severity: high
+        likelihood: low
+        mitigation: Match only after same Find.prune checks as today; test exclude-dir + query overlap.
+      - id: RISK-DIR-002
+        summary: File paths leaked into -d output via shared callback.
+        severity: high
+        likelihood: low
+        mitigation: File.directory? gate; integration test yields dirs only.
+      - id: RISK-DIR-003
+        summary: Count vs list divergence for directory enumeration.
+        severity: medium
+        likelihood: low
+        mitigation: count wraps each_matching_directory_path (mirror file path pattern).
+  test_strategy:
+    proc_citdp_step: 5
+    checklist_step: S08
+    design_ref: tied-project/working/REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH/test-strategy.md
+  adversarial_inquiry:
+    depth_tier: minimal
+    gate_policy: advisory

@@ -1,0 +1,22 @@
+REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH:
+  boundary_conditions:
+    - Directory query active iff non-empty after strip
+    - Only File.directory? paths are candidates
+  category: Functional
+  description: Dir-only search enumerates directories whose File.basename contains a literal case-insensitive substring. Results are directory paths only; traversal exclude/hidden gates apply before match.
+  name: Directory basename literal text match
+  priority: P1
+  satisfaction_criteria:
+    - criterion: Basename substring match is case-insensitive literal
+    - criterion: Matching directories appear as paths in results
+    - criterion: No regular files appear in directory-only results
+  status: Implemented
+  traceability:
+    architecture:
+      - ARCH-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH
+    implementation:
+      - IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH
+    tests:
+      - test_cli_run_directory_query_lists_dirs_REQ_TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH
+      - test_query_foo_matches_foo_bar_dir_ci_REQ_TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH
+      - test_yields_matching_dirs_not_files_REQ_TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH

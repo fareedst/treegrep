@@ -7,6 +7,7 @@ require "pathname"
 require "set"
 require_relative "search_run"
 require_relative "search_match"
+require_relative "directory_basename_text_match"
 
 module Treegrep
   module SearchRoot
@@ -166,7 +167,7 @@ module Treegrep
                             min_depth: nil, max_depth: nil, include_extensions: nil, exclude_extensions: nil,
                             include_hidden: false, follow_symlinks: false, permission_behavior: :fail_fast,
                             unreadable_skipped: nil, git_scope: nil, commit_ref: nil, commit_range: nil,
-                            include_deleted: nil, include_renamed: nil,
+                            include_deleted: nil, include_renamed: nil, directory_basename_query: nil,
                             &match_callback)
       # [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_SILENT_SKIP_TEXT_MATCH]
       # [IMPL-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [IMPL-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_TRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_UNTRACKED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_MODIFIED_UNSTAGED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_STAGED_AND_MODIFIED_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_SPECIFIC_COMMIT_SCOPE_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_RANGE_SCOPE_TEXT_MATCH]
@@ -193,6 +194,8 @@ module Treegrep
       upper_bound = modified_time_upper_bound_time(before_time, time_field) ||
                     created_time_upper_bound_time(before_time, time_field)
       root = File.expand_path(effective_root.to_s)
+      dir_q = directory_basename_query.to_s
+      dir_q_active = Treegrep::SearchRun.directory_query_active?(dir_q)
       min_depth_gate = normalized_min_depth!(min_depth)
       max_depth_gate = normalized_max_depth!(max_depth)
       validate_search_depth_range!(min_depth_gate, max_depth_gate)
@@ -236,12 +239,14 @@ module Treegrep
       # How: Depth-first walk compatible with Find.prune; search_find_each recurses symlink dirs when follow_symlinks or at search root ([REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]); inode ancestry prevents non-terminating symlink cycles ([REQ-TREEGREP_FOLLOW_SYMLINKS_ENABLED_TEXT_MATCH]).
       search_find_each(effective_root.to_s, follow_symlinks: follow_symlinks, search_root_expanded: root) do |path|
         if File.directory?(path)
-          rel = directory_relative_to_search_root(path, root)
-          Find.prune if !include_hidden && rel && relative_path_has_hidden_segment?(rel)
-          Find.prune if excluded.include?(File.basename(path))
-          Find.prune if rel && excluded_rel.include?(rel)
-          Find.prune if rel && excluded_rel_res.any? { |re| re.match?(rel) }
+          pruned = directory_traversal_pruned?(path, root, include_hidden, excluded, excluded_rel, excluded_rel_res)
+          Find.prune if pruned
+          # [IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH] [ARCH-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH] [REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH]
+          if dir_q_active && !pruned && Treegrep::DirectoryBasenameTextMatch.keep_path?(path, dir_q)
+            match_callback.call(path)
+          end
         elsif File.file?(path)
+          next if dir_q_active
           # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT] [REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]
           # How: Symlink files are not match candidates when follow_symlinks is false ([REQ-TREEGREP_SYMLINK_TRAVERSAL_DISABLED_BY_DEFAULT]).
           next if !follow_symlinks && File.symlink?(path)
@@ -308,7 +313,7 @@ module Treegrep
       end
 
       commit_paths_set = specific_commit_set || commit_range_set
-      emit_missing = include_deleted_flag || include_renamed_flag
+      emit_missing = !dir_q_active && (include_deleted_flag || include_renamed_flag)
       # [IMPL-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [ARCH-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH] [REQ-TREEGREP_GIT_COMMIT_SCOPES_INCLUDE_DELETED_PATH_MATCH_TEXT_MATCH]
       # [IMPL-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_LOWER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_LOWER_BOUND]
       # [IMPL-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [ARCH-TREEGREP_MODIFIED_TIME_UPPER_BOUND] [REQ-TREEGREP_MODIFIED_TIME_UPPER_BOUND]
@@ -452,8 +457,72 @@ module Treegrep
       n
     end
 
+    # [IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH] [ARCH-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH] [REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH]
+    # [IMPL-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH] [ARCH-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH] [REQ-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH]
+    # How: Dir-only enumeration — validate directory query composition, traverse with directory_basename_query, yield matching directory paths; max_results cap ([REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH]).
+    def each_matching_directory_path_after_validating_queries(effective_root, directory_query,
+                                                               exclude_dir_names: nil, exclude_dir_relative_paths: nil,
+                                                               exclude_dir_relative_path_regexes: nil, after_time: nil,
+                                                               before_time: nil, time_field: nil, min_depth: nil,
+                                                               max_depth: nil, include_extensions: nil,
+                                                               exclude_extensions: nil, include_hidden: false,
+                                                               follow_symlinks: false, max_results: nil,
+                                                               permission_behavior: :fail_fast,
+                                                               unreadable_skipped: nil, git_scope: nil,
+                                                               commit_ref: nil, commit_range: nil,
+                                                               include_deleted: nil, include_renamed: nil, **)
+      raise ArgumentError, "each_matching_directory_path_after_validating_queries requires a block" unless block_given?
+
+      Treegrep::SearchRun.validate_directory_only_search_run_queries!(directory_query, "", "")
+      Treegrep::SearchRun.validate_max_results!(max_results)
+      perm = Treegrep::SearchRun.validate_permission_behavior!(permission_behavior)
+      n = 0
+      traverse_for_search(
+        effective_root,
+        exclude_dir_names: exclude_dir_names,
+        exclude_dir_relative_paths: exclude_dir_relative_paths,
+        exclude_dir_relative_path_regexes: exclude_dir_relative_path_regexes,
+        after_time: after_time, before_time: before_time, time_field: time_field,
+        min_depth: min_depth, max_depth: max_depth,
+        include_extensions: include_extensions,
+        exclude_extensions: exclude_extensions,
+        include_hidden: include_hidden, follow_symlinks: follow_symlinks,
+        permission_behavior: perm,
+        unreadable_skipped: unreadable_skipped,
+        git_scope: git_scope,
+        commit_ref: commit_ref,
+        commit_range: commit_range,
+        include_deleted: include_deleted,
+        include_renamed: include_renamed,
+        directory_basename_query: directory_query
+      ) do |path|
+        yield path
+        n += 1
+        break if max_results && n >= max_results
+      end
+    end
+
+    # [IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH] [ARCH-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH] [REQ-TREEGREP_COUNT_ONLY_TEXT_MATCH] [REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH]
+    def count_matching_directories_after_validating_queries(effective_root, directory_query, **kwargs)
+      n = 0
+      each_matching_directory_path_after_validating_queries(effective_root, directory_query, **kwargs) { n += 1 }
+      n
+    end
+
     # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
     # How: LIST_DIRECTORY_ERRORS — Dir.children only; on ENOENT/EACCES/ENOTDIR/ELOOP/ENAMETOOLONG either re-raise or return nil when ignore_error (search_find_each listing path). Callback exceptions from walk are not rescued here ([IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]).
+    # [IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH] [ARCH-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME] [REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH]
+    # How: Same prune predicates as directory branch in traverse_for_search before Find.prune ([REQ-TREEGREP_EXCLUDE_DIRECTORY_EXACT_NAME]).
+    def directory_traversal_pruned?(path, root, include_hidden, excluded, excluded_rel, excluded_rel_res)
+      rel = directory_relative_to_search_root(path, root)
+      return true if !include_hidden && rel && relative_path_has_hidden_segment?(rel)
+      return true if excluded.include?(File.basename(path))
+      return true if rel && excluded_rel.include?(rel)
+      return true if rel && excluded_rel_res.any? { |re| re.match?(rel) }
+
+      false
+    end
+
     def directory_child_names_or_nil(dir_path, encoding, ignore_error)
       Dir.children(dir_path, encoding: encoding)
     rescue Errno::ENOENT, Errno::EACCES, Errno::ENOTDIR, Errno::ELOOP, Errno::ENAMETOOLONG
@@ -1116,7 +1185,7 @@ module Treegrep
                          :coerce_time_bound, :compiled_exclude_dir_relative_path_regexes!,
                          :created_time_lower_bound_time, :created_time_upper_bound_time,
                          :date_to_local_day_end, :date_to_local_day_start, :default_branch_effective_root,
-                         :directory_child_names_or_nil,
+                         :directory_child_names_or_nil, :directory_traversal_pruned?,
                          :canonical_relative_file_path_from_search_root, :directory_relative_to_search_root,
                          :display_path, :empty_user_root?,
                          :ensure_created_time_supported_if_needed!, :existing_non_directory_path?,

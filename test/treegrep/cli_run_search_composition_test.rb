@@ -40,6 +40,29 @@ class CliRunSearchCompositionTest < Minitest::Test
   # How: CLI.run missing queries → usage exit 1 before SearchRoot (ordering PRE).
   def test_cli_run_missing_queries_exits_usage_before_search_REQ_TREEGREP_CLI
     _stdout, stderr = capture_io { assert_equal 1, Treegrep::CLI.run(%w[]) }
-    assert_match(/specify --name and\/or --content/i, stderr)
+    assert_match(/specify --dir, --name/i, stderr)
+  end
+
+  # [IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH] [IMPL-TREEGREP_CLI] [REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH]
+  def test_cli_run_directory_query_lists_dirs_REQ_TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH
+    Dir.mktmpdir do |tmpdir|
+      Dir.chdir(tmpdir) do
+        Dir.mkdir("FooDir")
+        stdout, _stderr = capture_io { assert_equal 0, Treegrep::CLI.run(%w[-d foo]) }
+        assert_includes stdout, "FooDir"
+      end
+    end
+  end
+
+  # [IMPL-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH] [IMPL-TREEGREP_CLI] [REQ-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH]
+  def test_cli_run_dir_with_name_exits_usage_REQ_TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH
+    _stdout, stderr = capture_io { assert_equal 1, Treegrep::CLI.run(%w[-d foo -n bar]) }
+    assert_match(/cannot be combined/i, stderr)
+  end
+
+  # [IMPL-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH] [IMPL-TREEGREP_CLI] [REQ-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH]
+  def test_cli_run_dir_with_git_scope_exits_usage_REQ_TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH
+    _stdout, stderr = capture_io { assert_equal 1, Treegrep::CLI.run(%w[-d foo --git-scope tracked]) }
+    assert_match(/--git-scope is not supported with --dir/i, stderr)
   end
 end

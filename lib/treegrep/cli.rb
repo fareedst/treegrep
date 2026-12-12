@@ -78,28 +78,40 @@ module Treegrep
       user_root = opts[:root] || paths.first || ""
       filename_query = opts[:name].to_s
       content_query = opts[:content].to_s
+      directory_query = opts[:dir].to_s
+      dir_active = SearchRun.directory_query_active?(directory_query)
 
-      apply_default_max_content_file_bytes!(opts, content_query)
-
-      unless SearchRun.name_query_active?(filename_query) || SearchRun.content_query_active?(content_query)
-        warn "treegrep: specify --name and/or --content (non-empty); try --help or -h"
+      if dir_active
+        conflict = directory_mode_usage_conflict_message(opts, filename_query, content_query)
+        if conflict
+          warn "treegrep: #{conflict}"
+          return EXIT_USAGE
+        end
+      elsif !SearchRun.name_query_active?(filename_query) && !SearchRun.content_query_active?(content_query)
+        warn "treegrep: specify --dir, --name, and/or --content (non-empty); try --help or -h"
         return EXIT_USAGE
       end
 
       cwd = Dir.pwd
       effective_root = SearchRoot.effective_search_root(user_root, cwd)
+      apply_default_max_content_file_bytes!(opts, content_query) unless dir_active
       search_kw = build_search_kwargs(opts)
 
       if opts[:count] && opts[:format] != :text
         warn "treegrep: --count applies to text output; ignoring --format"
       end
 
-      run_search(effective_root, filename_query, content_query, opts, search_kw)
+      if dir_active
+        run_directory_search(effective_root, directory_query, opts, search_kw)
+      else
+        run_search(effective_root, filename_query, content_query, opts, search_kw)
+      end
     rescue OptionParser::InvalidOption, OptionParser::AmbiguousOption, OptionParser::MissingArgument,
            OptionParser::InvalidArgument => e
       warn "treegrep: #{e.message}"
       EXIT_USAGE
-    rescue SearchRun::EmptySearchQueriesError => e
+    rescue SearchRun::EmptySearchQueriesError,
+           SearchRun::InvalidDirectoryOnlyQueryCompositionError => e
       warn "treegrep: #{e.message}"
       EXIT_USAGE
     rescue StandardError => e
@@ -111,6 +123,7 @@ module Treegrep
       opts = {
         name: nil,
         content: nil,
+        dir: nil,
         root: nil,
         match_logic: :and,
         format: :text,
@@ -159,6 +172,7 @@ module Treegrep
         op.on("-V", "--version", "Print version and exit") { opts[:version] = true }
         op.on("-n", "--name STRING", "File name query") { |s| opts[:name] = s }
         op.on("-e", "--content STRING", "Content query") { |s| opts[:content] = s }
+        op.on("-d", "--dir STRING", "Directory basename query (dir-only; case-insensitive literal)") { |s| opts[:dir] = s }
         op.on("--match-logic LOGIC", String, "Match logic when both queries active (and|or)") do |s|
           v = s.downcase.to_sym
           unless SearchMatch.supported_match_logics.include?(v)
@@ -369,6 +383,76 @@ module Treegrep
         absolute_paths: opts[:absolute_paths],
         text_style: opts[:text_style]
       }
+    end
+
+    # [IMPL-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH] [ARCH-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH] [REQ-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH]
+    def directory_mode_usage_conflict_message(opts, filename_query, content_query)
+      return "directory search cannot be combined with --name or --content" if
+        SearchRun.name_query_active?(filename_query) || SearchRun.content_query_active?(content_query)
+
+      return "--name-regex is not supported with --dir" if opts[:name_regex]
+      return "--invert-name is not supported with --dir" if opts[:invert_name]
+      return "--content-regex is not supported with --dir" if opts[:content_regex]
+      return "--invert-content is not supported with --dir" if opts[:invert_content]
+      return "--word-regexp is not supported with --dir" if opts[:word_regexp]
+      return "--content-include-binary is not supported with --dir" if opts[:content_include_binary]
+      return "--max-content-file-bytes is not supported with --dir" if opts[:max_content_file_bytes_user_set]
+      return "--match-logic is not supported with --dir" if opts[:match_logic] != :and
+      return "--include-ext is not supported with --dir" if opts[:include_exts].any?
+      return "--exclude-ext is not supported with --dir" if opts[:exclude_exts].any?
+      return "--git-scope is not supported with --dir" if opts[:git_scope]
+      return "--commit-ref is not supported with --dir" if opts[:commit_ref]
+      return "--commit-range is not supported with --dir" if opts[:commit_range]
+      return "--include-deleted is not supported with --dir" unless opts[:include_deleted].nil?
+      return "--no-include-renamed is not supported with --dir" unless opts[:include_renamed].nil?
+      return "--history-content-source is not supported with --dir" if opts[:history_content_source]
+      return "--after is not supported with --dir" if opts[:after_time]
+      return "--before is not supported with --dir" if opts[:before_time]
+      return "--time-field is not supported with --dir" if opts[:time_field]
+      return "--min-depth is not supported with --dir" unless opts[:min_depth].nil?
+      return "--max-depth is not supported with --dir" unless opts[:max_depth].nil?
+
+      nil
+    end
+
+    # [IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH] [ARCH-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH] [REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH]
+    def run_directory_search(effective_root, directory_query, opts, search_kw)
+      emit_stderr_report_header unless opts[:no_header]
+      text_color = stdout_text_color_enabled?(opts)
+      if opts[:count]
+        n = SearchRoot.count_matching_directories_after_validating_queries(
+          effective_root, directory_query, **search_kw
+        )
+        puts SearchRun.format_text_search_output(
+          count_only: true,
+          match_count: n,
+          unreadable_skipped: search_kw[:unreadable_skipped],
+          text_color: text_color
+        )
+        return EXIT_OK
+      end
+
+      fmt = opts[:format]
+      out_kw = search_kw.merge(output_extras(opts))
+      case fmt
+      when :json
+        puts SearchRun.format_json_directory_search_output(effective_root, directory_query, **out_kw)
+      when :yaml
+        puts SearchRun.format_yaml_directory_search_output(effective_root, directory_query, **out_kw)
+      else
+        lines = SearchRun.collect_directory_only_text_listing_lines(
+          effective_root, directory_query, **out_kw
+        )
+        skipped = search_kw[:unreadable_skipped]
+        puts SearchRun.format_text_search_output(
+          count_only: false,
+          match_count: lines.size,
+          listing_lines: lines,
+          unreadable_skipped: skipped,
+          text_color: text_color
+        )
+      end
+      EXIT_OK
     end
 
     def run_search(effective_root, filename_query, content_query, opts, search_kw)

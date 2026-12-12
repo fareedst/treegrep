@@ -1,0 +1,35 @@
+{
+  "token": "REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH",
+  "index_record": {
+    "name": "Directory basename literal text match",
+    "category": "Functional",
+    "priority": "P1",
+    "status": "Implemented",
+    "detail_file": "requirements/REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH.yaml"
+  },
+  "detail_record": {
+    "name": "Directory basename literal text match",
+    "category": "Functional",
+    "priority": "P1",
+    "status": "Implemented",
+    "description": "Dir-only search enumerates directories whose File.basename contains a literal case-insensitive substring. Results are directory paths only; traversal exclude/hidden gates apply before match.",
+    "boundary_conditions": [
+      "Directory query active iff non-empty after strip",
+      "Only File.directory? paths are candidates"
+    ],
+    "satisfaction_criteria": [
+      { "criterion": "Matching directories appear as paths in results" },
+      { "criterion": "No regular files appear in directory-only results" },
+      { "criterion": "Basename substring match is case-insensitive literal" }
+    ],
+    "traceability": {
+      "architecture": ["ARCH-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH"],
+      "implementation": ["IMPL-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH"],
+      "tests": [
+        "test_query_foo_matches_foo_bar_dir_ci_REQ_TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH",
+        "test_yields_matching_dirs_not_files_REQ_TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH",
+        "test_cli_run_directory_query_lists_dirs_REQ_TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH"
+      ]
+    }
+  }
+}
