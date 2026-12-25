@@ -20,6 +20,7 @@ Commit recorded below; optional `git push` at sponsor discretion.
 - CSR / JEV / plan-process adjuncts: skipped (minimal depth)
 - `program_register`: N/A
 - Gate: `close_out` advisory at minimal depth; sponsor-requested commit proceeded
+- **Commit:** `d6606aa2aed59bfebabbfa72adc7ded4d5353761`
 
 ## Build summary (2025-12-11)
 

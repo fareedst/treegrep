@@ -70,7 +70,6 @@ module Treegrep
       raise Errno::ENOENT, path unless File.exist?(path)
 
       path = path.to_path if path.respond_to?(:to_path)
-      enc = path.encoding == Encoding::US_ASCII ? fs_encoding : path.encoding
       inode_stack = []
       walk = lambda do |file|
         catch(:prune) do
@@ -96,7 +95,7 @@ module Treegrep
           begin
             # [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [IMPL-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [ARCH-TREEGREP_EXPLICIT_SEARCH_ROOT] [ARCH-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [ARCH-TREEGREP_PERMISSION_FAIL_TEXT_MATCH] [REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [REQ-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH] [REQ-TREEGREP_PERMISSION_FAIL_TEXT_MATCH]
             # How: LIST_DIRECTORY_ERRORS — directory_child_names_or_nil rescues only Dir.children; recursive walk.call stays here so TRAVERSE_FILE_TIME_GATE strict re-raise propagates ([IMPL-TREEGREP_PERMISSION_WARN_CONTINUE_TEXT_MATCH]).
-            fs = directory_child_names_or_nil(file, enc, ignore_error)
+            fs = directory_child_names_or_nil(file, fs_encoding, ignore_error)
             if fs
               fs.sort!
               fs.each do |name|

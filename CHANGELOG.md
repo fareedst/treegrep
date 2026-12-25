@@ -8,6 +8,10 @@ once versions are published.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`Treegrep::SearchRoot.search_find_each`** — directory listing via **`directory_child_names_or_nil`** now always passes **`Encoding.find("filesystem")`** to **`Dir.children`** (was derived from the top path string, typically UTF-8 on macOS). Restores composition test **`test_traverse_for_search_wires_search_find_each_to_directory_child_names_or_nil_*`** and matches **`LIST_DIRECTORY_ERRORS`** / **`DIRECTORY_CHILD_NAMES_OR_NIL`** contract. TIED **`REQ-TREEGREP_EXPLICIT_SEARCH_ROOT`**, **`IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT`**.
+
 ### Added
 
 - **Directory basename search (`-d` / `--dir`)** — dir-only CLI mode: case-insensitive literal substring on each visited directory’s `File.basename`; lists directory paths (text / JSON / YAML with `"kind": "directory"`). Mutually exclusive with `-n` / `-e`; file-oriented flags error at usage time. Library: **`Treegrep::DirectoryBasenameTextMatch`**, **`SearchRoot.each_matching_directory_path_after_validating_queries`**, **`SearchRun`** directory collectors. Minitest **`directory_basename_text_match_test.rb`**, **`search_root_directory_basename_match_test.rb`**, CLI composition cases. TIED **`REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH`**, **`REQ-TREEGREP_DIRECTORY_ONLY_QUERY_TEXT_MATCH`**, matching **ARCH** / **IMPL** tokens; CITDP **`tied-project/citdp/CITDP-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH.yaml`**.
@@ -20,6 +24,7 @@ once versions are published.
 
 ### Changed
 
+- **`test/treegrep/s11_phase_h_test.rb`** — phase-H IMPL YAML audit reads **`tied-project/implementation-decisions/`** (TIED 3.0 client layout) instead of legacy repo-root **`tied/`**.
 - **TIED 3.0 alignment sync** — **[`REQ-TIED-3.0-ALIGNMENT-SYNC`](tied/requirements/REQ-TIED-3.0-ALIGNMENT-SYNC.yaml)**: all **56** IMPL pseudo-code bodies migrated to **`IMPL-*-pseudocode.md`** sidecars (**0** inline `essence_pseudocode` in detail YAML); strict **`pseudocode_validate`** per tranche (T1–T5). REQ dependency cycle broken (**`tied_cycles`** → **`has_cycles: false`**). Canonical CITDP under **`tied/citdp/`**; legacy **`docs/citdp/`** read-only. **15-row** CLI binding inventory + **`binding_inventory_validate`** ok; **`cli_run_search_composition_test.rb`**; flag↔test matrix in **`working/TIED-3.0-ALIGNMENT-SYNC/cli-doc-test-evidence.md`**. Methodology snapshot refreshed via **`copy_files.sh --merge-vocab`** (project YAML unchanged). **`integrated`** evidence-chain profile at commit **`37967d15`**. Full Minitest **475 runs, 0 failures**, 9 skips; **`tied_validate_consistency`** ok. Plan: [`docs/tied-3.0-alignment-sync-plan.md`](docs/tied-3.0-alignment-sync-plan.md); pending/follow-ups: [`docs/tied-3.0-alignment-sync-pending.md`](docs/tied-3.0-alignment-sync-pending.md).
 - **`Treegrep::CliHelp`** ([`lib/treegrep/cli_help.rb`](lib/treegrep/cli_help.rb)) — **`--after`** help line references **`docs/api.md`** for time-bound coercion (matches embedded README **`--help`** snapshot). (S14)
 - **Agent / process docs** — **`AGENTS.md`**, **`ai-principles.md`**, **`tied/processes.md`**, **`agent-preload-contract.yaml`**, and selected **`tied/docs/*`** procedure files: YAML validation guidance now references **`lint_yaml`** per **`[PROC-YAML_EDIT_LOOP]`** instead of raw multi-argument **`yq`** pretty-print (aligned with methodology updates).

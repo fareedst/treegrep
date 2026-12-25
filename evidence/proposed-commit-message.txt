@@ -1,0 +1,23 @@
+Staging map:
+- CHANGELOG.md
+- evidence/git-hygiene-receipt-2026-12-25.md
+- evidence/proposed-commit-message.txt
+- evidence/traceable-commit-evidence.md
+- lib/treegrep/search_root.rb
+- test/treegrep/s11_phase_h_test.rb
+- tied-project/project-identity.v1.yaml
+- tied-project/working/REQ-TREEGREP_DIRECTORY_BASENAME_TEXT_MATCH/evidence/session-handoff.md
+
+---
+fix(search): use filesystem encoding for directory listing
+
+Pass Encoding.find("filesystem") to directory_child_names_or_nil in
+search_find_each so Dir.children uses the LIST_DIRECTORY_ERRORS contract
+and the traverse→search_find_each→listing composition test passes on Ruby 3.3
+([REQ-TREEGREP_EXPLICIT_SEARCH_ROOT] [IMPL-TREEGREP_EXPLICIT_SEARCH_ROOT]).
+
+Point s11 phase-H IMPL YAML audits at tied-project/implementation-decisions
+(TIED 3.0 client layout). Add project-identity.v1.yaml; record prior REQ
+handoff commit reference.
+
+Tests: 484 runs, 0 failures, 9 skips.
