@@ -14,6 +14,7 @@ CLAUDE.md
 AGENTS.md
 .cursorrules
 .cursor/hooks.json
+.cursor/hooks/
 .claude/hooks/
 .claude/settings.json
 # END TIED INSTALL MANAGED
